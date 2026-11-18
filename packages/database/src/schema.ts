@@ -834,3 +834,131 @@ export const signalContextRecords = pgTable(
   },
   (t) => [index("signal_context_tech_sig_idx").on(t.technicalSignalId, t.createdAt)]
 );
+
+// ============================================================================
+// TRADING KNOWLEDGE BASE (PHASE 4: STRUCTURED + SEARCHABLE + VISUALLY GROUNDED)
+// ============================================================================
+
+export const knowledgeSources = pgTable(
+  "trading_knowledge_sources",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sourceId: varchar("source_id", { length: 64 }).notNull().unique(),
+    title: text("title").notNull(),
+    author: varchar("author", { length: 128 }).notNull().default("Unspecified"),
+    filename: text("filename").notNull(),
+    fileType: varchar("file_type", { length: 16 }).notNull(),
+    sha256: varchar("sha256", { length: 64 }).notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    pageCount: integer("page_count"),
+    marketContext: varchar("market_context", { length: 32 }).notNull().default("multi_asset"),
+    summary: text("summary").notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (t) => [uniqueIndex("trading_knowledge_sources_source_id_idx").on(t.sourceId)]
+);
+
+export const knowledgeChunks = pgTable(
+  "trading_knowledge_chunks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    chunkKey: varchar("chunk_key", { length: 128 }).notNull().unique(),
+    sourceId: varchar("source_id", { length: 64 })
+      .notNull()
+      .references(() => knowledgeSources.sourceId),
+    sectionTitle: text("section_title").notNull(),
+    topicTags: jsonb("topic_tags").$type<string[]>().notNull().default([]),
+    marketApplicability: varchar("market_applicability", { length: 32 }).notNull().default("multi_asset"),
+    timeframes: jsonb("timeframes").$type<string[]>().notNull().default([]),
+    epistemicStatus: varchar("epistemic_status", { length: 24 }).notNull().default("rule"),
+    pdfPageIndex1: integer("pdf_page_index_1"),
+    pdfPageIndex0: integer("pdf_page_index_0"),
+    printedPage: varchar("printed_page", { length: 32 }),
+    visualAssetRefs: jsonb("visual_asset_refs").$type<string[]>().notNull().default([]),
+    content: text("content").notNull(),
+    tokenCount: integer("token_count").notNull().default(0),
+    embeddingVector: jsonb("embedding_vector").$type<number[]>().notNull().default([]),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [
+    uniqueIndex("trading_knowledge_chunks_key_idx").on(t.chunkKey),
+    index("trading_knowledge_chunks_source_page_idx").on(t.sourceId, t.pdfPageIndex1),
+    index("trading_knowledge_chunks_epistemic_idx").on(t.epistemicStatus, t.marketApplicability)
+  ]
+);
+
+export const knowledgeRules = pgTable(
+  "trading_knowledge_rules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ruleId: varchar("rule_id", { length: 96 }).notNull().unique(),
+    sourceId: varchar("source_id", { length: 64 })
+      .notNull()
+      .references(() => knowledgeSources.sourceId),
+    setupName: text("setup_name").notNull(),
+    category: varchar("category", { length: 48 }).notNull(),
+    direction: varchar("direction", { length: 16 }).notNull().default("BOTH"),
+    conditions: jsonb("conditions").$type<string[]>().notNull().default([]),
+    trigger: text("trigger").notNull(),
+    entryLogic: text("entry_logic").notNull(),
+    stopLossLogic: text("stop_loss_logic").notNull(),
+    targetLogic: text("target_logic").notNull(),
+    noTradeConditions: jsonb("no_trade_conditions").$type<string[]>().notNull().default([]),
+    unspecifiedFields: jsonb("unspecified_fields").$type<string[]>().notNull().default([]),
+    epistemicStatus: varchar("epistemic_status", { length: 24 }).notNull().default("rule"),
+    sourcePageRefs: jsonb("source_page_refs").$type<number[]>().notNull().default([]),
+    visualAssetRefs: jsonb("visual_asset_refs").$type<string[]>().notNull().default([]),
+    marketApplicability: varchar("market_applicability", { length: 32 }).notNull().default("multi_asset"),
+    createdAt: createdAt()
+  },
+  (t) => [
+    uniqueIndex("trading_knowledge_rules_rule_id_idx").on(t.ruleId),
+    index("trading_knowledge_rules_source_cat_idx").on(t.sourceId, t.category)
+  ]
+);
+
+export const knowledgeVisualAssets = pgTable(
+  "trading_knowledge_visual_assets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    assetId: varchar("asset_id", { length: 96 }).notNull().unique(),
+    sourceId: varchar("source_id", { length: 64 })
+      .notNull()
+      .references(() => knowledgeSources.sourceId),
+    pdfPageIndex1: integer("pdf_page_index_1"),
+    pdfPageIndex0: integer("pdf_page_index_0"),
+    printedPage: varchar("printed_page", { length: 32 }),
+    assetType: varchar("asset_type", { length: 32 }).notNull(),
+    relativePath: text("relative_path").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    sha256: varchar("sha256", { length: 64 }).notNull(),
+    caption: text("caption"),
+    createdAt: createdAt()
+  },
+  (t) => [
+    uniqueIndex("trading_knowledge_visual_assets_id_idx").on(t.assetId),
+    index("trading_knowledge_visual_assets_source_page_idx").on(t.sourceId, t.pdfPageIndex1)
+  ]
+);
+
+export const knowledgeConflicts = pgTable(
+  "trading_knowledge_conflicts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    conflictKey: varchar("conflict_key", { length: 96 }).notNull().unique(),
+    topic: text("topic").notNull(),
+    sourceAId: varchar("source_a_id", { length: 64 }).notNull(),
+    sourceAPageRef: varchar("source_a_page_ref", { length: 64 }).notNull(),
+    sourceAPosition: text("source_a_position").notNull(),
+    sourceBId: varchar("source_b_id", { length: 64 }).notNull(),
+    sourceBPageRef: varchar("source_b_page_ref", { length: 64 }).notNull(),
+    sourceBPosition: text("source_b_position").notNull(),
+    severity: varchar("severity", { length: 16 }).notNull().default("moderate"),
+    resolutionGuidance: text("resolution_guidance").notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [uniqueIndex("trading_knowledge_conflicts_key_idx").on(t.conflictKey)]
+);
