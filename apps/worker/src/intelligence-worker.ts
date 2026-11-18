@@ -9,10 +9,12 @@ import {
   PostEventMomentumService,
   PostEventReversalService,
   PreEventPositioningService,
+  TradingKnowledgeService,
   type Candle,
   type DirectionBias,
   type EventStrategyKey,
   type ImportanceLevel,
+  type KnowledgePack,
   type RawGlobalEventInput,
   type RawNewsArticleInput
 } from "@signal-engine/core";
@@ -21,13 +23,14 @@ import {
   listEventSignals,
   listEventStrategies,
   listNewsArticles,
+  loadKnowledgePackFromDb,
   persistAiAnalysisRun,
   persistEventSignal,
   persistIntelligenceReportRecord,
   persistNormalizedGlobalEvent,
   persistNormalizedNewsArticle,
   updateEventSignalOutcome
-} from "@signal-engine/database/intelligence-repository";
+} from "@signal-engine/database";
 import { enqueueNotification, findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
 import { connection } from "./queues.js";
 import {
@@ -39,6 +42,15 @@ import {
 } from "./format.js";
 
 const newsService = new NewsIntelligenceService();
+
+async function getKnowledgeServiceSafe(): Promise<TradingKnowledgeService> {
+  try {
+    const pack = await loadKnowledgePackFromDb();
+    return new TradingKnowledgeService((pack as KnowledgePack | null) ?? null);
+  } catch {
+    return new TradingKnowledgeService(null);
+  }
+}
 
 export async function processRawNewsBatch(items: RawNewsArticleInput[]) {
   let ingested = 0;
@@ -65,7 +77,10 @@ export async function processRawNewsBatch(items: RawNewsArticleInput[]) {
 
     const layer1 = FastProcessingLayer.processArticle(normalized, persisted.isDuplicate);
     if (layer1.eligibleForLayer2) {
-      const { output, runRecord } = await AiProviderRegistry.runLayer2Analysis([normalized]);
+      const knowledgeService = await getKnowledgeServiceSafe();
+      const { output, runRecord } = await AiProviderRegistry.runLayer2Analysis([normalized], undefined, {
+        knowledgeService
+      });
       await persistAiAnalysisRun({
         articleId: persisted.article.id,
         ...(persisted.newsEvent ? { newsEventId: persisted.newsEvent.id } : {}),
@@ -280,10 +295,12 @@ export async function generateAndPersistDailyIntelligenceReport() {
       });
     });
 
+  const knowledgeService = await getKnowledgeServiceSafe();
   const draft = CentralIntelligenceService.generateIntelligenceReport({
     reportType: "daily_summary",
     articles: normalizedArticles,
-    events: normalizedEvents
+    events: normalizedEvents,
+    knowledgeService
   });
 
   return persistIntelligenceReportRecord({

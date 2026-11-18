@@ -5,8 +5,10 @@ import {
   EVIDENCE_FORMULA_SPEC,
   EventNormalizationService,
   NewsIntelligenceService,
+  TradingKnowledgeService,
   type DirectionBias,
   type ImportanceLevel,
+  type KnowledgePack,
   type TechnicalSignalSnapshot
 } from "@signal-engine/core";
 import {
@@ -14,15 +16,28 @@ import {
   listEconomicEvents,
   listEventSignals,
   listIntelligenceReports,
+  listKnowledgeConflictsDb,
+  listKnowledgeRulesDb,
+  listKnowledgeSourcesDb,
   listNewsArticles,
   listNewsEvents,
   listSignalContextRecords,
+  loadKnowledgePackFromDb,
   persistIntelligenceReportRecord,
   persistSignalContextRecord
-} from "@signal-engine/database/intelligence-repository";
+} from "@signal-engine/database";
 import { AdminGuard } from "./admin.guard.js";
 
 const newsService = new NewsIntelligenceService();
+
+async function getKnowledgeServiceSafe(): Promise<TradingKnowledgeService> {
+  try {
+    const pack = await loadKnowledgePackFromDb();
+    return new TradingKnowledgeService((pack as KnowledgePack | null) ?? null);
+  } catch {
+    return new TradingKnowledgeService(null);
+  }
+}
 
 @Controller()
 export class IntelligenceController {
@@ -146,6 +161,7 @@ export class IntelligenceController {
         });
       });
 
+    const knowledgeService = await getKnowledgeServiceSafe();
     const fused = CentralIntelligenceService.correlateTechnicalSignal(
       {
         ...(sig.id ? { id: sig.id } : {}),
@@ -164,7 +180,9 @@ export class IntelligenceController {
         publishedAtMs: sig.publishedAtMs ?? Date.now()
       },
       normalizedArticles,
-      normalizedEvents
+      normalizedEvents,
+      undefined,
+      knowledgeService
     );
 
     const saved = await persistSignalContextRecord({
@@ -247,10 +265,12 @@ export class IntelligenceController {
         });
       });
 
+    const knowledgeService = await getKnowledgeServiceSafe();
     const draft = CentralIntelligenceService.generateIntelligenceReport({
       reportType,
       articles: normalizedArticles,
-      events: normalizedEvents
+      events: normalizedEvents,
+      knowledgeService
     });
 
     const saved = await persistIntelligenceReportRecord({
@@ -265,5 +285,37 @@ export class IntelligenceController {
     });
 
     return saved;
+  }
+
+  @Get("knowledge/sources")
+  async knowledgeSources() {
+    const data = await listKnowledgeSourcesDb();
+    return { data, total: data.length };
+  }
+
+  @Get("knowledge/rules")
+  async knowledgeRules(@Query("sourceId") sourceId?: string) {
+    const data = await listKnowledgeRulesDb(sourceId);
+    return { data, total: data.length };
+  }
+
+  @Get("knowledge/conflicts")
+  async knowledgeConflicts() {
+    const data = await listKnowledgeConflictsDb();
+    return { data, total: data.length };
+  }
+
+  @Get("knowledge/search")
+  async knowledgeSearch(@Query("q") q = "", @Query("sourceId") sourceId?: string, @Query("topK") topK = "5") {
+    const parsedTopK = Number(topK);
+    if (!Number.isInteger(parsedTopK) || parsedTopK < 1 || parsedTopK > 20) {
+      throw new BadRequestException("topK must be an integer from 1 to 20");
+    }
+    const knowledgeService = await getKnowledgeServiceSafe();
+    return knowledgeService.retrieveKnowledge({
+      query: q,
+      ...(sourceId ? { sourceIds: [sourceId] } : {}),
+      topK: parsedTopK
+    });
   }
 }

@@ -2,6 +2,7 @@ import type { Direction } from "./index.js";
 import type { NormalizedNewsArticle } from "./news-intelligence.js";
 import type { NormalizedGlobalEvent } from "./event-intelligence.js";
 import type { EventSignalEvaluationOutput } from "./event-trading.js";
+import type { KnowledgeSignalContext, TradingKnowledgeService } from "./trading-knowledge.js";
 
 /**
  * Part 10: Seven separated evidence dimensions.
@@ -76,6 +77,7 @@ export type SignalFusionContext = {
   nearbyEventKeys: string[];
   relatedArticleHashes: string[];
   rationale: string[];
+  knowledgeContext?: KnowledgeSignalContext;
 };
 
 export class CentralIntelligenceService {
@@ -198,7 +200,8 @@ export class CentralIntelligenceService {
     signal: TechnicalSignalSnapshot,
     articles: NormalizedNewsArticle[],
     events: NormalizedGlobalEvent[],
-    evaluationTimeMs = signal.publishedAtMs
+    evaluationTimeMs = signal.publishedAtMs,
+    knowledgeService?: TradingKnowledgeService
   ): SignalFusionContext {
     const symbolArticles = articles.filter((a) =>
       a.affectedInstruments.some((inst) => inst.symbol === signal.symbol)
@@ -292,6 +295,16 @@ export class CentralIntelligenceService {
             ? "moderate"
             : "low";
 
+    const knowledgeContext = knowledgeService ? knowledgeService.assessTechnicalSignal(signal) : undefined;
+    if (knowledgeContext?.status === "GROUNDED" && knowledgeContext.citations.length > 0) {
+      rationale.push(
+        `Trading Knowledge Reference: ${knowledgeContext.citations
+          .slice(0, 2)
+          .map((c) => `${c.citationTag} ${c.sectionTitle}`)
+          .join("; ")}`
+      );
+    }
+
     return {
       symbol: signal.symbol,
       timeframe: signal.timeframe,
@@ -310,7 +323,8 @@ export class CentralIntelligenceService {
       dimensions,
       nearbyEventKeys: symbolEvents.map((e) => e.dedupeKey),
       relatedArticleHashes: symbolArticles.map((a) => a.contentHash),
-      rationale
+      rationale,
+      ...(knowledgeContext ? { knowledgeContext } : {})
     };
   }
 
@@ -319,6 +333,7 @@ export class CentralIntelligenceService {
     articles: NormalizedNewsArticle[];
     events: NormalizedGlobalEvent[];
     eventSignals?: EventSignalEvaluationOutput[];
+    knowledgeService?: TradingKnowledgeService;
     now?: Date;
   }) {
     const now = input.now ?? new Date();
@@ -343,6 +358,17 @@ export class CentralIntelligenceService {
           ? "news_sensitive"
           : "technical_dominant";
 
+    const knowledgeGuidance = input.knowledgeService?.isAvailable()
+      ? input.knowledgeService.retrieveKnowledge({
+          query:
+            marketRegime === "event_driven_volatility"
+              ? "stop loss invalidation volatility liquidity sweep"
+              : "market structure trend reversal support resistance",
+          topK: 3,
+          minScore: 0.14
+        })
+      : undefined;
+
     return {
       reportKey: `${input.reportType}:${dateKey}`,
       reportType: input.reportType,
@@ -350,6 +376,20 @@ export class CentralIntelligenceService {
       summary: `Processed ${input.articles.length} verified news item(s) and ${input.events.length} global/economic event(s). Current regime: ${marketRegime}.`,
       marketRegime,
       sections: [
+        ...(knowledgeGuidance?.status === "GROUNDED"
+          ? [
+              {
+                heading: "Grounded Trading Knowledge Context",
+                items: knowledgeGuidance.citations.map((c) => ({
+                  citation: c.citationTag,
+                  sourceId: c.sourceId,
+                  sectionTitle: c.sectionTitle,
+                  epistemicStatus: c.epistemicStatus,
+                  excerpt: c.quoteExcerpt
+                }))
+              }
+            ]
+          : []),
         {
           heading: "Major News Developments",
           items: input.articles.slice(0, 10).map((a) => ({

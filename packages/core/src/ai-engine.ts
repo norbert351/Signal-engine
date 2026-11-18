@@ -9,6 +9,7 @@ import {
   type NormalizedNewsArticle
 } from "./news-intelligence.js";
 import type { NormalizedGlobalEvent } from "./event-intelligence.js";
+import type { TradingKnowledgeService } from "./trading-knowledge.js";
 
 function envVar(name: string): string | undefined {
   const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
@@ -474,6 +475,7 @@ export class AiProviderRegistry {
       maxInputTokens?: number;
       maxCostUsd?: number;
       evaluationTimeMs?: number;
+      knowledgeService?: TradingKnowledgeService;
       customInvoker?: (providerKey: string, payload: unknown) => Promise<AiLayer2Output | string>;
     } = {}
   ): Promise<{ output: AiLayer2Output; runRecord: AiRunRecord }> {
@@ -485,10 +487,27 @@ export class AiProviderRegistry {
     const providerObj = canInvokeExternal ? candidateProvider! : providers[0]!;
     let usedFallback = preferred !== "deterministic_fallback" && providerObj.key === "deterministic_fallback";
 
+    const knowledgeRetrieval = options.knowledgeService?.isAvailable()
+      ? options.knowledgeService.retrieveKnowledge({
+          query: `${articles.map((a) => a.category).join(" ")} ${relatedEvent?.category ?? ""} market structure stop loss invalidation`,
+          topK: 3,
+          minScore: 0.14
+        })
+      : undefined;
+
     const inputSnapshot = {
       articleCount: articles.length,
       articleHashes: articles.map((a) => a.contentHash),
-      eventKey: relatedEvent?.dedupeKey ?? null
+      eventKey: relatedEvent?.dedupeKey ?? null,
+      ...(knowledgeRetrieval?.status === "GROUNDED"
+        ? {
+            knowledgeContext: knowledgeRetrieval.citations.map((c) => ({
+              citation: c.citationTag,
+              sectionTitle: c.sectionTitle,
+              epistemicStatus: c.epistemicStatus
+            }))
+          }
+        : {})
     };
     const rawCombinedText = articles.map((a) => `${a.title} ${a.summary}`).join(" ");
     const allowedSourceUrls = [

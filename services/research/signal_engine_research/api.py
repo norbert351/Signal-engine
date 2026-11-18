@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, model_validator
 from .backtest import Bar, Setup, breakdowns, simulate, summarize, chronological_split, walk_forward
 from .models import CostModel, COST_MODEL_VERSION
 from .strategies import generate_setups
+from .knowledge import search_trading_knowledge
 
 app = FastAPI(title="Signal Engine Research API", version="0.1.0")
 
@@ -161,3 +162,8 @@ def run_backtest(payload: BacktestInput):
         }
     except (ValueError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/knowledge/search")
+def knowledge_search(q: str = "", source_id: str | None = None, top_k: int = 5):
+    return search_trading_knowledge(query=q, source_id=source_id, top_k=top_k)
