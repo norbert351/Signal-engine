@@ -962,3 +962,76 @@ export const knowledgeConflicts = pgTable(
   },
   (t) => [uniqueIndex("trading_knowledge_conflicts_key_idx").on(t.conflictKey)]
 );
+
+export const researchHypotheses = pgTable("research_hypotheses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  hypothesisId: varchar("hypothesis_id", { length: 64 }).notNull().unique(),
+  candidateName: varchar("candidate_name", { length: 180 }).notNull(),
+  strategyKey: varchar("strategy_key", { length: 64 }).notNull(),
+  researchFamily: varchar("research_family", { length: 64 }).notNull(),
+  sourceReferences: jsonb("source_references").$type<string[]>().notNull().default([]),
+  sourcePageRefs: jsonb("source_page_refs").$type<string[]>().notNull().default([]),
+  specification: jsonb("specification").$type<Record<string, unknown>>().notNull().default({}),
+  implementationVersion: varchar("implementation_version", { length: 32 }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+
+export const researchValidationRuns = pgTable(
+  "research_validation_runs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    hypothesisId: varchar("hypothesis_id", { length: 64 }).notNull(),
+    datasetVersion: varchar("dataset_version", { length: 64 }).notNull(),
+    costModelVersion: varchar("cost_model_version", { length: 32 }).notNull(),
+    overallMetrics: jsonb("overall_metrics").$type<Record<string, unknown>>().notNull().default({}),
+    oosMetrics: jsonb("oos_metrics").$type<Record<string, unknown>>().notNull().default({}),
+    walkForwardResults: jsonb("walk_forward_results").$type<unknown[]>().notNull().default([]),
+    costSensitivity: jsonb("cost_sensitivity").$type<Record<string, unknown>>().notNull().default({}),
+    parameterSensitivity: jsonb("parameter_sensitivity").$type<Record<string, unknown>>().notNull().default({}),
+    baselineComparisons: jsonb("baseline_comparisons").$type<Record<string, unknown>>().notNull().default({}),
+    failureReasons: jsonb("failure_reasons").$type<string[]>().notNull().default([]),
+    createdAt: createdAt()
+  },
+  (t) => [index("research_val_hypothesis_idx").on(t.hypothesisId, t.createdAt)]
+);
+
+export const agentEvaluationRuns = pgTable(
+  "agent_evaluation_runs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    datasetVersion: varchar("dataset_version", { length: 64 }).notNull(),
+    topK: integer("top_k").notNull(),
+    totalCases: integer("total_cases").notNull(),
+    passedCases: integer("passed_cases").notNull(),
+    failedCases: integer("failed_cases").notNull(),
+    metrics: jsonb("metrics").$type<Record<string, unknown>>().notNull().default({}),
+    caseResults: jsonb("case_results").$type<unknown[]>().notNull().default([]),
+    createdAt: createdAt()
+  },
+  (t) => [index("agent_eval_created_idx").on(t.createdAt)]
+);
+
+export const researchPromotionDecisions = pgTable(
+  "research_promotion_decisions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    candidateId: varchar("candidate_id", { length: 64 }).notNull(),
+    strategyKey: varchar("strategy_key", { length: 64 }).notNull(),
+    promotionState: varchar("promotion_state", { length: 32 }).notNull(),
+    decision: varchar("decision", { length: 32 }).notNull(),
+    compositeScore: numeric("composite_score", { precision: 8, scale: 2 }).notNull(),
+    datasetVersion: varchar("dataset_version", { length: 64 }).notNull(),
+    costModelVersion: varchar("cost_model_version", { length: 32 }).notNull(),
+    candidateVersion: varchar("candidate_version", { length: 32 }).notNull(),
+    thresholds: jsonb("thresholds").$type<Record<string, unknown>>().notNull().default({}),
+    checks: jsonb("checks").$type<unknown[]>().notNull().default([]),
+    failedChecks: jsonb("failed_checks").$type<string[]>().notNull().default([]),
+    missingEvidence: jsonb("missing_evidence").$type<string[]>().notNull().default([]),
+    dimensions: jsonb("dimensions").$type<Record<string, unknown>>().notNull().default({}),
+    explanation: text("explanation").notNull(),
+    reviewerStatus: varchar("reviewer_status", { length: 32 }).notNull().default("automated_gate_only"),
+    createdAt: createdAt()
+  },
+  (t) => [index("research_promo_candidate_idx").on(t.candidateId, t.createdAt)]
+);

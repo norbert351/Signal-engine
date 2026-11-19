@@ -1,0 +1,58 @@
+import { BadRequestException } from "@nestjs/common";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@signal-engine/database", () => ({
+  listResearchHypothesesDb: vi.fn(async () => [{ hypothesisId: "CTB-SR-PIN-ENGULF" }]),
+  upsertResearchHypothesis: vi.fn(async (input) => ({ id: "hyp-1", ...input })),
+  listResearchValidationRunsDb: vi.fn(async () => []),
+  persistResearchValidationRun: vi.fn(async (input) => ({ id: "val-1", ...input })),
+  listAgentEvaluationRunsDb: vi.fn(async () => []),
+  persistAgentEvaluationRun: vi.fn(async (input) => ({ id: "eval-1", ...input })),
+  listPromotionDecisionsDb: vi.fn(async () => [
+    { candidateId: "FAIL-1", promotionState: "FAILED", compositeScore: "12.00" },
+    { candidateId: "PASS-1", promotionState: "RESEARCH_PASS", compositeScore: "75.00" }
+  ]),
+  persistPromotionDecision: vi.fn(async (input) => ({ id: "promo-1", ...input })),
+  loadKnowledgePackFromDb: vi.fn(async () => null)
+}));
+
+import { ResearchController } from "./research.controller.js";
+
+describe("ResearchController", () => {
+  it("lists hypotheses and ranks promotion decisions with RESEARCH_PASS first", async () => {
+    const controller = new ResearchController();
+    const hyps = await controller.listHypotheses();
+    expect(hyps.total).toBe(1);
+
+    const rankings = await controller.getRankings();
+    expect(rankings.data[0]?.candidateId).toBe("PASS-1");
+    expect(rankings.data[0]?.rank).toBe(1);
+  });
+
+  it("evaluates promotion without auto-activating and rejects invalid queries", async () => {
+    const controller = new ResearchController();
+    await expect(controller.listValidations(undefined, "999")).rejects.toBeInstanceOf(BadRequestException);
+
+    const decision = await controller.evaluatePromotion({
+      candidateId: "WADE-SWEEP-BMS",
+      candidateName: "Wade Sweep BMS",
+      strategyKey: "wade-sweep-bms",
+      implementationVersion: "1.0.0",
+      researchFamily: "liquidity_sweep",
+      timeframe: "1h",
+      instrumentsTested: ["BTCUSDT"],
+      datasetVersion: "ds-1",
+      dataQualityStatus: "VALID",
+      costModelVersion: "costs-v1",
+      totalTrades: 45,
+      oosTrades: 12,
+      oosNetExpectancy: 0.001,
+      oosProfitFactor: 1.2,
+      overallProfitFactor: 0.9,
+      maxDrawdown: 0.1,
+      winRate: 0.35
+    });
+    expect(decision.decision).toBe("INSUFFICIENT_SAMPLE");
+    expect(decision.autoActivateAllowed).toBe(false);
+  });
+});

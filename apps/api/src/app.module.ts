@@ -13,6 +13,7 @@ import { NewsController } from "./news.controller.js";
 import { EventsController } from "./events.controller.js";
 import { EventTradingController } from "./event-trading.controller.js";
 import { IntelligenceController } from "./intelligence.controller.js";
+import { ResearchController } from "./research.controller.js";
 import { RateLimitGuard } from "./rate-limit.guard.js";
 import { SafeExceptionFilter } from "./security.js";
 
@@ -29,7 +30,8 @@ import { SafeExceptionFilter } from "./security.js";
     NewsController,
     EventsController,
     EventTradingController,
-    IntelligenceController
+    IntelligenceController,
+    ResearchController
   ],
   providers: [
     { provide: APP_GUARD, useClass: RateLimitGuard },

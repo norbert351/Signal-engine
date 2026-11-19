@@ -172,6 +172,10 @@ const html = `<!doctype html>
     <button data-tab="technical">5. Technical Signals</button>
     <button data-tab="reports">6. Intelligence Reports</button>
     <button data-tab="performance">7. Performance & API</button>
+    <button data-tab="backtesting">8. Backtesting</button>
+    <button data-tab="strategy-research">9. Strategy Research</button>
+    <button data-tab="agent-eval">10. Agent Evaluation</button>
+    <button data-tab="research-promotion">11. Research Promotion</button>
   </nav>
   <main>
     <section id="overview" class="section active">
@@ -198,6 +202,18 @@ const html = `<!doctype html>
     </section>
     <section id="performance" class="section">
       <div class="card"><h3>OpenAPI Endpoints Reference</h3><table><thead><tr><th>Method</th><th>Path</th><th>Summary</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <section id="backtesting" class="section">
+      <div class="card"><h3>Backtest History & Cost Assumptions</h3><div id="backtests-table">Loading...</div></div>
+    </section>
+    <section id="strategy-research" class="section">
+      <div class="card"><h3>Hypothesis Registry & Validation Runs</h3><div id="research-validations-table">Loading...</div></div>
+    </section>
+    <section id="agent-eval" class="section">
+      <div class="card"><h3>Multi-Agent Knowledge Evaluation Scorecards</h3><div id="agent-eval-table">Loading...</div></div>
+    </section>
+    <section id="research-promotion" class="section">
+      <div class="card"><h3>Research Candidate Rankings & Promotion Gate Decisions</h3><div id="promotion-table">Loading...</div></div>
     </section>
   </main>
   <script>
@@ -251,6 +267,22 @@ const html = `<!doctype html>
     fetch('/api/v1/intelligence/reports?limit=15').then(r=>r.json()).then(res=>{
       const items=res.data||[];
       document.getElementById('reports-list').innerHTML=items.length===0?'<p>No intelligence reports generated yet.</p>':'<table><thead><tr><th>Generated</th><th>Type</th><th>Regime</th><th>Summary</th></tr></thead><tbody>'+items.map(rp=>'<tr><td>'+esc(rp.generatedAt)+'</td><td><code>'+esc(rp.reportType)+'</code></td><td>'+esc(rp.marketRegime)+'</td><td>'+esc(rp.summary)+'</td></tr>').join('')+'</tbody></table>';
+    }).catch(()=>{});
+    fetch('/api/v1/backtests').then(r=>r.json()).then(res=>{
+      const items=res.data||[];
+      document.getElementById('backtests-table').innerHTML=items.length===0?'<p>No backtest runs stored yet.</p>':'<table><thead><tr><th>Strategy</th><th>TF</th><th>Status</th><th>Trades</th><th>Net Return</th><th>OOS PF</th></tr></thead><tbody>'+items.slice(0,25).map(b=>'<tr><td><code>'+esc(b.strategyKey)+'</code></td><td>'+esc(b.timeframe)+'</td><td>'+esc(b.status)+'</td><td>'+esc(b.metrics?.overall?.trades??'-')+'</td><td>'+esc(b.metrics?.overall?.net_return??'-')+'</td><td>'+esc(b.metrics?.outOfSample?.profit_factor??'-')+'</td></tr>').join('')+'</tbody></table>';
+    }).catch(()=>{});
+    fetch('/api/v1/research/validations?limit=25').then(r=>r.json()).then(res=>{
+      const items=res.data||[];
+      document.getElementById('research-validations-table').innerHTML=items.length===0?'<p>No strategy validation runs recorded yet.</p>':'<table><thead><tr><th>Hypothesis</th><th>Dataset</th><th>Trades</th><th>OOS Trades</th><th>OOS Expectancy</th><th>Failures</th></tr></thead><tbody>'+items.map(v=>'<tr><td><code>'+esc(v.hypothesisId)+'</code></td><td>'+esc(v.datasetVersion)+'</td><td>'+esc(v.overallMetrics?.trades??'-')+'</td><td>'+esc(v.oosMetrics?.trades??'-')+'</td><td>'+esc(v.oosMetrics?.net_expectancy??'-')+'</td><td>'+esc((v.failureReasons||[]).length)+'</td></tr>').join('')+'</tbody></table>';
+    }).catch(()=>{});
+    fetch('/api/v1/research/agent-evals?limit=10').then(r=>r.json()).then(res=>{
+      const items=res.data||[];
+      document.getElementById('agent-eval-table').innerHTML=items.length===0?'<p>No agent evaluation runs recorded yet.</p>':'<table><thead><tr><th>Dataset</th><th>Passed</th><th>P@K</th><th>MRR</th><th>NOT_FOUND</th><th>Unsupported</th></tr></thead><tbody>'+items.map(e=>'<tr><td><code>'+esc(e.datasetVersion)+'</code></td><td>'+esc(e.passedCases)+'/'+esc(e.totalCases)+'</td><td>'+esc(e.metrics?.precisionAtK??'-')+'</td><td>'+esc(e.metrics?.meanReciprocalRank??'-')+'</td><td>'+esc(e.metrics?.notFoundAccuracy??'-')+'</td><td>'+esc(e.metrics?.unsupportedClaimRate??'-')+'</td></tr>').join('')+'</tbody></table>';
+    }).catch(()=>{});
+    fetch('/api/v1/research/promotion/rankings').then(r=>r.json()).then(res=>{
+      const items=res.data||[];
+      document.getElementById('promotion-table').innerHTML=items.length===0?'<p>No promotion decisions recorded yet.</p>':'<table><thead><tr><th>Rank</th><th>Candidate</th><th>State</th><th>Score</th><th>Dataset</th><th>Explanation</th></tr></thead><tbody>'+items.map(p=>'<tr><td>'+esc(p.rank)+'</td><td><code>'+esc(p.candidateId)+'</code></td><td>'+esc(p.promotionState)+'</td><td>'+esc(p.compositeScore)+'</td><td>'+esc(p.datasetVersion)+'</td><td>'+esc(p.explanation)+'</td></tr>').join('')+'</tbody></table>';
     }).catch(()=>{});
   </script>
 </body>
