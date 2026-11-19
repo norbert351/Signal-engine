@@ -14,9 +14,11 @@ from .backtest import (
     walk_forward,
 )
 from .data_integrity import classify_bar_regimes, validate_dataset
+from .hypotheses import get_hypothesis, list_hypotheses
 from .models import COST_MODEL_VERSION, COST_SCENARIOS, CostModel
 from .strategies import generate_setups
 from .knowledge import search_trading_knowledge
+from .validation import validate_hypothesis
 
 app = FastAPI(title="Signal Engine Research API", version="0.1.0")
 
@@ -187,3 +189,39 @@ def run_backtest(payload: BacktestInput):
 @app.get("/knowledge/search")
 def knowledge_search(q: str = "", source_id: str | None = None, top_k: int = 5):
     return search_trading_knowledge(query=q, source_id=source_id, top_k=top_k)
+
+
+class HypothesisDatasetInput(BaseModel):
+    symbol: str
+    timeframe: str
+    bars: list[BarInput]
+    trend_bars: list[BarInput] = Field(default_factory=list)
+
+
+class HypothesisValidateInput(BaseModel):
+    datasets: list[HypothesisDatasetInput]
+    costs: CostsInput | None = None
+
+
+@app.get("/hypotheses")
+def api_list_hypotheses():
+    return {"data": list_hypotheses()}
+
+
+@app.post("/hypotheses/{hypothesis_id}/validate")
+def api_validate_hypothesis(hypothesis_id: str, payload: HypothesisValidateInput):
+    try:
+        get_hypothesis(hypothesis_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    ds_list = [
+        {
+            "symbol": ds.symbol,
+            "timeframe": ds.timeframe,
+            "bars": [Bar(**b.model_dump()) for b in ds.bars],
+            "trend_bars": [Bar(**b.model_dump()) for b in ds.trend_bars] if ds.trend_bars else [],
+        }
+        for ds in payload.datasets
+    ]
+    costs = CostModel(**payload.costs.model_dump()) if payload.costs else COST_SCENARIOS["base"]
+    return validate_hypothesis(hypothesis_id, ds_list, costs)

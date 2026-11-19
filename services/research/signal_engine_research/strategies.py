@@ -7,6 +7,11 @@ from decimal import Decimal
 from typing import Any, Iterable
 
 from .backtest import Bar, Setup
+from .source_strategies import (
+    eval_ctb_sr_pin_engulf,
+    eval_emp_day_1,
+    eval_wade_sweep_bms,
+)
 
 SUPPORTED_STRATEGIES = (
     "ema-trend-pullback",
@@ -15,6 +20,12 @@ SUPPORTED_STRATEGIES = (
     "market-structure-continuation",
     "trend-reversal-momentum",
     "volatility-expansion-breakout",
+)
+
+RESEARCH_CANDIDATE_STRATEGIES = (
+    "ctb-sr-pin-engulf",
+    "wade-sweep-bms",
+    "emp-day-1",
 )
 
 
@@ -813,6 +824,9 @@ _STRATEGIES = {
     "market-structure-continuation": ("Market Structure Continuation", _market_structure_continuation),
     "trend-reversal-momentum": ("Trend Reversal Momentum", _trend_reversal_momentum),
     "volatility-expansion-breakout": ("Volatility Expansion Breakout", _volatility_expansion_breakout),
+    "ctb-sr-pin-engulf": ("CTB S/R + Trend + Pin/Engulfing", eval_ctb_sr_pin_engulf),
+    "wade-sweep-bms": ("Wade Liquidity Sweep + BMS", eval_wade_sweep_bms),
+    "emp-day-1": ("EmperorBTC Day Trading 1", eval_emp_day_1),
 }
 
 
