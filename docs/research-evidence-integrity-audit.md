@@ -1,45 +1,55 @@
-# Research Evidence Integrity Audit (Stage 4)
+# Research Evidence Integrity Audit
 
 **Date:** 2026-11-19  
-**Scope:** Reproducibility, provenance, dataset immutability, OOS isolation, sample size, and promotion gate scoring across `services/research`, `packages/core`, `packages/database`, and live staging records.
+**Branch:** `feat/research-integrity-audit` (starting commit `84b4652`)  
+**Scope:** Reproducibility, dataset immutability, versioning, OOS isolation, trade overlap, effective sample size, and promotion gate consistency across [data_integrity.py](file:///home/deploy/Signal-engine/services/research/signal_engine_research/data_integrity.py), [backtest.py](file:///home/deploy/Signal-engine/services/research/signal_engine_research/backtest.py), [validation.py](file:///home/deploy/Signal-engine/services/research/signal_engine_research/validation.py), [promotion-gate.ts](file:///home/deploy/Signal-engine/packages/core/src/promotion-gate.ts), and [research-repository.ts](file:///home/deploy/Signal-engine/packages/database/src/research-repository.ts).
 
 ---
 
-## 1. Audit Summary Matrix
+## 1. Audit Findings Summary
 
 | Audit Dimension | Status | Finding |
 |---|---|---|
-| **Dataset Immutability** | **PARTIAL / GAP** | `market_candles` is a live rolling ingestion table; `research_validation_runs` stores `datasetVersion` (`7f23515ea24e2c5a`) without `start_time`, `end_time`, or snapshot manifest. `compute_dataset_version()` hashes only `symbol\|timeframe\|len\|first\|last`, ignoring interior bars. |
-| **Strategy Versioning** | **PASS** | `HYPOTHESIS_REGISTRY` pins `implementation_version` (`1.0.0`) and `strategy_configs` computes SHA-256 `parameter_hash`. |
-| **Cost Model Versioning** | **PASS** | `costs-v1` is enforced (`COST_MODEL_VERSION = "costs-v1"`). `validateExplicitCosts()` and `validateEffectiveAssumptions()` reject missing or mutated cost fields. |
-| **Experiment Provenance** | **PARTIAL / GAP** | `research_validation_runs` stores `overallMetrics`, `oosMetrics`, `costSensitivity`, `parameterSensitivity`, `baselineComparisons`, `failureReasons`, but drops `datasetReports` and `breakdowns` (by symbol/timeframe/regime), and truncates `walkForwardResults` to 20 of 32/48 folds. |
-| **OOS Isolation** | **PARTIAL / GAP** | `evaluate_parameter_sensitivity()` strictly uses the 60% `train` split (`signal_time in train_ts`). However, the 20% `oos` tail is reused across repeated validation runs on the same rolling window, risking selection leakage if not frozen before optimization. |
-| **Reproducibility** | **VERIFIED (WITH DRIFT)** | Re-running `validate_hypothesis()` on exported staging candles reproduced the exact algorithm and failure modes (`CTB` `830` vs `828` trades, `WADE` `227` vs `226`, `EMP` `215` vs `215` overall / `57` vs `56` OOS), with tiny differences solely due to ~6h of new candle ingestion shifting the rolling window. |
-| **Trade Overlap & Effective Sample Size** | **GAP** | `simulate()` prevents overlapping trades *within* a single `(symbol, timeframe)` stream (`next_available_index`), but `validate_hypothesis()` pools trades across 4 correlated crypto perpetuals × 2–3 timeframes (8–12 concurrent streams) without cross-stream concurrency caps or effective-sample-size ($N_{\text{eff}}$) adjustment. |
-| **Promotion Threshold Consistency** | **PARTIAL / GAP** | `DEFAULT_PROMOTION_THRESHOLDS` are consistently applied in `ResearchPromotionGateService.evaluate()`, **except** `crossSymbolConsistent` and `regimeConsistent` are recorded in `dimensions.robustness` (`false` for all 3 candidates) without blocking checks in `checks`. |
-| **Scoring vs Mandatory Gates** | **PASS (BLOCKING) / WARNING (SCORE)** | Mandatory gates **do** block promotion (`FAILED` / `INSUFFICIENT_SAMPLE` cannot be overridden by score). However, `compositeScore` can reach `60–80/100` on a `FAILED` candidate (e.g., `EMP-DAY-1` scored `69.38` despite `49.73%` DD, `46.88%` WF, and `1/4` positive symbols) because `60/100` points come solely from OOS PF and OOS expectancy. |
+| **Dataset Immutability** | **GAP** | `market_candles` is continuously appended by live ingestion (`repeat-crypto-ingestion`); re-running validation ~8h later shifted `datasetVersion` from `7f23515ea24e2c5a` to `c4fdddee859adea7` and changed OOS PF of `WADE-SWEEP-BMS` from `1.1714` to `1.1424`. |
+| **Dataset Hashing** | **GAP** | `compute_dataset_version()` hashes only `(symbol, timeframe, count, first_ts:first_close, last_ts:last_close)`, ignoring interior bars. Additionally, `research_validation_runs` stores only `datasetReports[0].datasetVersion` (`BNBUSDT 15m`) rather than a full 12-dataset manifest. |
+| **Strategy Versioning** | **PASS (code) / PARTIAL (hash)** | `implementation_version` (`1.0.0`) is tracked in `research_hypotheses` and `research_promotion_decisions`, though `parameter_hash` is not persisted per validation run. |
+| **Cost Model Versioning** | **PASS** | `COST_MODEL_VERSION = "costs-v1"` is enforced in both Python (`models.py`) and TypeScript (`backtests.ts`, `promotion-gate.ts`). |
+| **Experiment Provenance** | **GAP** | `research_validation_runs.walk_forward_results` stored only `20` folds (`[:20]`), while `research_promotion_decisions` evaluated `48` folds (`CTB-SR-PIN-ENGULF`, `WADE-SWEEP-BMS`) and `32` folds (`EMP-DAY-1`). Thus `walkForwardPositiveRatio` (`0.3125`, `0.46875`, `0.4167`) cannot be reproduced from the DB row alone. |
+| **OOS Isolation** | **GAP** | `chronological_split()` uses dynamic `60% / 20% / 20%` slices of current `market_candles`. Because the series grows every 5 minutes, the 80% OOS boundary drifts forward over time instead of remaining a frozen holdout. |
+| **Reproducibility** | **CONDITIONAL** | Deterministic given an exported snapshot (`Decimal` math), but **not** reproducible from `market_candles` alone without a frozen snapshot artifact. |
+| **Trade Overlap & Effective Sample Size** | **GAP** | `simulate()` prevents overlap within a single `(symbol, timeframe)` stream (`next_available_index = future_index + 1`), but `validate_hypothesis()` concatenates trades across `15m`, `1h`, and `4h` on the same symbol and across correlated crypto pairs (`BTC`, `ETH`, `BNB`, `SOL`). Raw `totalTrades` (`828`, `215`, `226`) overstates effective independent sample size $N_{\text{eff}}$. |
+| **Promotion Threshold Consistency** | **PASS (gating) / GAP (scoring)** | Mandatory gates block `RESEARCH_PASS` accurately, but `compositeScore` (0..100) is computed without gating penalties—allowing `EMP-DAY-1` to score `69.38` despite `49.73%` drawdown, `-11.18%` net return, `1/4` symbol consistency, and `1`-variant `param_grid`. |
 
 ---
 
-## 2. Detailed Findings
+## 2. Detailed Evidence
 
-### 2.1 Dataset Immutability & Reproducibility
-- In `services/research/signal_engine_research/data_integrity.py` (lines 67–82), `compute_dataset_version()` computes `sha256(f"{symbol}|{timeframe}|{len(ordered)}|{first.timestamp}:{first.close}|{last.timestamp}:{last.close}")[:16]`. Interior candle edits or replacements with identical length and endpoints would produce the same hash.
-- In `research_validation_runs`, `datasetVersion = "7f23515ea24e2c5a"` is stored without the candle snapshot or `(start_time, end_time)` cutoff. Because staging `market_candles` continues live ingestion (`2026-11-19T01:45Z` -> `07:45Z`), exact bit-for-bit reproduction requires persisting an immutable dataset manifest (`symbol`, `timeframe`, `startTime`, `endTime`, `candleCount`, full Merkle/row hash).
+### 2.1 Dataset Immutability & OOS Drift
 
-### 2.2 Walk-Forward & Breakdown Truncation in Persistence
-- `validate_hypothesis()` produced `48` purged walk-forward folds for `CTB-SR-PIN-ENGULF` and `WADE-SWEEP-BMS` (4 symbols × 3 timeframes × 4 folds) and `32` folds for `EMP-DAY-1` (4 symbols × 2 timeframes × 4 folds).
-- Staging `research_validation_runs.walk_forward_results` stored only `20` folds (`walkForwardResults.length === 20`), while `research_promotion_decisions.dimensions.robustness.walkForwardPositiveRatio` reflects the full `15/48` (`0.3125`), `15/32` (`0.46875`), and `20/48` (`0.4167`) counts.
-- `breakdowns` (by instrument, timeframe, regime) and `datasetReports` are returned by `validate_hypothesis()` but not persisted in `research_validation_runs`.
+In [data_integrity.py](file:///home/deploy/Signal-engine/services/research/signal_engine_research/data_integrity.py#L67-L82):
+- `compute_dataset_version` hashes only `first` and `last` bars plus `len(ordered)`.
+- Re-running `validate_hypothesis()` on `market_candles` exported at `2026-11-19 08:48Z` vs the stored staging run (`2026-11-19 ~01:44Z`):
+  - `CTB-SR-PIN-ENGULF`: `828` → `830` trades; OOS PF `1.3841` → `1.3057`; WF positive ratio `0.3125` → `0.2708`.
+  - `WADE-SWEEP-BMS`: `226` → `227` trades; OOS PF `1.1714` → `1.1424` (crossing below the `1.15` gate).
+  - `EMP-DAY-1`: `215` → `215` trades; OOS PF `2.0018` → `1.7687`.
 
-### 2.3 Composite Score vs Mandatory Gates (`packages/core/src/promotion-gate.ts`)
-`ResearchPromotionGateService.evaluate()` computes:
-$$\text{compositeScore} = \min(35, \max(0, (\text{oosPF} - 0.5) \times 25)) + \min(25, \max(0, \text{oosExp} \times 5000)) + 20 \left(1 - \min\left(1, \frac{\text{maxDD}}{0.4}\right)\right) + 20 \cdot \text{wfRatio}$$
+### 2.2 Composite Score vs. Mandatory Gates
 
-- **Mandatory gates remain blocking:** Line 254 requires `checks.every((c) => c.passed)` for `RESEARCH_PASS`. Neither `EMP-DAY-1` (`69.38`), `CTB-SR-PIN-ENGULF` (`38.86`), nor `WADE-SWEEP-BMS` (`38.14`) can pass while any blocking check fails.
-- **Scoring distortion:** `EMP-DAY-1` scored `69.38` (`35.00 + 25.00 + 0.00 + 9.38`) purely on `56` OOS trades (`oosPF = 2.0018`, `oosExp = 0.010766`), despite `49.73%` max drawdown, `1.009` overall PF, `46.88%` WF consistency, and `3/4` losing symbols.
-- **Missing blocking checks:** `crossSymbolConsistent` and `regimeConsistent` are tracked in `dimensions.robustness` but are not in `checks`.
+In [promotion-gate.ts](file:///home/deploy/Signal-engine/packages/core/src/promotion-gate.ts#L246-L267):
+- Mandatory checks (`dataset_integrity`, `reproducibility_metadata`, `total_sample_size`, `oos_sample_size`, `oos_net_expectancy`, `oos_profit_factor`, `overall_profit_factor`, `max_drawdown`, `parameter_stability`, `walk_forward_consistency`) **do** block `RESEARCH_PASS` (`checks.every((c) => c.passed)`).
+- However, `compositeScore` is:
+  ```ts
+  const pfScore = Math.min(35, Math.max(0, (evidence.oosProfitFactor - 0.5) * 25));
+  const expScore = evidence.oosNetExpectancy > 0 ? Math.min(25, evidence.oosNetExpectancy * 5000) : 0;
+  const ddScore = Math.max(0, 20 * (1 - Math.min(1, evidence.maxDrawdown / 0.4)));
+  const wfScore = wfRatio !== null ? wfRatio * 20 : 0;
+  ```
+- Because `pfScore` and `expScore` look solely at OOS (ignoring overall net return, cross-symbol consistency, and `param_grid` size), `EMP-DAY-1` received `69.38` despite failing `max_drawdown` (`0.4973 > 0.20`) and `walk_forward_consistency` (`0.47 < 0.50`).
 
-### 2.4 Trade Overlap & Effective Sample Size
-- Within a single `(symbol, timeframe)` run, `simulate()` enforces sequential non-overlapping positions via `next_available_index`.
-- Across the pooled portfolio (`all_net_trades`), `4` correlated crypto perpetuals × `2–3` timeframes run simultaneously. An event (e.g., a BTC/SOL volatility spike) can trigger concurrent `15m`, `1h`, and `4h` trades across multiple symbols, inflating nominal trade count ($N = 226$) relative to independent effective observations ($N_{\text{eff}}$).
+### 2.3 Recommendations for Infrastructure Hardening (Pre-Optimization)
+
+1. Persist full-series SHA-256 hashes (all bars) and a per-dataset manifest in `research_validation_runs`.
+2. Store all walk-forward folds (do not truncate to `[:20]`).
+3. Enforce `len(param_grid) >= 3` before `parameter_stability` can pass.
+4. Freeze explicit `train_end` / `val_end` / `oos_start` / `oos_end` timestamps per experiment so OOS remains strictly untouched.
+5. Report $N_{\text{eff}}$ alongside raw `totalTrades` (e.g., deduplicated/clustered by symbol-day or single-timeframe primary stream).

@@ -1,72 +1,60 @@
-# Next Strategy Experiment Pre-Registration (Stage 5)
+# Next Strategy Experiment Pre-Registration Proposal
 
 **Date:** 2026-11-19  
-**Status:** PROPOSAL ONLY — **Awaiting explicit authorization before execution**  
 **Selected Candidate:** `WADE-SWEEP-BMS` (Wade Liquidity Sweep + Break in Market Structure)  
-**Safety Invariants:** `tradingExecution=false`, all v1/event/v2 strategies disabled and unapproved, `TONUSDT` disabled and unavailable.
+**Status:** **PROPOSAL ONLY — AWAITING EXPLICIT AUTHORIZATION** (no optimization run, no OOS search, strategy remains disabled)
 
 ---
 
 ## 1. Candidate Selection Rationale
 
-Of the three audited candidates, **`WADE-SWEEP-BMS`** is the **only** candidate with:
-- Positive overall net expectancy (`+0.002327`, PF `1.1703`) **and** positive OOS net expectancy (`+0.002604`, PF `1.1714`) under `costs-v1` base assumptions.
-- Positive net expectancy under `conservative` cost assumptions (`+0.001204`, PF `1.0839`).
-- Genuine parameter stability (`4/5 = 80%` positive grid neighbors, `meanTrainExpectancy = +0.001874`, no isolated peak).
-
-By contrast, `CTB-SR-PIN-ENGULF` is negative even under `optimistic` costs (`0/5` grid neighbors, `0/4` symbols), and `EMP-DAY-1` has `3/4` losing symbols plus a Stoch RSI implementation defect.
-
----
-
-## 2. Research Hypothesis
-
-> **Hypothesis (`WADE-SWEEP-BMS-v1.1-HTF-FILTER`):**  
-> Filtering `WADE-SWEEP-BMS` entries to align with the Higher-Timeframe (`4h`/`1d`) EMA20/EMA50 trend direction and excluding `1h` counter-trend / low-volatility chop will reduce maximum drawdown from `43.20%` to `<= 20.0%` and raise purged walk-forward positive fold ratio from `41.67%` to `>= 50.0%` while preserving positive cost-adjusted net expectancy (`PF >= 1.15`).
+Among the three audited candidates, **`WADE-SWEEP-BMS`** is the single most promising candidate for controlled follow-up investigation:
+1. **Only candidate with positive overall net expectancy & compounding return:** `+0.002327` net expectancy (`+23.3 bps`), `+39.96%` net return (`PF 1.1703`, `226` trades).
+2. **Only candidate surviving `conservative` cost assumptions:** `PF 1.0839`, net expectancy `+0.001204` under `conservative` costs (`6 bps` fee/side, `4 bps` spread, `6 bps` slippage, `2 bps/8h` funding).
+3. **Only candidate with a verified parameter plateau:** `4/5` (`80%`) parameter neighbors positive on train (`meanTrainExpectancy = +0.001874`, `std = 0.001104`).
+4. **Clear, mechanistically explainable failure mode:** Failure was driven by `max_drawdown = 43.20%` and `walk_forward_consistency = 41.67%`, which trace directly to:
+   - Unfiltered counter-trend `LONG` entries (`122` trades, `PF 0.768`, `DD 60.5%`) vs. `SHORT` (`105` trades, `PF 1.893`, `DD 13.6%`).
+   - `1h` noise (`95` trades, `PF 0.837`, `DD 42.3%`) vs. `4h` structural clarity (`36` trades, `PF 1.899`, `DD 19.6%`).
 
 ---
 
-## 3. Exact Proposed Change
+## 2. Pre-Registration Specification
 
-1. **HTF Trend Alignment Filter (pre-registered, single structural rule — no grid search):**
-   - `LONG` sweep+BMS setups require HTF `EMA(20) > EMA(50)` on the corresponding `trend_bars` (`4h` for `15m`/`1h`, `1d` for `4h`).
-   - `SHORT` sweep+BMS setups require HTF `EMA(20) < EMA(50)` on `trend_bars`.
-2. **Timeframe Scope Ablation (2 pre-registered arms only):**
-   - **Arm A (Control + HTF Filter):** `15m`, `1h`, `4h` with HTF EMA20/50 alignment.
-   - **Arm B (`4h` Primary + `15m` HTF-Aligned):** Exclude `1h` (which had PF `0.837` and `42.3%` DD in baseline `v1.0.0`).
-3. **Keep core `WADE-SWEEP-BMS` parameters fixed** at `default_params` (`bmsWindow=8`, `slAtrBuffer=0.2`, `swingLeftRight=2`, `minRewardRisk=2.0`, `target2Multiple=3.0`) to prevent overfitting.
+- **Research Hypothesis:**  
+  Filtering `WADE-SWEEP-BMS` entries to align with the higher-timeframe trend (`EMA20 > EMA50` on `4h` for `15m`/`1h` entries, or `1d` for `4h` entries) will eliminate counter-trend "falling-knife" liquidity sweeps, reducing overall `max_drawdown` below `20%` and raising walk-forward positive fold ratio above `50%` while preserving positive net expectancy under `base` and `conservative` costs.
+- **Exact Proposed Change:**  
+  Add a single binary HTF trend-alignment gate in `eval_wade_sweep_bms` (comparing `EMA20` vs `EMA50` on `prepared["trend"]` bars, zero lookahead) so `LONG` setups require `trend_ema20 > trend_ema50` and `SHORT` setups require `trend_ema20 < trend_ema50`. Keep `bmsWindow=8`, `slAtrBuffer=0.2`, `swingLeftRight=2` fixed as the primary hypothesis (with the existing 5-point `param_grid` evaluated strictly on the **train** split for plateau verification).
+- **Reason Supported by Failure Evidence:**  
+  Reproduced breakdown shows `LONG` trades had `27.0%` win rate, `PF 0.768`, and `60.5%` drawdown during the Aug–Nov 2026 downtrend/chop, whereas `SHORT` trades had `47.6%` win rate, `PF 1.893`, and `13.6%` drawdown.
+- **Dataset & Timeframe:**  
+  - Frozen immutable snapshot of existing historical candles (no live-drifting slices).
+  - Primary evaluation on `4h` and `1h` (and secondary check on `15m` separately, without pooling overlapping timeframes into a single inflated trade count).
+  - Note: Existing `4h` history (`1,081` bars, May–Nov 2026) yielded `36` trades across 4 symbols; **longer historical backfill (>= 12–18 months)** on `binance_usdm` is recommended before final OOS evaluation so `4h` alone meets sample-size requirements.
+- **Instruments:**  
+  `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT` (`crypto_perpetual`, `binance_usdm`). `TONUSDT` remains disabled and excluded.
+- **Cost Assumptions (`costs-v1`):**  
+  - Primary gate: `base` (`fee_bps_per_side=5`, `spread_bps=2`, `slippage_bps=3`, `funding_bps_per_8h=1`).
+  - Stress check: `conservative` (`6 / 4 / 6 / 2`) must remain positive net expectancy.
+- **Validation Methodology:**  
+  1. Freeze `train` / `validation` / `oos` timestamps **before** running any code.
+  2. Evaluate hypothesis + 5-point `param_grid` plateau on `train` + `validation` + purged walk-forward (`folds=4, purge_bars=5, embargo_bars=5`) only.
+  3. **Untouched OOS Dataset:** Held-out final `20%` chronological window (locked by explicit timestamp) evaluated **exactly once** after train/validation sign-off. No parameter tuning on OOS.
+- **Sample-Size Requirements:**  
+  - `>= 100` total trades and `>= 30` OOS trades **per evaluated timeframe stream** (no cross-timeframe pooling to inflate $N$).
+- **Success Conditions (All Mandatory):**  
+  - `overallProfitFactor >= 1.0`, `oosProfitFactor >= 1.15`, `oosNetExpectancy > 0`
+  - `maxDrawdown <= 0.20` (both overall and OOS)
+  - `walkForwardPositiveRatio >= 0.50`
+  - `>= 2/4` (ideally `>= 3/4`) symbols with positive net expectancy
+  - No isolated parameter peak (`>= 3/5` neighbors positive on train)
+- **Failure Conditions (Any Triggers Rejection):**  
+  - OOS net expectancy `<= 0` or OOS PF `< 1.15`
+  - `maxDrawdown > 0.20`
+  - Positive performance concentrated in a single symbol or single regime
+  - Insufficient sample (`< 100` total or `< 30` OOS trades) after frozen dataset run
 
 ---
 
-## 4. Dataset, Timeframe & Instruments
+## 3. Authorization Gate
 
-- **Instruments:** `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT` (existing `binance_usdm` staging universe; no paid APIs).
-- **Timeframes:** `4h` (primary, `1,081+` bars, ~180d) and `15m` (`2,909+` bars, ~30d) / `1h` (`2,167+` bars, ~90d) with `1d` / `4h` `trend_bars`.
-- **Dataset Snapshot Requirement:** Freeze an immutable candle snapshot with explicit `start_time`, `end_time`, and full-series SHA-256 manifest before running.
-
----
-
-## 5. Cost Assumptions
-
-- **Primary Gate:** `costs-v1` `base` (`fee_bps_per_side=5`, `spread_bps=2`, `slippage_bps=3`, `funding_bps_per_8h=1`).
-- **Stress Check:** Must remain net-positive under `costs-v1` `conservative` (`6 / 4 / 6 / 2` bps).
-
----
-
-## 6. Validation Methodology & Untouched OOS Dataset
-
-- **In-Sample / Validation:** Historical data up to `2026-11-19T08:00:00Z` (purged walk-forward with `folds=4`, `purge_bars=5`, `embargo_bars=5`).
-- **Untouched OOS Dataset:** **Strictly forward/held-out candles collected after `2026-11-19T08:00:00Z`** (or a newly backfilled earlier historical window not previously inspected during Phase 8). No parameter tuning or broad grid search is permitted against the OOS dataset.
-
----
-
-## 7. Sample-Size, Success & Failure Conditions
-
-- **Sample-Size Requirements:** `>= 100` total trades and `>= 30` OOS trades (plus reporting cross-stream concurrent overlap).
-- **Success Conditions (all required for `RESEARCH_PASS`):**
-  1. `totalTrades >= 100` and `oosTrades >= 30`
-  2. `oosNetExpectancy > 0` and `oosProfitFactor >= 1.15`
-  3. `overallProfitFactor >= 1.00`
-  4. `maxDrawdown <= 0.20`
-  5. `walkForwardPositiveRatio >= 0.50`
-  6. `>= 3/4` symbols with positive net expectancy and positive `conservative` cost expectancy
-- **Failure Conditions:** Any mandatory gate failure, `maxDrawdown > 0.20`, `walkForwardPositiveRatio < 0.50`, or negative `conservative` cost expectancy. If Arm A/B fails, `WADE-SWEEP-BMS` is retired or requires longer historical backfill (`>= 180d` on `15m`/`1h`) before any further iteration.
+No optimization, backfill expansion, or strategy configuration change will be executed until explicit user authorization is granted.
