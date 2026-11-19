@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 import {
   AgentEvaluationService,
   ResearchPromotionGateService,
@@ -30,6 +30,68 @@ async function loadKnowledgeSafe(): Promise<{ service: TradingKnowledgeService; 
 
 @Controller("research")
 export class ResearchController {
+  @Get("candidates")
+  async listCandidates() {
+    const [hypotheses, validations, decisions] = await Promise.all([
+      listResearchHypothesesDb(),
+      listResearchValidationRunsDb(undefined, 100),
+      listPromotionDecisionsDb(100)
+    ]);
+    const latestValidationByCandidate = new Map<string, (typeof validations)[number]>();
+    for (const row of validations) {
+      if (!latestValidationByCandidate.has(row.hypothesisId)) {
+        latestValidationByCandidate.set(row.hypothesisId, row);
+      }
+    }
+    const latestDecisionByCandidate = new Map<string, (typeof decisions)[number]>();
+    for (const row of decisions) {
+      if (!latestDecisionByCandidate.has(row.candidateId)) {
+        latestDecisionByCandidate.set(row.candidateId, row);
+      }
+    }
+    const data = hypotheses.map((hypothesis) => ({
+      candidateId: hypothesis.hypothesisId,
+      candidateName: hypothesis.candidateName,
+      strategyKey: hypothesis.strategyKey,
+      researchFamily: hypothesis.researchFamily,
+      implementationVersion: hypothesis.implementationVersion,
+      sourceReferences: hypothesis.sourceReferences,
+      sourcePageRefs: hypothesis.sourcePageRefs,
+      specification: hypothesis.specification,
+      latestValidation: latestValidationByCandidate.get(hypothesis.hypothesisId) ?? null,
+      latestDecision: latestDecisionByCandidate.get(hypothesis.hypothesisId) ?? null
+    }));
+    return { data, total: data.length };
+  }
+
+  @Get("candidates/:candidateId")
+  async getCandidate(@Param("candidateId") candidateId: string) {
+    const [hypotheses, validations, decisions] = await Promise.all([
+      listResearchHypothesesDb(),
+      listResearchValidationRunsDb(candidateId, 20),
+      listPromotionDecisionsDb(100)
+    ]);
+    const hypothesis = hypotheses.find((item) => item.hypothesisId === candidateId);
+    if (!hypothesis) {
+      throw new NotFoundException(`Research candidate ${candidateId} not found`);
+    }
+    const candidateDecisions = decisions.filter((item) => item.candidateId === candidateId);
+    return {
+      candidateId: hypothesis.hypothesisId,
+      candidateName: hypothesis.candidateName,
+      strategyKey: hypothesis.strategyKey,
+      researchFamily: hypothesis.researchFamily,
+      implementationVersion: hypothesis.implementationVersion,
+      sourceReferences: hypothesis.sourceReferences,
+      sourcePageRefs: hypothesis.sourcePageRefs,
+      specification: hypothesis.specification,
+      validations,
+      decisions: candidateDecisions,
+      latestValidation: validations[0] ?? null,
+      latestDecision: candidateDecisions[0] ?? null
+    };
+  }
+
   @Get("hypotheses")
   async listHypotheses() {
     const data = await listResearchHypothesesDb();

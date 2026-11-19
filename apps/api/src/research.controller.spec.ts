@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@signal-engine/database", () => ({
@@ -27,6 +27,18 @@ describe("ResearchController", () => {
     const rankings = await controller.getRankings();
     expect(rankings.data[0]?.candidateId).toBe("PASS-1");
     expect(rankings.data[0]?.rank).toBe(1);
+  });
+
+  it("lists candidates and returns candidate details or NotFoundException", async () => {
+    const controller = new ResearchController();
+    const candidates = await controller.listCandidates();
+    expect(candidates.total).toBe(1);
+    expect(candidates.data[0]?.candidateId).toBe("CTB-SR-PIN-ENGULF");
+
+    const detail = await controller.getCandidate("CTB-SR-PIN-ENGULF");
+    expect(detail.candidateId).toBe("CTB-SR-PIN-ENGULF");
+
+    await expect(controller.getCandidate("NON_EXISTENT")).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it("evaluates promotion without auto-activating and rejects invalid queries", async () => {

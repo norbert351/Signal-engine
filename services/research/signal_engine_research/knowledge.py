@@ -5,7 +5,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-DEFAULT_PACK_PATH = Path(__file__).resolve().parents[3] / "research" / "source-materials" / "knowledge-pack.json"
+_HERE = Path(__file__).resolve()
+_REPO_ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parents[-1]
+DEFAULT_PACK_PATH = _REPO_ROOT / "research" / "source-materials" / "knowledge-pack.json"
 
 
 def _tokenize(text: str) -> set[str]:
