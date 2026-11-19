@@ -3,8 +3,18 @@ from decimal import Decimal
 from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, model_validator
-from .backtest import Bar, Setup, breakdowns, simulate, summarize, chronological_split, walk_forward
-from .models import CostModel, COST_MODEL_VERSION
+from .backtest import (
+    Bar,
+    Setup,
+    breakdowns,
+    chronological_split,
+    purged_walk_forward,
+    simulate,
+    summarize,
+    walk_forward,
+)
+from .data_integrity import classify_bar_regimes, validate_dataset
+from .models import COST_MODEL_VERSION, COST_SCENARIOS, CostModel
 from .strategies import generate_setups
 from .knowledge import search_trading_knowledge
 
@@ -113,7 +123,10 @@ def run_backtest(payload: BacktestInput):
         ]
         evaluation_bars=[b for b in bars if (payload.evaluation_start is None or b.timestamp>=payload.evaluation_start) and (payload.evaluation_end is None or (b.close_timestamp is not None and b.close_timestamp<=payload.evaluation_end))]
         evaluation_times={b.timestamp for b in evaluation_bars}
-        setups=[s for s in setups if s.signal_time in evaluation_times]
+        market_name = "crypto_perpetual" if ("USDT" in payload.symbol or payload.symbol.endswith("USD")) and payload.symbol.replace("_","").isupper() and "_" not in payload.symbol else ("forex_or_metals" if "_" in payload.symbol or payload.symbol.endswith("USD") else "unknown")
+        integrity = validate_dataset(evaluation_bars, payload.timeframe, payload.symbol, market_name)
+        regimes = classify_bar_regimes(evaluation_bars)
+        setups=[replace(s, regime=regimes.get(s.signal_time, "unknown")) for s in setups if s.signal_time in evaluation_times]
         costs = CostModel(**payload.costs.model_dump())
         zero_costs = CostModel(fee_bps_per_side=Decimal("0"), spread_bps=Decimal("0"), slippage_bps=Decimal("0"), funding_bps_per_8h=Decimal("0"))
         train, validation, out_of_sample = chronological_split(evaluation_bars)
@@ -124,18 +137,20 @@ def run_backtest(payload: BacktestInput):
             return summarize(trades), trades
         gross_overall, _ = segment_metrics(evaluation_bars, zero_costs)
         net_overall, net_trades = segment_metrics(evaluation_bars, costs)
-        def run_segment(segment):
-            _, g = segment_metrics(segment, zero_costs)
-            s, n = segment_metrics(segment, costs)
-            return {"gross": summarize(g), "net": s}
         gross_train, _ = segment_metrics(train, zero_costs); net_train, _ = segment_metrics(train, costs)
         gross_val, _ = segment_metrics(validation, zero_costs); net_val, _ = segment_metrics(validation, costs)
         gross_oos, _ = segment_metrics(out_of_sample, zero_costs); net_oos, _ = segment_metrics(out_of_sample, costs)
+        cost_scenarios = {
+            name: summarize(simulate(evaluation_bars, setups, scenario_costs))
+            for name, scenario_costs in COST_SCENARIOS.items()
+        }
         assumptions = {
             **payload.costs.model_dump(mode="json"),
             "version": COST_MODEL_VERSION,
             "explicit": True,
-            "market": "crypto_perpetual" if ("USDT" in payload.symbol or payload.symbol.endswith("USD")) and payload.symbol.replace("_","").isupper() and "_" not in payload.symbol else ("forex_or_metals" if "_" in payload.symbol or payload.symbol.endswith("USD") else "unknown"),
+            "market": market_name,
+            "datasetVersion": integrity.dataset_version,
+            "dataQualityStatus": integrity.data_quality_status,
         }
         return {
             "metrics": {
@@ -153,9 +168,14 @@ def run_backtest(payload: BacktestInput):
                 "breakdowns": breakdowns(net_trades),
                 "breakdownsGross": breakdowns(simulate(evaluation_bars, setups, zero_costs)),
                 "costModelVersion": COST_MODEL_VERSION,
+                "datasetIntegrity": integrity.to_dict(),
+                "costScenarios": cost_scenarios,
             },
+            "datasetIntegrity": integrity.to_dict(),
+            "costScenarios": cost_scenarios,
             "walkForward": walk_forward(evaluation_bars, setups, costs) if len(evaluation_bars) >= 40 else [],
             "walkForwardGross": walk_forward(evaluation_bars, setups, zero_costs) if len(evaluation_bars) >= 40 else [],
+            "purgedWalkForward": purged_walk_forward(evaluation_bars, setups, costs) if len(evaluation_bars) >= 90 else [],
             "trades": [t.__dict__ for t in net_trades],
             "generatedSetupCount": len(setups),
             "assumptions": assumptions,
