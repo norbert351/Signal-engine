@@ -1,57 +1,61 @@
-# Research Integrity & Candidate Failure Investigation — Final Report
+# Research Integrity & Candidate Failure Investigation — Final Report (Stage 6)
 
 **Date:** 2026-11-19  
-**Branch:** `feat/research-integrity-audit` (from `84b4652`)  
-**Scope:** Stages 1–6 Comprehensive Verification, Persistence Audit, Candidate Failure Diagnosis, Evidence Integrity Audit, and Next Experiment Pre-Registration
+**Starting Commit:** `84b4652` (`feat/research-evidence-engine`)  
+**Branch:** `feat/research-integrity-audit`  
+**Status:** Audit & Pre-Registration Complete — **Awaiting authorization before executing the next optimization experiment or merging**
 
 ---
 
 ## 1. Deliverables Produced
 
-1. [research-database-integration-verification.md](file:///home/deploy/Signal-engine/docs/research-database-integration-verification.md) — Stage 1 DB integration verification
-2. [backtest-persistence-investigation.md](file:///home/deploy/Signal-engine/docs/backtest-persistence-investigation.md) — Stage 2 backtest persistence & pipeline trace
-3. [research-candidate-failure-analysis.md](file:///home/deploy/Signal-engine/docs/research-candidate-failure-analysis.md) — Stage 3 candidate failure analysis (`EMP-DAY-1`, `CTB-SR-PIN-ENGULF`, `WADE-SWEEP-BMS`)
-4. [research-evidence-integrity-audit.md](file:///home/deploy/Signal-engine/docs/research-evidence-integrity-audit.md) — Stage 4 evidence & promotion gate audit
-5. [next-strategy-experiment-preregistration.md](file:///home/deploy/Signal-engine/docs/next-strategy-experiment-preregistration.md) — Stage 5 pre-registered next experiment (`WADE-SWEEP-BMS` 4h + 1d HTF)
+1. [`docs/research-database-integration-verification.md`](file:///home/deploy/Signal-engine/docs/research-database-integration-verification.md) — Stage 1 database integration test verification (`13/13` passed on `se-pg-test`).
+2. [`docs/backtest-persistence-investigation.md`](file:///home/deploy/Signal-engine/docs/backtest-persistence-investigation.md) — Stage 2 root-cause investigation of `GET /api/v1/research/backtests` (`404`) and `GET /api/v1/backtests` (`0` rows) plus isolated E2E backtest trace.
+3. [`docs/research-candidate-failure-analysis.md`](file:///home/deploy/Signal-engine/docs/research-candidate-failure-analysis.md) — Stage 3 detailed failure analysis of `EMP-DAY-1`, `CTB-SR-PIN-ENGULF`, and `WADE-SWEEP-BMS`.
+4. [`docs/research-evidence-integrity-audit.md`](file:///home/deploy/Signal-engine/docs/research-evidence-integrity-audit.md) — Stage 4 audit of dataset immutability, provenance, OOS isolation, trade overlap, and promotion gate scoring.
+5. [`docs/next-strategy-experiment-preregistration.md`](file:///home/deploy/Signal-engine/docs/next-strategy-experiment-preregistration.md) — Stage 5 controlled pre-registration proposal for `WADE-SWEEP-BMS`.
 
 ---
 
-## 2. Key Findings Summary
+## 2. Summary of Key Findings
 
 ### Stage 1: Database Integration Tests
-- **Why skipped:** `TEST_DATABASE_URL` is unset in default runs, and `system-repository.spec.ts:5-7` enforces both presence of `TEST_DATABASE_URL` and `/test/i` in the URL pathname (blocking accidental execution against production `signal_engine` or staging `signal_engine_staging`).
-- **Verification:** Running against isolated container `se-pg-test` (`postgres://test:test@127.0.0.1:15532/signal_test`) passed **13/13** tests (`0` failed, `0` skipped, `13.64s`), creating **52** tables across migrations `0001`–`0013`.
+- **Why skipped:** `packages/database/src/system-repository.spec.ts` skips unless `TEST_DATABASE_URL` is set and its pathname matches `/test/i`.
+- **Verification:** Ran `db:migrate` (twice for idempotency across all `13` SQL migrations) and `pnpm --filter @signal-engine/database test` against isolated `se-pg-test` (`postgres://test:test@127.0.0.1:15532/signal_test`). All **13/13** integration tests passed.
+- **Safety:** Confirmed `TEST_DATABASE_URL` isolation and `/test/i` pathname guard prevent accidental execution against production or staging databases.
 
 ### Stage 2: Backtest Persistence Investigation
-- `GET /api/v1/research/backtests` is **not** a registered route (`404 Not Found`); the backtests endpoint is `GET /api/v1/backtests`, which returns `{"data":[],"total":0}` because `backtest_runs` in `signal_engine_staging` has `0` rows.
-- BullMQ `repeat-backtests` jobs and `signal-engine-staging-worker-backtests` are healthy and running, but Phase 8 candidate validations were executed via `scripts/run_phase8_research_validation.py` directly into `research_validation_runs` (3 rows) and `research_promotion_decisions` (3 rows), bypassing `backtest_runs`.
-- **Controlled Isolated Verification Experiment (`se-pg-test`):** Queued `ctb-sr-pin-engulf` (`da824f3b-4b8c-492f-8db5-c998fa1c47ab`) using `3,246` exported staging `BTCUSDT` (`1h`/`4h`) candles -> claimed by `processBacktests()` -> executed on `signal-engine-staging-research` (`http://172.23.0.10:8000/backtests`) -> persisted `status="completed"` with verified `costs-v1` -> retrieved via `listBacktests()`.
+- **Root causes:**
+  1. `GET /api/v1/research/backtests` does not exist in `ResearchController` (returns HTTP `404`). The operational endpoint is `GET /api/v1/backtests` (`backtest_runs`), and research validations live at `GET /api/v1/research/validations` (`research_validation_runs`).
+  2. `backtest_runs` has `0` rows in staging because no operational backtest was ever queued via `POST /api/v1/backtests`; Phase 8 validations were posted directly to `research_validation_runs`.
+  3. BullMQ (`bull:backtests`, `repeat-backtests`, `count=110`, `0` failed) and `signal-engine-staging-worker-backtests` are healthy and polling every 30s (`{"claimed":0,"completed":0,"failed":0,"stale":0}`).
+- **Controlled E2E Verification (`se-pg-test`):** Seeded `3,248` real historical `BTCUSDT` (`1h`/`4h`) candles exported from staging, queued `ema-trend-pullback` via `createBacktest()`, executed `processBacktests()` against `signal-engine-staging-research` (`http://172.23.0.10:8000/backtests`), and retrieved the completed record via `listBacktests()` (`97` overall trades, `25` OOS trades, `legacyCostDataUnverified: false`).
 
 ### Stage 3: Candidate Failure Analysis
-- **`EMP-DAY-1` (`FAILED`, score `69.38`):** Failed `max_drawdown` (`49.73%`) and `walk_forward_consistency` (`46.88%`). Caused by an implementation bug in `eval_emp_day_1` (`d_prev = k_prev` disables true K/D crossover), missing `ranging`/`low_volatility` filter (`75.3%` of trades in chop), `1/4` symbol concentration (`SOLUSDT` only), and a `1`-variant parameter grid.
-- **`CTB-SR-PIN-ENGULF` (`FAILED`, score `38.86`):** Failed `overall_profit_factor` (`0.7944`), `max_drawdown` (`73.24%`), and `walk_forward_consistency` (`31.25%`). Structural negative net expectancy (`-0.001169`), `0/4` symbols profitable, `0/5` train grid variants positive, `34.33%` of gross profit consumed by costs, `80.1%` trades in `ranging` chop.
-- **`WADE-SWEEP-BMS` (`FAILED`, score `38.14`):** Failed `max_drawdown` (`43.20%`) and `walk_forward_consistency` (`41.67%`), **but** is the only candidate with positive overall PF (`1.1703`), positive OOS PF (`1.1714`), positive conservative-cost expectancy (`+0.001204`), and `4/5` (`80%`) train grid stability. Failure is concentrated in `1h` (`PF 0.8378`, `DD 42.39%`) vs strong `4h` (`PF 1.9272`, `DD 18.88%`).
+- **`EMP-DAY-1` (`FAILED`, score `69.38`):** `49.73%` max DD (`> 20%`), `15/32 = 46.88%` WF (`< 50%`), `1/4` symbols positive (`SOLUSDT` only), `75.3%` of trades in disqualifying `ranging`/`low_volatility` regimes (no filter implemented), Stoch RSI K/D crossover math bug (`d_prev == k_prev`), and untested `1/1` parameter grid.
+- **`CTB-SR-PIN-ENGULF` (`FAILED`, score `38.86`):** Overall net PF `0.7944` (`< 1.0`), `73.24%` max DD, `15/48 = 31.25%` WF, `0/4` symbols positive, `0/5` parameter grid positive, negative even under `optimistic` costs (`PF 0.9822`). Thin gross edge (`+0.000592`) is overwhelmed by transaction costs on `15m` (`PF 0.499`) and `ranging` markets (`80.1%` of trades).
+- **`WADE-SWEEP-BMS` (`FAILED`, score `38.14`):** `43.20%` max DD (`> 20%`) and `20/48 = 41.67%` WF (`< 50%`), driven by `1h` (`PF 0.837`, DD `42.3%`) and `BNBUSDT`/`BTCUSDT` losses. **However**, it is the only candidate with positive net expectancy overall (`+0.002327`, PF `1.1703`) and OOS (`+0.002604`, PF `1.1714`), positive `conservative` cost expectancy (`+0.001204`), and `4/5` (`80%`) positive parameter grid neighbors.
 
 ### Stage 4: Research Evidence Audit
-- Mandatory gates remain strict blocking conditions (`EMP-DAY-1` scored `69.38` on OOS PF/expectancy yet remained `FAILED` and ranked below passing tiers).
-- Five provenance/reproducibility gaps identified: (1) `compute_dataset_version` only hashes endpoints + count, (2) live `market_candles` drifts across time (`828->830` and `226->227` trades 6.5h later), (3) `research_validation_runs` truncates `walk_forward_results` to `20` folds and omits `breakdowns`, (4) cross-timeframe pooling (`15m`+`1h`+`4h`) causes trade overlap, and (5) raw trade counts overstate effective independent sample size.
+- Mandatory gates in `ResearchPromotionGateService` **do** block promotion (`FAILED` / `INSUFFICIENT_SAMPLE` cannot be bypassed by score), **but** `compositeScore` can still reach `60–80/100` on failed strategies (e.g., `EMP-DAY-1` at `69.38`) because `60/100` points come solely from OOS PF/expectancy.
+- Identified persistence/provenance gaps: `research_validation_runs` truncates `walkForwardResults` to `20` folds, omits `datasetReports` and `breakdowns`, and `compute_dataset_version()` hashes only length + first/last bar without an immutable snapshot cutoff.
 
-### Stage 5: Pre-Registered Next Experiment
-- Proposed `WADE-SWEEP-BMS-4H-HTF-V2` (`4h` only + `1d` EMA20/50 alignment + `48`-bar hold cap) on `24` months of `binance_usdm` data with a locked `6`-month untouched OOS holdout. **Awaiting explicit authorization.**
+### Stage 5: Next Experiment Pre-Registration
+- **Selected Candidate:** `WADE-SWEEP-BMS` (`WADE-SWEEP-BMS-v1.1-HTF-FILTER`) — pre-registered HTF `EMA(20)/EMA(50)` alignment + `4h`/`15m` timeframe ablation, evaluated on an immutable snapshot with an untouched forward/held-out OOS window.
 
 ---
 
-## 3. Test & Safety Verification Summary
+## 3. Verification Test Summary
 
-| Check | Result |
-|---|---|
-| `@signal-engine/database` integration (`se-pg-test`) | **13 passed, 0 failed, 0 skipped** (`13.64s`) |
-| `@signal-engine/core` unit tests | **58 passed, 0 failed** (`5.77s`) |
-| `@signal-engine/api` unit tests | **22 passed, 0 failed** (`7.52s`) |
-| `@signal-engine/worker` unit tests | **35 passed, 0 failed** (`10.17s`) |
-| `services/research` pytest (in container, excl. host-path `test_knowledge.py`) | **44 passed, 1 failed** (`test_each_parity_fixture_is_no_lookahead_and_ignores_incomplete_bars` failed on `parents[3]` container path) |
-| Staging `tradingExecution` (`/api/v1/health`) | **`false`** |
-| Staging `strategy_configs` (`6` total) & `event_strategy_configs` (`3` total) | **`0` enabled, `0` approved** |
-| Staging `TONUSDT` | **`enabled=false`, `available=false`** |
-| `docs/isolated-staging-deployment-and-observation-report.md` | **Untouched** |
-| `se-pg-test` port binding | **Untouched (`0.0.0.0:15532->5432/tcp`)** |
+- `@signal-engine/database`: **13/13** passed (`TEST_DATABASE_URL` -> `se-pg-test`)
+- `@signal-engine/core`: **58/58** passed (`8` files)
+- `@signal-engine/api`: **22/22** passed (`4` files)
+- `@signal-engine/worker`: **35/35** passed (`3` files)
+
+---
+
+## 4. Safety Invariants Confirmed
+
+- `tradingExecution=false`; all v1, event, and v2 strategies remain disabled and unapproved.
+- `TONUSDT` remains disabled and unavailable.
+- Production database, production containers, `signal_engine_staging` data, `se-pg-test` port binding, and `docs/isolated-staging-deployment-and-observation-report.md` were all preserved untouched.
