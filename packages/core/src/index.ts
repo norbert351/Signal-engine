@@ -169,3 +169,5 @@ export * from "./ai-engine.js";
 export * from "./event-trading.js";
 export * from "./central-intelligence.js";
 export * from "./trading-knowledge.js";
+export * from "./agent-evaluation.js";
+export * from "./promotion-gate.js";
