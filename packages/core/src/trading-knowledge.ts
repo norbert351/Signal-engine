@@ -350,7 +350,7 @@ export class TradingKnowledgeService {
         const score = Number(Math.min(1, lexicalScore * 0.55 + semanticScore * 0.35 + phraseBoost + tagBoost).toFixed(4));
         return { chunk, score, lexicalScore: Number(lexicalScore.toFixed(4)), semanticScore: Number(semanticScore.toFixed(4)) };
       })
-      .filter((item) => item.score >= minScore)
+      .filter((item) => item.lexicalScore > 0 && item.score >= minScore)
       .sort((a, b) => b.score - a.score)
       .slice(0, topK);
 
