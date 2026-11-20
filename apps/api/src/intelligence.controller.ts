@@ -13,14 +13,18 @@ import {
 } from "@signal-engine/core";
 import {
   listAiAnalyses,
+  listCrossMarketRelationships,
   listEconomicEvents,
   listEventSignals,
   listIntelligenceReports,
   listKnowledgeConflictsDb,
   listKnowledgeRulesDb,
   listKnowledgeSourcesDb,
+  listMarketIntelligenceSnapshots,
+  listMarketRegimeObservations,
   listNewsArticles,
   listNewsEvents,
+  listShadowSignalEvaluations,
   listSignalContextRecords,
   loadKnowledgePackFromDb,
   persistIntelligenceReportRecord,
@@ -317,5 +321,54 @@ export class IntelligenceController {
       ...(sourceId ? { sourceIds: [sourceId] } : {}),
       topK: parsedTopK
     });
+  }
+
+  @Get("intelligence/snapshots")
+  async intelligenceSnapshots(@Query("symbol") symbol?: string, @Query("limit") limit = "30") {
+    if (symbol !== undefined && !/^[A-Z0-9_]{5,20}$/.test(symbol)) {
+      throw new BadRequestException("Invalid symbol");
+    }
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listMarketIntelligenceSnapshots(symbol, parsedLimit);
+    return { data, total: data.length };
+  }
+
+  @Get("intelligence/regimes")
+  async intelligenceRegimes(@Query("symbol") symbol?: string, @Query("limit") limit = "50") {
+    if (symbol !== undefined && !/^[A-Z0-9_]{5,20}$/.test(symbol)) {
+      throw new BadRequestException("Invalid symbol");
+    }
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listMarketRegimeObservations(symbol, parsedLimit);
+    return { data, total: data.length };
+  }
+
+  @Get("intelligence/cross-market")
+  async intelligenceCrossMarket(@Query("limit") limit = "50") {
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listCrossMarketRelationships(parsedLimit);
+    return { data, total: data.length };
+  }
+
+  @Get("intelligence/shadow-evaluations")
+  async shadowEvaluations(@Query("symbol") symbol?: string, @Query("limit") limit = "50") {
+    if (symbol !== undefined && !/^[A-Z0-9_]{5,20}$/.test(symbol)) {
+      throw new BadRequestException("Invalid symbol");
+    }
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listShadowSignalEvaluations(symbol, parsedLimit);
+    return { data, total: data.length };
   }
 }
