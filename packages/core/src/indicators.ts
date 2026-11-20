@@ -4,12 +4,21 @@ export type Series = Array<number | null>;
 export type Swing = { index: number; type: "high" | "low"; price: number; time: number };
 export type Level = { price: number; touches: number; type: "support" | "resistance" };
 export type StructureEventType = "HH" | "HL" | "LH" | "LL" | "BOS_UP" | "BOS_DOWN" | "CHOCH_UP" | "CHOCH_DOWN";
-export type StructureEvent = { type: StructureEventType; index: number; price: number; time: number };
+export type StructureEvent = {
+  type: StructureEventType;
+  index: number;
+  price: number;
+  time: number;
+  confirmedAtIndex?: number;
+  confirmedAtTime?: number;
+};
 export type MarketStructure = {
   trend: "up" | "down" | "range";
   events: StructureEvent[];
   lastSwingHigh?: Swing;
   lastSwingLow?: Swing;
+  protectedHigh?: Swing;
+  protectedLow?: Swing;
 };
 
 function requirePeriod(period: number): void {
@@ -262,12 +271,30 @@ export function analyzeMarketStructure(candles: Candle[], left = 2, right = 2): 
   for (let i = 1; i < highs.length; i++) {
     const previous = highs[i - 1]!;
     const current = highs[i]!;
-    events.push({ type: current.price > previous.price ? "HH" : "LH", index: current.index, price: current.price, time: current.time });
+    const confIdx = current.index + right;
+    const confTime = candles[confIdx]?.closeTime ?? current.time;
+    events.push({
+      type: current.price > previous.price ? "HH" : "LH",
+      index: current.index,
+      price: current.price,
+      time: current.time,
+      confirmedAtIndex: confIdx,
+      confirmedAtTime: confTime
+    });
   }
   for (let i = 1; i < lows.length; i++) {
     const previous = lows[i - 1]!;
     const current = lows[i]!;
-    events.push({ type: current.price > previous.price ? "HL" : "LL", index: current.index, price: current.price, time: current.time });
+    const confIdx = current.index + right;
+    const confTime = candles[confIdx]?.closeTime ?? current.time;
+    events.push({
+      type: current.price > previous.price ? "HL" : "LL",
+      index: current.index,
+      price: current.price,
+      time: current.time,
+      confirmedAtIndex: confIdx,
+      confirmedAtTime: confTime
+    });
   }
   events.sort((a, b) => a.index - b.index);
   let trend: "up" | "down" | "range" = "range";
@@ -281,7 +308,8 @@ export function analyzeMarketStructure(candles: Candle[], left = 2, right = 2): 
   }
   let lastConfirmedHigh: Swing | undefined;
   let lastConfirmedLow: Swing | undefined;
-  let currentTrend: "up" | "down" | "range" = trend;
+  // Causal initialization: never seed currentTrend from end-of-array swings (prevents lookahead bias)
+  let currentTrend: "up" | "down" | "range" = "range";
   for (let i = 0; i < candles.length; i++) {
     const candle = candles[i]!;
     const confirmedHigh = highs.filter((swing) => swing.index + right < i).at(-1);
@@ -290,12 +318,26 @@ export function analyzeMarketStructure(candles: Candle[], left = 2, right = 2): 
     if (confirmedLow) lastConfirmedLow = confirmedLow;
     if (lastConfirmedHigh && candle.close > lastConfirmedHigh.price) {
       const isChoch = currentTrend === "down";
-      events.push({ type: isChoch ? "CHOCH_UP" : "BOS_UP", index: i, price: candle.close, time: candle.closeTime });
+      events.push({
+        type: isChoch ? "CHOCH_UP" : "BOS_UP",
+        index: i,
+        price: candle.close,
+        time: candle.closeTime,
+        confirmedAtIndex: i,
+        confirmedAtTime: candle.closeTime
+      });
       currentTrend = "up";
       lastConfirmedHigh = undefined;
     } else if (lastConfirmedLow && candle.close < lastConfirmedLow.price) {
       const isChoch = currentTrend === "up";
-      events.push({ type: isChoch ? "CHOCH_DOWN" : "BOS_DOWN", index: i, price: candle.close, time: candle.closeTime });
+      events.push({
+        type: isChoch ? "CHOCH_DOWN" : "BOS_DOWN",
+        index: i,
+        price: candle.close,
+        time: candle.closeTime,
+        confirmedAtIndex: i,
+        confirmedAtTime: candle.closeTime
+      });
       currentTrend = "down";
       lastConfirmedLow = undefined;
     }
@@ -305,7 +347,9 @@ export function analyzeMarketStructure(candles: Candle[], left = 2, right = 2): 
     trend,
     events,
     ...(highs.length ? { lastSwingHigh: highs.at(-1)! } : {}),
-    ...(lows.length ? { lastSwingLow: lows.at(-1)! } : {})
+    ...(lows.length ? { lastSwingLow: lows.at(-1)! } : {}),
+    ...(lastConfirmedHigh ? { protectedHigh: lastConfirmedHigh } : {}),
+    ...(lastConfirmedLow ? { protectedLow: lastConfirmedLow } : {})
   };
 }
 

@@ -16,6 +16,12 @@ import {
   trendFromEma,
   vwap
 } from "./indicators.js";
+import {
+  analyzeLiquidity,
+  computeTrendDiagnostics,
+  detectCandlestickPatterns,
+  detectSupplyDemandZones
+} from "./market-structure.js";
 
 function candle(close: number, high = close + 1, low = close - 1, volume = 10, index = 0): Candle {
   return { openTime: index * 60000, closeTime: index * 60000 + 59999, open: close, high, low, close, volume, complete: true };
@@ -97,5 +103,78 @@ describe("technical indicators", () => {
     const range = isRangeBound(candles, 30, 8);
     expect(range.high).toBeGreaterThan(range.low);
     expect(trendFromEma(candles, 5, 10)).toMatch(/up|down|range/);
+  });
+
+  it("does not repaint earlier BOS/CHOCH events when future candles are appended", () => {
+    const base = series(Array.from({ length: 35 }, (_, i) => 100 + Math.sin(i / 2.5) * 4));
+    const prefixStruct = analyzeMarketStructure(base, 2, 2);
+    const extended = [
+      ...base,
+      ...series(Array.from({ length: 20 }, (_, i) => 100 - i * 3))
+    ];
+    const fullStruct = analyzeMarketStructure(extended, 2, 2);
+    const prefixBos = prefixStruct.events.filter((e) => e.type.startsWith("BOS") || e.type.startsWith("CHOCH"));
+    const fullBosBeforeEnd = fullStruct.events.filter(
+      (e) => (e.type.startsWith("BOS") || e.type.startsWith("CHOCH")) && e.index < base.length
+    );
+    expect(fullBosBeforeEnd).toEqual(prefixBos);
+  });
+
+  it("detects liquidity sweeps, supply/demand zones, candlestick patterns, and trend diagnostics", () => {
+    const baseTime = Date.UTC(2026, 0, 10, 0, 0, 0);
+    const bars: Candle[] = Array.from({ length: 60 }, (_, i) => {
+      const price = 100 + Math.sin(i / 4) * 2;
+      return {
+        openTime: baseTime + i * 3_600_000,
+        closeTime: baseTime + (i + 1) * 3_600_000 - 1,
+        open: price - 0.3,
+        high: price + 0.8,
+        low: price - 0.8,
+        close: price + 0.2,
+        volume: 100,
+        complete: true
+      };
+    });
+    // Add a bearish candle followed by strong bullish displacement and a bullish pin bar
+    bars.push({
+      openTime: baseTime + 60 * 3_600_000,
+      closeTime: baseTime + 61 * 3_600_000 - 1,
+      open: 101,
+      high: 101.2,
+      low: 99.5,
+      close: 99.8,
+      volume: 120,
+      complete: true
+    });
+    bars.push({
+      openTime: baseTime + 61 * 3_600_000,
+      closeTime: baseTime + 62 * 3_600_000 - 1,
+      open: 99.8,
+      high: 104.2,
+      low: 99.7,
+      close: 104.0,
+      volume: 300,
+      complete: true
+    });
+    bars.push({
+      openTime: baseTime + 62 * 3_600_000,
+      closeTime: baseTime + 63 * 3_600_000 - 1,
+      open: 103.8,
+      high: 104.1,
+      low: 100.5,
+      close: 104.0,
+      volume: 150,
+      complete: true
+    });
+
+    const liq = analyzeLiquidity(bars, 2, 2, 0.002, 20);
+    expect(liq.levels.length).toBeGreaterThan(0);
+    const zones = detectSupplyDemandZones(bars, 60, 14);
+    expect(zones.some((z) => z.type === "DEMAND")).toBe(true);
+    const patterns = detectCandlestickPatterns(bars, 14, 10);
+    expect(patterns.some((p) => p.pattern === "BULLISH_DISPLACEMENT")).toBe(true);
+    expect(patterns.some((p) => p.pattern === "BULLISH_PIN_BAR")).toBe(true);
+    const td = computeTrendDiagnostics(bars, 20, 50, 14);
+    expect(["BULLISH_ALIGNED", "BEARISH_ALIGNED", "TRANSITIONING", "FLAT"]).toContain(td.alignment);
   });
 });

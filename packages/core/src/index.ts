@@ -160,6 +160,7 @@ export function scoreOpportunity(
 }
 
 export * from "./indicators.js";
+export * from "./market-structure.js";
 export * from "./risk.js";
 export * from "./strategies.js";
 
