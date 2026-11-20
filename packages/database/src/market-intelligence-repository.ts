@@ -1,7 +1,9 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "./index.js";
 import {
+  candles,
   crossMarketRelationships,
+  instruments,
   marketIntelligenceSnapshots,
   marketRegimeObservations,
   shadowSignalEvaluations
@@ -107,4 +109,54 @@ export async function listShadowSignalEvaluations(symbol?: string, limit = 50) {
     .from(shadowSignalEvaluations)
     .orderBy(desc(shadowSignalEvaluations.evaluatedAt))
     .limit(limit);
+}
+
+export async function getShadowEvaluationSummary() {
+  const rows = await db.select().from(shadowSignalEvaluations).orderBy(desc(shadowSignalEvaluations.evaluatedAt)).limit(500);
+  const rejectionReasons: Record<string, number> = {};
+  let eligible = 0;
+  let rejected = 0;
+  for (const row of rows) {
+    if (row.eligible) eligible += 1;
+    else {
+      rejected += 1;
+      const blockers = Array.isArray(row.hardBlockers) ? row.hardBlockers : [];
+      for (const b of blockers) {
+        const key = String(b);
+        rejectionReasons[key] = (rejectionReasons[key] ?? 0) + 1;
+      }
+    }
+  }
+  return {
+    totalEvaluated: rows.length,
+    eligibleCount: eligible,
+    rejectedCount: rejected,
+    rejectionReasons
+  };
+}
+
+export async function getMarketDataQualitySummary() {
+  const rows = await db
+    .select({
+      symbol: instruments.symbol,
+      provider: instruments.provider,
+      market: instruments.market,
+      enabled: instruments.enabled,
+      available: instruments.available,
+      candleCount: sql<number>`cast(count(${candles.id}) as int)`,
+      earliestOpenTime: sql<Date | null>`min(${candles.openTime})`,
+      latestCloseTime: sql<Date | null>`max(${candles.closeTime})`
+    })
+    .from(instruments)
+    .leftJoin(candles, eq(candles.instrumentId, instruments.id))
+    .groupBy(instruments.id, instruments.symbol, instruments.provider, instruments.market, instruments.enabled, instruments.available)
+    .orderBy(instruments.provider, instruments.symbol);
+
+  return rows.map((r) => {
+    let status = "HEALTHY";
+    if (!r.enabled || !r.available) status = "DISABLED_AND_UNAVAILABLE";
+    else if (r.candleCount === 0 && r.provider === "twelve_data") status = "QUOTA_PROTECTED_UNAVAILABLE";
+    else if (r.candleCount === 0) status = "UNAVAILABLE";
+    return { ...r, status };
+  });
 }

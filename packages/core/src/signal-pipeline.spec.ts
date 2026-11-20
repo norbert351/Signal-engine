@@ -177,5 +177,36 @@ describe("Complete Signal Pipeline (Setups, Risk, Ranking, Explanation, Shadow)"
     expect(hitTp1.resolved).toBe(true);
     expect(hitTp1.status).toBe("TARGET_1_HIT");
     expect(hitTp1.netReturnPct!).toBeCloseTo(3.9, 2);
+
+    const hitTp2 = trackShadowSignalOutcome({
+      direction: "LONG",
+      entry: 100,
+      stopLoss: 98,
+      targets: [104, 106],
+      evaluatedAt: t0,
+      expiresAt: t0 + 10 * 3_600_000,
+      subsequentCandles: [
+        { openTime: t0 + 1, closeTime: t0 + 3_600_000, open: 100, high: 104.5, low: 99, close: 104, volume: 10, complete: true },
+        { openTime: t0 + 3_600_001, closeTime: t0 + 7_200_000, open: 104, high: 106.5, low: 103.5, close: 106, volume: 10, complete: true }
+      ]
+    });
+    expect(hitTp2.resolved).toBe(true);
+    expect(hitTp2.status).toBe("TARGET_2_HIT");
+    expect(hitTp2.netReturnPct!).toBeCloseTo(5.9, 2);
+
+    const invalidated = trackShadowSignalOutcome({
+      direction: "SHORT",
+      entry: 100,
+      stopLoss: 103,
+      targets: [96, 94],
+      invalidationPrice: 101.5,
+      evaluatedAt: t0,
+      expiresAt: t0 + 10 * 3_600_000,
+      subsequentCandles: [
+        { openTime: t0 + 1, closeTime: t0 + 3_600_000, open: 100, high: 102, low: 99.5, close: 101.8, volume: 10, complete: true }
+      ]
+    });
+    expect(invalidated.resolved).toBe(true);
+    expect(invalidated.status).toBe("INVALIDATED");
   });
 });

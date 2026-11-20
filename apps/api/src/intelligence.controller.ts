@@ -12,6 +12,8 @@ import {
   type TechnicalSignalSnapshot
 } from "@signal-engine/core";
 import {
+  getMarketDataQualitySummary,
+  getShadowEvaluationSummary,
   listAiAnalyses,
   listCrossMarketRelationships,
   listEconomicEvents,
@@ -370,5 +372,25 @@ export class IntelligenceController {
     }
     const data = await listShadowSignalEvaluations(symbol, parsedLimit);
     return { data, total: data.length };
+  }
+
+  @Get("intelligence/shadow-summary")
+  async shadowSummary() {
+    const summary = await getShadowEvaluationSummary();
+    return {
+      ...summary,
+      tradingExecution: false,
+      note: "Shadow evaluations are non-publishing research observations only."
+    };
+  }
+
+  @Get("intelligence/data-quality")
+  async dataQuality() {
+    const instruments = await getMarketDataQualitySummary();
+    return {
+      instruments,
+      total: instruments.length,
+      tradingExecution: false
+    };
   }
 }
