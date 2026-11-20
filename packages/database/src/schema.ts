@@ -1195,3 +1195,160 @@ export const shadowReports = pgTable(
     generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull()
   }
 );
+
+export const marketEvents = pgTable(
+  "market_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventKey: varchar("event_key", { length: 96 }).notNull().unique(),
+    instrument: varchar("instrument", { length: 32 }).notNull(),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    eventType: varchar("event_type", { length: 48 }).notNull(),
+    direction: varchar("direction", { length: 16 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    originTimestamp: timestamp("origin_timestamp", { withTimezone: true }).notNull(),
+    confirmationTimestamp: timestamp("confirmation_timestamp", { withTimezone: true }).notNull(),
+    expiresAtTimestamp: timestamp("expires_at_timestamp", { withTimezone: true }).notNull(),
+    referencePrice: numeric("reference_price", { precision: 28, scale: 12 }).notNull(),
+    structuralLevel: numeric("structural_level", { precision: 28, scale: 12 }).notNull(),
+    parentEventKey: varchar("parent_event_key", { length: 96 }),
+    detectionVersion: varchar("detection_version", { length: 32 }).notNull().default("evt-v1"),
+    state: varchar("state", { length: 24 }).notNull().default("ACTIVE"),
+    eventMetadata: jsonb("event_metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+  },
+  (t) => [
+    index("mkt_events_inst_tf_conf_idx").on(t.instrument, t.timeframe, t.confirmationTimestamp),
+    index("mkt_events_type_state_exp_idx").on(t.eventType, t.state, t.expiresAtTimestamp)
+  ]
+);
+
+export const marketEventTransitions = pgTable(
+  "market_event_transitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id").notNull().references(() => marketEvents.id, { onDelete: "cascade" }),
+    eventKey: varchar("event_key", { length: 96 }).notNull(),
+    fromState: varchar("from_state", { length: 24 }),
+    toState: varchar("to_state", { length: 24 }).notNull(),
+    transitionTimestamp: timestamp("transition_timestamp", { withTimezone: true }).notNull(),
+    reason: varchar("reason", { length: 128 }).notNull(),
+    candleRef: varchar("candle_ref", { length: 128 }),
+    createdAt: createdAt()
+  },
+  (t) => [
+    uniqueIndex("mkt_event_trans_uq").on(t.eventId, t.toState, t.transitionTimestamp),
+    index("mkt_event_trans_key_idx").on(t.eventKey, t.transitionTimestamp)
+  ]
+);
+
+export const marketEventClusters = pgTable(
+  "market_event_clusters",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    clusterKey: varchar("cluster_key", { length: 96 }).notNull().unique(),
+    clusterVersion: varchar("cluster_version", { length: 32 }).notNull().default("cluster-v1"),
+    detectionTimestamp: timestamp("detection_timestamp", { withTimezone: true }).notNull(),
+    windowMs: integer("window_ms").notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    dominantDirection: varchar("dominant_direction", { length: 16 }).notNull(),
+    leadInstrument: varchar("lead_instrument", { length: 32 }),
+    memberEventKeys: jsonb("member_event_keys").$type<string[]>().notNull().default([]),
+    memberInstruments: jsonb("member_instruments").$type<string[]>().notNull().default([]),
+    directionalAlignmentPct: numeric("directional_alignment_pct", { precision: 6, scale: 2 }).notNull(),
+    avgBtcCorrelation: numeric("avg_btc_correlation", { precision: 8, scale: 4 }),
+    evidenceStrength: integer("evidence_strength").notNull().default(0),
+    notes: jsonb("notes").$type<string[]>().notNull().default([]),
+    createdAt: createdAt()
+  },
+  (t) => [index("mkt_event_clusters_ts_idx").on(t.detectionTimestamp)]
+);
+
+export const strategySignals = pgTable(
+  "strategy_signals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalKey: varchar("signal_key", { length: 96 }).notNull().unique(),
+    eventId: uuid("event_id").notNull().references(() => marketEvents.id, { onDelete: "restrict" }),
+    eventKey: varchar("event_key", { length: 96 }).notNull(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    strategyVersion: integer("strategy_version").notNull(),
+    configHash: varchar("config_hash", { length: 64 }).notNull(),
+    instrument: varchar("instrument", { length: 32 }).notNull(),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    status: varchar("status", { length: 32 }).notNull().default("SHADOW_CANDIDATE"),
+    entryPrice: numeric("entry_price", { precision: 28, scale: 12 }).notNull(),
+    stopLoss: numeric("stop_loss", { precision: 28, scale: 12 }).notNull(),
+    targets: jsonb("targets").$type<number[]>().notNull().default([]),
+    evaluatedAt: timestamp("evaluated_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+  },
+  (t) => [
+    uniqueIndex("strat_sig_event_strat_uq").on(t.eventKey, t.strategyId, t.strategyVersion, t.direction, t.timeframe),
+    index("strat_sig_inst_strat_idx").on(t.instrument, t.strategyId, t.evaluatedAt)
+  ]
+);
+
+export const strategySignalTransitions = pgTable(
+  "strategy_signal_transitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalId: uuid("signal_id").notNull().references(() => strategySignals.id, { onDelete: "cascade" }),
+    signalKey: varchar("signal_key", { length: 96 }).notNull(),
+    fromState: varchar("from_state", { length: 32 }),
+    toState: varchar("to_state", { length: 32 }).notNull(),
+    transitionTimestamp: timestamp("transition_timestamp", { withTimezone: true }).notNull(),
+    reason: varchar("reason", { length: 128 }).notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [uniqueIndex("strat_sig_trans_uq").on(t.signalId, t.toState, t.transitionTimestamp)]
+);
+
+export const strategyEvaluationRegistry = pgTable("strategy_evaluation_registry", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  strategyId: varchar("strategy_id", { length: 64 }).notNull().unique(),
+  strategyVersion: integer("strategy_version").notNull(),
+  configHash: varchar("config_hash", { length: 64 }).notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  approved: boolean("approved").notNull().default(false),
+  isResearchOnly: boolean("is_research_only").notNull().default(false),
+  applicableInstruments: jsonb("applicable_instruments").$type<string[]>().notNull().default(["*"]),
+  applicableTimeframes: jsonb("applicable_timeframes").$type<string[]>().notNull().default([]),
+  requiredEventTypes: jsonb("required_event_types").$type<string[]>().notNull().default([]),
+  requiredDataFields: jsonb("required_data_fields").$type<string[]>().notNull().default([]),
+  requiredIntelligenceContext: jsonb("required_intelligence_context").$type<string[]>().notNull().default([]),
+  riskConstraints: jsonb("risk_constraints").$type<Record<string, unknown>>().notNull().default({}),
+  reentryPolicy: jsonb("reentry_policy").$type<Record<string, unknown>>().notNull().default({}),
+  validationVersion: varchar("validation_version", { length: 32 }).notNull().default("sig-pipe-v2"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+});
+
+export const strategyRejections = pgTable(
+  "strategy_rejections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    rejectionKey: varchar("rejection_key", { length: 96 }).notNull().unique(),
+    eventKey: varchar("event_key", { length: 96 }),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    strategyVersion: integer("strategy_version").notNull(),
+    instrument: varchar("instrument", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    direction: varchar("direction", { length: 8 }),
+    rejectionCode: varchar("rejection_code", { length: 48 }).notNull(),
+    stage: varchar("stage", { length: 32 }).notNull(),
+    reason: text("reason").notNull(),
+    evaluatedAt: timestamp("evaluated_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [
+    index("strat_rej_code_eval_idx").on(t.rejectionCode, t.evaluatedAt),
+    index("strat_rej_inst_strat_idx").on(t.instrument, t.strategyId, t.evaluatedAt)
+  ]
+);

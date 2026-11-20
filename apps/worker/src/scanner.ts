@@ -2,15 +2,24 @@ import {
   assessSignalRisk,
   buildMarketIntelligenceSnapshot,
   buildShadowPeriodReport,
+  clusterMarketEvents,
+  CORE_STRATEGY_REGISTRY,
+  detectCanonicalMarketEvents,
   detectSetups,
   evaluateShadowLifecycle,
   evaluateSignalWithIntelligence,
   evaluateStrategy,
+  evaluateStrategyWithIntegrity,
+  InMemoryEventDeduplicationStore,
+  normalizeEventPrice,
   resolveStrategyConfig,
   scoreOpportunity,
   SHADOW_CALCULATION_VERSION,
+  StrategyEvaluationRegistry,
   type Candle,
+  type CanonicalMarketEvent,
   type Direction,
+  type PriorSignalRecord,
   type ShadowAccountingInput,
   type ShadowOutcomeStatus,
   type StrategyConfig
@@ -20,13 +29,19 @@ import {
   getShadowEvaluationSummary,
   listOpenShadowEvaluations,
   listShadowSignalEvaluations,
+  listStrategySignalsDb,
+  persistMarketEventClusterDb,
   persistMarketIntelligenceSnapshot,
   persistShadowReport,
   persistShadowSignalEvaluation,
   persistShadowTransitions,
+  persistStrategyRejectionDb,
+  persistStrategySignalDb,
   recordShadowJobFinish,
   recordShadowJobStart,
+  syncStrategyEvaluationRegistryDb,
   updateShadowOutcome,
+  upsertCanonicalMarketEvent,
   upsertShadowCheckpoint
 } from "@signal-engine/database";
 import { findEnabledStrategies, findInstrument, publishSignal, readRecentCandles } from "@signal-engine/database/scanner-repository";
@@ -229,6 +244,22 @@ export async function runShadowEvaluationCycle(
   const startedMs = Date.now();
   await recordShadowJobStart({ jobId, jobType: "shadow_cycle", timeframes: SHADOW_PLANS.map((p) => p.timeframe) });
 
+  const registry = new StrategyEvaluationRegistry(CORE_STRATEGY_REGISTRY);
+  await syncStrategyEvaluationRegistryDb(registry.list()).catch(() => undefined);
+  const dedupeStore = new InMemoryEventDeduplicationStore();
+  const existingSignals = await listStrategySignalsDb(undefined, 500).catch(() => []);
+  const priorSignals: PriorSignalRecord[] = existingSignals.map((s) => ({
+    signalKey: s.signalKey,
+    eventKey: s.eventKey,
+    instrument: s.instrument,
+    strategyKey: s.strategyId,
+    timeframe: s.timeframe,
+    direction: s.direction as Direction,
+    evaluatedAt: new Date(s.evaluatedAt).getTime(),
+    isActive: s.status === "SHADOW_CANDIDATE" || s.status === "ACTIVE" || s.status === "ELIGIBLE"
+  }));
+  const cycleEvents: CanonicalMarketEvent[] = [];
+
   let setupsDetected = 0;
   let shadowEvaluated = 0;
   let outcomesUpdated = 0;
@@ -268,6 +299,38 @@ export async function runShadowEvaluationCycle(
           const setups = detectSetups({ symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
           setupsDetected += setups.length;
 
+          const detectedEvents = detectCanonicalMarketEvents({
+            symbol,
+            provider,
+            timeframe: plan.timeframe,
+            candles: entry,
+            trendCandles: trend,
+            evaluationTimestamp: latestEntry.closeTime
+          });
+          const eventIdByKey = new Map<string, string>();
+          for (const ev of detectedEvents) {
+            dedupeStore.registerEvent(ev);
+            cycleEvents.push(ev);
+            const persistedEv = await upsertCanonicalMarketEvent({
+              eventKey: ev.eventKey,
+              instrument: ev.instrument,
+              provider: ev.provider,
+              eventType: ev.eventType,
+              direction: ev.direction,
+              timeframe: ev.timeframe,
+              originTimestamp: new Date(ev.originTimestamp),
+              confirmationTimestamp: new Date(ev.confirmationTimestamp),
+              expiresAtTimestamp: new Date(ev.expiresAtTimestamp),
+              referencePrice: normalizeEventPrice(ev.instrument, ev.referencePrice),
+              structuralLevel: normalizeEventPrice(ev.instrument, ev.structuralLevel),
+              parentEventKey: ev.parentEventKey,
+              detectionVersion: ev.detectionVersion,
+              state: ev.state,
+              eventMetadata: ev.metadata
+            });
+            eventIdByKey.set(ev.eventKey, persistedEv.event.id);
+          }
+
           const marketType: "crypto_perpetual" | "forex" = instrument.market === "forex" ? "forex" : "crypto_perpetual";
           const snapshot = buildMarketIntelligenceSnapshot({
             symbol,
@@ -294,8 +357,100 @@ export async function runShadowEvaluationCycle(
           });
 
           for (const key of strategyKeys) {
-            const result = evaluateStrategy(key, { symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
-            if (!result) continue;
+            const pipeRes = evaluateStrategyWithIntegrity({
+              symbol,
+              provider,
+              market: marketType,
+              timeframe: plan.timeframe,
+              confirmationTimeframe: plan.confirmationTimeframe,
+              entryCandles: entry,
+              trendCandles: trend,
+              strategyId: key,
+              registry,
+              dedupeStore,
+              priorSignals,
+              allowShadowWhenDisabled: true,
+              instrumentAvailable: instrument.available,
+              dataQualityState: snapshot.overallDataQualityState
+            });
+
+            if (pipeRes.status === "NO_SETUP") continue;
+            if (pipeRes.status === "REJECTED" && pipeRes.rejection) {
+              await persistStrategyRejectionDb({
+                rejectionKey: pipeRes.rejection.rejectionKey,
+                eventKey: pipeRes.rejection.eventKey,
+                strategyId: pipeRes.rejection.strategyId,
+                strategyVersion: pipeRes.rejection.strategyVersion,
+                instrument: pipeRes.rejection.instrument,
+                timeframe: pipeRes.rejection.timeframe,
+                direction: pipeRes.rejection.direction,
+                rejectionCode: pipeRes.rejection.rejectionCode,
+                stage: pipeRes.rejection.stage,
+                reason: pipeRes.rejection.reason,
+                evaluatedAt: new Date(pipeRes.rejection.evaluatedAt)
+              });
+              continue;
+            }
+
+            const result = pipeRes.strategyResult;
+            const canonicalEvent = pipeRes.canonicalEvent;
+            if (!result || !canonicalEvent || !pipeRes.signalKey) continue;
+
+            let eventDbId = eventIdByKey.get(canonicalEvent.eventKey);
+            if (!eventDbId) {
+              const upserted = await upsertCanonicalMarketEvent({
+                eventKey: canonicalEvent.eventKey,
+                instrument: canonicalEvent.instrument,
+                provider: canonicalEvent.provider,
+                eventType: canonicalEvent.eventType,
+                direction: canonicalEvent.direction,
+                timeframe: canonicalEvent.timeframe,
+                originTimestamp: new Date(canonicalEvent.originTimestamp),
+                confirmationTimestamp: new Date(canonicalEvent.confirmationTimestamp),
+                expiresAtTimestamp: new Date(canonicalEvent.expiresAtTimestamp),
+                referencePrice: normalizeEventPrice(canonicalEvent.instrument, canonicalEvent.referencePrice),
+                structuralLevel: normalizeEventPrice(canonicalEvent.instrument, canonicalEvent.structuralLevel),
+                parentEventKey: canonicalEvent.parentEventKey,
+                detectionVersion: canonicalEvent.detectionVersion,
+                state: canonicalEvent.state,
+                eventMetadata: canonicalEvent.metadata
+              });
+              eventDbId = upserted.event.id;
+            }
+
+            const expiresAt = new Date(result.triggerCloseTime + plan.expiryMs);
+            const sigRes = await persistStrategySignalDb({
+              signalKey: pipeRes.signalKey,
+              eventId: eventDbId,
+              eventKey: canonicalEvent.eventKey,
+              strategyId: key,
+              strategyVersion: registry.get(key)?.strategyVersion ?? result.strategyVersion,
+              configHash: registry.get(key)?.configHash ?? "default",
+              instrument: symbol,
+              provider,
+              timeframe: plan.timeframe,
+              direction: result.direction,
+              status: "SHADOW_CANDIDATE",
+              entryPrice: normalizeEventPrice(symbol, result.candidate.entry),
+              stopLoss: normalizeEventPrice(symbol, result.candidate.stopLoss),
+              targets: result.candidate.targets,
+              evaluatedAt: new Date(result.triggerCloseTime),
+              expiresAt,
+              metadata: { snapshotId: snapshot.snapshotId, eventType: canonicalEvent.eventType }
+            });
+            if (sigRes.isDuplicate) continue;
+
+            priorSignals.push({
+              signalKey: pipeRes.signalKey,
+              eventKey: canonicalEvent.eventKey,
+              instrument: symbol,
+              strategyKey: key,
+              timeframe: plan.timeframe,
+              direction: result.direction,
+              evaluatedAt: result.triggerCloseTime,
+              isActive: true
+            });
+
             const risk = assessSignalRisk({
               direction: result.direction,
               entry: result.candidate.entry,
@@ -321,9 +476,8 @@ export async function runShadowEvaluationCycle(
               (b) => b !== "strategy_disabled" && b !== "strategy_unapproved"
             );
             const quantRejected = nonStrategyBlockers.length > 0;
-            const expiresAt = new Date(result.triggerCloseTime + plan.expiryMs);
             const saved = await persistShadowSignalEvaluation({
-              evaluationKey: `shadow:${symbol}:${plan.timeframe}:${key}:${result.triggerCloseTime}`,
+              evaluationKey: `shadow:${pipeRes.signalKey}`,
               snapshotId: snapshot.snapshotId,
               symbol,
               timeframe: plan.timeframe,
@@ -338,7 +492,9 @@ export async function runShadowEvaluationCycle(
                 regime: intelEval.explanation.primaryRegime,
                 mtfBias: snapshot.multiTimeframe.higherTimeframeBias,
                 setupsDetected: setups.map((s) => s.family),
-                costedRewardRisk: risk.costedRewardRisk
+                costedRewardRisk: risk.costedRewardRisk,
+                canonicalEventKey: canonicalEvent.eventKey,
+                signalKey: pipeRes.signalKey
               },
               evaluatedAt: new Date(result.triggerCloseTime),
               expiresAt,
@@ -387,6 +543,28 @@ export async function runShadowEvaluationCycle(
       } catch {
         instrumentsSkipped++;
         staleInstruments.push(symbol);
+      }
+    }
+
+    // Cluster correlated events detected in this cycle
+    if (cycleEvents.length >= 3) {
+      const clusters = clusterMarketEvents({ events: cycleEvents, evaluationTimestamp: Date.now() });
+      for (const clu of clusters) {
+        await persistMarketEventClusterDb({
+          clusterKey: clu.clusterKey,
+          clusterVersion: clu.clusterVersion,
+          detectionTimestamp: new Date(clu.detectionTimestamp),
+          windowMs: clu.windowMs,
+          timeframe: clu.timeframe,
+          dominantDirection: clu.dominantDirection,
+          leadInstrument: clu.leadInstrument,
+          memberEventKeys: clu.memberEventKeys,
+          memberInstruments: clu.memberInstruments,
+          directionalAlignmentPct: clu.directionalAlignmentPct.toFixed(2),
+          avgBtcCorrelation: clu.avgBtcCorrelation !== null ? clu.avgBtcCorrelation.toFixed(4) : null,
+          evidenceStrength: clu.evidenceStrength,
+          notes: clu.notes
+        }).catch(() => undefined);
       }
     }
 

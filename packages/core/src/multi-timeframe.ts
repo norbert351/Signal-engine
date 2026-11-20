@@ -194,3 +194,50 @@ export function analyzeMultiTimeframe(input: {
     timeframes: snapshots
   };
 }
+
+export type CausalMtfAuditResult = {
+  causalValid: boolean;
+  evaluationTimestamp: number;
+  violations: string[];
+  sourceTimestamps: Partial<Record<TimeframeRole, number | null>>;
+};
+
+export function verifyMtfCausalIntegrity(input: {
+  evaluationTimestamp: number;
+  assessment: MultiTimeframeAssessment;
+  eventConfirmationTimestamps?: number[];
+  intelligenceTimestamp?: number | null;
+  crossMarketTimestamps?: number[];
+  newsTimestamps?: number[];
+}): CausalMtfAuditResult {
+  const violations: string[] = [];
+  for (const [tf, ts] of Object.entries(input.assessment.candleTimestamps)) {
+    if (ts !== null && ts !== undefined && ts > input.evaluationTimestamp) {
+      violations.push(`HTF/LTF candle timestamp leakage on ${tf}: ${ts} > ${input.evaluationTimestamp}`);
+    }
+  }
+  for (const ts of input.eventConfirmationTimestamps ?? []) {
+    if (ts > input.evaluationTimestamp) {
+      violations.push(`Event confirmation timestamp leakage: ${ts} > ${input.evaluationTimestamp}`);
+    }
+  }
+  if (input.intelligenceTimestamp !== null && input.intelligenceTimestamp !== undefined && input.intelligenceTimestamp > input.evaluationTimestamp) {
+    violations.push(`Intelligence snapshot leakage: ${input.intelligenceTimestamp} > ${input.evaluationTimestamp}`);
+  }
+  for (const ts of input.crossMarketTimestamps ?? []) {
+    if (ts > input.evaluationTimestamp) {
+      violations.push(`Cross-market timestamp leakage: ${ts} > ${input.evaluationTimestamp}`);
+    }
+  }
+  for (const ts of input.newsTimestamps ?? []) {
+    if (ts > input.evaluationTimestamp) {
+      violations.push(`News publication timestamp leakage: ${ts} > ${input.evaluationTimestamp}`);
+    }
+  }
+  return {
+    causalValid: violations.length === 0,
+    evaluationTimestamp: input.evaluationTimestamp,
+    violations,
+    sourceTimestamps: input.assessment.candleTimestamps
+  };
+}

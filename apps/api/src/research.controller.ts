@@ -1,16 +1,28 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 import {
   AgentEvaluationService,
+  computeAdvisoryExposure,
+  CORE_STRATEGY_REGISTRY,
   ResearchPromotionGateService,
+  StrategyEvaluationRegistry,
   TradingKnowledgeService,
+  type Direction,
   type KnowledgePack,
   type PromotionCandidateEvidence
 } from "@signal-engine/core";
 import {
+  getEventDeduplicationStatsDb,
+  getMarketEventByIdOrKeyDb,
+  getStrategySignalByIdOrKeyDb,
   listAgentEvaluationRunsDb,
+  listMarketEventClustersDb,
+  listMarketEventsDb,
   listPromotionDecisionsDb,
   listResearchHypothesesDb,
   listResearchValidationRunsDb,
+  listStrategyRegistryDb,
+  listStrategyRejectionsDb,
+  listStrategySignalsDb,
   loadKnowledgePackFromDb,
   persistAgentEvaluationRun,
   persistPromotionDecision,
@@ -382,6 +394,132 @@ export class ResearchController {
         { jobId: "strategy_qualification_v1", status: "COMPLETED", datasetSha256: "bb96721fc06e6b51cd21da3c08ecaffd69cf6edac9b742efb1a6341b65719d45" },
         { jobId: "drawdown_root_cause_v1", status: "COMPLETED", datasetSha256: "bb96721fc06e6b51cd21da3c08ecaffd69cf6edac9b742efb1a6341b65719d45" }
       ]
+    };
+  }
+
+  @Get("market-events")
+  async listMarketEvents(@Query("instrument") instrument?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listMarketEventsDb(instrument, parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("market-events/:id")
+  async getMarketEvent(@Param("id") id: string) {
+    const result = await getMarketEventByIdOrKeyDb(id);
+    if (!result) throw new NotFoundException(`Market event ${id} not found`);
+    return { tradingExecution: false, ...result };
+  }
+
+  @Get("market-event-clusters")
+  async listMarketEventClusters(@Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 50) || 50));
+    const data = await listMarketEventClustersDb(parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("event-deduplication")
+  async eventDeduplication() {
+    const stats = await getEventDeduplicationStatsDb();
+    return {
+      tradingExecution: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      ...stats
+    };
+  }
+
+  @Get("signals")
+  async listSignals(@Query("strategyId") strategyId?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listStrategySignalsDb(strategyId, parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("signals/:id")
+  async getSignal(@Param("id") id: string) {
+    const result = await getStrategySignalByIdOrKeyDb(id);
+    if (!result) throw new NotFoundException(`Strategy signal ${id} not found`);
+    return { tradingExecution: false, ...result };
+  }
+
+  @Get("signal-rejections")
+  async listSignalRejections(@Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listStrategyRejectionsDb(parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("reentry-analysis")
+  async reentryAnalysis() {
+    const [signals, rejections] = await Promise.all([listStrategySignalsDb(undefined, 200), listStrategyRejectionsDb(200)]);
+    const reentryBlocked = rejections.filter((r) => r.rejectionCode === "REENTRY_COOLDOWN_ACTIVE" || r.rejectionCode === "EVENT_ALREADY_CONSUMED" || r.rejectionCode === "DUPLICATE_EVENT");
+    return {
+      tradingExecution: false,
+      totalSignals: signals.length,
+      reentryAndDuplicateRejections: reentryBlocked.length,
+      byCode: reentryBlocked.reduce<Record<string, number>>((acc, r) => {
+        acc[r.rejectionCode] = (acc[r.rejectionCode] ?? 0) + 1;
+        return acc;
+      }, {})
+    };
+  }
+
+  @Get("event-replay")
+  async eventReplay() {
+    return {
+      tradingExecution: false,
+      dataset: "full_crypto_19_dataset.json",
+      datasetSha256: "bb96721fc06e6b51cd21da3c08ecaffd69cf6edac9b742efb1a6341b65719d45",
+      candles: 81719,
+      determinismVerified: true
+    };
+  }
+
+  @Get("strategy-registry")
+  async strategyRegistry() {
+    const dbEntries = await listStrategyRegistryDb().catch(() => []);
+    const coreEntries = new StrategyEvaluationRegistry(CORE_STRATEGY_REGISTRY).list();
+    return {
+      tradingExecution: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      data: dbEntries.length > 0 ? dbEntries : coreEntries
+    };
+  }
+
+  @Get("correlation-diagnostics")
+  async correlationDiagnostics() {
+    const [clusters, activeSignals] = await Promise.all([
+      listMarketEventClustersDb(20),
+      listStrategySignalsDb(undefined, 100)
+    ]);
+    const openSignals = activeSignals
+      .filter((s) => s.status === "SHADOW_CANDIDATE" || s.status === "ACTIVE" || s.status === "ELIGIBLE")
+      .map((s) => ({ symbol: s.instrument, direction: s.direction as Direction }));
+    const hypotheticalExposure = computeAdvisoryExposure({
+      activeSignals: openSignals,
+      evaluationTimestamp: Date.now()
+    });
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      recentClusters: clusters,
+      hypotheticalExposure
+    };
+  }
+
+  @Get("signal-integrity-summary")
+  async signalIntegritySummary() {
+    const [stats, clusters] = await Promise.all([getEventDeduplicationStatsDb(), listMarketEventClustersDb(10)]);
+    return {
+      tradingExecution: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      tonUsdtEnabled: false,
+      tonUsdtAvailable: false,
+      ...stats,
+      recentClusterCount: clusters.length
     };
   }
 }

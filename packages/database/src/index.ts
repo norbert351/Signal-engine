@@ -19,3 +19,4 @@ export * from "./intelligence-repository.js";
 export * from "./market-intelligence-repository.js";
 export * from "./knowledge-repository.js";
 export * from "./research-repository.js";
+export * from "./event-signal-repository.js";
