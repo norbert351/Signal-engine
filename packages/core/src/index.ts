@@ -164,6 +164,8 @@ export * from "./market-structure.js";
 export * from "./market-regime.js";
 export * from "./multi-timeframe.js";
 export * from "./cross-market.js";
+export * from "./setup-detector.js";
+export * from "./signal-ranking.js";
 export * from "./risk.js";
 export * from "./strategies.js";
 
@@ -172,6 +174,7 @@ export * from "./event-intelligence.js";
 export * from "./ai-engine.js";
 export * from "./deepseek-research.js";
 export * from "./market-intelligence-snapshot.js";
+export * from "./shadow-tracker.js";
 export * from "./event-trading.js";
 export * from "./central-intelligence.js";
 export * from "./trading-knowledge.js";

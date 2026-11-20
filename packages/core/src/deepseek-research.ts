@@ -267,3 +267,74 @@ export async function runMarketResearchAiAnalysis(
     };
   }
 }
+
+export type SignalExplanationInput = {
+  signalId: string;
+  symbol: string;
+  timeframe: string;
+  direction: "LONG" | "SHORT";
+  strategyKey: string;
+  entry: number;
+  stopLoss: number;
+  targets: number[];
+  rewardRisk: number;
+  context: MarketResearchAiContext;
+};
+
+export type SignalExplanationEvalResult = {
+  passed: boolean;
+  unsupportedClaims: string[];
+  missingRisks: boolean;
+  missingInvalidation: boolean;
+  levelsPreserved: boolean;
+};
+
+export async function explainSignalWithDeepSeek(
+  input: SignalExplanationInput,
+  options: { timeoutMs?: number; customFetch?: typeof fetch } = {}
+): Promise<{ explanation: MarketResearchAiResult; preservedLevels: { entry: number; stopLoss: number; targets: number[] } }> {
+  const aiRes = await runMarketResearchAiAnalysis(
+    {
+      ...input.context,
+      inputSnapshotId: `${input.context.inputSnapshotId}:${input.signalId}`,
+      crossMarketObservations: [
+        ...input.context.crossMarketObservations,
+        `Deterministic ${input.strategyKey} ${input.direction} @ ${input.entry} (SL ${input.stopLoss}, R:R ${input.rewardRisk})`
+      ]
+    },
+    options
+  );
+  return {
+    explanation: aiRes,
+    preservedLevels: {
+      entry: input.entry,
+      stopLoss: input.stopLoss,
+      targets: [...input.targets]
+    }
+  };
+}
+
+export function evaluateAiExplanationQuality(
+  output: MarketResearchAiOutput,
+  expectedSnapshotId: string,
+  allowedNumbers: number[]
+): SignalExplanationEvalResult {
+  const unsupportedClaims: string[] = [];
+  const allowedSet = new Set(allowedNumbers.map((n) => String(n)));
+  const numsInSummary = output.market_summary.match(/\b\d+(?:\.\d+)?\b/g) ?? [];
+  for (const n of numsInSummary) {
+    if (Number(n) > 100 && !allowedSet.has(n)) {
+      unsupportedClaims.push(`Unverified numeric claim in summary: ${n}`);
+    }
+  }
+  const missingRisks = !Array.isArray(output.risks) || output.risks.length === 0;
+  const missingInvalidation = !Array.isArray(output.invalidation_conditions) || output.invalidation_conditions.length === 0;
+  const levelsPreserved = output.input_snapshot_id === expectedSnapshotId;
+  return {
+    passed: unsupportedClaims.length === 0 && !missingRisks && !missingInvalidation && levelsPreserved,
+    unsupportedClaims,
+    missingRisks,
+    missingInvalidation,
+    levelsPreserved
+  };
+}

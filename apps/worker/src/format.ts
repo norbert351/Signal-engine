@@ -13,6 +13,7 @@ export function redactSecretsFromText(value: string): string {
     process.env.OPENAI_API_KEY,
     process.env.GEMINI_API_KEY,
     process.env.ANTHROPIC_API_KEY,
+    process.env.DEEPSEEK_API_KEY,
     process.env.CRYPTOPANIC_API_KEY,
     process.env.NEWS_API_KEY
   ];
@@ -49,6 +50,10 @@ export type SignalMessageInput = {
   qualityScore?: string | null;
   rationale: string[];
   invalidation?: string[] | undefined;
+  marketRegime?: string | null;
+  higherTimeframeContext?: string | null;
+  riskWarnings?: string[] | undefined;
+  snapshotId?: string | null;
   expiresAt: Date;
 };
 
@@ -63,8 +68,12 @@ export function formatSignalMessage(signal: SignalMessageInput): string {
     ...signal.targets.map((target, index) => `TP${index + 1}: ${formatPrice(signal.symbol, Number(target.price))}${target.allocationPct !== undefined ? ` (${target.allocationPct}% allocation)` : ""}`),
     `Reward/risk: ${signal.rewardRisk}`,
     ...(signal.qualityScore ? [`Quality score: ${signal.qualityScore}/100`] : []),
+    ...(signal.marketRegime ? [`Regime: ${escapeHtml(signal.marketRegime)}`] : []),
+    ...(signal.higherTimeframeContext ? [`HTF context: ${escapeHtml(signal.higherTimeframeContext)}`] : []),
     `Reason: ${signal.rationale.map(escapeHtml).join("; ")}`,
     ...(signal.invalidation?.length ? [`Invalidation: ${signal.invalidation.map(escapeHtml).join("; ")}`] : []),
+    ...(signal.riskWarnings?.length ? [`Warnings: ${signal.riskWarnings.map(escapeHtml).join("; ")}`] : []),
+    ...(signal.snapshotId ? [`Snapshot: ${escapeHtml(signal.snapshotId)}`] : []),
     `Expires: ${signal.expiresAt.toISOString()}`,
     "Signal only. No trade has been placed."
   ];
