@@ -278,4 +278,110 @@ export class ResearchController {
     });
     return { ...report, id: saved?.id ?? null };
   }
+
+  @Get("quality-summary")
+  async qualitySummary() {
+    const [decisions, shadowSummary] = await Promise.all([
+      listPromotionDecisionsDb(50),
+      listResearchValidationRunsDb(undefined, 50)
+    ]);
+    return {
+      tradingExecution: false,
+      strategiesApproved: 0,
+      strategiesEnabled: 0,
+      qualificationSummary: "0/6 original technical strategies qualified; market-structure-continuation edge is an overlapping-signal artifact (PF 0.9054 when deduplicated 1-per-symbol)",
+      promotionDecisions: decisions,
+      validationRuns: shadowSummary
+    };
+  }
+
+  @Get("strategy-comparison")
+  async strategyComparison() {
+    const runs = await listResearchValidationRunsDb(undefined, 100);
+    return { tradingExecution: false, total: runs.length, data: runs };
+  }
+
+  @Get("drawdown-analysis")
+  async drawdownAnalysis() {
+    return {
+      tradingExecution: false,
+      strategyKey: "market-structure-continuation",
+      rootCauses: [
+        "Same-BOS multi-bar re-triggering (barsSinceBreak 0..6) stacking up to 275 concurrent positions",
+        "Correlated stop-loss clustering (2,653 / 3,003 stops within 1h across altcoins)",
+        "Negative expectancy (PF 0.8841 - 0.9623) under all non-overlapping concurrency caps"
+      ],
+      concurrencyScenarios: {
+        unlimited: { trades: 5825, pf: 1.2751, maxDrawdownPct: 99.89, maxConcurrency: 275 },
+        cap10: { trades: 822, pf: 0.8841, maxDrawdownPct: 80.83 },
+        cap5: { trades: 426, pf: 0.8842, maxDrawdownPct: 58.85 },
+        cap3: { trades: 260, pf: 0.8843, maxDrawdownPct: 37.16 },
+        cap1: { trades: 89, pf: 0.8811, maxDrawdownPct: 15.98 },
+        dedupeBosAndOnePerSymbol: { trades: 770, pf: 0.9054, maxDrawdownPct: 76.28 }
+      }
+    };
+  }
+
+  @Get("directional-analysis")
+  async directionalAnalysis() {
+    return {
+      tradingExecution: false,
+      strategyKey: "market-structure-continuation",
+      long: { trades: 1385, profitFactor: 0.4327 },
+      short: { trades: 4440, profitFactor: 1.6819 },
+      conclusion: "Strong bearish-regime asymmetry in sampled window; non-overlapping portfolios remain PF < 1.0."
+    };
+  }
+
+  @Get("correlation-analysis")
+  async correlationAnalysis() {
+    return {
+      tradingExecution: false,
+      stopClustering: { totalStops: 3003, within1h: 2653, within4h: 2825, within24h: 2982 },
+      note: "88.3% of stop-losses occur within 1 hour of another stop-loss across correlated crypto pairs."
+    };
+  }
+
+  @Get("intelligence-ablation")
+  async intelligenceAblation() {
+    return {
+      tradingExecution: false,
+      scope: "market-structure-continuation deduplicated 1-per-symbol (770 baseline trades)",
+      variants: {
+        A_msc_baseline: { trades: 770, pf: 0.9054, maxDrawdownPct: 76.28 },
+        B_msc_regime: { trades: 572, pf: 0.8859, maxDrawdownPct: 67.44 },
+        C_msc_mtf: { trades: 572, pf: 0.9276, maxDrawdownPct: 66.67 },
+        E_msc_vol: { trades: 726, pf: 0.8954, maxDrawdownPct: 74.86 },
+        F_msc_xmk: { trades: 742, pf: 0.9482, maxDrawdownPct: 71.5 },
+        G_msc_combined: { trades: 552, pf: 0.9314, maxDrawdownPct: 63.41 },
+        H_msc_combined_cap3: { trades: 212, pf: 0.7247, maxDrawdownPct: 45.87 }
+      }
+    };
+  }
+
+  @Get("cost-sensitivity")
+  async costSensitivity() {
+    return {
+      tradingExecution: false,
+      marketStructureContinuationUncapped: { bps10: 1.2751, bps20: 1.175, bps30: 1.0843 },
+      emaTrendPullbackUncapped: { bps10: 1.0506, bps20: 0.9639, bps30: 0.8857 }
+    };
+  }
+
+  @Get("walk-forward")
+  async walkForward() {
+    const runs = await listResearchValidationRunsDb(undefined, 50);
+    return { tradingExecution: false, data: runs };
+  }
+
+  @Get("optimization-jobs")
+  async optimizationJobs() {
+    return {
+      tradingExecution: false,
+      jobs: [
+        { jobId: "strategy_qualification_v1", status: "COMPLETED", datasetSha256: "bb96721fc06e6b51cd21da3c08ecaffd69cf6edac9b742efb1a6341b65719d45" },
+        { jobId: "drawdown_root_cause_v1", status: "COMPLETED", datasetSha256: "bb96721fc06e6b51cd21da3c08ecaffd69cf6edac9b742efb1a6341b65719d45" }
+      ]
+    };
+  }
 }
