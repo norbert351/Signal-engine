@@ -21,7 +21,13 @@ vi.mock("@signal-engine/database", () => ({
   listTradeExcursionsDb: vi.fn(async () => []),
   listDrawdownEventsDb: vi.fn(async () => []),
   listPortfolioEquitySnapshotsDb: vi.fn(async () => []),
-  listMarketEventClustersDb: vi.fn(async () => [])
+  listMarketEventClustersDb: vi.fn(async () => []),
+  listMarketRegimeObservationsDb: vi.fn(async () => []),
+  listMarketRegimeTransitionsDb: vi.fn(async () => []),
+  listStrategyRegimeEvaluationsDb: vi.fn(async () => []),
+  listSpecializationExperimentsDb: vi.fn(async () => []),
+  listSpecializationExperimentResultsDb: vi.fn(async () => []),
+  listStrategySignalsDb: vi.fn(async () => [])
 }));
 
 import { ResearchController } from "./research.controller.js";
@@ -89,5 +95,13 @@ describe("ResearchController", () => {
 
     const versions = await controller.riskModelVersions();
     expect(versions.total).toBe(1);
+
+    const regSummary = await controller.regimeSummary();
+    expect(regSummary.tradingExecution).toBe(false);
+    expect(regSummary.regimeVersion).toBe("regime-v2");
+
+    const specExp = await controller.specializationExperiments();
+    expect(specExp.strategiesEnabled).toBe(0);
+    expect(specExp.strategiesApproved).toBe(0);
   });
 });

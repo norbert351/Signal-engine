@@ -1489,3 +1489,80 @@ export const strategyRiskDiagnostics = pgTable(
   },
   (t) => [index("strat_risk_diag_strat_idx").on(t.strategyId, t.createdAt)]
 );
+
+export const marketRegimeTransitions = pgTable(
+  "market_regime_transitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    transitionKey: varchar("transition_key", { length: 96 }).notNull().unique(),
+    instrument: varchar("instrument", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    dimension: varchar("dimension", { length: 24 }).notNull(),
+    fromState: varchar("from_state", { length: 48 }).notNull(),
+    toState: varchar("to_state", { length: 48 }).notNull(),
+    durationInPriorBars: integer("duration_in_prior_bars").notNull(),
+    transitionTimestamp: timestamp("transition_timestamp", { withTimezone: true }).notNull(),
+    regimeVersion: varchar("regime_version", { length: 32 }).notNull().default("regime-v2"),
+    createdAt: createdAt()
+  },
+  (t) => [index("mrt_inst_tf_ts_idx").on(t.instrument, t.timeframe, t.transitionTimestamp)]
+);
+
+export const strategyRegimeEvaluations = pgTable(
+  "strategy_regime_evaluations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    evaluationKey: varchar("evaluation_key", { length: 128 }).notNull().unique(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    trendState: varchar("trend_state", { length: 32 }).notNull(),
+    volatilityState: varchar("volatility_state", { length: 24 }).notNull(),
+    structureState: varchar("structure_state", { length: 32 }).notNull(),
+    participationState: varchar("participation_state", { length: 32 }).notNull(),
+    tradeCount: integer("trade_count").notNull(),
+    profitFactor: numeric("profit_factor", { precision: 12, scale: 4 }).notNull(),
+    avgNetR: numeric("avg_net_r", { precision: 12, scale: 4 }).notNull(),
+    maxDrawdownPct: numeric("max_drawdown_pct", { precision: 10, scale: 4 }).notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [index("sre_strat_tf_idx").on(t.strategyId, t.timeframe, t.trendState)]
+);
+
+export const specializationExperiments = pgTable("specialization_experiments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  experimentId: varchar("experiment_id", { length: 96 }).notNull().unique(),
+  strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+  strategyVersion: varchar("strategy_version", { length: 32 }).notNull(),
+  timeframe: varchar("timeframe", { length: 8 }).notNull(),
+  hypothesis: text("hypothesis").notNull(),
+  configHash: varchar("config_hash", { length: 64 }).notNull(),
+  datasetHash: varchar("dataset_hash", { length: 64 }).notNull(),
+  regimeVersion: varchar("regime_version", { length: 32 }).notNull().default("regime-v2"),
+  costModelVersion: varchar("cost_model_version", { length: 48 }).notNull(),
+  qualificationState: varchar("qualification_state", { length: 32 }).notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  approved: boolean("approved").notNull().default(false),
+  createdAt: createdAt()
+});
+
+export const specializationExperimentResults = pgTable(
+  "specialization_experiment_results",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    resultKey: varchar("result_key", { length: 128 }).notNull().unique(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    costModelVersion: varchar("cost_model_version", { length: 48 }).notNull(),
+    partition: varchar("partition", { length: 24 }).notNull(),
+    tradeCount: integer("trade_count").notNull(),
+    profitFactor: numeric("profit_factor", { precision: 12, scale: 4 }).notNull(),
+    avgNetR: numeric("avg_net_r", { precision: 12, scale: 4 }).notNull(),
+    maxDrawdownPct: numeric("max_drawdown_pct", { precision: 10, scale: 4 }).notNull(),
+    ciLow: numeric("ci_low", { precision: 12, scale: 4 }),
+    ciHigh: numeric("ci_high", { precision: 12, scale: 4 }),
+    failedChecks: jsonb("failed_checks").$type<string[]>().notNull().default([]),
+    createdAt: createdAt()
+  },
+  (t) => [index("ser_exp_idx").on(t.experimentId, t.costModelVersion)]
+);

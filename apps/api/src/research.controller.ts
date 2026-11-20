@@ -5,6 +5,7 @@ import {
   CORE_STRATEGY_REGISTRY,
   COST_MODELS,
   DEFAULT_RESEARCH_RISK_LIMITS,
+  REGIME_ENGINE_V2_VERSION,
   ResearchPromotionGateService,
   RISK_MODEL_VERSION,
   StrategyEvaluationRegistry,
@@ -22,12 +23,17 @@ import {
   listHypotheticalPositionsDb,
   listMarketEventClustersDb,
   listMarketEventsDb,
+  listMarketRegimeObservationsDb,
+  listMarketRegimeTransitionsDb,
   listPortfolioEquitySnapshotsDb,
   listPromotionDecisionsDb,
   listResearchHypothesesDb,
   listResearchValidationRunsDb,
   listRiskAssessmentsDb,
   listRiskModelVersionsDb,
+  listSpecializationExperimentResultsDb,
+  listSpecializationExperimentsDb,
+  listStrategyRegimeEvaluationsDb,
   listStrategyRegistryDb,
   listStrategyRejectionsDb,
   listStrategyRiskDiagnosticsDb,
@@ -646,5 +652,96 @@ export class ResearchController {
   async riskModelVersions() {
     const data = await listRiskModelVersionsDb();
     return { tradingExecution: false, activeVersion: RISK_MODEL_VERSION, total: data.length, data };
+  }
+
+  @Get("regime-summary")
+  async regimeSummary() {
+    const [observations, transitions, evaluations] = await Promise.all([
+      listMarketRegimeObservationsDb(undefined, 50),
+      listMarketRegimeTransitionsDb(undefined, 50),
+      listStrategyRegimeEvaluationsDb(undefined, 50)
+    ]);
+    return {
+      tradingExecution: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      regimeVersion: REGIME_ENGINE_V2_VERSION,
+      observationCount: observations.length,
+      transitionCount: transitions.length,
+      evaluationCount: evaluations.length
+    };
+  }
+
+  @Get("regime-history")
+  async regimeHistory(@Query("instrument") instrument?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listMarketRegimeObservationsDb(instrument, parsedLimit);
+    return { tradingExecution: false, regimeVersion: REGIME_ENGINE_V2_VERSION, total: data.length, data };
+  }
+
+  @Get("regime-transitions")
+  async regimeTransitions(@Query("instrument") instrument?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listMarketRegimeTransitionsDb(instrument, parsedLimit);
+    return { tradingExecution: false, regimeVersion: REGIME_ENGINE_V2_VERSION, total: data.length, data };
+  }
+
+  @Get("regime-performance")
+  async regimePerformance(@Query("strategyId") strategyId?: string) {
+    const data = await listStrategyRegimeEvaluationsDb(strategyId, 100);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("ema-timeframe-comparison")
+  async emaTimeframeComparison() {
+    const data = await listStrategyRegimeEvaluationsDb("ema-trend-pullback", 100);
+    return { tradingExecution: false, strategyId: "ema-trend-pullback", total: data.length, data };
+  }
+
+  @Get("ema-directional-analysis")
+  async emaDirectionalAnalysis() {
+    const data = await listStrategyRegimeEvaluationsDb("ema-trend-pullback", 100);
+    return { tradingExecution: false, strategyId: "ema-trend-pullback", total: data.length, data };
+  }
+
+  @Get("ema-regime-analysis")
+  async emaRegimeAnalysis() {
+    const data = await listStrategyRegimeEvaluationsDb("ema-trend-pullback", 100);
+    return { tradingExecution: false, strategyId: "ema-trend-pullback", total: data.length, data };
+  }
+
+  @Get("strategy-regime-comparison")
+  async strategyRegimeComparison() {
+    const data = await listStrategyRegimeEvaluationsDb(undefined, 200);
+    return { tradingExecution: false, strategiesEnabled: 0, strategiesApproved: 0, total: data.length, data };
+  }
+
+  @Get("mtf-regime-alignment")
+  async mtfRegimeAlignment() {
+    const data = await listSpecializationExperimentResultsDb(undefined, 100);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("specialization-experiments")
+  async specializationExperiments() {
+    const [experiments, results] = await Promise.all([
+      listSpecializationExperimentsDb(50),
+      listSpecializationExperimentResultsDb(undefined, 100)
+    ]);
+    return { tradingExecution: false, strategiesEnabled: 0, strategiesApproved: 0, experiments, results };
+  }
+
+  @Get("regime-shadow-summary")
+  async regimeShadowSummary() {
+    const [observations, signals] = await Promise.all([
+      listMarketRegimeObservationsDb(undefined, 50),
+      listStrategySignalsDb(undefined, 50)
+    ]);
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      recentRegimeObservations: observations.length,
+      recentSignals: signals.length
+    };
   }
 }
