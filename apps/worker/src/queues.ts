@@ -10,6 +10,15 @@ export const paperQueue = new Queue("paper-tracking", queueOptions);
 export const backtestQueue = new Queue("backtests", queueOptions);
 export const notificationQueue = new Queue("notification-delivery", queueOptions);
 export const monitorQueue = new Queue("monitoring", queueOptions);
+export const shadowQueue = new Queue("shadow-evaluation", {
+  ...queueOptions,
+  defaultJobOptions: {
+    attempts: 3,
+    backoff: { type: "exponential" as const, delay: 5000 },
+    removeOnComplete: 100,
+    removeOnFail: 500
+  }
+});
 
 const intelligenceQueueOptions = {
   connection,

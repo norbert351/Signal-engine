@@ -1112,7 +1112,86 @@ export const shadowSignalEvaluations = pgTable(
     preservedLevels: jsonb("preserved_levels").$type<Record<string, unknown>>().notNull().default({}),
     explanation: jsonb("explanation").$type<Record<string, unknown>>().notNull().default({}),
     evaluatedAt: timestamp("evaluated_at", { withTimezone: true }).notNull(),
+    lifecycleState: varchar("lifecycle_state", { length: 32 }).notNull().default("DETECTED"),
+    outcomeStatus: varchar("outcome_status", { length: 32 }).notNull().default("PENDING"),
+    resolved: boolean("resolved").notNull().default(false),
+    ambiguous: boolean("ambiguous").notNull().default(false),
+    exitPrice: numeric("exit_price", { precision: 28, scale: 12 }),
+    exitTime: timestamp("exit_time", { withTimezone: true }),
+    netReturnPct: numeric("net_return_pct", { precision: 12, scale: 6 }),
+    netR: numeric("net_r", { precision: 12, scale: 4 }),
+    maePct: numeric("mae_pct", { precision: 12, scale: 4 }),
+    mfePct: numeric("mfe_pct", { precision: 12, scale: 4 }),
+    holdingHours: numeric("holding_hours", { precision: 10, scale: 2 }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    lastTrackedCandleAt: timestamp("last_tracked_candle_at", { withTimezone: true }),
+    calculationVersion: varchar("calculation_version", { length: 32 }).notNull().default("shadow-lifecycle-v2"),
     createdAt: createdAt()
   },
   (t) => [index("shadow_sig_sym_strat_idx").on(t.symbol, t.strategyKey, t.evaluatedAt)]
+);
+
+export const shadowSignalTransitions = pgTable(
+  "shadow_signal_transitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    evaluationId: uuid("evaluation_id").notNull().references(() => shadowSignalEvaluations.id, { onDelete: "cascade" }),
+    fromState: varchar("from_state", { length: 32 }),
+    toState: varchar("to_state", { length: 32 }).notNull(),
+    transitionTimestamp: timestamp("transition_timestamp", { withTimezone: true }).notNull(),
+    trigger: varchar("trigger", { length: 96 }).notNull(),
+    candleRef: varchar("candle_ref", { length: 128 }).notNull(),
+    priceEvidence: numeric("price_evidence", { precision: 28, scale: 12 }).notNull(),
+    calculationVersion: varchar("calculation_version", { length: 32 }).notNull().default("shadow-lifecycle-v2"),
+    createdAt: createdAt()
+  }
+);
+
+export const shadowJobRuns = pgTable(
+  "shadow_job_runs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    jobId: varchar("job_id", { length: 160 }).notNull().unique(),
+    jobType: varchar("job_type", { length: 48 }).notNull().default("shadow_cycle"),
+    status: varchar("status", { length: 24 }).notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    durationMs: integer("duration_ms"),
+    instrumentsProcessed: integer("instruments_processed").notNull().default(0),
+    instrumentsSkipped: integer("instruments_skipped").notNull().default(0),
+    timeframes: jsonb("timeframes").$type<string[]>().notNull().default([]),
+    setupsDetected: integer("setups_detected").notNull().default(0),
+    evaluationsCreated: integer("evaluations_created").notNull().default(0),
+    outcomesUpdated: integer("outcomes_updated").notNull().default(0),
+    errorMessage: text("error_message"),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  }
+);
+
+export const shadowCheckpoints = pgTable(
+  "shadow_checkpoints",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    lastCandleCloseTime: timestamp("last_candle_close_time", { withTimezone: true }).notNull(),
+    lastSnapshotId: varchar("last_snapshot_id", { length: 64 }),
+    lastJobId: varchar("last_job_id", { length: 160 }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
+  }
+);
+
+export const shadowReports = pgTable(
+  "shadow_reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reportKey: varchar("report_key", { length: 160 }).notNull().unique(),
+    reportType: varchar("report_type", { length: 16 }).notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    calculationVersion: varchar("calculation_version", { length: 32 }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull()
+  }
 );

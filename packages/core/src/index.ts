@@ -175,6 +175,7 @@ export * from "./ai-engine.js";
 export * from "./deepseek-research.js";
 export * from "./market-intelligence-snapshot.js";
 export * from "./shadow-tracker.js";
+export * from "./shadow-accounting.js";
 export * from "./event-trading.js";
 export * from "./central-intelligence.js";
 export * from "./trading-knowledge.js";

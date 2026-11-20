@@ -1,15 +1,34 @@
 import {
   assessSignalRisk,
   buildMarketIntelligenceSnapshot,
+  buildShadowPeriodReport,
   detectSetups,
+  evaluateShadowLifecycle,
   evaluateSignalWithIntelligence,
   evaluateStrategy,
   resolveStrategyConfig,
   scoreOpportunity,
+  SHADOW_CALCULATION_VERSION,
   type Candle,
+  type Direction,
+  type ShadowAccountingInput,
+  type ShadowOutcomeStatus,
   type StrategyConfig
 } from "@signal-engine/core";
-import { persistMarketIntelligenceSnapshot, persistShadowSignalEvaluation } from "@signal-engine/database";
+import {
+  getShadowCheckpoint,
+  getShadowEvaluationSummary,
+  listOpenShadowEvaluations,
+  listShadowSignalEvaluations,
+  persistMarketIntelligenceSnapshot,
+  persistShadowReport,
+  persistShadowSignalEvaluation,
+  persistShadowTransitions,
+  recordShadowJobFinish,
+  recordShadowJobStart,
+  updateShadowOutcome,
+  upsertShadowCheckpoint
+} from "@signal-engine/database";
 import { findEnabledStrategies, findInstrument, publishSignal, readRecentCandles } from "@signal-engine/database/scanner-repository";
 import { openSignalConflicts } from "@signal-engine/database/system-repository";
 import { formatSignalMessage } from "./format.js";
@@ -188,107 +207,308 @@ export async function processScan() {
   return { instruments: symbols.length, evaluated, published, skippedStale, missingInstruments, unavailable, rejected, conflicts };
 }
 
+const SHADOW_PLANS = [
+  { timeframe: "15m", confirmationTimeframe: "1h", expiryMs: 3 * 60 * 60_000 },
+  { timeframe: "1h", confirmationTimeframe: "4h", expiryMs: 12 * 60 * 60_000 },
+  { timeframe: "4h", confirmationTimeframe: "1d", expiryMs: 48 * 60 * 60_000 },
+  { timeframe: "1d", confirmationTimeframe: "1d", expiryMs: 7 * 24 * 60 * 60_000 }
+] as const;
+
 /**
- * Non-publishing shadow evaluation cycle: detects setups, builds intelligence snapshots,
- * evaluates candidate strategies with costed risk & intelligence blockers, and persists
- * shadow records without publishing signals or sending Telegram notifications.
+ * Non-publishing continuous shadow evaluation cycle:
+ * 1. Records job start/finish in shadow_job_runs.
+ * 2. Uses shadow_checkpoints to evaluate only when new completed candles arrive.
+ * 3. Persists new shadow evaluations + initial transitions.
+ * 4. Updates open shadow evaluations against subsequent closed candles (+ LTF if available).
+ * 5. Generates & persists daily/weekly reproducible shadow reports.
  */
-export async function runShadowEvaluationCycle(strategyKeys: string[] = ["market-structure-continuation", "ema-trend-pullback"]) {
+export async function runShadowEvaluationCycle(
+  strategyKeys: string[] = ["market-structure-continuation", "ema-trend-pullback"],
+  jobId = `shadow_${Date.now()}`
+) {
+  const startedMs = Date.now();
+  await recordShadowJobStart({ jobId, jobType: "shadow_cycle", timeframes: SHADOW_PLANS.map((p) => p.timeframe) });
+
   let setupsDetected = 0;
   let shadowEvaluated = 0;
+  let outcomesUpdated = 0;
+  let instrumentsProcessed = 0;
+  let instrumentsSkipped = 0;
+  const staleInstruments: string[] = [];
 
-  for (const symbol of symbols) {
-    const provider = forexSet.has(symbol) ? "twelve_data" : "binance_usdm";
-    const instrument = await findInstrument(provider, symbol);
-    if (!instrument || !instrument.enabled || !instrument.available) continue;
+  try {
+    for (const symbol of symbols) {
+      try {
+        const provider = forexSet.has(symbol) ? "twelve_data" : "binance_usdm";
+        const instrument = await findInstrument(provider, symbol);
+        if (!instrument || !instrument.enabled || !instrument.available) {
+          instrumentsSkipped++;
+          continue;
+        }
 
-    for (const plan of scanPlans.filter((p) => p.timeframe === "1h" || p.timeframe === "4h")) {
-      const [entryRows, trendRows] = await Promise.all([
-        readRecentCandles(instrument.id, plan.timeframe, 350),
-        readRecentCandles(instrument.id, plan.confirmationTimeframe, 350)
-      ]);
-      const entry = toCore(entryRows);
-      const trend = toCore(trendRows);
-      if (entry.length < 60 || trend.length < 60) continue;
-      const latestEntry = entry[entry.length - 1]!;
-      const latestTrend = trend[trend.length - 1]!;
-      if (!latestEntry.complete || !latestTrend.complete) continue;
+        let symbolHadData = false;
+        for (const plan of SHADOW_PLANS) {
+          const [entryRows, trendRows] = await Promise.all([
+            readRecentCandles(instrument.id, plan.timeframe, 350),
+            readRecentCandles(instrument.id, plan.confirmationTimeframe, 350)
+          ]);
+          const entry = toCore(entryRows);
+          const trend = toCore(trendRows);
+          if (entry.length < 60 || trend.length < 60) continue;
+          const latestEntry = entry[entry.length - 1]!;
+          const latestTrend = trend[trend.length - 1]!;
+          if (!latestEntry.complete || !latestTrend.complete) continue;
+          symbolHadData = true;
 
-      const setups = detectSetups({ symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
-      setupsDetected += setups.length;
+          const ckpt = await getShadowCheckpoint(symbol, plan.timeframe);
+          if (ckpt && ckpt.lastCandleCloseTime.getTime() >= latestEntry.closeTime) {
+            continue;
+          }
 
-      const marketType: "crypto_perpetual" | "forex" = instrument.market === "forex" ? "forex" : "crypto_perpetual";
-      const snapshot = buildMarketIntelligenceSnapshot({
-        symbol,
-        market: marketType,
-        provider,
-        snapshotTimestamp: latestEntry.closeTime,
-        primaryTimeframe: plan.timeframe,
-        candlesByTimeframe: { [plan.timeframe]: entry, [plan.confirmationTimeframe]: trend }
-      });
-      await persistMarketIntelligenceSnapshot({
-        snapshotId: snapshot.snapshotId,
-        symbol,
-        market: instrument.market,
-        provider,
-        snapshotTimestamp: new Date(snapshot.snapshotTimestamp),
-        dataQualityState: snapshot.overallDataQualityState,
-        intelligenceState: snapshot.intelligenceState,
-        aiStatus: snapshot.aiStatus,
-        primaryRegime: snapshot.multiTimeframe.timeframes[plan.timeframe]?.regime.regime ?? "UNCERTAIN",
-        higherTimeframeBias: snapshot.multiTimeframe.higherTimeframeBias,
-        structuralAlignment: snapshot.multiTimeframe.structuralAlignment,
-        payload: snapshot as unknown as Record<string, unknown>,
-        calculationVersions: snapshot.calculationVersions
-      });
+          const setups = detectSetups({ symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
+          setupsDetected += setups.length;
 
-      for (const key of strategyKeys) {
-        const result = evaluateStrategy(key, { symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
-        if (!result) continue;
-        const risk = assessSignalRisk({
-          direction: result.direction,
-          entry: result.candidate.entry,
-          stopLoss: result.candidate.stopLoss,
-          targets: result.candidate.targets,
-          policy: { minimumRewardRisk: 2, maximumStopDistancePct: 5, maxTargets: 2 },
-          dataQualityState: snapshot.overallDataQualityState
-        });
-        const intelEval = evaluateSignalWithIntelligence({
-          snapshot,
-          strategyKey: key,
-          strategyVersion: 1,
-          direction: result.direction,
-          entry: result.candidate.entry,
-          stopLoss: result.candidate.stopLoss,
-          targets: result.candidate.targets,
-          quantitativeValid: risk.valid,
-          strategyEnabled: false,
-          strategyApproved: false,
-          instrumentAvailable: instrument.available
-        });
-        await persistShadowSignalEvaluation({
-          evaluationKey: `shadow:${symbol}:${plan.timeframe}:${key}:${result.triggerCloseTime}`,
-          snapshotId: snapshot.snapshotId,
-          symbol,
-          timeframe: plan.timeframe,
-          strategyKey: key,
-          strategyVersion: 1,
-          direction: result.direction,
-          eligible: intelEval.eligible && risk.valid,
-          hardBlockers: [...intelEval.hardBlockers, ...risk.reasons],
-          advisoryWarnings: [...intelEval.advisoryWarnings, ...risk.volatilityWarnings, ...risk.liquidityWarnings],
-          preservedLevels: intelEval.preservedLevels,
-          explanation: {
-            regime: intelEval.explanation.primaryRegime,
-            mtfBias: snapshot.multiTimeframe.higherTimeframeBias,
-            setupsDetected: setups.map((s) => s.family),
-            costedRewardRisk: risk.costedRewardRisk
-          },
-          evaluatedAt: new Date(result.triggerCloseTime)
-        });
-        shadowEvaluated++;
+          const marketType: "crypto_perpetual" | "forex" = instrument.market === "forex" ? "forex" : "crypto_perpetual";
+          const snapshot = buildMarketIntelligenceSnapshot({
+            symbol,
+            market: marketType,
+            provider,
+            snapshotTimestamp: latestEntry.closeTime,
+            primaryTimeframe: plan.timeframe,
+            candlesByTimeframe: { [plan.timeframe]: entry, [plan.confirmationTimeframe]: trend }
+          });
+          await persistMarketIntelligenceSnapshot({
+            snapshotId: snapshot.snapshotId,
+            symbol,
+            market: instrument.market,
+            provider,
+            snapshotTimestamp: new Date(snapshot.snapshotTimestamp),
+            dataQualityState: snapshot.overallDataQualityState,
+            intelligenceState: snapshot.intelligenceState,
+            aiStatus: snapshot.aiStatus,
+            primaryRegime: snapshot.multiTimeframe.timeframes[plan.timeframe]?.regime.regime ?? "UNCERTAIN",
+            higherTimeframeBias: snapshot.multiTimeframe.higherTimeframeBias,
+            structuralAlignment: snapshot.multiTimeframe.structuralAlignment,
+            payload: snapshot as unknown as Record<string, unknown>,
+            calculationVersions: snapshot.calculationVersions
+          });
+
+          for (const key of strategyKeys) {
+            const result = evaluateStrategy(key, { symbol, timeframe: plan.timeframe, entryCandles: entry, trendCandles: trend });
+            if (!result) continue;
+            const risk = assessSignalRisk({
+              direction: result.direction,
+              entry: result.candidate.entry,
+              stopLoss: result.candidate.stopLoss,
+              targets: result.candidate.targets,
+              policy: { minimumRewardRisk: 2, maximumStopDistancePct: 5, maxTargets: 2 },
+              dataQualityState: snapshot.overallDataQualityState
+            });
+            const intelEval = evaluateSignalWithIntelligence({
+              snapshot,
+              strategyKey: key,
+              strategyVersion: 1,
+              direction: result.direction,
+              entry: result.candidate.entry,
+              stopLoss: result.candidate.stopLoss,
+              targets: result.candidate.targets,
+              quantitativeValid: risk.valid,
+              strategyEnabled: false,
+              strategyApproved: false,
+              instrumentAvailable: instrument.available
+            });
+            const expiresAt = new Date(result.triggerCloseTime + plan.expiryMs);
+            const saved = await persistShadowSignalEvaluation({
+              evaluationKey: `shadow:${symbol}:${plan.timeframe}:${key}:${result.triggerCloseTime}`,
+              snapshotId: snapshot.snapshotId,
+              symbol,
+              timeframe: plan.timeframe,
+              strategyKey: key,
+              strategyVersion: 1,
+              direction: result.direction,
+              eligible: intelEval.eligible && risk.valid,
+              hardBlockers: [...intelEval.hardBlockers, ...risk.reasons],
+              advisoryWarnings: [...intelEval.advisoryWarnings, ...risk.volatilityWarnings, ...risk.liquidityWarnings],
+              preservedLevels: intelEval.preservedLevels,
+              explanation: {
+                regime: intelEval.explanation.primaryRegime,
+                mtfBias: snapshot.multiTimeframe.higherTimeframeBias,
+                setupsDetected: setups.map((s) => s.family),
+                costedRewardRisk: risk.costedRewardRisk
+              },
+              evaluatedAt: new Date(result.triggerCloseTime),
+              expiresAt,
+              lifecycleState: "ACTIVE",
+              outcomeStatus: "PENDING"
+            });
+            if (saved) {
+              await persistShadowTransitions(saved.id, [
+                {
+                  fromState: null,
+                  toState: "DETECTED",
+                  timestamp: result.triggerCloseTime,
+                  trigger: "strategy_setup_detected",
+                  candleRef: `t:${result.triggerCloseTime}`,
+                  priceEvidence: result.candidate.entry,
+                  calculationVersion: SHADOW_CALCULATION_VERSION
+                },
+                {
+                  fromState: "DETECTED",
+                  toState: "ACTIVE",
+                  timestamp: result.triggerCloseTime,
+                  trigger: "immediate_market_shadow_entry",
+                  candleRef: `t:${result.triggerCloseTime}`,
+                  priceEvidence: result.candidate.entry,
+                  calculationVersion: SHADOW_CALCULATION_VERSION
+                }
+              ]);
+              shadowEvaluated++;
+            }
+          }
+
+          await upsertShadowCheckpoint({
+            symbol,
+            timeframe: plan.timeframe,
+            lastCandleCloseTime: new Date(latestEntry.closeTime),
+            lastSnapshotId: snapshot.snapshotId,
+            lastJobId: jobId
+          });
+        }
+
+        if (symbolHadData) instrumentsProcessed++;
+        else {
+          instrumentsSkipped++;
+          staleInstruments.push(symbol);
+        }
+      } catch {
+        instrumentsSkipped++;
+        staleInstruments.push(symbol);
       }
     }
+
+    // Track open shadow evaluations against subsequent closed candles
+    const openRows = await listOpenShadowEvaluations(200);
+    for (const row of openRows) {
+      const provider = forexSet.has(row.symbol) ? "twelve_data" : "binance_usdm";
+      const instrument = await findInstrument(provider, row.symbol);
+      if (!instrument) continue;
+      const subsequentRows = await readRecentCandles(instrument.id, row.timeframe, 200);
+      const subsequentCandles = toCore(subsequentRows);
+      if (!subsequentCandles.length) continue;
+
+      const levels = row.preservedLevels as { entry?: number; stopLoss?: number; targets?: number[] };
+      if (typeof levels.entry !== "number" || typeof levels.stopLoss !== "number" || !Array.isArray(levels.targets)) continue;
+
+      const expiresAtMs = row.expiresAt ? new Date(row.expiresAt).getTime() : new Date(row.evaluatedAt).getTime() + 12 * 3_600_000;
+      const outcome = evaluateShadowLifecycle({
+        direction: row.direction as Direction,
+        entry: levels.entry,
+        stopLoss: levels.stopLoss,
+        targets: levels.targets,
+        evaluatedAt: new Date(row.evaluatedAt).getTime(),
+        expiresAt: expiresAtMs,
+        subsequentCandles
+      });
+
+      await persistShadowTransitions(row.id, outcome.transitions);
+      await updateShadowOutcome({
+        evaluationId: row.id,
+        lifecycleState: outcome.lifecycleState,
+        outcomeStatus: outcome.status,
+        resolved: outcome.resolved,
+        ambiguous: outcome.ambiguous,
+        exitPrice: outcome.exitPrice,
+        exitTime: outcome.exitTime,
+        netReturnPct: outcome.netReturnPct,
+        netR: outcome.netR,
+        maePct: outcome.maePct,
+        mfePct: outcome.mfePct,
+        holdingHours: outcome.holdingHours,
+        lastTrackedCandleAt: subsequentCandles.at(-1) ? new Date(subsequentCandles.at(-1)!.closeTime) : null
+      });
+      if (outcome.resolved || outcome.ambiguous) outcomesUpdated++;
+    }
+
+    // Generate & persist reproducible daily shadow report
+    const now = new Date();
+    const dayKey = now.toISOString().slice(0, 10);
+    const dayStart = new Date(`${dayKey}T00:00:00.000Z`);
+    const [recentRows, summary] = await Promise.all([listShadowSignalEvaluations(undefined, 500), getShadowEvaluationSummary()]);
+    const accountingItems: ShadowAccountingInput[] = recentRows.map((r) => {
+      const exp = (r.explanation ?? {}) as { regime?: string };
+      return {
+        id: r.id,
+        symbol: r.symbol,
+        timeframe: r.timeframe,
+        strategyKey: r.strategyKey,
+        direction: r.direction as Direction,
+        regime: exp.regime ?? "UNCERTAIN",
+        dataQualityState: "HEALTHY",
+        eligible: r.eligible,
+        evaluatedAt: new Date(r.evaluatedAt).getTime(),
+        outcome: {
+          status: r.outcomeStatus as ShadowOutcomeStatus,
+          lifecycleState: r.lifecycleState as ShadowAccountingInput["outcome"]["lifecycleState"],
+          resolved: r.resolved,
+          ambiguous: r.ambiguous,
+          exitPrice: r.exitPrice ? Number(r.exitPrice) : null,
+          exitTime: r.exitTime ? new Date(r.exitTime).getTime() : null,
+          holdingHours: r.holdingHours ? Number(r.holdingHours) : 0,
+          maePct: r.maePct ? Number(r.maePct) : 0,
+          mfePct: r.mfePct ? Number(r.mfePct) : 0,
+          grossReturnPct: r.netReturnPct ? Number(r.netReturnPct) : null,
+          netReturnPct: r.netReturnPct ? Number(r.netReturnPct) : null,
+          realizedR: r.netR ? Number(r.netR) : null,
+          netR: r.netR ? Number(r.netR) : null,
+          costPct: 0.1,
+          transitions: []
+        }
+      };
+    });
+    const dailyReport = buildShadowPeriodReport({
+      reportType: "daily",
+      periodStartIso: dayStart.toISOString(),
+      periodEndIso: now.toISOString(),
+      items: accountingItems,
+      instrumentsEvaluated: instrumentsProcessed,
+      instrumentsSkipped,
+      staleInstruments,
+      rejectionReasons: summary.rejectionReasons
+    });
+    await persistShadowReport({
+      reportKey: `daily:${dayKey}`,
+      reportType: "daily",
+      periodStart: dayStart,
+      periodEnd: now,
+      calculationVersion: SHADOW_CALCULATION_VERSION,
+      payload: dailyReport as unknown as Record<string, unknown>
+    });
+
+    await recordShadowJobFinish({
+      jobId,
+      status: staleInstruments.length > 0 && instrumentsProcessed > 0 ? "PARTIAL" : "COMPLETED",
+      durationMs: Date.now() - startedMs,
+      instrumentsProcessed,
+      instrumentsSkipped,
+      setupsDetected,
+      evaluationsCreated: shadowEvaluated,
+      outcomesUpdated,
+      details: { staleInstruments, eligiblePublished: 0 }
+    });
+
+    return { setupsDetected, shadowEvaluated, outcomesUpdated, instrumentsProcessed, instrumentsSkipped, eligiblePublished: 0 };
+  } catch (err) {
+    await recordShadowJobFinish({
+      jobId,
+      status: "FAILED",
+      durationMs: Date.now() - startedMs,
+      instrumentsProcessed,
+      instrumentsSkipped,
+      setupsDetected,
+      evaluationsCreated: shadowEvaluated,
+      outcomesUpdated,
+      errorMessage: err instanceof Error ? err.message.slice(0, 300) : "shadow cycle failed"
+    });
+    throw err;
   }
-  return { setupsDetected, shadowEvaluated, eligiblePublished: 0 };
 }

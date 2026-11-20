@@ -1,19 +1,22 @@
-import { BadRequestException, Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 import {
   AiProviderRegistry,
   CentralIntelligenceService,
   EVIDENCE_FORMULA_SPEC,
   EventNormalizationService,
   NewsIntelligenceService,
+  reconcileShadowEvaluations,
   TradingKnowledgeService,
   type DirectionBias,
   type ImportanceLevel,
   type KnowledgePack,
+  type ShadowLifecycleState,
   type TechnicalSignalSnapshot
 } from "@signal-engine/core";
 import {
   getMarketDataQualitySummary,
   getShadowEvaluationSummary,
+  getShadowLifecycleDetail,
   listAiAnalyses,
   listCrossMarketRelationships,
   listEconomicEvents,
@@ -26,6 +29,8 @@ import {
   listMarketRegimeObservations,
   listNewsArticles,
   listNewsEvents,
+  listShadowJobRuns,
+  listShadowReports,
   listShadowSignalEvaluations,
   listSignalContextRecords,
   loadKnowledgePackFromDb,
@@ -392,5 +397,93 @@ export class IntelligenceController {
       total: instruments.length,
       tradingExecution: false
     };
+  }
+
+  @Get("intelligence/shadow-jobs")
+  async shadowJobs(@Query("limit") limit = "30") {
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listShadowJobRuns(parsedLimit);
+    return { data, total: data.length, tradingExecution: false };
+  }
+
+  @Get("intelligence/shadow-lifecycle/:id")
+  async shadowLifecycle(@Param("id") id: string) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      throw new BadRequestException("Invalid evaluation id");
+    }
+    const detail = await getShadowLifecycleDetail(id);
+    if (!detail) throw new NotFoundException("Shadow evaluation not found");
+    return { ...detail, tradingExecution: false };
+  }
+
+  @Get("intelligence/shadow-reports")
+  async shadowReports(@Query("type") type?: string, @Query("limit") limit = "30") {
+    if (type !== undefined && type !== "daily" && type !== "weekly") {
+      throw new BadRequestException("type must be daily or weekly");
+    }
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const data = await listShadowReports(type, parsedLimit);
+    return { data, total: data.length, tradingExecution: false };
+  }
+
+  @Get("intelligence/shadow-reconcile")
+  async shadowReconcile(@Query("limit") limit = "50") {
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException("limit must be an integer from 1 to 100");
+    }
+    const rows = await listShadowSignalEvaluations(undefined, parsedLimit);
+    const details = await Promise.all(rows.map((r) => getShadowLifecycleDetail(r.id)));
+    const records = details
+      .filter((d): d is NonNullable<typeof d> => d !== null)
+      .map((d) => ({
+        id: d.evaluation.id,
+        lifecycleState: d.evaluation.lifecycleState as ShadowLifecycleState,
+        resolved: d.evaluation.resolved,
+        ambiguous: d.evaluation.ambiguous,
+        transitions: d.transitions.map((t) => ({
+          fromState: t.fromState as ShadowLifecycleState | null,
+          toState: t.toState as ShadowLifecycleState,
+          timestamp: new Date(t.transitionTimestamp).getTime(),
+          trigger: t.trigger,
+          candleRef: t.candleRef,
+          priceEvidence: Number(t.priceEvidence),
+          calculationVersion: t.calculationVersion
+        }))
+      }));
+    return {
+      ...reconcileShadowEvaluations(records),
+      tradingExecution: false
+    };
+  }
+
+  @Get("intelligence/instrument-readiness")
+  async instrumentReadiness() {
+    const summary = await getMarketDataQualitySummary();
+    const matrix = summary.map((item) => {
+      let readinessStage = "CONFIGURED";
+      if (item.enabled && item.available && item.candleCount >= 1000) {
+        readinessStage = "SHADOW_READY";
+      } else if (item.enabled && item.available && item.candleCount > 0) {
+        readinessStage = "DATA_VALIDATED";
+      }
+      return {
+        symbol: item.symbol,
+        provider: item.provider,
+        market: item.market,
+        enabled: item.enabled,
+        available: item.available,
+        candleCount: item.candleCount,
+        dataQualityStatus: item.status,
+        readinessStage
+      };
+    });
+    return { instruments: matrix, total: matrix.length, tradingExecution: false };
   }
 }

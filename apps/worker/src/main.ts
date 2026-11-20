@@ -1,8 +1,8 @@
 import { Worker } from "bullmq";
 import { sql } from "@signal-engine/database";
-import { connection, ingestionQueue, scanQueue, paperQueue, backtestQueue, notificationQueue, monitorQueue } from "./queues.js";
+import { connection, ingestionQueue, scanQueue, paperQueue, backtestQueue, notificationQueue, monitorQueue, shadowQueue } from "./queues.js";
 import { ingestCrypto, ingestForex } from "./ingestion.js";
-import { processScan } from "./scanner.js";
+import { processScan, runShadowEvaluationCycle } from "./scanner.js";
 import { deliverPending } from "./telegram.js";
 import { processPaperTrades } from "./paper-tracker.js";
 import { processBacktests } from "./backtests.js";
@@ -203,6 +203,16 @@ async function start() {
     attachListeners("scanner", worker);
     workers.push(worker);
     await scanQueue.add("evaluate", {}, { jobId: "repeat-market-scan", repeat: { every: interval("SCAN_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
+
+    const shadowWorker = new Worker(
+      "shadow-evaluation",
+      wrapProcessor("scanner", async (job) => runShadowEvaluationCycle(undefined, job.id ?? `shadow_${Date.now()}`)),
+      { connection, concurrency: 1 }
+    );
+    attachListeners("scanner", shadowWorker);
+    workers.push(shadowWorker);
+    await shadowQueue.add("shadow-cycle", {}, { jobId: "initial-shadow-evaluation", removeOnComplete: 100, removeOnFail: 500 });
+    await shadowQueue.add("shadow-cycle", {}, { jobId: "repeat-shadow-evaluation", repeat: { every: interval("SHADOW_EVAL_INTERVAL_MS", 300_000) }, removeOnComplete: 100, removeOnFail: 500 });
   }
 
   if (roles.includes("paper")) {
@@ -256,7 +266,8 @@ async function start() {
       paperQueue.close(),
       backtestQueue.close(),
       notificationQueue.close(),
-      monitorQueue.close()
+      monitorQueue.close(),
+      shadowQueue.close()
     ]);
     await Promise.allSettled([connection.quit(), sql.end({ timeout: 5 })]);
     process.exit(0);
