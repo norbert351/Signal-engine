@@ -317,6 +317,10 @@ export async function runShadowEvaluationCycle(
               strategyApproved: false,
               instrumentAvailable: instrument.available
             });
+            const nonStrategyBlockers = [...intelEval.hardBlockers, ...risk.reasons].filter(
+              (b) => b !== "strategy_disabled" && b !== "strategy_unapproved"
+            );
+            const quantRejected = nonStrategyBlockers.length > 0;
             const expiresAt = new Date(result.triggerCloseTime + plan.expiryMs);
             const saved = await persistShadowSignalEvaluation({
               evaluationKey: `shadow:${symbol}:${plan.timeframe}:${key}:${result.triggerCloseTime}`,
@@ -338,8 +342,8 @@ export async function runShadowEvaluationCycle(
               },
               evaluatedAt: new Date(result.triggerCloseTime),
               expiresAt,
-              lifecycleState: "ACTIVE",
-              outcomeStatus: "PENDING"
+              lifecycleState: quantRejected ? "CANCELLED" : "ACTIVE",
+              outcomeStatus: quantRejected ? "INVALIDATED" : "PENDING"
             });
             if (saved) {
               await persistShadowTransitions(saved.id, [
@@ -354,9 +358,9 @@ export async function runShadowEvaluationCycle(
                 },
                 {
                   fromState: "DETECTED",
-                  toState: "ACTIVE",
+                  toState: quantRejected ? "CANCELLED" : "ACTIVE",
                   timestamp: result.triggerCloseTime,
-                  trigger: "immediate_market_shadow_entry",
+                  trigger: quantRejected ? `rejected_at_gate:${nonStrategyBlockers[0]}` : "immediate_market_shadow_entry",
                   candleRef: `t:${result.triggerCloseTime}`,
                   priceEvidence: result.candidate.entry,
                   calculationVersion: SHADOW_CALCULATION_VERSION
