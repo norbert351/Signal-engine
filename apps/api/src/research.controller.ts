@@ -3,7 +3,10 @@ import {
   AgentEvaluationService,
   computeAdvisoryExposure,
   CORE_STRATEGY_REGISTRY,
+  COST_MODELS,
+  DEFAULT_RESEARCH_RISK_LIMITS,
   ResearchPromotionGateService,
+  RISK_MODEL_VERSION,
   StrategyEvaluationRegistry,
   TradingKnowledgeService,
   type Direction,
@@ -15,14 +18,21 @@ import {
   getMarketEventByIdOrKeyDb,
   getStrategySignalByIdOrKeyDb,
   listAgentEvaluationRunsDb,
+  listDrawdownEventsDb,
+  listHypotheticalPositionsDb,
   listMarketEventClustersDb,
   listMarketEventsDb,
+  listPortfolioEquitySnapshotsDb,
   listPromotionDecisionsDb,
   listResearchHypothesesDb,
   listResearchValidationRunsDb,
+  listRiskAssessmentsDb,
+  listRiskModelVersionsDb,
   listStrategyRegistryDb,
   listStrategyRejectionsDb,
+  listStrategyRiskDiagnosticsDb,
   listStrategySignalsDb,
+  listTradeExcursionsDb,
   loadKnowledgePackFromDb,
   persistAgentEvaluationRun,
   persistPromotionDecision,
@@ -521,5 +531,120 @@ export class ResearchController {
       ...stats,
       recentClusterCount: clusters.length
     };
+  }
+
+  @Get("risk-summary")
+  async riskSummary() {
+    const [versions, assessments, diagnostics, positions] = await Promise.all([
+      listRiskModelVersionsDb(),
+      listRiskAssessmentsDb(20),
+      listStrategyRiskDiagnosticsDb(undefined, 20),
+      listHypotheticalPositionsDb(undefined, 20)
+    ]);
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      riskModelVersion: RISK_MODEL_VERSION,
+      defaultLimits: DEFAULT_RESEARCH_RISK_LIMITS,
+      persistedVersions: versions.length,
+      persistedAssessments: assessments.length,
+      persistedDiagnostics: diagnostics.length,
+      persistedPositions: positions.length
+    };
+  }
+
+  @Get("trade-outcomes")
+  async tradeOutcomes(@Query("strategyId") strategyId?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listHypotheticalPositionsDb(strategyId, parsedLimit);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("trade-excursions")
+  async tradeExcursions(@Query("limit") limit?: string) {
+    const parsedLimit = Math.min(200, Math.max(1, Number(limit ?? 100) || 100));
+    const data = await listTradeExcursionsDb(parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("stop-analysis")
+  async stopAnalysis() {
+    const data = await listStrategyRiskDiagnosticsDb(undefined, 50);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("target-analysis")
+  async targetAnalysis() {
+    const data = await listStrategyRiskDiagnosticsDb(undefined, 50);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("drawdown-attribution")
+  async drawdownAttribution(@Query("experimentId") experimentId?: string, @Query("limit") limit?: string) {
+    const parsedLimit = Math.min(100, Math.max(1, Number(limit ?? 50) || 50));
+    const [events, snapshots] = await Promise.all([
+      listDrawdownEventsDb(experimentId, parsedLimit),
+      listPortfolioEquitySnapshotsDb(experimentId, parsedLimit)
+    ]);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, drawdownEvents: events, equitySnapshots: snapshots };
+  }
+
+  @Get("portfolio-scenarios")
+  async portfolioScenarios(@Query("experimentId") experimentId?: string) {
+    const [snapshots, events] = await Promise.all([
+      listPortfolioEquitySnapshotsDb(experimentId, 200),
+      listDrawdownEventsDb(experimentId, 50)
+    ]);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, snapshots, drawdownEvents: events };
+  }
+
+  @Get("concurrency-analysis")
+  async concurrencyAnalysis() {
+    const data = await listStrategyRiskDiagnosticsDb(undefined, 50);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("correlation-risk")
+  async correlationRisk() {
+    const clusters = await listMarketEventClustersDb(25);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, clusters };
+  }
+
+  @Get("cost-models")
+  async costModels() {
+    return { tradingExecution: false, models: Object.values(COST_MODELS) };
+  }
+
+  @Get("strategy-risk-comparison")
+  async strategyRiskComparison() {
+    const data = await listStrategyRiskDiagnosticsDb(undefined, 50);
+    return { tradingExecution: false, strategiesEnabled: 0, strategiesApproved: 0, total: data.length, data };
+  }
+
+  @Get("ema-pullback-analysis")
+  async emaPullbackAnalysis() {
+    const data = await listStrategyRiskDiagnosticsDb("ema-trend-pullback", 20);
+    return { tradingExecution: false, strategyId: "ema-trend-pullback", total: data.length, data };
+  }
+
+  @Get("range-breakout-analysis")
+  async rangeBreakoutAnalysis() {
+    const data = await listStrategyRiskDiagnosticsDb("range-breakout-retest", 20);
+    return { tradingExecution: false, strategyId: "range-breakout-retest", total: data.length, data };
+  }
+
+  @Get("risk-experiments")
+  async riskExperiments(@Query("limit") limit?: string) {
+    const parsedLimit = Math.min(100, Math.max(1, Number(limit ?? 50) || 50));
+    const data = await listStrategyRiskDiagnosticsDb(undefined, parsedLimit);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("risk-model-versions")
+  async riskModelVersions() {
+    const data = await listRiskModelVersionsDb();
+    return { tradingExecution: false, activeVersion: RISK_MODEL_VERSION, total: data.length, data };
   }
 }

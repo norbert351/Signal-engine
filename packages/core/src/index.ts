@@ -187,3 +187,7 @@ export * from "./reentry-policy.js";
 export * from "./strategy-registry.js";
 export * from "./signal-pipeline.js";
 export * from "./correlated-events.js";
+export * from "./cost-model.js";
+export * from "./trade-outcome.js";
+export * from "./risk-engine.js";
+export * from "./portfolio-accounting.js";

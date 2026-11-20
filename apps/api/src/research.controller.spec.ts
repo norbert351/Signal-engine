@@ -13,7 +13,15 @@ vi.mock("@signal-engine/database", () => ({
     { candidateId: "PASS-1", promotionState: "RESEARCH_PASS", compositeScore: "75.00" }
   ]),
   persistPromotionDecision: vi.fn(async (input) => ({ id: "promo-1", ...input })),
-  loadKnowledgePackFromDb: vi.fn(async () => null)
+  loadKnowledgePackFromDb: vi.fn(async () => null),
+  listRiskModelVersionsDb: vi.fn(async () => [{ version: "risk-engine-v1" }]),
+  listRiskAssessmentsDb: vi.fn(async () => []),
+  listStrategyRiskDiagnosticsDb: vi.fn(async () => []),
+  listHypotheticalPositionsDb: vi.fn(async () => []),
+  listTradeExcursionsDb: vi.fn(async () => []),
+  listDrawdownEventsDb: vi.fn(async () => []),
+  listPortfolioEquitySnapshotsDb: vi.fn(async () => []),
+  listMarketEventClustersDb: vi.fn(async () => [])
 }));
 
 import { ResearchController } from "./research.controller.js";
@@ -66,5 +74,20 @@ describe("ResearchController", () => {
     });
     expect(decision.decision).toBe("INSUFFICIENT_SAMPLE");
     expect(decision.autoActivateAllowed).toBe(false);
+  });
+
+  it("exposes read-only risk summary, cost models, and strategy risk diagnostics", async () => {
+    const controller = new ResearchController();
+    const summary = await controller.riskSummary();
+    expect(summary.tradingExecution).toBe(false);
+    expect(summary.actualUserAccountExposureKnown).toBe(false);
+    expect(summary.strategiesEnabled).toBe(0);
+
+    const costs = await controller.costModels();
+    expect(costs.tradingExecution).toBe(false);
+    expect(costs.models.length).toBeGreaterThanOrEqual(5);
+
+    const versions = await controller.riskModelVersions();
+    expect(versions.total).toBe(1);
   });
 });

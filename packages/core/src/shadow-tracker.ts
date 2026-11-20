@@ -116,8 +116,13 @@ function buildOutcome(params: {
         ? computeReturnPct(params.direction, params.entry, params.exitPrice)
         : null;
   const net = gross !== null ? Number((gross - params.costPct).toFixed(4)) : null;
-  const realizedR = params.exitPrice !== null ? computeR(params.direction, params.entry, params.stopLoss, params.exitPrice) : null;
   const riskPct = params.entry > 0 ? (Math.abs(params.entry - params.stopLoss) / params.entry) * 100 : 0;
+  const realizedR =
+    gross !== null && riskPct > 0
+      ? Number((gross / riskPct).toFixed(4))
+      : params.exitPrice !== null
+        ? computeR(params.direction, params.entry, params.stopLoss, params.exitPrice)
+        : null;
   const netR = net !== null && riskPct > 0 ? Number((net / riskPct).toFixed(4)) : null;
   const holdEnd = params.exitTime ?? params.evaluatedAt;
   return {
@@ -477,10 +482,11 @@ export function evaluateShadowLifecycle(input: {
   }
 
   if (tp1HitTime !== null && tp1FillPrice !== null) {
+    const partialStillOpen = tp2 !== undefined && tp1Alloc > 0 && tp1Alloc < 1;
     return buildOutcome({
       status: "TARGET_1_HIT",
       lifecycleState: "TARGET_1_HIT",
-      resolved: true,
+      resolved: !partialStillOpen,
       ambiguous: false,
       exitPrice: tp1FillPrice,
       exitTime: tp1HitTime,
@@ -491,7 +497,8 @@ export function evaluateShadowLifecycle(input: {
       costPct,
       maePct,
       mfePct,
-      transitions
+      transitions,
+      ...(partialStillOpen ? { overrideGrossPct: null } : {})
     });
   }
 

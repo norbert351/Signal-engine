@@ -1352,3 +1352,140 @@ export const strategyRejections = pgTable(
     index("strat_rej_inst_strat_idx").on(t.instrument, t.strategyId, t.evaluatedAt)
   ]
 );
+
+export const riskModelVersions = pgTable("risk_model_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  version: varchar("version", { length: 48 }).notNull().unique(),
+  configHash: varchar("config_hash", { length: 64 }).notNull(),
+  specification: jsonb("specification").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt()
+});
+
+export const riskAssessments = pgTable(
+  "risk_assessments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    assessmentKey: varchar("assessment_key", { length: 96 }).notNull().unique(),
+    signalKey: varchar("signal_key", { length: 96 }).notNull(),
+    riskModelVersion: varchar("risk_model_version", { length: 48 }).notNull(),
+    configHash: varchar("config_hash", { length: 64 }).notNull(),
+    valid: boolean("valid").notNull(),
+    initialRisk: jsonb("initial_risk").$type<Record<string, unknown>>().notNull(),
+    positionSizing: jsonb("position_sizing").$type<Record<string, unknown>>().notNull(),
+    portfolioLimits: jsonb("portfolio_limits").$type<Record<string, unknown> | null>(),
+    rejections: jsonb("rejections").$type<string[]>().notNull().default([]),
+    warnings: jsonb("warnings").$type<string[]>().notNull().default([]),
+    actualUserAccountExposureKnown: boolean("actual_user_account_exposure_known").notNull().default(false),
+    createdAt: createdAt()
+  },
+  (t) => [index("risk_assess_sig_idx").on(t.signalKey, t.createdAt)]
+);
+
+export const hypotheticalPositions = pgTable(
+  "hypothetical_positions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    positionKey: varchar("position_key", { length: 128 }).notNull().unique(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    signalKey: varchar("signal_key", { length: 96 }).notNull(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    instrument: varchar("instrument", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    entryTimestamp: timestamp("entry_timestamp", { withTimezone: true }).notNull(),
+    exitTimestamp: timestamp("exit_timestamp", { withTimezone: true }),
+    entryPrice: numeric("entry_price", { precision: 28, scale: 12 }).notNull(),
+    stopLossPrice: numeric("stop_loss_price", { precision: 28, scale: 12 }).notNull(),
+    effectiveStopLossPrice: numeric("effective_stop_loss_price", { precision: 28, scale: 12 }).notNull(),
+    targets: jsonb("targets").$type<number[]>().notNull().default([]),
+    status: varchar("status", { length: 32 }).notNull(),
+    resolved: boolean("resolved").notNull(),
+    ambiguous: boolean("ambiguous").notNull(),
+    costModelVersion: varchar("cost_model_version", { length: 48 }).notNull(),
+    grossReturnPct: numeric("gross_return_pct", { precision: 12, scale: 4 }),
+    netReturnPct: numeric("net_return_pct", { precision: 12, scale: 4 }),
+    realizedR: numeric("realized_r", { precision: 12, scale: 4 }),
+    netR: numeric("net_r", { precision: 12, scale: 4 }),
+    exitLegs: jsonb("exit_legs").$type<unknown[]>().notNull().default([]),
+    createdAt: createdAt()
+  },
+  (t) => [
+    index("hypo_pos_exp_strat_idx").on(t.experimentId, t.strategyId, t.entryTimestamp),
+    index("hypo_pos_inst_idx").on(t.instrument, t.entryTimestamp)
+  ]
+);
+
+export const tradeExcursions = pgTable(
+  "trade_excursions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    positionKey: varchar("position_key", { length: 128 }).notNull().unique(),
+    maePrice: numeric("mae_price", { precision: 28, scale: 12 }).notNull(),
+    mfePrice: numeric("mfe_price", { precision: 28, scale: 12 }).notNull(),
+    maePct: numeric("mae_pct", { precision: 12, scale: 4 }).notNull(),
+    mfePct: numeric("mfe_pct", { precision: 12, scale: 4 }).notNull(),
+    maeR: numeric("mae_r", { precision: 12, scale: 4 }).notNull(),
+    mfeR: numeric("mfe_r", { precision: 12, scale: 4 }).notNull(),
+    timeToMaeMs: integer("time_to_mae_ms").notNull(),
+    timeToMfeMs: integer("time_to_mfe_ms").notNull(),
+    holdingHours: numeric("holding_hours", { precision: 12, scale: 2 }).notNull(),
+    uncapturedFavorableR: numeric("uncaptured_favorable_r", { precision: 12, scale: 4 }),
+    hadLargeMfeBeforeStop: boolean("had_large_mfe_before_stop").notNull().default(false),
+    immediateAdverseMove: boolean("immediate_adverse_move").notNull().default(false),
+    createdAt: createdAt()
+  }
+);
+
+export const portfolioEquitySnapshots = pgTable(
+  "portfolio_equity_snapshots",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    snapshotTimestamp: timestamp("snapshot_timestamp", { withTimezone: true }).notNull(),
+    equity: numeric("equity", { precision: 18, scale: 2 }).notNull(),
+    peakEquity: numeric("peak_equity", { precision: 18, scale: 2 }).notNull(),
+    drawdownPct: numeric("drawdown_pct", { precision: 10, scale: 4 }).notNull(),
+    openPositions: integer("open_positions").notNull(),
+    tradeId: varchar("trade_id", { length: 128 }).notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [uniqueIndex("port_eq_exp_ts_trade_uq").on(t.experimentId, t.snapshotTimestamp, t.tradeId)]
+);
+
+export const drawdownEvents = pgTable(
+  "drawdown_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    peakTimestamp: timestamp("peak_timestamp", { withTimezone: true }).notNull(),
+    troughTimestamp: timestamp("trough_timestamp", { withTimezone: true }).notNull(),
+    recoveryTimestamp: timestamp("recovery_timestamp", { withTimezone: true }),
+    peakEquity: numeric("peak_equity", { precision: 18, scale: 2 }).notNull(),
+    troughEquity: numeric("trough_equity", { precision: 18, scale: 2 }).notNull(),
+    drawdownPct: numeric("drawdown_pct", { precision: 10, scale: 4 }).notNull(),
+    durationToTroughHours: numeric("duration_to_trough_hours", { precision: 12, scale: 2 }).notNull(),
+    recoveryDurationHours: numeric("recovery_duration_hours", { precision: 12, scale: 2 }),
+    totalUnderWaterHours: numeric("total_under_water_hours", { precision: 12, scale: 2 }).notNull(),
+    contributingSymbols: jsonb("contributing_symbols").$type<string[]>().notNull().default([]),
+    tradeCountInDrawdown: integer("trade_count_in_drawdown").notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [index("dd_events_exp_idx").on(t.experimentId, t.drawdownPct)]
+);
+
+export const strategyRiskDiagnostics = pgTable(
+  "strategy_risk_diagnostics",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull().unique(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    costModelVersion: varchar("cost_model_version", { length: 48 }).notNull(),
+    datasetHash: varchar("dataset_hash", { length: 64 }).notNull(),
+    configHash: varchar("config_hash", { length: 64 }).notNull(),
+    qualificationState: varchar("qualification_state", { length: 32 }).notNull(),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
+    failureAttribution: jsonb("failure_attribution").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("strat_risk_diag_strat_idx").on(t.strategyId, t.createdAt)]
+);

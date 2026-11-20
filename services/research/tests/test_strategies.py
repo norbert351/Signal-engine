@@ -69,11 +69,11 @@ def test_each_parity_fixture_is_no_lookahead_and_ignores_incomplete_bars():
     from signal_engine_research.strategies import evaluate_at
 
     parents = Path(__file__).resolve().parents
-    if len(parents) <= 3:
-        pytest.skip("Monorepo root / tests/parity/fixtures not mounted in container")
-    fixtures = parents[3] / "tests" / "parity" / "fixtures"
+    mono_fixtures = (parents[3] / "tests" / "parity" / "fixtures") if len(parents) > 3 else None
+    local_fixtures = Path(__file__).resolve().parent / "fixtures" / "parity"
+    fixtures = mono_fixtures if (mono_fixtures is not None and mono_fixtures.exists()) else local_fixtures
     if not fixtures.exists():
-        pytest.skip("Parity fixtures directory not found")
+        pytest.fail(f"Parity fixtures directory not found at {fixtures}")
 
     def parse(item):
         timestamp = int(item["t"])

@@ -3,7 +3,9 @@ import pytest
 from signal_engine_research.knowledge import search_trading_knowledge
 
 _parents = Path(__file__).resolve().parents
-PACK_PATH = (_parents[3] / "research" / "source-materials" / "knowledge-pack.json") if len(_parents) > 3 else None
+_MONO_PACK = (_parents[3] / "research" / "source-materials" / "knowledge-pack.json") if len(_parents) > 3 else None
+_LOCAL_PACK = Path(__file__).resolve().parent / "fixtures" / "knowledge-pack.json"
+PACK_PATH = _MONO_PACK if (_MONO_PACK is not None and _MONO_PACK.exists()) else _LOCAL_PACK
 
 
 def test_knowledge_search_grounded_and_conflicts():
