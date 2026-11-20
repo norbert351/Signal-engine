@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BinanceUsdMProvider } from "./index.js";
-import { findMissingCandles, isCandleStale, isForexMarketClosed, normalizeCandles, validateNormalizedCandle } from "./validation.js";
+import {
+  assessMarketDataQuality,
+  findMissingCandles,
+  isCandleStale,
+  isForexMarketClosed,
+  normalizeCandles,
+  validateCandleIntegrity,
+  validateNormalizedCandle
+} from "./validation.js";
 import type { NormalizedCandle } from "./index.js";
 
 const now = Date.now();
@@ -105,5 +113,87 @@ describe("candle validation and gap detection", () => {
     expect(isCandleStale(old, "1m", "crypto_perpetual", new Date(now))).toBe(true);
     expect(isForexMarketClosed(new Date("2026-01-10T12:00:00Z"))).toBe(true);
     expect(isForexMarketClosed(new Date("2026-01-07T12:00:00Z"))).toBe(false);
+  });
+
+  it("validates timeframe boundary alignment and rejects future timestamps", () => {
+    const aligned = Math.floor(now / 300_000) * 300_000 - 300_000;
+    expect(validateCandleIntegrity(candle(aligned), { nowMs: aligned + 300_000 }).valid).toBe(true);
+    expect(validateCandleIntegrity(candle(aligned + 60_000), { nowMs: aligned + 300_000 }).valid).toBe(false);
+    expect(validateCandleIntegrity(candle(aligned + 900_000), { nowMs: aligned + 300_000 }).valid).toBe(false);
+  });
+
+  it("classifies HEALTHY, DELAYED, INCOMPLETE, STALE, INVALID, and UNAVAILABLE states", () => {
+    const step = 300_000;
+    const base = Math.floor(now / step) * step - 20 * step;
+    const healthySeries = Array.from({ length: 20 }, (_, i) => candle(base + i * step));
+    const tEnd = base + 20 * step + 10_000;
+
+    expect(
+      assessMarketDataQuality({
+        symbol: "BTCUSDT",
+        provider: "binance_usdm",
+        market: "crypto_perpetual",
+        timeframe: "5m",
+        candles: healthySeries,
+        now: new Date(tEnd)
+      }).qualityState
+    ).toBe("HEALTHY");
+
+    expect(
+      assessMarketDataQuality({
+        symbol: "BTCUSDT",
+        provider: "binance_usdm",
+        market: "crypto_perpetual",
+        timeframe: "5m",
+        candles: healthySeries,
+        now: new Date(tEnd + 2 * step)
+      }).qualityState
+    ).toBe("DELAYED");
+
+    expect(
+      assessMarketDataQuality({
+        symbol: "BTCUSDT",
+        provider: "binance_usdm",
+        market: "crypto_perpetual",
+        timeframe: "5m",
+        candles: healthySeries,
+        now: new Date(tEnd + 4 * step)
+      }).qualityState
+    ).toBe("STALE");
+
+    const gapped = healthySeries.filter((_, idx) => idx !== 5 && idx !== 6);
+    const inc = assessMarketDataQuality({
+      symbol: "BTCUSDT",
+      provider: "binance_usdm",
+      market: "crypto_perpetual",
+      timeframe: "5m",
+      candles: gapped,
+      now: new Date(tEnd)
+    });
+    expect(inc.qualityState).toBe("INCOMPLETE");
+    expect(inc.missingCandleCount).toBe(2);
+
+    const withBad = [...healthySeries, candle(base + 20 * step, { high: "90" })];
+    expect(
+      assessMarketDataQuality({
+        symbol: "BTCUSDT",
+        provider: "binance_usdm",
+        market: "crypto_perpetual",
+        timeframe: "5m",
+        candles: withBad,
+        now: new Date(tEnd)
+      }).qualityState
+    ).toBe("INVALID");
+
+    expect(
+      assessMarketDataQuality({
+        symbol: "TONUSDT",
+        provider: "binance_usdm",
+        market: "crypto_perpetual",
+        timeframe: "5m",
+        candles: [],
+        instrumentAvailable: false
+      }).qualityState
+    ).toBe("UNAVAILABLE");
   });
 });
