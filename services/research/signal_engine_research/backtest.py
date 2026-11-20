@@ -1,8 +1,11 @@
+from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 from .models import CostModel
 from .engine import net_return as calculate_net_return
+
+BACKTEST_ENGINE_VERSION = "2.0.0-portfolio-integrity"
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,8 @@ class Trade:
     ambiguous_bar: bool = False
     gap_sl_slippage: bool = False
     regime: str | None = None
+    risk_fraction: Decimal = Decimal("0.01")
+    stop_distance_pct: Decimal = Decimal("0")
 
 
 def _cost_components(costs: CostModel, holding_hours: Decimal) -> tuple[Decimal, Decimal]:
@@ -248,14 +253,265 @@ def simulate(bars: list[Bar], setups: list[Setup], costs: CostModel) -> list[Tra
                 ambiguous_bar=ambiguous_bar,
                 gap_sl_slippage=gap_sl_slippage,
                 regime=setup.regime,
+                risk_fraction=setup.risk_fraction,
+                stop_distance_pct=risk_pct,
             )
         )
     return trades
 
 
-def summarize(trades: list[Trade]) -> dict[str, Any]:
+def _compute_return_stats(values: list[Decimal]) -> dict[str, Any]:
+    """Compute distribution, profit-factor, and Sharpe/Sortino statistics for a return/PnL series."""
+    if not values:
+        return {
+            "count": 0,
+            "mean": Decimal("0"),
+            "sum": Decimal("0"),
+            "gross_win": Decimal("0"),
+            "gross_loss": Decimal("0"),
+            "average_win": Decimal("0"),
+            "average_loss": Decimal("0"),
+            "profit_factor": "0",
+            "payoff_ratio": "0",
+            "sharpe_ratio": Decimal("0"),
+            "sortino_ratio": Decimal("0"),
+        }
+    count = Decimal(len(values))
+    wins = [v for v in values if v > 0]
+    losses = [v for v in values if v < 0]
+    gross_win = sum(wins, Decimal("0"))
+    gross_loss = abs(sum(losses, Decimal("0")))
+    total = sum(values, Decimal("0"))
+    mean = total / count
+    variance = sum(((v - mean) ** 2 for v in values), Decimal("0")) / count
+    std = variance.sqrt()
+    downside_var = sum((min(v, Decimal("0")) ** 2 for v in values), Decimal("0")) / count
+    downside_std = downside_var.sqrt()
+    root_n = count.sqrt()
+    avg_win = gross_win / Decimal(len(wins)) if wins else Decimal("0")
+    avg_loss = gross_loss / Decimal(len(losses)) if losses else Decimal("0")
+    pf = str(gross_win / gross_loss) if gross_loss else ("Infinity" if gross_win else "0")
+    payoff = str(avg_win / avg_loss) if avg_loss else ("Infinity" if avg_win else "0")
+    sharpe = (mean / std * root_n) if std > 0 else Decimal("0")
+    sortino = (mean / downside_std * root_n) if downside_std > 0 else Decimal("0")
+    return {
+        "count": len(values),
+        "mean": mean,
+        "sum": total,
+        "gross_win": gross_win,
+        "gross_loss": gross_loss,
+        "average_win": avg_win,
+        "average_loss": avg_loss,
+        "profit_factor": pf,
+        "payoff_ratio": payoff,
+        "sharpe_ratio": sharpe,
+        "sortino_ratio": sortino,
+    }
+
+
+def _compute_chronological_portfolio_equity(trades: list[Trade]) -> dict[str, Any]:
+    """Simulate a zero-lookahead chronological portfolio timeline across overlapping positions.
+
+    Accounting assumptions:
+    - Initial capital = 1.0.
+    - At each trade's entry_time, the trade sizes off realized equity available at entry_time
+      (concurrent open trades do not compound off each other's unrealized/future exits).
+    - At exit_time, realized dollar PnL (= entry_equity * trade.net_pnl) is added to equity.
+    - Exits at the exact same timestamp as an entry are processed before entries.
+    """
     if not trades:
         return {
+            "compounded_return": Decimal("0"),
+            "gross_compounded_return": Decimal("0"),
+            "peak_equity": Decimal("1"),
+            "trough_equity": Decimal("1"),
+            "max_drawdown": Decimal("0"),
+            "drawdown_duration_hours": Decimal("0"),
+            "recovery_duration_hours": Decimal("0"),
+            "max_concurrent_positions": 0,
+            "avg_concurrent_positions": Decimal("0"),
+            "max_same_direction_exposure": 0,
+            "max_aggregate_open_risk": Decimal("0"),
+            "avg_aggregate_open_risk": Decimal("0"),
+            "max_symbol_concurrent": 0,
+            "symbol_concentration": {},
+        }
+
+    ordered = sorted(trades, key=lambda t: (t.entry_time, t.exit_time))
+    # Event tuple: (timestamp, kind_order [-1=exit, 1=entry], trade_index)
+    events: list[tuple[int, int, int]] = []
+    for idx, t in enumerate(ordered):
+        events.append((t.entry_time, 1, idx))
+        events.append((t.exit_time, -1, idx))
+    events.sort(key=lambda e: (e[0], e[1], e[2]))
+
+    realized_eq = Decimal("1")
+    gross_eq = Decimal("1")
+    peak_eq = Decimal("1")
+    trough_eq = Decimal("1")
+    max_dd = Decimal("0")
+    peak_time = ordered[0].entry_time
+    max_dd_dur_ms = 0
+    max_rec_dur_ms = 0
+    in_drawdown = False
+
+    entry_equities: dict[int, Decimal] = {}
+    entry_gross_equities: dict[int, Decimal] = {}
+    active: dict[int, Trade] = {}
+
+    max_conc = 0
+    max_same_dir = 0
+    max_agg_risk = Decimal("0")
+    max_sym_conc = 0
+    weighted_conc_ms = Decimal("0")
+    weighted_risk_ms = Decimal("0")
+    prev_ts = events[0][0]
+    first_ts = ordered[0].entry_time
+    last_ts = max(t.exit_time for t in ordered)
+
+    for ts, kind, idx in events:
+        dt = ts - prev_ts
+        if dt > 0 and active:
+            dt_dec = Decimal(dt)
+            weighted_conc_ms += Decimal(len(active)) * dt_dec
+            weighted_risk_ms += sum((a.risk_fraction for a in active.values()), Decimal("0")) * dt_dec
+        prev_ts = ts
+
+        t = ordered[idx]
+        if kind == -1:
+            active.pop(idx, None)
+            e_eq = entry_equities.get(idx, Decimal("1"))
+            eg_eq = entry_gross_equities.get(idx, Decimal("1"))
+            realized_eq = max(Decimal("0"), realized_eq + e_eq * t.net_pnl)
+            gross_eq = max(Decimal("0"), gross_eq + eg_eq * t.gross_pnl)
+
+            if realized_eq >= peak_eq:
+                if in_drawdown:
+                    max_rec_dur_ms = max(max_rec_dur_ms, ts - peak_time)
+                    in_drawdown = False
+                peak_eq = realized_eq
+                peak_time = ts
+            else:
+                in_drawdown = True
+                trough_eq = min(trough_eq, realized_eq)
+                dd = (peak_eq - realized_eq) / peak_eq if peak_eq > 0 else Decimal("0")
+                max_dd = max(max_dd, dd)
+                max_dd_dur_ms = max(max_dd_dur_ms, ts - peak_time)
+        else:
+            entry_equities[idx] = realized_eq
+            entry_gross_equities[idx] = gross_eq
+            active[idx] = t
+
+            max_conc = max(max_conc, len(active))
+            dir_counts: dict[str, int] = defaultdict(int)
+            sym_counts: dict[str, int] = defaultdict(int)
+            agg_risk = Decimal("0")
+            for a in active.values():
+                dir_counts[a.direction] += 1
+                sym_counts[a.symbol or "unknown"] += 1
+                agg_risk += a.risk_fraction
+            max_same_dir = max(max_same_dir, max(dir_counts.values(), default=0))
+            max_sym_conc = max(max_sym_conc, max(sym_counts.values(), default=0))
+            max_agg_risk = max(max_agg_risk, agg_risk)
+
+    if in_drawdown and last_ts > peak_time:
+        max_dd_dur_ms = max(max_dd_dur_ms, last_ts - peak_time)
+
+    total_span_ms = Decimal(max(1, last_ts - first_ts))
+    avg_conc = weighted_conc_ms / total_span_ms
+    avg_agg_risk = weighted_risk_ms / total_span_ms
+
+    sym_trades: dict[str, int] = defaultdict(int)
+    sym_risk: dict[str, Decimal] = defaultdict(Decimal)
+    total_risk = Decimal("0")
+    for t in ordered:
+        sym = t.symbol or "unknown"
+        sym_trades[sym] += 1
+        sym_risk[sym] += t.risk_fraction
+        total_risk += t.risk_fraction
+    n_trades = Decimal(len(ordered))
+    sym_conc = {
+        sym: {
+            "trades": cnt,
+            "trade_share": str(Decimal(cnt) / n_trades),
+            "risk_share": str(sym_risk[sym] / total_risk) if total_risk > 0 else "0",
+        }
+        for sym, cnt in sorted(sym_trades.items())
+    }
+
+    ms_per_hour = Decimal("3600000")
+    return {
+        "compounded_return": realized_eq - Decimal("1"),
+        "gross_compounded_return": gross_eq - Decimal("1"),
+        "peak_equity": peak_eq,
+        "trough_equity": trough_eq,
+        "max_drawdown": max_dd,
+        "drawdown_duration_hours": Decimal(max_dd_dur_ms) / ms_per_hour,
+        "recovery_duration_hours": Decimal(max_rec_dur_ms) / ms_per_hour,
+        "max_concurrent_positions": max_conc,
+        "avg_concurrent_positions": avg_conc,
+        "max_same_direction_exposure": max_same_dir,
+        "max_aggregate_open_risk": max_agg_risk,
+        "avg_aggregate_open_risk": avg_agg_risk,
+        "max_symbol_concurrent": max_sym_conc,
+        "symbol_concentration": sym_conc,
+    }
+
+
+def summarize(trades: list[Trade]) -> dict[str, Any]:
+    if not trades:
+        empty_unsized = {
+            "profit_factor": "0",
+            "expectancy": "0",
+            "gross_expectancy": "0",
+            "net_expectancy": "0",
+            "net_return": "0",
+            "gross_return": "0",
+            "max_drawdown": "0",
+            "sharpe_ratio": "0",
+            "sortino_ratio": "0",
+            "recovery_factor": "0",
+        }
+        empty_sized = {
+            "profit_factor": "0",
+            "net_expectancy": "0",
+            "gross_expectancy": "0",
+            "net_pnl_sum": "0",
+            "gross_pnl_sum": "0",
+            "compounded_return": "0",
+            "gross_compounded_return": "0",
+            "max_drawdown": "0",
+            "peak_equity": "1",
+            "trough_equity": "1",
+            "drawdown_duration_hours": "0",
+            "recovery_duration_hours": "0",
+            "sharpe_ratio": "0",
+            "sortino_ratio": "0",
+            "recovery_factor": "0",
+        }
+        empty_r = {
+            "average_r": "0",
+            "gross_average_r": "0",
+            "cumulative_r": "0",
+            "gross_cumulative_r": "0",
+            "r_profit_factor": "0",
+            "r_sharpe_ratio": "0",
+        }
+        empty_diag = {
+            "avg_risk_fraction": "0",
+            "max_risk_fraction": "0",
+            "mean_implied_leverage": "0",
+            "max_implied_leverage": "0",
+            "max_concurrent_positions": 0,
+            "avg_concurrent_positions": "0",
+            "max_same_direction_exposure": 0,
+            "max_aggregate_open_risk": "0",
+            "avg_aggregate_open_risk": "0",
+            "max_symbol_concurrent": 0,
+            "symbol_concentration": {},
+        }
+        return {
+            "engine_version": BACKTEST_ENGINE_VERSION,
             "trades": 0,
             "winning_trades": 0,
             "losing_trades": 0,
@@ -269,6 +525,8 @@ def summarize(trades: list[Trade]) -> dict[str, Any]:
             "average_loss": "0",
             "average_r": "0",
             "gross_average_r": "0",
+            "cumulative_r": "0",
+            "gross_cumulative_r": "0",
             "payoff_ratio": "0",
             "sharpe_ratio": "0",
             "sortino_ratio": "0",
@@ -278,6 +536,12 @@ def summarize(trades: list[Trade]) -> dict[str, Any]:
             "max_drawdown": "0",
             "net_return": "0",
             "gross_return": "0",
+            "pnl_net_expectancy": "0",
+            "pnl_profit_factor": "0",
+            "pnl_compounded_return": "0",
+            "pnl_max_drawdown": "0",
+            "pnl_sharpe_ratio": "0",
+            "pnl_sortino_ratio": "0",
             "total_transaction_costs": "0",
             "cost_to_gross_profit_ratio": "0",
             "consecutive_losses": 0,
@@ -289,28 +553,28 @@ def summarize(trades: list[Trade]) -> dict[str, Any]:
             "expired_trades": 0,
             "ambiguous_bars": 0,
             "gap_stop_trades": 0,
+            "unsized": empty_unsized,
+            "position_sized": empty_sized,
+            "risk_units": empty_r,
+            "portfolio_diagnostics": empty_diag,
         }
-    wins = [t.net_return for t in trades if t.net_return > 0]
-    losses = [t.net_return for t in trades if t.net_return < 0]
-    break_even = [t for t in trades if t.net_return == 0]
-    gross_win = sum(wins, Decimal("0"))
-    gross_loss = abs(sum(losses, Decimal("0")))
-    returns = [t.net_return for t in trades]
-    gross_returns = [t.gross_return for t in trades]
-    count = Decimal(len(returns))
-    mean = sum(returns, Decimal("0")) / count
-    gross_mean = sum(gross_returns, Decimal("0")) / count
-    variance = sum(((value - mean) ** 2 for value in returns), Decimal("0")) / count
-    standard_deviation = variance.sqrt()
-    downside = [min(value, Decimal("0")) for value in returns]
-    downside_variance = sum((value**2 for value in downside), Decimal("0")) / count
-    downside_deviation = downside_variance.sqrt()
-    root_count = count.sqrt()
+
+    # Always sort chronologically for order-invariant equity & drawdown calculation
+    ordered = sorted(trades, key=lambda t: (t.entry_time, t.exit_time))
+    count = Decimal(len(ordered))
+    returns = [t.net_return for t in ordered]
+    gross_returns = [t.gross_return for t in ordered]
+    wins = [r for r in returns if r > 0]
+    losses = [r for r in returns if r < 0]
+    break_even = [r for r in returns if r == 0]
+
+    unsized_stats = _compute_return_stats(returns)
+    gross_unsized_stats = _compute_return_stats(gross_returns)
 
     equity = peak = Decimal("1")
     gross_equity = Decimal("1")
     max_dd = Decimal("0")
-    for trade in trades:
+    for trade in ordered:
         equity *= Decimal("1") + trade.net_return
         gross_equity *= Decimal("1") + trade.gross_return
         peak = max(peak, equity)
@@ -319,70 +583,159 @@ def summarize(trades: list[Trade]) -> dict[str, Any]:
 
     net_total_ret = equity - Decimal("1")
     gross_total_ret = gross_equity - Decimal("1")
-    average_win = gross_win / Decimal(len(wins)) if wins else Decimal("0")
-    average_loss = gross_loss / Decimal(len(losses)) if losses else Decimal("0")
-    holding_hours = sorted(Decimal(t.exit_time - t.entry_time) / Decimal("3600000") for t in trades)
+    recovery_factor = net_total_ret / max_dd if max_dd > 0 else Decimal("0")
+
+    # Position-sized PnL metrics
+    net_pnls = [t.net_pnl for t in ordered]
+    gross_pnls = [t.gross_pnl for t in ordered]
+    pnl_stats = _compute_return_stats(net_pnls)
+    gross_pnl_stats = _compute_return_stats(gross_pnls)
+    portfolio_tl = _compute_chronological_portfolio_equity(ordered)
+    pnl_max_dd = portfolio_tl["max_drawdown"]
+    pnl_comp_ret = portfolio_tl["compounded_return"]
+    pnl_rec_factor = pnl_comp_ret / pnl_max_dd if pnl_max_dd > 0 else Decimal("0")
+
+    # Risk-unit (R) metrics
+    net_rs = [t.net_r for t in ordered]
+    gross_rs = [t.gross_r for t in ordered]
+    r_stats = _compute_return_stats(net_rs)
+    gross_r_stats = _compute_return_stats(gross_rs)
+
+    # Holding hours & streaks
+    holding_hours = sorted(Decimal(t.exit_time - t.entry_time) / Decimal("3600000") for t in ordered)
     mid = len(holding_hours) // 2
     median_holding = (
         holding_hours[mid]
         if len(holding_hours) % 2 == 1
         else (holding_hours[mid - 1] + holding_hours[mid]) / Decimal("2")
     )
-
     streak = 0
     worst_streak = 0
-    for trade in sorted(trades, key=lambda item: item.exit_time):
+    for trade in sorted(ordered, key=lambda item: item.exit_time):
         if trade.net_return < 0:
             streak += 1
             worst_streak = max(worst_streak, streak)
         else:
             streak = 0
 
-    reward_risks = [t.reward_risk for t in trades if t.reward_risk > 0]
+    reward_risks = [t.reward_risk for t in ordered if t.reward_risk > 0]
     average_reward_risk = (
         sum(reward_risks, Decimal("0")) / Decimal(len(reward_risks)) if reward_risks else Decimal("0")
     )
-    avg_net_r = sum((t.net_r for t in trades), Decimal("0")) / count
-    avg_gross_r = sum((t.gross_r for t in trades), Decimal("0")) / count
-    total_costs = sum((t.total_cost for t in trades), Decimal("0"))
+    total_costs = sum((t.total_cost for t in ordered), Decimal("0"))
     gross_profit_sum = sum((r for r in gross_returns if r > 0), Decimal("0"))
     cost_to_gross_profit = total_costs / gross_profit_sum if gross_profit_sum > 0 else Decimal("0")
-    recovery_factor = net_total_ret / max_dd if max_dd > 0 else Decimal("0")
+
+    # Risk & leverage diagnostics
+    risk_fracs = [t.risk_fraction for t in ordered]
+    avg_rf = sum(risk_fracs, Decimal("0")) / count
+    max_rf = max(risk_fracs)
+    leverages = [
+        t.risk_fraction / t.stop_distance_pct
+        for t in ordered
+        if t.stop_distance_pct > 0
+    ]
+    mean_lev = sum(leverages, Decimal("0")) / Decimal(len(leverages)) if leverages else Decimal("0")
+    max_lev = max(leverages) if leverages else Decimal("0")
+
+    unsized_block = {
+        "profit_factor": unsized_stats["profit_factor"],
+        "expectancy": str(unsized_stats["mean"]),
+        "gross_expectancy": str(gross_unsized_stats["mean"]),
+        "net_expectancy": str(unsized_stats["mean"]),
+        "net_return": str(net_total_ret),
+        "gross_return": str(gross_total_ret),
+        "max_drawdown": str(max_dd),
+        "sharpe_ratio": str(unsized_stats["sharpe_ratio"]),
+        "sortino_ratio": str(unsized_stats["sortino_ratio"]),
+        "recovery_factor": str(recovery_factor),
+    }
+    sized_block = {
+        "profit_factor": pnl_stats["profit_factor"],
+        "net_expectancy": str(pnl_stats["mean"]),
+        "gross_expectancy": str(gross_pnl_stats["mean"]),
+        "net_pnl_sum": str(pnl_stats["sum"]),
+        "gross_pnl_sum": str(gross_pnl_stats["sum"]),
+        "compounded_return": str(pnl_comp_ret),
+        "gross_compounded_return": str(portfolio_tl["gross_compounded_return"]),
+        "max_drawdown": str(pnl_max_dd),
+        "peak_equity": str(portfolio_tl["peak_equity"]),
+        "trough_equity": str(portfolio_tl["trough_equity"]),
+        "drawdown_duration_hours": str(portfolio_tl["drawdown_duration_hours"]),
+        "recovery_duration_hours": str(portfolio_tl["recovery_duration_hours"]),
+        "sharpe_ratio": str(pnl_stats["sharpe_ratio"]),
+        "sortino_ratio": str(pnl_stats["sortino_ratio"]),
+        "recovery_factor": str(pnl_rec_factor),
+    }
+    r_block = {
+        "average_r": str(r_stats["mean"]),
+        "gross_average_r": str(gross_r_stats["mean"]),
+        "cumulative_r": str(r_stats["sum"]),
+        "gross_cumulative_r": str(gross_r_stats["sum"]),
+        "r_profit_factor": r_stats["profit_factor"],
+        "r_sharpe_ratio": str(r_stats["sharpe_ratio"]),
+    }
+    diag_block = {
+        "avg_risk_fraction": str(avg_rf),
+        "max_risk_fraction": str(max_rf),
+        "mean_implied_leverage": str(mean_lev),
+        "max_implied_leverage": str(max_lev),
+        "max_concurrent_positions": portfolio_tl["max_concurrent_positions"],
+        "avg_concurrent_positions": str(portfolio_tl["avg_concurrent_positions"]),
+        "max_same_direction_exposure": portfolio_tl["max_same_direction_exposure"],
+        "max_aggregate_open_risk": str(portfolio_tl["max_aggregate_open_risk"]),
+        "avg_aggregate_open_risk": str(portfolio_tl["avg_aggregate_open_risk"]),
+        "max_symbol_concurrent": portfolio_tl["max_symbol_concurrent"],
+        "symbol_concentration": portfolio_tl["symbol_concentration"],
+    }
 
     return {
-        "trades": len(trades),
+        "engine_version": BACKTEST_ENGINE_VERSION,
+        "trades": len(ordered),
         "winning_trades": len(wins),
         "losing_trades": len(losses),
         "break_even_trades": len(break_even),
         "win_rate": str(Decimal(len(wins)) / count),
-        "profit_factor": str(gross_win / gross_loss) if gross_loss else ("Infinity" if gross_win else "0"),
-        "expectancy": str(mean),
-        "gross_expectancy": str(gross_mean),
-        "net_expectancy": str(mean),
-        "average_win": str(average_win),
-        "average_loss": str(average_loss),
-        "average_r": str(avg_net_r),
-        "gross_average_r": str(avg_gross_r),
-        "payoff_ratio": str(average_win / average_loss) if average_loss else ("Infinity" if average_win else "0"),
-        "sharpe_ratio": str(mean / standard_deviation * root_count) if standard_deviation else "0",
-        "sortino_ratio": str(mean / downside_deviation * root_count) if downside_deviation else "0",
+        "profit_factor": unsized_stats["profit_factor"],
+        "expectancy": str(unsized_stats["mean"]),
+        "gross_expectancy": str(gross_unsized_stats["mean"]),
+        "net_expectancy": str(unsized_stats["mean"]),
+        "average_win": str(unsized_stats["average_win"]),
+        "average_loss": str(unsized_stats["average_loss"]),
+        "average_r": str(r_stats["mean"]),
+        "gross_average_r": str(gross_r_stats["mean"]),
+        "cumulative_r": str(r_stats["sum"]),
+        "gross_cumulative_r": str(gross_r_stats["sum"]),
+        "payoff_ratio": unsized_stats["payoff_ratio"],
+        "sharpe_ratio": str(unsized_stats["sharpe_ratio"]),
+        "sortino_ratio": str(unsized_stats["sortino_ratio"]),
         "recovery_factor": str(recovery_factor),
         "average_holding_hours": str(sum(holding_hours, Decimal("0")) / count),
         "median_holding_hours": str(median_holding),
         "max_drawdown": str(max_dd),
         "net_return": str(net_total_ret),
         "gross_return": str(gross_total_ret),
+        "pnl_net_expectancy": str(pnl_stats["mean"]),
+        "pnl_profit_factor": pnl_stats["profit_factor"],
+        "pnl_compounded_return": str(pnl_comp_ret),
+        "pnl_max_drawdown": str(pnl_max_dd),
+        "pnl_sharpe_ratio": str(pnl_stats["sharpe_ratio"]),
+        "pnl_sortino_ratio": str(pnl_stats["sortino_ratio"]),
         "total_transaction_costs": str(total_costs),
         "cost_to_gross_profit_ratio": str(cost_to_gross_profit),
         "consecutive_losses": worst_streak,
         "average_reward_risk": str(average_reward_risk),
-        "gross_win": str(gross_win),
-        "gross_loss": str(gross_loss),
-        "stop_trades": sum(1 for trade in trades if trade.exit_reason == "stop"),
-        "target_trades": sum(1 for trade in trades if trade.exit_reason == "target"),
-        "expired_trades": sum(1 for trade in trades if trade.exit_reason == "expired"),
-        "ambiguous_bars": sum(1 for trade in trades if trade.ambiguous_bar),
-        "gap_stop_trades": sum(1 for trade in trades if trade.gap_sl_slippage),
+        "gross_win": str(unsized_stats["gross_win"]),
+        "gross_loss": str(unsized_stats["gross_loss"]),
+        "stop_trades": sum(1 for trade in ordered if trade.exit_reason == "stop"),
+        "target_trades": sum(1 for trade in ordered if trade.exit_reason == "target"),
+        "expired_trades": sum(1 for trade in ordered if trade.exit_reason == "expired"),
+        "ambiguous_bars": sum(1 for trade in ordered if trade.ambiguous_bar),
+        "gap_stop_trades": sum(1 for trade in ordered if trade.gap_sl_slippage),
+        "unsized": unsized_block,
+        "position_sized": sized_block,
+        "risk_units": r_block,
+        "portfolio_diagnostics": diag_block,
     }
 
 
@@ -460,8 +813,9 @@ def purged_walk_forward(
     folds: int = 4,
     purge_bars: int = 5,
     embargo_bars: int = 5,
+    trade_post_fn: Callable[[list[Trade]], list[Trade]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Anchored expanding walk-forward with explicit purge and embargo gaps to prevent leakage."""
+    """Anchored expanding walk-forward with explicit purge, embargo, and optional fold-isolated post-processing."""
     if folds < 2:
         raise ValueError("purged walk-forward requires at least two folds")
     ordered = sorted(bars, key=lambda bar: bar.timestamp)
@@ -486,6 +840,12 @@ def purged_walk_forward(
         train_setups = [s for s in setups if s.signal_time in train_ts]
         test_setups = [s for s in setups if s.signal_time in test_ts]
 
+        train_trades = simulate(train_seg, train_setups, costs)
+        test_trades = simulate(test_seg, test_setups, costs)
+        if trade_post_fn is not None:
+            train_trades = trade_post_fn(train_trades)
+            test_trades = trade_post_fn(test_trades)
+
         results.append(
             {
                 "fold": fold + 1,
@@ -497,8 +857,64 @@ def purged_walk_forward(
                 "testStart": test_seg[0].timestamp,
                 "testEnd": test_seg[-1].timestamp,
                 "testBars": len(test_seg),
-                "train": summarize(simulate(train_seg, train_setups, costs)),
-                "test": summarize(simulate(test_seg, test_setups, costs)),
+                "train": summarize(train_trades),
+                "test": summarize(test_trades),
+            }
+        )
+    return results
+
+
+def purged_walk_forward_portfolio(
+    dataset_streams: list[tuple[list[Bar], list[Setup]]],
+    costs: CostModel,
+    folds: int = 4,
+    purge_bars: int = 5,
+    embargo_bars: int = 5,
+    trade_post_fn: Callable[[list[Trade]], list[Trade]] | None = None,
+) -> list[dict[str, Any]]:
+    """Run purged walk-forward across multiple (bars, setups) streams with fold-isolated portfolio post-processing."""
+    if folds < 2:
+        raise ValueError("purged walk-forward requires at least two folds")
+
+    fold_train_trades: dict[int, list[Trade]] = defaultdict(list)
+    fold_test_trades: dict[int, list[Trade]] = defaultdict(list)
+
+    for bars, setups in dataset_streams:
+        ordered = sorted(bars, key=lambda bar: bar.timestamp)
+        min_required = (folds + 1) * 15 + purge_bars + embargo_bars
+        if len(ordered) < min_required:
+            continue
+        block_size = len(ordered) // (folds + 1)
+        for fold in range(folds):
+            raw_train_end = (fold + 1) * block_size
+            purged_train_end = max(10, raw_train_end - purge_bars)
+            test_start = min(len(ordered) - 10, raw_train_end + embargo_bars)
+            test_end = len(ordered) if fold == folds - 1 else min(len(ordered), (fold + 2) * block_size)
+            if test_end - test_start < 10:
+                continue
+            train_seg = ordered[:purged_train_end]
+            test_seg = ordered[test_start:test_end]
+            train_ts = {b.timestamp for b in train_seg}
+            test_ts = {b.timestamp for b in test_seg}
+            train_setups = [s for s in setups if s.signal_time in train_ts]
+            test_setups = [s for s in setups if s.signal_time in test_ts]
+            fold_train_trades[fold + 1].extend(simulate(train_seg, train_setups, costs))
+            fold_test_trades[fold + 1].extend(simulate(test_seg, test_setups, costs))
+
+    results: list[dict[str, Any]] = []
+    for fold_num in sorted(fold_test_trades.keys()):
+        tr_trades = fold_train_trades[fold_num]
+        te_trades = fold_test_trades[fold_num]
+        if trade_post_fn is not None:
+            tr_trades = trade_post_fn(tr_trades)
+            te_trades = trade_post_fn(te_trades)
+        results.append(
+            {
+                "fold": fold_num,
+                "purgeBars": purge_bars,
+                "embargoBars": embargo_bars,
+                "train": summarize(tr_trades),
+                "test": summarize(te_trades),
             }
         )
     return results
