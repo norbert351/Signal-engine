@@ -1035,3 +1035,84 @@ export const researchPromotionDecisions = pgTable(
   },
   (t) => [index("research_promo_candidate_idx").on(t.candidateId, t.createdAt)]
 );
+
+export const marketIntelligenceSnapshots = pgTable(
+  "market_intelligence_snapshots",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    snapshotId: varchar("snapshot_id", { length: 64 }).notNull().unique(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    market: varchar("market", { length: 16 }).notNull(),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    snapshotTimestamp: timestamp("snapshot_timestamp", { withTimezone: true }).notNull(),
+    dataQualityState: varchar("data_quality_state", { length: 24 }).notNull(),
+    intelligenceState: varchar("intelligence_state", { length: 24 }).notNull(),
+    aiStatus: varchar("ai_status", { length: 24 }).notNull().default("AI_UNAVAILABLE"),
+    primaryRegime: varchar("primary_regime", { length: 32 }).notNull(),
+    higherTimeframeBias: varchar("higher_timeframe_bias", { length: 24 }).notNull(),
+    structuralAlignment: varchar("structural_alignment", { length: 32 }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    calculationVersions: jsonb("calculation_versions").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("mis_symbol_ts_idx").on(t.symbol, t.snapshotTimestamp)]
+);
+
+export const marketRegimeObservations = pgTable(
+  "market_regime_observations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+    regime: varchar("regime", { length: 32 }).notNull(),
+    volatilityState: varchar("volatility_state", { length: 24 }).notNull(),
+    directionalBias: varchar("directional_bias", { length: 16 }).notNull(),
+    evidenceStrength: integer("evidence_strength").notNull(),
+    dataQualityState: varchar("data_quality_state", { length: 24 }).notNull(),
+    metrics: jsonb("metrics").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("mro_sym_tf_ts_idx").on(t.symbol, t.timeframe, t.observedAt)]
+);
+
+export const crossMarketRelationships = pgTable(
+  "cross_market_relationships",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    symbolA: varchar("symbol_a", { length: 32 }).notNull(),
+    symbolB: varchar("symbol_b", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+    windowBars: integer("window_bars").notNull(),
+    sampleSize: integer("sample_size").notNull(),
+    pearsonCorrelation: numeric("pearson_correlation", { precision: 8, scale: 4 }),
+    spearmanCorrelation: numeric("spearman_correlation", { precision: 8, scale: 4 }),
+    stability: varchar("stability", { length: 24 }).notNull(),
+    relativeStrengthPct: numeric("relative_strength_pct", { precision: 10, scale: 4 }),
+    createdAt: createdAt()
+  },
+  (t) => [index("xmk_pair_tf_ts_idx").on(t.symbolA, t.symbolB, t.timeframe, t.observedAt)]
+);
+
+export const shadowSignalEvaluations = pgTable(
+  "shadow_signal_evaluations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    evaluationKey: varchar("evaluation_key", { length: 180 }).notNull().unique(),
+    snapshotId: varchar("snapshot_id", { length: 64 }).notNull(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    strategyKey: varchar("strategy_key", { length: 64 }).notNull(),
+    strategyVersion: integer("strategy_version").notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    eligible: boolean("eligible").notNull(),
+    hardBlockers: jsonb("hard_blockers").$type<string[]>().notNull().default([]),
+    advisoryWarnings: jsonb("advisory_warnings").$type<string[]>().notNull().default([]),
+    preservedLevels: jsonb("preserved_levels").$type<Record<string, unknown>>().notNull().default({}),
+    explanation: jsonb("explanation").$type<Record<string, unknown>>().notNull().default({}),
+    evaluatedAt: timestamp("evaluated_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [index("shadow_sig_sym_strat_idx").on(t.symbol, t.strategyKey, t.evaluatedAt)]
+);

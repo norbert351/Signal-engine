@@ -16,5 +16,6 @@ export const sql = postgres(url, {
 export const db = drizzle(sql, { schema });
 export * from "./schema.js";
 export * from "./intelligence-repository.js";
+export * from "./market-intelligence-repository.js";
 export * from "./knowledge-repository.js";
 export * from "./research-repository.js";
