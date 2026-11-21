@@ -77,6 +77,7 @@ export const dashboardHtml = `<!doctype html>
     .badge.ok { color: var(--green); border-color: #1e3a29; }
     .badge.warn { color: var(--amber); border-color: #3f2e12; }
     .badge.danger { color: var(--red); border-color: #451a1a; }
+    .badge.info { color: var(--accent); border-color: #163a4f; }
     .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 16px; }
     .card {
       background: var(--panel);
@@ -100,30 +101,40 @@ export const dashboardHtml = `<!doctype html>
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
-      background: var(--panel);
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      margin-bottom: 14px;
+      align-items: center;
     }
     input, select, button.action {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 6px 9px;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
       font-size: 12px;
     }
-    button.action { cursor: pointer; background: var(--panel-2); }
-    button.action:hover { border-color: var(--accent); color: var(--accent); }
+    button.action { background: var(--panel-2); cursor: pointer; color: var(--accent); font-weight: 600; }
+    button.action:hover { border-color: var(--accent); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; background: var(--panel); }
-    tr.clickable:hover { background: var(--panel-2); cursor: pointer; }
-    code { font-family: var(--mono); font-size: 11px; color: var(--accent); }
-    .empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; }
-    pre { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 6px; overflow: auto; font-family: var(--mono); font-size: 11px; }
-    .split { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--panel-2); }
+    code, pre { font-family: var(--mono); font-size: 11px; }
+    pre {
+      background: #080b10;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-height: 360px;
+      margin: 8px 0 0;
+    }
+    .split { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 14px; }
+    .empty { color: var(--muted); padding: 18px; text-align: center; }
+    .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 10px; font-size: 12px; }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-family: var(--mono); word-break: break-word; }
+    svg.chart { width: 100%; height: 150px; background: #080b10; border: 1px solid var(--border); border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -153,6 +164,7 @@ export const dashboardHtml = `<!doctype html>
           <span class="badge danger">tradingExecution=false</span>
           <span class="badge warn">autoApproveAllowed=false</span>
           <span class="badge">TONUSDT=DISABLED</span>
+          <span class="badge info" id="ai-mode-badge">AI: checking...</span>
           <span class="badge ok" id="api-health-badge">API: checking...</span>
         </div>
       </div>
@@ -170,7 +182,30 @@ export const dashboardHtml = `<!doctype html>
     };
 
     let currentView = "overview";
+    let intelSymbol = "BTCUSDT";
     const el = (id) => document.getElementById(id);
+
+    function svgLineChart(points, label) {
+      if (!points || points.length < 2) {
+        return '<div class="empty">Not enough resolved points yet for ' + esc(label) + ' curve.</div>';
+      }
+      const w = 520, h = 140, pad = 16;
+      const ys = points.map((p) => Number(p.y ?? 0));
+      const minY = Math.min(0, ...ys), maxY = Math.max(0.5, ...ys);
+      const spanY = maxY - minY || 1;
+      const coords = ys.map((y, i) => {
+        const x = pad + (i / Math.max(1, ys.length - 1)) * (w - pad * 2);
+        const py = h - pad - ((y - minY) / spanY) * (h - pad * 2);
+        return x.toFixed(1) + "," + py.toFixed(1);
+      }).join(" ");
+      const zeroY = (h - pad - ((0 - minY) / spanY) * (h - pad * 2)).toFixed(1);
+      const last = ys[ys.length - 1];
+      const stroke = last >= 0 ? "#22c55e" : "#ef4444";
+      return \`<svg class="chart" viewBox="0 0 \${w} \${h}" preserveAspectRatio="none">
+        <line x1="\${pad}" y1="\${zeroY}" x2="\${w - pad}" y2="\${zeroY}" stroke="#232b3e" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="\${stroke}" stroke-width="2" points="\${coords}" />
+      </svg>\`;
+    }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -182,11 +217,19 @@ export const dashboardHtml = `<!doctype html>
 
     async function renderOverview() {
       el("view-title").textContent = "Overview";
-      el("view-sub").textContent = "Separated shadow evaluations, prospective experiments, and historical backtests";
-      const d = await api("/dashboard/overview");
+      el("view-sub").textContent = "Separated shadow evaluations, prospective experiments, live markets, and historical backtests";
+      const [d, markets] = await Promise.all([
+        api("/dashboard/overview"),
+        api("/dashboard/live-markets").catch(() => ({ total: 0, data: [] }))
+      ]);
       const s = d.shadowOverview;
       const e8 = d.prospectiveExperiments.exp08;
       const e9 = d.prospectiveExperiments.exp09;
+      if (d.aiStatus) {
+        const ab = el("ai-mode-badge");
+        ab.textContent = "AI: " + d.aiStatus.mode;
+        ab.className = "badge " + (d.aiStatus.deepseekConfigured ? "ok" : "warn");
+      }
       el("content").innerHTML = \`
         <div class="banner">Dataset Separation Enforced: Historical backtests, EXP-08, EXP-09, and shadow evaluations are never combined into a single performance figure. Actual user account exposure is unknown.</div>
         <div class="grid">
@@ -194,25 +237,34 @@ export const dashboardHtml = `<!doctype html>
           <div class="card"><h3>Cancelled / Expired</h3><div class="metric">\${esc(s.cancelled)} / \${esc(s.expired)}</div><div class="sub">Rejected Setups: \${esc(s.rejectedSetups)}</div></div>
           <div class="card"><h3>EXP-09 (HTF-A2-BFG)</h3><div class="metric">\${esc(e9.state)}</div><div class="sub">Hash: <code>\${esc(e9.configurationHash || "—")}</code> | Signals: \${e9.totalSignals} (Pending: \${e9.pendingOutcomes})</div></div>
           <div class="card"><h3>EXP-08 (Volatility 1h)</h3><div class="metric">\${esc(e8.state)}</div><div class="sub">Hash: <code>\${esc(e8.configurationHash || "—")}</code> | Signals: \${e8.totalSignals} (Pending: \${e8.pendingOutcomes})</div></div>
-          <div class="card"><h3>Historical Backtests</h3><div class="metric">\${esc(d.historicalBacktests.totalRuns)}</div><div class="sub">Completed: \${d.historicalBacktests.completedRuns} | Research-Only</div></div>
-          <div class="card"><h3>Open System Alerts</h3><div class="metric">\${esc(d.openAlertsCount)}</div><div class="sub">Latest Shadow Eval: \${fmtDate(s.latestSignalAt)}</div></div>
+          <div class="card"><h3>Live Instruments</h3><div class="metric">\${esc(markets.total)}</div><div class="sub">TONUSDT Disabled | Backtests: \${esc(d.historicalBacktests.totalRuns)}</div></div>
+          <div class="card"><h3>Open System Alerts</h3><div class="metric">\${esc(d.openAlertsCount)}</div><div class="sub">AI Mode: \${esc(d.aiStatus?.mode || "DETERMINISTIC_FALLBACK")}</div></div>
         </div>
         <div class="split">
           <div class="card">
-            <h3>Latest Market Regimes</h3>
-            \${d.marketRegimes.length === 0 ? '<div class="empty">No regime observations recorded yet.</div>' : '<table><thead><tr><th>Symbol</th><th>TF</th><th>Regime</th><th>Observed</th></tr></thead><tbody>' + d.marketRegimes.map(r => '<tr><td><strong>'+esc(r.symbol)+'</strong></td><td>'+esc(r.timeframe)+'</td><td><code>'+esc(r.regime)+'</code></td><td>'+fmtDate(r.observedAt)+'</td></tr>').join('') + '</tbody></table>'}
+            <h3>Live Markets &amp; Candle Freshness</h3>
+            \${markets.data.length === 0 ? '<div class="empty">No market instruments loaded.</div>' : '<table><thead><tr><th>Symbol</th><th>Market</th><th>Provider</th><th>Status</th><th>Latest Close</th></tr></thead><tbody>' + markets.data.slice(0, 14).map(m => '<tr class="clickable" data-sym="'+esc(m.symbol)+'"><td><strong>'+esc(m.symbol)+'</strong></td><td>'+esc(m.market)+'</td><td>'+esc(m.provider)+'</td><td>'+(m.enabled && m.available ? '<span class="badge ok">ACTIVE</span>' : '<span class="badge danger">DISABLED</span>')+'</td><td>'+esc(m.freshness && m.freshness[0] ? m.freshness[0].timeframe + " @ " + fmtDate(m.freshness[0].latestCloseTime) : "—")+'</td></tr>').join('') + '</tbody></table>'}
           </div>
           <div class="card">
-            <h3>Data Freshness (Latest Candles)</h3>
-            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 12).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table>'}
+            <h3>Data Freshness &amp; Latest Regimes</h3>
+            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 14).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table>'}
           </div>
         </div>
       \`;
+      document.querySelectorAll("tr[data-sym]").forEach((tr) => {
+        tr.onclick = () => {
+          if (tr.dataset.sym === "TONUSDT") return;
+          intelSymbol = tr.dataset.sym;
+          currentView = "intelligence";
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "intelligence"));
+          render();
+        };
+      });
     }
 
     async function renderSignals(filters = {}) {
       el("view-title").textContent = "Signal Explorer";
-      el("view-sub").textContent = "Searchable hypothetical signals (click any row for full deterministic reasoning)";
+      el("view-sub").textContent = "Evidence-ranked hypothetical signals (click any row for 15-dimension deterministic reasoning & AI explanation)";
       const qs = new URLSearchParams();
       Object.entries(filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
       const res = await api("/dashboard/signals?" + qs.toString());
@@ -228,10 +280,11 @@ export const dashboardHtml = `<!doctype html>
           <h3>Signals (\${esc(res.total)})</h3>
           \${res.data.length === 0 ? '<div class="empty">No signals match the current filters.</div>' : \`
             <table>
-              <thead><tr><th>Signal Key</th><th>Dataset</th><th>Instrument</th><th>Strategy</th><th>Dir</th><th>TF</th><th>Entry</th><th>Stop</th><th>TP1</th><th>R:R</th><th>Lifecycle</th><th>Outcome</th><th>Created</th></tr></thead>
+              <thead><tr><th>Rank</th><th>Signal Key</th><th>Dataset</th><th>Instrument</th><th>Strategy</th><th>Dir</th><th>TF</th><th>Entry</th><th>Stop</th><th>TP1</th><th>R:R</th><th>Lifecycle</th><th>Outcome</th><th>Created</th></tr></thead>
               <tbody>
                 \${res.data.map(s => \`<tr class="clickable" data-key="\${esc(s.id)}">
-                  <td><code>\${esc(String(s.signalKey).slice(0, 22))}</code></td>
+                  <td><code>\${s.evidenceRank ? "#" + esc(s.evidenceRank) : "—"}</code></td>
+                  <td><code>\${esc(String(s.signalKey).slice(0, 20))}</code></td>
                   <td>\${esc(s.datasetType)}</td>
                   <td><strong>\${esc(s.instrument)}</strong></td>
                   <td>\${esc(s.strategy)}</td>
@@ -263,19 +316,49 @@ export const dashboardHtml = `<!doctype html>
 
     async function renderSignalDetail(key) {
       el("view-title").textContent = "Signal Detail";
-      el("view-sub").textContent = "Grounded deterministic evidence & lifecycle history";
+      el("view-sub").textContent = "15-dimension deterministic evidence, preserved levels & AI explanation";
       const d = await api("/dashboard/signals/" + encodeURIComponent(key));
+      const sig = d.signal || {};
+      const exp = sig.explanation || {};
+      const snap = d.snapshot || {};
+      const ai = d.aiExplanation?.explanation || null;
+      const levels = sig.preservedLevels || {};
+      const dims = [
+        ["1. Instrument / TF / Dir", [sig.symbol || sig.instrument, sig.timeframe, sig.direction].filter(Boolean).join(" / ") || "—"],
+        ["2. Strategy", sig.strategyKey || sig.strategy || "—"],
+        ["3. Entry / Stop / Targets", JSON.stringify({ entry: levels.entry ?? sig.entryPrice, stop: levels.stopLoss ?? sig.stopLossPrice, targets: levels.targets ?? sig.targetPrice })],
+        ["4. Costed Reward:Risk", JSON.stringify(exp.costedRewardRisk ?? sig.rewardRisk ?? "—")],
+        ["5. Market Regime v2", exp.regime || snap.regime?.primary || "—"],
+        ["6. MTF Bias (15m/1h/4h/1d)", exp.mtfBias || snap.multiTimeframe?.alignment || "—"],
+        ["7. Market Structure", JSON.stringify(snap.primaryStructure || snap.structure || "—")],
+        ["8. Liquidity / FVG / Zones", JSON.stringify(snap.liquidity || "—")],
+        ["9. Candlestick Patterns", JSON.stringify(snap.candlesticks || "—")],
+        ["10. Volatility Regime", JSON.stringify(snap.volatility || "—")],
+        ["11. Cross-Market Context", JSON.stringify(snap.crossMarket || "—")],
+        ["12. News / Event Risk", JSON.stringify(snap.newsEvents || "—")],
+        ["13. Knowledge Citations", JSON.stringify(exp.knowledgeCitations || [])],
+        ["14. Contradictory Evidence", JSON.stringify(exp.contradictorySignals || [])],
+        ["15. Hard Blockers / Lifecycle", JSON.stringify({ hardBlockers: sig.hardBlockers || [], lifecycle: sig.lifecycleState || sig.outcomeStatus })]
+      ];
       el("content").innerHTML = \`
         <button class="action" id="back-signals" style="margin-bottom:12px;">← Back to Signals</button>
         <div class="split">
           <div class="card">
-            <h3>Signal Record (\${esc(d.datasetType)})</h3>
-            <pre>\${esc(JSON.stringify(d.signal, null, 2))}</pre>
+            <h3>AI Explanation \${ai ? (ai.usedFallback ? '<span class="badge warn">DETERMINISTIC FALLBACK</span>' : '<span class="badge ok">DEEPSEEK LIVE</span>') : ''}</h3>
+            \${ai ? '<div class="kv"><div class="k">Provider</div><div class="v">'+esc(ai.providerKey)+'</div><div class="k">Summary</div><div class="v">'+esc(ai.summary)+'</div><div class="k">Bias / Confidence</div><div class="v">'+esc(ai.directionalBias || "—")+' / '+esc(ai.confidence ?? "—")+'</div><div class="k">Invalidation</div><div class="v">'+esc((ai.invalidationConditions || []).join("; ") || "—")+'</div></div>' : '<div class="empty">AI explanation unavailable for this record.</div>'}
           </div>
           <div class="card">
-            <h3>Intelligence Snapshot &amp; Transitions</h3>
-            <pre>\${esc(JSON.stringify({ transitions: d.transitions, snapshot: d.snapshot }, null, 2))}</pre>
+            <h3>Lifecycle Transitions</h3>
+            <pre>\${esc(JSON.stringify(d.transitions || [], null, 2))}</pre>
           </div>
+        </div>
+        <div class="card">
+          <h3>15-Dimension Deterministic Reasoning Matrix (\${esc(d.datasetType)})</h3>
+          <div class="kv">\${dims.map(([k, v]) => '<div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div>').join("")}</div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3>Raw Grounded Signal &amp; Snapshot</h3>
+          <pre>\${esc(JSON.stringify({ signal: d.signal, snapshot: d.snapshot }, null, 2))}</pre>
         </div>
       \`;
       el("back-signals").onclick = () => renderSignals({});
@@ -323,32 +406,78 @@ export const dashboardHtml = `<!doctype html>
 
     async function renderIntelligence() {
       el("view-title").textContent = "Market Intelligence";
-      el("view-sub").textContent = "Structure, liquidity, regime v2, cross-market, PDF knowledge & news";
-      const [snaps, regimes, xmk, kRules, kConflicts, news] = await Promise.all([
-        api("/intelligence/snapshots?limit=10").catch(() => ({ data: [] })),
-        api("/intelligence/regimes?limit=15").catch(() => ({ data: [] })),
-        api("/intelligence/cross-market?limit=15").catch(() => ({ data: [] })),
+      el("view-sub").textContent = "Live causal MTF (15m/1h/4h/1d) structure, liquidity, regime v2, cross-market, PDF knowledge & news";
+      const syms = ["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT","AVAXUSDT","LINKUSDT","DOGEUSDT","EUR_USD","GBP_USD","USD_JPY","XAU_USD"];
+      const [liveIntel, kRules, kConflicts] = await Promise.all([
+        api("/dashboard/market-intelligence?symbol=" + encodeURIComponent(intelSymbol)),
         api("/knowledge/rules").catch(() => ({ data: [] })),
-        api("/knowledge/conflicts").catch(() => ({ data: [] })),
-        api("/news?limit=10").catch(() => ({ data: [] }))
+        api("/knowledge/conflicts").catch(() => ({ data: [] }))
       ]);
+      const la = liveIntel.liveAnalysis;
+      const snap = la ? la.snapshot : null;
       el("content").innerHTML = \`
-        <div class="split">
-          <div class="card"><h3>Regime Observations</h3><pre>\${esc(JSON.stringify(regimes.data || regimes, null, 2))}</pre></div>
-          <div class="card"><h3>Cross-Market Relationships</h3><pre>\${esc(JSON.stringify(xmk.data || xmk, null, 2))}</pre></div>
-          <div class="card"><h3>PDF Knowledge Rules &amp; Conflicts</h3><pre>\${esc(JSON.stringify({ rules: kRules.data || kRules, conflicts: kConflicts.data || kConflicts }, null, 2))}</pre></div>
-          <div class="card"><h3>Validated News &amp; Snapshots</h3><pre>\${esc(JSON.stringify({ news: news.data || news, snapshots: (snaps.data || snaps).slice(0, 3) }, null, 2))}</pre></div>
+        <div class="filters">
+          <select id="intel-sym">\${syms.map(s => '<option value="'+s+'" '+(s===intelSymbol?"selected":"")+'>'+s+'</option>').join("")}</select>
+          <input id="intel-custom" placeholder="Or type symbol (e.g. BTCUSDT)" value="\${esc(intelSymbol)}" />
+          <button class="action" id="intel-load">Analyze Closed Candles</button>
+          <span class="badge">Provider: \${esc(liveIntel.provider)}</span>
+          <span class="badge">Market: \${esc(liveIntel.market)}</span>
+          \${la ? '<span class="badge ok">Evaluated @ '+fmtDate(la.evaluatedAt)+' ('+esc(la.primaryTimeframe)+')</span>' : '<span class="badge warn">Insufficient closed candles</span>'}
         </div>
+        \${la ? \`
+          <div class="split">
+            <div class="card">
+              <h3>Market Regime v2 &amp; Trend Diagnostics</h3>
+              <pre>\${esc(JSON.stringify({ regime: snap?.regime, trendDiagnostics: la.trendDiagnostics, btcRegime4h: la.btcRegime4h }, null, 2))}</pre>
+            </div>
+            <div class="card">
+              <h3>Market Structure, Support/Resistance &amp; Liquidity</h3>
+              <pre>\${esc(JSON.stringify({ supportResistance: la.supportResistance, primaryStructure: snap?.primaryStructure, liquidity: snap?.liquidity, candlesticks: snap?.candlesticks }, null, 2))}</pre>
+            </div>
+            <div class="card">
+              <h3>Multi-Timeframe (15m / 1h / 4h / 1d) &amp; Cross-Market</h3>
+              <pre>\${esc(JSON.stringify({ multiTimeframe: snap?.multiTimeframe, crossMarket: snap?.crossMarket, volatility: snap?.volatility }, null, 2))}</pre>
+            </div>
+            <div class="card">
+              <h3>PDF Knowledge Rules &amp; Validated News / Events</h3>
+              <pre>\${esc(JSON.stringify({ newsCount: (liveIntel.news || []).length, economicEventsCount: (liveIntel.economicEvents || []).length, news: (liveIntel.news || []).slice(0, 4), economicEvents: (liveIntel.economicEvents || []).slice(0, 4), knowledgeRules: (kRules.data || kRules).slice(0, 5), knowledgeConflicts: kConflicts.data || kConflicts }, null, 2))}</pre>
+            </div>
+          </div>
+        \` : '<div class="card"><div class="empty">No live candle analysis available for ' + esc(intelSymbol) + '.</div></div>'}
       \`;
+      el("intel-sym").onchange = () => { intelSymbol = el("intel-sym").value; renderIntelligence(); };
+      el("intel-load").onclick = () => {
+        const val = (el("intel-custom").value || el("intel-sym").value || "BTCUSDT").trim().toUpperCase();
+        if (val === "TONUSDT") { alert("TONUSDT is disabled and unavailable."); return; }
+        intelSymbol = val;
+        renderIntelligence();
+      };
     }
 
     async function renderAnalytics() {
       el("view-title").textContent = "Performance & Risk Analytics";
       el("view-sub").textContent = "Authoritative outcome-v3 & cluster-risk analytics (historical vs prospective separated)";
-      const [perf, risk] = await Promise.all([api("/analytics/performance"), api("/analytics/risk")]);
+      const [perf, risk, sigs] = await Promise.all([
+        api("/analytics/performance"),
+        api("/analytics/risk"),
+        api("/dashboard/signals?limit=100").catch(() => ({ data: [] }))
+      ]);
+      const resolvedPts = [];
+      let cumR = 0;
+      for (const s of (sigs.data || []).slice().reverse()) {
+        if (s.realizedNetR !== null && s.realizedNetR !== undefined) {
+          cumR += Number(s.realizedNetR);
+          resolvedPts.push({ y: cumR });
+        }
+      }
       el("content").innerHTML = \`
         <div class="banner">\${esc(perf.separationPolicy)} Actual user account exposure is unknown.</div>
         <div class="split">
+          <div class="card">
+            <h3>Cumulative Resolved Net R (Shadow Evaluations)</h3>
+            \${svgLineChart(resolvedPts, "Shadow Net R")}
+            <div class="sub">Resolved trades: \${esc(perf.shadowEvaluations.resolvedTrades)} | Pending: \${esc(perf.shadowEvaluations.pendingOrUnresolved)}</div>
+          </div>
           <div class="card"><h3>Prospective Shadow Performance (EXP-08 vs EXP-09)</h3><pre>\${esc(JSON.stringify(perf.prospectiveExperiments, null, 2))}</pre></div>
           <div class="card"><h3>Shadow Evaluations &amp; Historical Backtests</h3><pre>\${esc(JSON.stringify({ shadowEvaluations: perf.shadowEvaluations, historicalBacktestsCount: perf.historicalBacktests.totalRuns }, null, 2))}</pre></div>
           <div class="card"><h3>Hypothetical Portfolio Risk &amp; Concentration</h3><pre>\${esc(JSON.stringify(risk, null, 2))}</pre></div>
@@ -358,13 +487,17 @@ export const dashboardHtml = `<!doctype html>
 
     async function renderResearch() {
       el("view-title").textContent = "Research Lab";
-      el("view-sub").textContent = "Hypotheses, promotion decisions, and qualification gates";
-      const [hyps, promos] = await Promise.all([
+      el("view-sub").textContent = "Historical backtests, walk-forward robustness, hypotheses & promotion gates";
+      const [hyps, promos, backtests, robust] = await Promise.all([
         api("/research/hypotheses").catch(() => ({ data: [] })),
-        api("/research/promotion/decisions").catch(() => ({ data: [] }))
+        api("/research/promotion/decisions").catch(() => ({ data: [] })),
+        api("/backtests").catch(() => ({ data: [] })),
+        api("/research/robustness-summary").catch(() => null)
       ]);
       el("content").innerHTML = \`
         <div class="split">
+          <div class="card"><h3>Historical Backtest Runs</h3><pre>\${esc(JSON.stringify(backtests.data || backtests, null, 2))}</pre></div>
+          <div class="card"><h3>Walk-Forward &amp; Robustness Summary</h3><pre>\${esc(JSON.stringify(robust, null, 2))}</pre></div>
           <div class="card"><h3>Promotion Decisions</h3><pre>\${esc(JSON.stringify(promos.data || promos, null, 2))}</pre></div>
           <div class="card"><h3>Registered Hypotheses</h3><pre>\${esc(JSON.stringify(hyps.data || hyps, null, 2))}</pre></div>
         </div>
@@ -374,16 +507,17 @@ export const dashboardHtml = `<!doctype html>
     async function renderExperiments() {
       el("view-title").textContent = "Experiments Center";
       el("view-sub").textContent = "Isolated forward-shadow experiments (EXP-08 & EXP-09 strictly separated)";
-      const [exps, e9Status, e9Perf, e8Status] = await Promise.all([
+      const [exps, e9Status, e9Perf, e9Sigs, e8Status] = await Promise.all([
         api("/research/forward-shadow/experiments").catch(() => ({ data: [] })),
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/status").catch(() => null),
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/performance").catch(() => null),
+        api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/signals").catch(() => ({ data: [] })),
         api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/status").catch(() => null)
       ]);
       el("content").innerHTML = \`
-        <div class="banner">PROSPECTIVE SHADOW MONITORING: EXP-09-HTF-A2-BFG-SHADOW-V1 is collecting prospective observations and is NOT statistically qualified yet. EXP-08 and EXP-09 are never combined.</div>
+        <div class="banner">PROSPECTIVE SHADOW MONITORING: EXP-09-HTF-A2-BFG-SHADOW-V1 (hash f97254aabcaeb0b8) requires closed candles with openTime &gt;= startedAt and is NOT statistically qualified yet. EXP-08 and EXP-09 are never combined.</div>
         <div class="split">
-          <div class="card"><h3>EXP-09-HTF-A2-BFG-SHADOW-V1 (4h/1d Short)</h3><pre>\${esc(JSON.stringify({ status: e9Status, performance: e9Perf }, null, 2))}</pre></div>
+          <div class="card"><h3>EXP-09-HTF-A2-BFG-SHADOW-V1 (4h/1d Short)</h3><pre>\${esc(JSON.stringify({ status: e9Status, performance: e9Perf, prospectiveSignals: (e9Sigs.data || e9Sigs) }, null, 2))}</pre></div>
           <div class="card"><h3>EXP-08-FORWARD-SHADOW-V1 (1h Volatility Long)</h3><pre>\${esc(JSON.stringify(e8Status, null, 2))}</pre></div>
         </div>
         <div class="card" style="margin-top:12px;"><h3>All Forward Experiments</h3><pre>\${esc(JSON.stringify(exps.data || exps, null, 2))}</pre></div>
@@ -404,9 +538,14 @@ export const dashboardHtml = `<!doctype html>
 
     async function renderSettings() {
       el("view-title").textContent = "Platform Safety & Settings";
-      el("view-sub").textContent = "Read-only safety invariants & system health";
-      const health = await api("/system/health");
-      el("content").innerHTML = \`<div class="card"><h3>System Health &amp; Safety Posture</h3><pre>\${esc(JSON.stringify(health, null, 2))}</pre></div>\`;
+      el("view-sub").textContent = "Read-only safety invariants, AI provider mode & system health";
+      const [health, ov] = await Promise.all([api("/system/health"), api("/dashboard/overview").catch(() => null)]);
+      el("content").innerHTML = \`
+        <div class="split">
+          <div class="card"><h3>Safety Invariants &amp; AI Mode</h3><pre>\${esc(JSON.stringify({ tradingExecution: false, autoApproveAllowed: false, tonusdtDisabled: true, aiStatus: ov?.aiStatus || null }, null, 2))}</pre></div>
+          <div class="card"><h3>System Health</h3><pre>\${esc(JSON.stringify(health, null, 2))}</pre></div>
+        </div>
+      \`;
     }
 
     async function render() {

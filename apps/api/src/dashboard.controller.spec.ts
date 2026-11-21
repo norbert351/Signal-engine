@@ -245,7 +245,7 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(notifs.productionTelegramAlertsEnabled).toBe(false);
   });
 
-  it("serves the 9-view institutional intelligence dashboard HTML with safety banners", () => {
+  it("serves the 9-view institutional intelligence dashboard HTML with safety banners and live capabilities", () => {
     const docs = new DocsController();
     const html = docs.dashboard();
     expect(html).toContain("Signal Engine — Quantitative Intelligence Terminal");
@@ -253,5 +253,10 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(html).toContain("autoApproveAllowed=false");
     expect(html).toContain("EXP-09-HTF-A2-BFG-SHADOW-V1");
     expect(html).toContain("EXP-08-FORWARD-SHADOW-V1");
+    expect(html).toContain("/dashboard/live-markets");
+    expect(html).toContain("/dashboard/market-intelligence?symbol=");
+    expect(html).toContain("15-Dimension Deterministic Reasoning Matrix");
+    expect(html).toContain("svgLineChart");
+    expect(html).toContain("f97254aabcaeb0b8");
   });
 });
