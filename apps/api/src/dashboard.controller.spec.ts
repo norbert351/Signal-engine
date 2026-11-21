@@ -6,12 +6,16 @@ vi.mock("@signal-engine/database", () => ({
     select: vi.fn(() => ({
       from: () => ({
         where: async () => [{ fromState: null, toState: "DETECTED" }],
-        orderBy: () => ({ limit: async () => [] })
+        orderBy: () => ({ limit: async () => [] }),
+        then: (cb: (rows: unknown[]) => unknown) => Promise.resolve(cb([]))
       })
     }))
   },
+  instruments: {},
   researchValidationRuns: {},
   shadowSignalTransitions: { evaluationId: "evaluationId" },
+  listEconomicEvents: vi.fn(async () => []),
+  listNewsArticles: vi.fn(async () => []),
   listShadowSignalEvaluations: vi.fn(async () => [
     {
       id: "sh-1",
@@ -116,6 +120,30 @@ vi.mock("@signal-engine/database/admin-repository", () => ({
   listBacktests: vi.fn(async () => [{ id: "bt-1", status: "COMPLETED", createdAt: new Date("2026-11-20T00:00:00Z") }])
 }));
 
+vi.mock("@signal-engine/database/scanner-repository", () => ({
+  findInstrument: vi.fn(async (_provider: string, symbol: string) =>
+    symbol === "BTCUSDT" ? { id: "inst-btc", symbol: "BTCUSDT", provider: "binance_usdm", market: "crypto_perpetual" } : undefined
+  ),
+  readRecentCandles: vi.fn(async (instrumentId: string, timeframe: string) => {
+    if (instrumentId !== "inst-btc") return [];
+    const stepMs = timeframe === "1d" ? 86400_000 : timeframe === "4h" ? 14400_000 : timeframe === "1h" ? 3600_000 : 900_000;
+    const baseOpen = Date.UTC(2026, 10, 1, 0, 0, 0);
+    return Array.from({ length: 65 }, (_, i) => {
+      const open = 90000 + i * 50;
+      return {
+        openTime: new Date(baseOpen + i * stepMs),
+        closeTime: new Date(baseOpen + (i + 1) * stepMs - 1),
+        open: String(open),
+        high: String(open + 120),
+        low: String(open - 80),
+        close: String(open + 40),
+        volume: String(1000 + i * 10),
+        isComplete: true
+      };
+    });
+  })
+}));
+
 vi.mock("@signal-engine/database/system-repository", () => ({
   candleFreshness: vi.fn(async () => [{ symbol: "BTCUSDT", timeframe: "4h", latestCloseTime: new Date("2026-11-21T20:00:00Z") }]),
   listAlerts: vi.fn(async () => []),
@@ -141,6 +169,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(res.prospectiveExperiments.exp09.totalSignals).toBe(1);
     expect(res.prospectiveExperiments.exp08.totalSignals).toBe(0);
     expect(res.historicalBacktests.totalRuns).toBe(1);
+    expect(res.aiStatus).toBeDefined();
+    expect(typeof res.aiStatus.deepseekConfigured).toBe("boolean");
   });
 
   it("filters and paginates signals and validates direction/bounds", async () => {
@@ -161,16 +191,36 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     );
     expect(filtered.total).toBe(1);
     expect(filtered.data[0]!.instrument).toBe("SOLUSDT");
+    expect(filtered.data[0]!.evidenceRank).toBe(1);
 
     await expect(controller.listDashboardSignals(undefined, undefined, "INVALID")).rejects.toThrow(BadRequestException);
     await expect(controller.listDashboardSignals(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "500")).rejects.toThrow(BadRequestException);
   });
 
-  it("returns grounded signal detail and throws NotFoundException for missing signal", async () => {
+  it("returns grounded signal detail with deterministic AI fallback and throws NotFoundException for missing signal", async () => {
     const detail = await controller.getDashboardSignalDetail("sh-1");
     expect(detail.datasetType).toBe("SHADOW_EVALUATION");
     expect(detail.snapshot).toEqual({ primaryStructure: { trend: "down" } });
+    expect(detail.aiExplanation).toBeDefined();
+    expect(detail.aiExplanation!.explanation.usedFallback).toBe(true);
+    expect(detail.aiExplanation!.explanation.providerKey).toBe("deterministic_fallback");
     await expect(controller.getDashboardSignalDetail("missing-id")).rejects.toThrow(NotFoundException);
+  });
+
+  it("computes live market intelligence from persisted candles and blocks TONUSDT", async () => {
+    const markets = await controller.liveMarkets();
+    expect(markets.tradingExecution).toBe(false);
+    expect(Array.isArray(markets.data)).toBe(true);
+
+    const intel = await controller.marketIntelligence("BTCUSDT");
+    expect(intel.tradingExecution).toBe(false);
+    expect(intel.symbol).toBe("BTCUSDT");
+    expect(intel.liveAnalysis).not.toBeNull();
+    expect((intel.liveAnalysis as Record<string, unknown>).snapshot).toBeDefined();
+    expect((intel.liveAnalysis as Record<string, unknown>).trendDiagnostics).toBeDefined();
+    expect((intel.liveAnalysis as Record<string, unknown>).supportResistance).toBeDefined();
+
+    await expect(controller.marketIntelligence("TONUSDT")).rejects.toThrow(BadRequestException);
   });
 
   it("excludes unresolved outcomes from performance metrics and keeps strategies disabled", async () => {

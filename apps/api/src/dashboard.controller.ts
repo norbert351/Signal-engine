@@ -1,24 +1,34 @@
 import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
 import {
   analyzeTradeDependence,
+  buildMarketIntelligenceSnapshot,
+  computeTrendDiagnostics,
   CORE_STRATEGY_REGISTRY,
   COST_MODELS,
+  detectMarketRegimeV2,
   EXP08_FORWARD_EXPERIMENT_ID,
   EXP08_FROZEN_CONFIG_HASH,
   EXP08_FROZEN_SPEC,
   EXP09_FORWARD_EXPERIMENT_ID,
   EXP09_FROZEN_CONFIG_HASH,
   EXP09_FROZEN_SPEC,
-  HTF_HYPOTHESIS_SPECS
+  explainSignalWithDeepSeek,
+  HTF_HYPOTHESIS_SPECS,
+  rankSignals,
+  supportResistance,
+  type Candle
 } from "@signal-engine/core";
 import {
   db,
+  instruments,
   listCrossMarketRelationships,
+  listEconomicEvents,
   listForwardAuditLogsDb,
   listForwardExperimentsDb,
   listForwardSignalsDb,
   listMarketIntelligenceSnapshots,
   listMarketRegimeObservations,
+  listNewsArticles,
   listPromotionDecisionsDb,
   listShadowJobRuns,
   listShadowSignalEvaluations,
@@ -28,8 +38,33 @@ import {
   shadowSignalTransitions
 } from "@signal-engine/database";
 import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
+import { findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
 import { candleFreshness, listAlerts, listHealth, notificationBacklog } from "@signal-engine/database/system-repository";
 import { desc, eq } from "drizzle-orm";
+
+type DbCandleRow = {
+  openTime: Date;
+  closeTime: Date;
+  open: string;
+  high: string;
+  low: string;
+  close: string;
+  volume: string | null;
+  isComplete: boolean;
+};
+
+function toCoreCandles(rows: DbCandleRow[]): Candle[] {
+  return rows.map((row) => ({
+    openTime: row.openTime.getTime(),
+    closeTime: row.closeTime.getTime(),
+    open: Number(row.open),
+    high: Number(row.high),
+    low: Number(row.low),
+    close: Number(row.close),
+    ...(row.volume === null ? {} : { volume: Number(row.volume) }),
+    complete: row.isComplete
+  }));
+}
 
 function parseIntBounded(raw: string | undefined, fallback: number, min: number, max: number, name: string): number {
   if (raw === undefined) return fallback;
@@ -148,6 +183,10 @@ export class DashboardController {
         autoApproveAllowed: false,
         actualUserAccountExposureKnown: false,
         tonusdtEnabled: false
+      },
+      aiStatus: {
+        deepseekConfigured: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
+        mode: process.env.DEEPSEEK_API_KEY?.trim() ? "DEEPSEEK_LIVE" : "DETERMINISTIC_FALLBACK"
       },
       shadowOverview: {
         totalGenerated: shadowEvals.length,
@@ -288,12 +327,144 @@ export class DashboardController {
       return true;
     });
 
+    const ranked = rankSignals(
+      filtered.map((item) => ({
+        id: item.id,
+        symbol: item.instrument,
+        timeframe: item.timeframe,
+        strategyKey: item.strategy,
+        eligible: item.lifecycle === "ACTIVE" || item.lifecycle === "ACCEPTED" || item.lifecycle === "CLOSED",
+        riskValid: item.lifecycle !== "CANCELLED" && item.lifecycle !== "REJECTED",
+        strategyApproved: false,
+        qualityScore: item.rewardRisk !== null ? Math.min(100, Math.round(item.rewardRisk * 30)) : 0,
+        costedRewardRisk: item.rewardRisk ?? 0,
+        dataQualityState: "HEALTHY"
+      }))
+    );
+    const rankMap = new Map(ranked.map((r) => [r.id, r]));
+
     return {
       tradingExecution: false,
       total: filtered.length,
       limit,
       offset,
-      data: filtered.slice(offset, offset + limit)
+      data: filtered.slice(offset, offset + limit).map((item) => ({
+        ...item,
+        evidenceRank: rankMap.get(item.id)?.rank ?? null,
+        rejectedFromRanking: rankMap.get(item.id)?.rejectedFromRanking ?? true
+      }))
+    };
+  }
+
+  @Get("dashboard/live-markets")
+  async liveMarkets() {
+    const [instRows, freshness] = await Promise.all([
+      Promise.resolve(db.select().from(instruments)).catch(() => []),
+      candleFreshness().catch(() => [])
+    ]);
+    const freshBySym = new Map<string, Array<{ timeframe: string; latestCloseTime: unknown }>>();
+    for (const f of freshness as Array<{ symbol?: string; timeframe?: string; latestCloseTime?: unknown; latest_close_time?: unknown }>) {
+      const sym = f.symbol;
+      if (!sym) continue;
+      if (!freshBySym.has(sym)) freshBySym.set(sym, []);
+      freshBySym.get(sym)!.push({
+        timeframe: f.timeframe ?? "unknown",
+        latestCloseTime: f.latestCloseTime ?? f.latest_close_time ?? null
+      });
+    }
+    return {
+      tradingExecution: false,
+      total: instRows.length,
+      data: instRows.map((inst: (typeof instRows)[number]) => ({
+        symbol: inst.symbol,
+        market: inst.market,
+        provider: inst.provider,
+        enabled: inst.symbol === "TONUSDT" ? false : inst.enabled,
+        available: inst.symbol === "TONUSDT" ? false : inst.available,
+        freshness: freshBySym.get(inst.symbol) ?? []
+      }))
+    };
+  }
+
+  @Get("dashboard/market-intelligence")
+  async marketIntelligence(@Query("symbol") symbolRaw?: string) {
+    const symbol = (symbolRaw ?? "BTCUSDT").toUpperCase();
+    if (!/^[A-Z0-9_]{5,20}$/.test(symbol)) throw new BadRequestException("Invalid symbol");
+    if (symbol === "TONUSDT") throw new BadRequestException("TONUSDT is disabled and unavailable");
+
+    const provider = symbol.includes("_") ? "twelve_data" : "binance_usdm";
+    const market = symbol.includes("_") ? ("forex" as const) : ("crypto_perpetual" as const);
+    const [inst, btcInst, snapshots, news, econ] = await Promise.all([
+      findInstrument(provider, symbol).catch(() => undefined),
+      symbol === "BTCUSDT" ? Promise.resolve(undefined) : findInstrument("binance_usdm", "BTCUSDT").catch(() => undefined),
+      listMarketIntelligenceSnapshots(symbol, 5).catch(() => []),
+      listNewsArticles({ limit: 30 }).catch(() => []),
+      listEconomicEvents({ limit: 10 }).catch(() => [])
+    ]);
+
+    let liveAnalysis: Record<string, unknown> | null = null;
+    if (inst) {
+      const [r15m, r1h, r4h, r1d, rBtc4h] = await Promise.all([
+        readRecentCandles(inst.id, "15m", 150).catch(() => []),
+        readRecentCandles(inst.id, "1h", 200).catch(() => []),
+        readRecentCandles(inst.id, "4h", 200).catch(() => []),
+        readRecentCandles(inst.id, "1d", 100).catch(() => []),
+        btcInst ? readRecentCandles(btcInst.id, "4h", 150).catch(() => []) : Promise.resolve([])
+      ]);
+      const c15m = toCoreCandles(r15m);
+      const c1h = toCoreCandles(r1h);
+      const c4h = toCoreCandles(r4h);
+      const c1d = toCoreCandles(r1d);
+      const cBtc4h = toCoreCandles(rBtc4h);
+      const primaryTf = c4h.length >= 60 ? "4h" : "1h";
+      const primaryCandles = primaryTf === "4h" ? c4h : c1h;
+      const latestTs = primaryCandles.at(-1)?.closeTime ?? Date.now();
+
+      if (primaryCandles.length >= 30) {
+        const snapshot = buildMarketIntelligenceSnapshot({
+          symbol,
+          market,
+          provider,
+          snapshotTimestamp: latestTs,
+          primaryTimeframe: primaryTf,
+          ...(cBtc4h.length >= 25 && primaryTf === "4h" ? { btcCandles: cBtc4h } : {}),
+          candlesByTimeframe: {
+            ...(c15m.length ? { "15m": c15m } : {}),
+            ...(c1h.length ? { "1h": c1h } : {}),
+            ...(c4h.length ? { "4h": c4h } : {}),
+            ...(c1d.length ? { "1d": c1d } : {})
+          }
+        });
+        const sr = supportResistance(primaryCandles, 40);
+        const trendDiag = computeTrendDiagnostics(primaryCandles, 20, 50, 14);
+        const btcRegime4h =
+          cBtc4h.length >= 60
+            ? detectMarketRegimeV2({ instrument: "BTCUSDT", timeframe: "4h", candles: cBtc4h, evaluationTimestamp: latestTs })
+            : null;
+        liveAnalysis = {
+          primaryTimeframe: primaryTf,
+          evaluatedAt: new Date(latestTs).toISOString(),
+          snapshot,
+          trendDiagnostics: trendDiag,
+          supportResistance: sr,
+          btcRegime4h
+        };
+      }
+    }
+
+    return {
+      tradingExecution: false,
+      symbol,
+      provider,
+      market,
+      liveAnalysis,
+      persistedSnapshots: snapshots,
+      news: news
+        .filter((n: { affectedMarkets?: string[] | null; title?: string }) =>
+          !n.affectedMarkets?.length || n.affectedMarkets.includes(symbol) || (n.title ?? "").toUpperCase().includes(symbol.replace("USDT", ""))
+        )
+        .slice(0, 10),
+      economicEvents: econ
     };
   }
 
@@ -316,13 +487,45 @@ export class DashboardController {
         .catch(() => []);
       const snapshot = snapshots.find((s) => s.snapshotId === shadow.snapshotId) ?? null;
       const sigRecord = strategySignals.find((s) => `shadow:${s.signalKey}` === shadow.evaluationKey) ?? null;
+      const levels = (shadow.preservedLevels ?? {}) as { entry?: number; stopLoss?: number; targets?: number[] };
+      const exp = (shadow.explanation ?? {}) as { regime?: string; costedRewardRisk?: number[]; mtfBias?: string; contradictorySignals?: string[] };
+      const aiExplanation = await explainSignalWithDeepSeek({
+        signalId: shadow.id,
+        symbol: shadow.symbol,
+        timeframe: shadow.timeframe,
+        direction: shadow.direction as "LONG" | "SHORT",
+        strategyKey: shadow.strategyKey,
+        entry: levels.entry ?? 0,
+        stopLoss: levels.stopLoss ?? 0,
+        targets: levels.targets ?? [],
+        rewardRisk: exp.costedRewardRisk?.[0] ?? 0,
+        context: {
+          inputSnapshotId: snapshot?.snapshotId ?? shadow.evaluationKey,
+          symbol: shadow.symbol,
+          snapshotTimestampIso: new Date(shadow.createdAt ?? Date.now()).toISOString(),
+          dataQualityState: "COMPLETED_CLOSED_CANDLE",
+          candleTimestamps: { [shadow.timeframe]: new Date(shadow.createdAt ?? Date.now()).toISOString() },
+          primaryRegime: exp.regime ?? "UNCERTAIN",
+          directionalBias: shadow.direction,
+          structuralAlignment: exp.mtfBias ?? "ALIGNED",
+          relevantLevels: {
+            supports: levels.stopLoss !== undefined ? [levels.stopLoss] : [],
+            resistances: levels.targets ?? []
+          },
+          crossMarketObservations: [],
+          verifiedEvents: [],
+          knowledgeCitations: sigRecord ? [`Canonical event: ${sigRecord.eventKey}`] : [],
+          contradictoryEvidence: exp.contradictorySignals ?? []
+        }
+      }).catch(() => null);
       return {
         tradingExecution: false,
         datasetType: "SHADOW_EVALUATION",
         signal: shadow,
         snapshot: snapshot?.payload ?? null,
         transitions,
-        strategySignal: sigRecord
+        strategySignal: sigRecord,
+        aiExplanation
       };
     }
 
