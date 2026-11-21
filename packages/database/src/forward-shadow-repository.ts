@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./index.js";
 import {
   researchForwardAuditLogs,
@@ -71,4 +71,45 @@ export async function insertForwardSignalIdempotentDb(input: typeof researchForw
 export async function appendForwardAuditLogDb(input: typeof researchForwardAuditLogs.$inferInsert) {
   const [row] = await db.insert(researchForwardAuditLogs).values(input).returning();
   return row;
+}
+
+export async function listPendingForwardSignalsDb(experimentId: string, limit = 200) {
+  return db
+    .select()
+    .from(researchForwardSignals)
+    .where(
+      and(
+        eq(researchForwardSignals.researchExperimentId, experimentId),
+        eq(researchForwardSignals.outcomeStatus, "PENDING_OUTCOME")
+      )
+    )
+    .orderBy(researchForwardSignals.evaluationTimestamp)
+    .limit(limit);
+}
+
+export async function updateForwardSignalOutcomeDb(input: {
+  signalKey: string;
+  outcomeStatus: string;
+  realizedNetR: string | null;
+  outcomeResolutionTimestamp: Date | null;
+  reconciliationStatus: string;
+  metadata?: Record<string, unknown>;
+}) {
+  const [row] = await db
+    .update(researchForwardSignals)
+    .set({
+      outcomeStatus: input.outcomeStatus,
+      realizedNetR: input.realizedNetR,
+      outcomeResolutionTimestamp: input.outcomeResolutionTimestamp,
+      reconciliationStatus: input.reconciliationStatus,
+      ...(input.metadata ? { metadata: input.metadata } : {})
+    })
+    .where(
+      and(
+        eq(researchForwardSignals.signalKey, input.signalKey),
+        eq(researchForwardSignals.outcomeStatus, "PENDING_OUTCOME")
+      )
+    )
+    .returning();
+  return row ?? null;
 }

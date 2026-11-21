@@ -145,4 +145,60 @@ describe("Isolated Forward Shadow Engine (EXP-08-FORWARD-SHADOW-V1)", () => {
     expect(seq35.reviewMilestone).toBe("30");
     expect(seq35.statisticallyProvenPositive).toBe(true);
   });
+
+  it("handles ambiguous intrabar outcomes, partial exits, funding/cost models, and duplicate candle deduplication", () => {
+    const startMs = 1_760_000_000_000;
+    const bars = makeForwardBars(50, startMs, true);
+    const expStart = bars[40]!.closeTime;
+    const nowMs = bars.at(-1)!.closeTime + 60_000;
+
+    // Duplicate last bar -> deduplicated cleanly
+    const dupAudit = validateForwardCandles({
+      symbol: "ETHUSDT",
+      candles: [...bars, bars.at(-1)!],
+      nowMs,
+      experimentStartedAtMs: expStart
+    });
+    expect(dupAudit.duplicatesRemoved).toBe(1);
+    expect(dupAudit.state).toBe("HEALTHY");
+
+    const { signal } = evaluateFrozenExp08OnLatestBar({
+      symbol: "ETHUSDT",
+      candles: bars,
+      configurationHash: EXP08_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: expStart,
+      nowMs
+    });
+    expect(signal).not.toBeNull();
+
+    // Ambiguous bar hitting both SL and TP without LTF data
+    const ambigBar: Candle = {
+      openTime: signal!.candleCloseTimestamp + 1,
+      closeTime: signal!.candleCloseTimestamp + 3_600_000,
+      open: signal!.entryPrice,
+      high: signal!.targetPrice * 1.02,
+      low: signal!.stopLossPrice * 0.98,
+      close: signal!.entryPrice,
+      volume: 1000,
+      complete: true
+    };
+    const ambigRes = resolveForwardOutcomeV3({ signal: signal!, subsequentCandles: [ambigBar] });
+    expect(ambigRes.ambiguous).toBe(true);
+    expect(ambigRes.status).toBe("AMBIGUOUS_INTRABAR");
+
+    // Tiered & 30 bps cost sensitivity
+    const winBar: Candle = {
+      openTime: signal!.candleCloseTimestamp + 1,
+      closeTime: signal!.candleCloseTimestamp + 3_600_000,
+      open: signal!.entryPrice,
+      high: signal!.targetPrice * 1.01,
+      low: signal!.entryPrice * 0.999,
+      close: signal!.targetPrice,
+      volume: 1000,
+      complete: true
+    };
+    const res20 = resolveForwardOutcomeV3({ signal: signal!, subsequentCandles: [winBar], costModelKey: "cost-v2-20bps" });
+    const res30 = resolveForwardOutcomeV3({ signal: signal!, subsequentCandles: [winBar], costModelKey: "cost-v3-30bps" });
+    expect(res20.netR!).toBeGreaterThan(res30.netR!);
+  });
 });

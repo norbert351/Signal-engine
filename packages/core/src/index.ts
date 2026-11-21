@@ -195,3 +195,7 @@ export * from "./regime-engine-v2.js";
 export * from "./rolling-walk-forward.js";
 export * from "./dependence-analysis.js";
 export * from "./qualification-engine.js";
+export * from "./crash-cluster.js";
+export * from "./cluster-risk-engine.js";
+export * from "./regime-transition.js";
+export * from "./forward-shadow-engine.js";
