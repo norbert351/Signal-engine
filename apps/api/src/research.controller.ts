@@ -1,5 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 import {
+  ALPHA_STRATEGY_SPECS,
   AgentEvaluationService,
   computeAdvisoryExposure,
   computeSequentialConfidenceSequence,
@@ -7,6 +10,8 @@ import {
   CORE_STRATEGY_REGISTRY,
   COST_MODELS,
   DEFAULT_RESEARCH_RISK_LIMITS,
+  evaluateMultiStrategyAlphaAtBar,
+  EXP08_FORWARD_EXPERIMENT_ID,
   REGIME_ENGINE_V2_VERSION,
   ResearchPromotionGateService,
   RISK_MODEL_VERSION,
@@ -1030,5 +1035,83 @@ export class ResearchController {
     if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
     const data = await listForwardAuditLogsDb(id, 200);
     return { tradingExecution: false, experimentId: id, total: data.length, data };
+  }
+
+  @Get("multi-strategy/specs")
+  getMultiStrategySpecs() {
+    return {
+      tradingExecution: false,
+      autoApproveAllowed: false,
+      independentFromExp08: EXP08_FORWARD_EXPERIMENT_ID,
+      strategies: Object.values(ALPHA_STRATEGY_SPECS)
+    };
+  }
+
+  @Get("multi-strategy/validation")
+  getMultiStrategyValidation() {
+    const artifactPath = path.resolve(process.cwd(), "artifacts/multi-strategy-alpha/research_validation.json");
+    if (!fs.existsSync(artifactPath)) {
+      return { tradingExecution: false, autoApproveAllowed: false, available: false, strategyReports: {} };
+    }
+    const parsed = JSON.parse(fs.readFileSync(artifactPath, "utf-8"));
+    return {
+      tradingExecution: false,
+      autoApproveAllowed: false,
+      available: true,
+      generatedAtUtc: parsed.generatedAtUtc,
+      datasetSha256: parsed.datasetSha256,
+      evaluatedSymbolBars: parsed.evaluatedSymbolBars,
+      rawSignalsByStrategy: parsed.rawSignalsByStrategy,
+      qualificationSummary: Object.fromEntries(
+        Object.entries(parsed.strategyReports ?? {}).map(([k, v]: [string, any]) => [
+          k,
+          {
+            status: v.qualification?.status,
+            failedGates: v.qualification?.failedGates,
+            overallPf: v.primary20bps?.overall?.profitFactor,
+            oosPf: v.primary20bps?.untouchedOos?.profitFactor,
+            maxDrawdownPct: v.primary20bps?.maxDrawdownPct,
+            effectiveSampleSize: v.primary20bps?.dependence?.effectiveSampleSize
+          }
+        ])
+      )
+    };
+  }
+
+  @Get("multi-strategy/evaluate-preview")
+  async getMultiStrategyEvaluatePreview(@Query("symbol") symbol = "BTCUSDT") {
+    const sym = symbol.toUpperCase();
+    if (sym === "TONUSDT") {
+      return { tradingExecution: false, symbol: sym, disabled: true, reason: "TONUSDT_DISABLED", outcomes: [] };
+    }
+    const resp = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=1h&limit=260`);
+    if (!resp.ok) {
+      return { tradingExecution: false, symbol: sym, error: `Binance HTTP ${resp.status}`, outcomes: [] };
+    }
+    const rows = (await resp.json()) as Array<Array<string | number>>;
+    const now = Date.now();
+    const candles = rows.map((r) => ({
+      openTime: Number(r[0]),
+      closeTime: Number(r[6]),
+      open: Number(r[1]),
+      high: Number(r[2]),
+      low: Number(r[3]),
+      close: Number(r[4]),
+      volume: Number(r[5]),
+      complete: Number(r[6]) <= now
+    }));
+    const outcomes = evaluateMultiStrategyAlphaAtBar({ symbol: sym, candles1h: candles });
+    return {
+      tradingExecution: false,
+      autoApproveAllowed: false,
+      note: "evidenceScore is a non-probabilistic heuristic score, not a calibrated win probability",
+      symbol: sym,
+      timeframe: "1h",
+      outcomes: outcomes.map((o) => ({
+        strategyId: o.strategyId,
+        rejectionReason: o.rejectionReason,
+        signal: o.signal ? { ...o.signal, outcomeStatus: "AWAITING_OUTCOME" } : null
+      }))
+    };
   }
 }

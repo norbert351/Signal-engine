@@ -1,0 +1,1153 @@
+{
+  "generatedAtUtc": "2026-11-21T11:14:45.411Z",
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "evaluatedSymbolBars": 162298,
+  "rawSignalsByStrategy": {
+    "ALPHA-TREND-PULLBACK-V1": 23930,
+    "ALPHA-LIQUIDITY-SWEEP-V1": 550,
+    "ALPHA-BREAKOUT-RETEST-V1": 4489,
+    "ALPHA-SR-REJECTION-V1": 4913,
+    "ALPHA-VOL-COMPRESSION-V1": 837
+  },
+  "strategyReports": {
+    "ALPHA-TREND-PULLBACK-V1": {
+      "spec": {
+        "strategyId": "ALPHA-TREND-PULLBACK-V1",
+        "version": "1.0.0",
+        "family": "Trend Continuation and Pullback",
+        "timeframes": {
+          "context": "4h",
+          "primary": "1h",
+          "precisionOptional": "15m"
+        },
+        "timeframeRationale": "4h establishes directional EMA structure; 1h captures pullbacks and momentum reclaims.",
+        "allowedDirections": [
+          "LONG",
+          "SHORT"
+        ],
+        "rrTarget": 2,
+        "maxHoldBars": 48,
+        "defaultCostModel": "cost-v2-20bps",
+        "baseRiskPerTradePct": 1,
+        "regimeAssumptions": "Trending or transitioning regimes where 4h EMA20/EMA50 align with 1h pullback direction."
+      },
+      "rawSignals": 23930,
+      "costSensitivity": {
+        "cost-v1-10bps": {
+          "resolvedSignals": 23901,
+          "acceptedTrades": 2191,
+          "rejectedTrades": 21710,
+          "rejectionBreakdown": {
+            "one_per_symbol": 2037,
+            "max_concurrent_positions": 18838,
+            "symbol_loss_cooldown": 835
+          },
+          "overallProfitFactor": 0.9213,
+          "overallAvgNetR": -0.0522,
+          "oosTrades": 570,
+          "oosProfitFactor": 0.9301,
+          "oosAvgNetR": -0.0462
+        },
+        "cost-v2-20bps": {
+          "resolvedSignals": 23901,
+          "acceptedTrades": 2187,
+          "rejectedTrades": 21714,
+          "rejectionBreakdown": {
+            "one_per_symbol": 2045,
+            "max_concurrent_positions": 18834,
+            "symbol_loss_cooldown": 835
+          },
+          "overallProfitFactor": 0.8274,
+          "overallAvgNetR": -0.1223,
+          "oosTrades": 566,
+          "oosProfitFactor": 0.8498,
+          "oosAvgNetR": -0.1049
+        },
+        "cost-v3-30bps": {
+          "resolvedSignals": 23901,
+          "acceptedTrades": 2186,
+          "rejectedTrades": 21715,
+          "rejectionBreakdown": {
+            "one_per_symbol": 2036,
+            "max_concurrent_positions": 18835,
+            "symbol_loss_cooldown": 844
+          },
+          "overallProfitFactor": 0.7417,
+          "overallAvgNetR": -0.1949,
+          "oosTrades": 566,
+          "oosProfitFactor": 0.7707,
+          "oosAvgNetR": -0.1698
+        },
+        "cost-v4-50bps": {
+          "resolvedSignals": 23901,
+          "acceptedTrades": 2182,
+          "rejectedTrades": 21719,
+          "rejectionBreakdown": {
+            "one_per_symbol": 2021,
+            "max_concurrent_positions": 18814,
+            "symbol_loss_cooldown": 884
+          },
+          "overallProfitFactor": 0.5995,
+          "overallAvgNetR": -0.3394,
+          "oosTrades": 563,
+          "oosProfitFactor": 0.6314,
+          "oosAvgNetR": -0.306
+        },
+        "cost-v2-tiered": {
+          "resolvedSignals": 23901,
+          "acceptedTrades": 2187,
+          "rejectedTrades": 21714,
+          "rejectionBreakdown": {
+            "one_per_symbol": 2045,
+            "max_concurrent_positions": 18834,
+            "symbol_loss_cooldown": 835
+          },
+          "overallProfitFactor": 0.7984,
+          "overallAvgNetR": -0.1458,
+          "oosTrades": 566,
+          "oosProfitFactor": 0.823,
+          "oosAvgNetR": -0.126
+        }
+      },
+      "primary20bps": {
+        "inSample": {
+          "trades": 1036,
+          "winRatePct": 34.07,
+          "profitFactor": 0.7779,
+          "avgNetR": -0.1604,
+          "totalNetR": -166.2215
+        },
+        "validation": {
+          "trades": 585,
+          "winRatePct": 38.63,
+          "profitFactor": 0.8969,
+          "avgNetR": -0.0714,
+          "totalNetR": -41.7801
+        },
+        "untouchedOos": {
+          "trades": 566,
+          "winRatePct": 35.16,
+          "profitFactor": 0.8498,
+          "avgNetR": -0.1049,
+          "totalNetR": -59.3909
+        },
+        "overall": {
+          "trades": 2187,
+          "winRatePct": 35.57,
+          "profitFactor": 0.8274,
+          "avgNetR": -0.1223,
+          "totalNetR": -267.3925
+        },
+        "long": {
+          "trades": 929,
+          "winRatePct": 32.29,
+          "profitFactor": 0.7071,
+          "avgNetR": -0.2196,
+          "totalNetR": -204.0523
+        },
+        "short": {
+          "trades": 1258,
+          "winRatePct": 38,
+          "profitFactor": 0.9257,
+          "avgNetR": -0.0503,
+          "totalNetR": -63.3402
+        },
+        "walkForward": {
+          "evaluatedFolds": 0,
+          "positiveFolds": 0,
+          "positiveFoldRatio": 0,
+          "medianTestPf": 0,
+          "meanTestAvgNetR": 0
+        },
+        "dependence": {
+          "effectiveSampleSize": 1347,
+          "uniqueClusterCount": 1244,
+          "clusterCi95": [
+            -0.1828,
+            -0.0459
+          ]
+        },
+        "byTrendState": {
+          "WEAK_DOWNTREND": {
+            "trades": 495,
+            "winRatePct": 40,
+            "profitFactor": 0.9729,
+            "avgNetR": -0.0174,
+            "totalNetR": -8.5904
+          },
+          "STRONG_DOWNTREND": {
+            "trades": 455,
+            "winRatePct": 36.26,
+            "profitFactor": 0.8926,
+            "avgNetR": -0.0753,
+            "totalNetR": -34.2473
+          },
+          "TRANSITIONING": {
+            "trades": 419,
+            "winRatePct": 34.37,
+            "profitFactor": 0.7775,
+            "avgNetR": -0.1653,
+            "totalNetR": -69.2474
+          },
+          "RANGING": {
+            "trades": 95,
+            "winRatePct": 43.16,
+            "profitFactor": 1.2048,
+            "avgNetR": 0.1337,
+            "totalNetR": 12.7017
+          },
+          "WEAK_UPTREND": {
+            "trades": 322,
+            "winRatePct": 30.43,
+            "profitFactor": 0.6372,
+            "avgNetR": -0.2693,
+            "totalNetR": -86.7055
+          },
+          "STRONG_UPTREND": {
+            "trades": 401,
+            "winRatePct": 32.92,
+            "profitFactor": 0.7304,
+            "avgNetR": -0.2028,
+            "totalNetR": -81.3036
+          }
+        },
+        "symbolCoverageCount": 19,
+        "positiveSymbolRatio": 0.1579
+      },
+      "qualification": {
+        "candidateId": "ALPHA-TREND-PULLBACK-V1",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8274 < 1.0)",
+          "oosPf (0.8498 < 1.15)",
+          "oosNetExpectancy (-0.1049 <= 0)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 2187,
+          "oosTrades": 566,
+          "effectiveSampleSize": 1347,
+          "overallPf": 0.8274,
+          "oosPf": 0.8498
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "ALPHA-LIQUIDITY-SWEEP-V1": {
+      "spec": {
+        "strategyId": "ALPHA-LIQUIDITY-SWEEP-V1",
+        "version": "1.0.0",
+        "family": "Liquidity Sweep and Reversal",
+        "timeframes": {
+          "context": "4h",
+          "primary": "1h",
+          "precisionOptional": "15m"
+        },
+        "timeframeRationale": "1h identifies established swing/EQH/EQL sweeps and rejection closes; 4h provides macro trend context.",
+        "allowedDirections": [
+          "LONG",
+          "SHORT"
+        ],
+        "rrTarget": 2,
+        "maxHoldBars": 36,
+        "defaultCostModel": "cost-v2-20bps",
+        "baseRiskPerTradePct": 1,
+        "regimeAssumptions": "Range or overextended swing extremes with clear wick rejection back inside swept liquidity."
+      },
+      "rawSignals": 550,
+      "costSensitivity": {
+        "cost-v1-10bps": {
+          "resolvedSignals": 550,
+          "acceptedTrades": 499,
+          "rejectedTrades": 51,
+          "rejectionBreakdown": {
+            "symbol_loss_cooldown": 9,
+            "one_per_symbol": 26,
+            "max_concurrent_positions": 16
+          },
+          "overallProfitFactor": 0.7561,
+          "overallAvgNetR": -0.1709,
+          "oosTrades": 128,
+          "oosProfitFactor": 0.9268,
+          "oosAvgNetR": -0.0473
+        },
+        "cost-v2-20bps": {
+          "resolvedSignals": 550,
+          "acceptedTrades": 499,
+          "rejectedTrades": 51,
+          "rejectionBreakdown": {
+            "symbol_loss_cooldown": 9,
+            "one_per_symbol": 26,
+            "max_concurrent_positions": 16
+          },
+          "overallProfitFactor": 0.6743,
+          "overallAvgNetR": -0.2443,
+          "oosTrades": 128,
+          "oosProfitFactor": 0.8387,
+          "oosAvgNetR": -0.1109
+        },
+        "cost-v3-30bps": {
+          "resolvedSignals": 550,
+          "acceptedTrades": 499,
+          "rejectedTrades": 51,
+          "rejectionBreakdown": {
+            "symbol_loss_cooldown": 9,
+            "one_per_symbol": 26,
+            "max_concurrent_positions": 16
+          },
+          "overallProfitFactor": 0.6027,
+          "overallAvgNetR": -0.318,
+          "oosTrades": 128,
+          "oosProfitFactor": 0.7592,
+          "oosAvgNetR": -0.1757
+        },
+        "cost-v4-50bps": {
+          "resolvedSignals": 550,
+          "acceptedTrades": 499,
+          "rejectedTrades": 51,
+          "rejectionBreakdown": {
+            "symbol_loss_cooldown": 9,
+            "one_per_symbol": 26,
+            "max_concurrent_positions": 16
+          },
+          "overallProfitFactor": 0.4839,
+          "overallAvgNetR": -0.4653,
+          "oosTrades": 128,
+          "oosProfitFactor": 0.6241,
+          "oosAvgNetR": -0.3067
+        },
+        "cost-v2-tiered": {
+          "resolvedSignals": 550,
+          "acceptedTrades": 499,
+          "rejectedTrades": 51,
+          "rejectionBreakdown": {
+            "symbol_loss_cooldown": 9,
+            "one_per_symbol": 26,
+            "max_concurrent_positions": 16
+          },
+          "overallProfitFactor": 0.6512,
+          "overallAvgNetR": -0.2671,
+          "oosTrades": 128,
+          "oosProfitFactor": 0.8144,
+          "oosAvgNetR": -0.1298
+        }
+      },
+      "primary20bps": {
+        "inSample": {
+          "trades": 219,
+          "winRatePct": 30.14,
+          "profitFactor": 0.633,
+          "avgNetR": -0.2809,
+          "totalNetR": -61.5257
+        },
+        "validation": {
+          "trades": 152,
+          "winRatePct": 30.26,
+          "profitFactor": 0.6107,
+          "avgNetR": -0.304,
+          "totalNetR": -46.2131
+        },
+        "untouchedOos": {
+          "trades": 128,
+          "winRatePct": 35.16,
+          "profitFactor": 0.8387,
+          "avgNetR": -0.1109,
+          "totalNetR": -14.1905
+        },
+        "overall": {
+          "trades": 499,
+          "winRatePct": 31.46,
+          "profitFactor": 0.6743,
+          "avgNetR": -0.2443,
+          "totalNetR": -121.9293
+        },
+        "long": {
+          "trades": 265,
+          "winRatePct": 30.57,
+          "profitFactor": 0.6073,
+          "avgNetR": -0.302,
+          "totalNetR": -80.0284
+        },
+        "short": {
+          "trades": 234,
+          "winRatePct": 32.48,
+          "profitFactor": 0.7543,
+          "avgNetR": -0.1791,
+          "totalNetR": -41.9009
+        },
+        "walkForward": {
+          "evaluatedFolds": 0,
+          "positiveFolds": 0,
+          "positiveFoldRatio": 0,
+          "medianTestPf": 0,
+          "meanTestAvgNetR": 0
+        },
+        "dependence": {
+          "effectiveSampleSize": 366,
+          "uniqueClusterCount": 366,
+          "clusterCi95": [
+            -0.3337,
+            -0.0665
+          ]
+        },
+        "byTrendState": {
+          "RANGING": {
+            "trades": 53,
+            "winRatePct": 26.42,
+            "profitFactor": 0.5574,
+            "avgNetR": -0.3588,
+            "totalNetR": -19.0155
+          },
+          "STRONG_DOWNTREND": {
+            "trades": 83,
+            "winRatePct": 31.33,
+            "profitFactor": 0.6628,
+            "avgNetR": -0.2591,
+            "totalNetR": -21.5063
+          },
+          "TRANSITIONING": {
+            "trades": 153,
+            "winRatePct": 35.29,
+            "profitFactor": 0.8059,
+            "avgNetR": -0.1321,
+            "totalNetR": -20.2108
+          },
+          "STRONG_UPTREND": {
+            "trades": 71,
+            "winRatePct": 25.35,
+            "profitFactor": 0.4975,
+            "avgNetR": -0.4202,
+            "totalNetR": -29.832
+          },
+          "WEAK_DOWNTREND": {
+            "trades": 87,
+            "winRatePct": 31.03,
+            "profitFactor": 0.6539,
+            "avgNetR": -0.2607,
+            "totalNetR": -22.679
+          },
+          "WEAK_UPTREND": {
+            "trades": 52,
+            "winRatePct": 34.62,
+            "profitFactor": 0.7749,
+            "avgNetR": -0.167,
+            "totalNetR": -8.6857
+          }
+        },
+        "symbolCoverageCount": 19,
+        "positiveSymbolRatio": 0.1579
+      },
+      "qualification": {
+        "candidateId": "ALPHA-LIQUIDITY-SWEEP-V1",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.6743 < 1.0)",
+          "oosPf (0.8387 < 1.15)",
+          "oosNetExpectancy (-0.1109 <= 0)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 499,
+          "oosTrades": 128,
+          "effectiveSampleSize": 366,
+          "overallPf": 0.6743,
+          "oosPf": 0.8387
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "ALPHA-BREAKOUT-RETEST-V1": {
+      "spec": {
+        "strategyId": "ALPHA-BREAKOUT-RETEST-V1",
+        "version": "1.0.0",
+        "family": "Breakout and Retest",
+        "timeframes": {
+          "context": "4h",
+          "primary": "1h",
+          "precisionOptional": "15m"
+        },
+        "timeframeRationale": "1h detects range compression, volume-confirmed breakout, and completed-candle retest; 4h filters counter-trend traps.",
+        "allowedDirections": [
+          "LONG",
+          "SHORT"
+        ],
+        "rrTarget": 2,
+        "maxHoldBars": 48,
+        "defaultCostModel": "cost-v2-20bps",
+        "baseRiskPerTradePct": 1,
+        "regimeAssumptions": "Consolidation boundaries broken with above-average volume followed by structural acceptance."
+      },
+      "rawSignals": 4489,
+      "costSensitivity": {
+        "cost-v1-10bps": {
+          "resolvedSignals": 4469,
+          "acceptedTrades": 1924,
+          "rejectedTrades": 2545,
+          "rejectionBreakdown": {
+            "one_per_symbol": 555,
+            "max_concurrent_positions": 1783,
+            "symbol_loss_cooldown": 207
+          },
+          "overallProfitFactor": 0.8829,
+          "overallAvgNetR": -0.0825,
+          "oosTrades": 513,
+          "oosProfitFactor": 0.9852,
+          "oosAvgNetR": -0.01
+        },
+        "cost-v2-20bps": {
+          "resolvedSignals": 4469,
+          "acceptedTrades": 1924,
+          "rejectedTrades": 2545,
+          "rejectionBreakdown": {
+            "one_per_symbol": 555,
+            "max_concurrent_positions": 1783,
+            "symbol_loss_cooldown": 207
+          },
+          "overallProfitFactor": 0.7708,
+          "overallAvgNetR": -0.1756,
+          "oosTrades": 513,
+          "oosProfitFactor": 0.8732,
+          "oosAvgNetR": -0.0923
+        },
+        "cost-v3-30bps": {
+          "resolvedSignals": 4469,
+          "acceptedTrades": 1924,
+          "rejectedTrades": 2545,
+          "rejectionBreakdown": {
+            "one_per_symbol": 555,
+            "max_concurrent_positions": 1783,
+            "symbol_loss_cooldown": 207
+          },
+          "overallProfitFactor": 0.6751,
+          "overallAvgNetR": -0.2691,
+          "oosTrades": 513,
+          "oosProfitFactor": 0.7761,
+          "oosAvgNetR": -0.1752
+        },
+        "cost-v4-50bps": {
+          "resolvedSignals": 4469,
+          "acceptedTrades": 1920,
+          "rejectedTrades": 2549,
+          "rejectionBreakdown": {
+            "one_per_symbol": 557,
+            "max_concurrent_positions": 1774,
+            "symbol_loss_cooldown": 218
+          },
+          "overallProfitFactor": 0.5266,
+          "overallAvgNetR": -0.4507,
+          "oosTrades": 513,
+          "oosProfitFactor": 0.6253,
+          "oosAvgNetR": -0.3326
+        },
+        "cost-v2-tiered": {
+          "resolvedSignals": 4469,
+          "acceptedTrades": 1924,
+          "rejectedTrades": 2545,
+          "rejectionBreakdown": {
+            "one_per_symbol": 555,
+            "max_concurrent_positions": 1783,
+            "symbol_loss_cooldown": 207
+          },
+          "overallProfitFactor": 0.7389,
+          "overallAvgNetR": -0.2052,
+          "oosTrades": 513,
+          "oosProfitFactor": 0.8403,
+          "oosAvgNetR": -0.1191
+        }
+      },
+      "primary20bps": {
+        "inSample": {
+          "trades": 900,
+          "winRatePct": 33.44,
+          "profitFactor": 0.741,
+          "avgNetR": -0.2011,
+          "totalNetR": -180.9814
+        },
+        "validation": {
+          "trades": 511,
+          "winRatePct": 33.86,
+          "profitFactor": 0.7274,
+          "avgNetR": -0.2145,
+          "totalNetR": -109.5972
+        },
+        "untouchedOos": {
+          "trades": 513,
+          "winRatePct": 36.84,
+          "profitFactor": 0.8732,
+          "avgNetR": -0.0923,
+          "totalNetR": -47.3528
+        },
+        "overall": {
+          "trades": 1924,
+          "winRatePct": 34.46,
+          "profitFactor": 0.7708,
+          "avgNetR": -0.1756,
+          "totalNetR": -337.9314
+        },
+        "long": {
+          "trades": 905,
+          "winRatePct": 33.59,
+          "profitFactor": 0.7359,
+          "avgNetR": -0.2072,
+          "totalNetR": -187.5015
+        },
+        "short": {
+          "trades": 1019,
+          "winRatePct": 35.23,
+          "profitFactor": 0.8032,
+          "avgNetR": -0.1476,
+          "totalNetR": -150.4299
+        },
+        "walkForward": {
+          "evaluatedFolds": 0,
+          "positiveFolds": 0,
+          "positiveFoldRatio": 0,
+          "medianTestPf": 0,
+          "meanTestAvgNetR": 0
+        },
+        "dependence": {
+          "effectiveSampleSize": 1082,
+          "uniqueClusterCount": 979,
+          "clusterCi95": [
+            -0.2935,
+            -0.1362
+          ]
+        },
+        "byTrendState": {
+          "RANGING": {
+            "trades": 31,
+            "winRatePct": 38.71,
+            "profitFactor": 0.878,
+            "avgNetR": -0.0906,
+            "totalNetR": -2.8082
+          },
+          "WEAK_UPTREND": {
+            "trades": 349,
+            "winRatePct": 32.09,
+            "profitFactor": 0.6743,
+            "avgNetR": -0.2656,
+            "totalNetR": -92.6812
+          },
+          "TRANSITIONING": {
+            "trades": 223,
+            "winRatePct": 34.08,
+            "profitFactor": 0.7051,
+            "avgNetR": -0.2337,
+            "totalNetR": -52.1172
+          },
+          "STRONG_UPTREND": {
+            "trades": 433,
+            "winRatePct": 35.8,
+            "profitFactor": 0.8378,
+            "avgNetR": -0.1207,
+            "totalNetR": -52.2614
+          },
+          "STRONG_DOWNTREND": {
+            "trades": 485,
+            "winRatePct": 36.29,
+            "profitFactor": 0.8553,
+            "avgNetR": -0.1058,
+            "totalNetR": -51.2918
+          },
+          "WEAK_DOWNTREND": {
+            "trades": 403,
+            "winRatePct": 32.75,
+            "profitFactor": 0.7231,
+            "avgNetR": -0.2153,
+            "totalNetR": -86.7716
+          }
+        },
+        "symbolCoverageCount": 19,
+        "positiveSymbolRatio": 0.1579
+      },
+      "qualification": {
+        "candidateId": "ALPHA-BREAKOUT-RETEST-V1",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7708 < 1.0)",
+          "oosPf (0.8732 < 1.15)",
+          "oosNetExpectancy (-0.0923 <= 0)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 1924,
+          "oosTrades": 513,
+          "effectiveSampleSize": 1082,
+          "overallPf": 0.7708,
+          "oosPf": 0.8732
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "ALPHA-SR-REJECTION-V1": {
+      "spec": {
+        "strategyId": "ALPHA-SR-REJECTION-V1",
+        "version": "1.0.0",
+        "family": "Support and Resistance Rejection",
+        "timeframes": {
+          "context": "4h",
+          "primary": "1h"
+        },
+        "timeframeRationale": "1h requires multi-touch structural S/R zones and rejection wicks; 4h prevents fading strong opposing trends.",
+        "allowedDirections": [
+          "LONG",
+          "SHORT"
+        ],
+        "rrTarget": 2,
+        "maxHoldBars": 36,
+        "defaultCostModel": "cost-v2-20bps",
+        "baseRiskPerTradePct": 1,
+        "regimeAssumptions": "Repeatedly tested horizontal zones with wick rejection and non-extreme opposing 4h trend."
+      },
+      "rawSignals": 4913,
+      "costSensitivity": {
+        "cost-v1-10bps": {
+          "resolvedSignals": 4908,
+          "acceptedTrades": 2293,
+          "rejectedTrades": 2615,
+          "rejectionBreakdown": {
+            "max_concurrent_positions": 1444,
+            "one_per_symbol": 579,
+            "symbol_loss_cooldown": 592
+          },
+          "overallProfitFactor": 0.8653,
+          "overallAvgNetR": -0.0966,
+          "oosTrades": 619,
+          "oosProfitFactor": 0.8876,
+          "oosAvgNetR": -0.0801
+        },
+        "cost-v2-20bps": {
+          "resolvedSignals": 4908,
+          "acceptedTrades": 2292,
+          "rejectedTrades": 2616,
+          "rejectionBreakdown": {
+            "max_concurrent_positions": 1443,
+            "one_per_symbol": 577,
+            "symbol_loss_cooldown": 596
+          },
+          "overallProfitFactor": 0.7395,
+          "overallAvgNetR": -0.2055,
+          "oosTrades": 619,
+          "oosProfitFactor": 0.7672,
+          "oosAvgNetR": -0.1817
+        },
+        "cost-v3-30bps": {
+          "resolvedSignals": 4908,
+          "acceptedTrades": 2293,
+          "rejectedTrades": 2615,
+          "rejectionBreakdown": {
+            "max_concurrent_positions": 1442,
+            "one_per_symbol": 579,
+            "symbol_loss_cooldown": 594
+          },
+          "overallProfitFactor": 0.6354,
+          "overallAvgNetR": -0.3137,
+          "oosTrades": 619,
+          "oosProfitFactor": 0.6657,
+          "oosAvgNetR": -0.2839
+        },
+        "cost-v4-50bps": {
+          "resolvedSignals": 4908,
+          "acceptedTrades": 2292,
+          "rejectedTrades": 2616,
+          "rejectionBreakdown": {
+            "max_concurrent_positions": 1439,
+            "one_per_symbol": 578,
+            "symbol_loss_cooldown": 599
+          },
+          "overallProfitFactor": 0.4719,
+          "overallAvgNetR": -0.5307,
+          "oosTrades": 618,
+          "oosProfitFactor": 0.5074,
+          "oosAvgNetR": -0.4854
+        },
+        "cost-v2-tiered": {
+          "resolvedSignals": 4908,
+          "acceptedTrades": 2292,
+          "rejectedTrades": 2616,
+          "rejectionBreakdown": {
+            "max_concurrent_positions": 1443,
+            "one_per_symbol": 577,
+            "symbol_loss_cooldown": 596
+          },
+          "overallProfitFactor": 0.7053,
+          "overallAvgNetR": -0.2389,
+          "oosTrades": 619,
+          "oosProfitFactor": 0.7348,
+          "oosAvgNetR": -0.2125
+        }
+      },
+      "primary20bps": {
+        "inSample": {
+          "trades": 1072,
+          "winRatePct": 35.26,
+          "profitFactor": 0.7595,
+          "avgNetR": -0.1871,
+          "totalNetR": -200.6204
+        },
+        "validation": {
+          "trades": 601,
+          "winRatePct": 32.78,
+          "profitFactor": 0.6783,
+          "avgNetR": -0.2628,
+          "totalNetR": -157.9598
+        },
+        "untouchedOos": {
+          "trades": 619,
+          "winRatePct": 34.25,
+          "profitFactor": 0.7672,
+          "avgNetR": -0.1817,
+          "totalNetR": -112.447
+        },
+        "overall": {
+          "trades": 2292,
+          "winRatePct": 34.34,
+          "profitFactor": 0.7395,
+          "avgNetR": -0.2055,
+          "totalNetR": -471.0272
+        },
+        "long": {
+          "trades": 1055,
+          "winRatePct": 31.75,
+          "profitFactor": 0.6507,
+          "avgNetR": -0.2868,
+          "totalNetR": -302.6201
+        },
+        "short": {
+          "trades": 1237,
+          "winRatePct": 36.54,
+          "profitFactor": 0.8212,
+          "avgNetR": -0.1361,
+          "totalNetR": -168.4071
+        },
+        "walkForward": {
+          "evaluatedFolds": 0,
+          "positiveFolds": 0,
+          "positiveFoldRatio": 0,
+          "medianTestPf": 0,
+          "meanTestAvgNetR": 0
+        },
+        "dependence": {
+          "effectiveSampleSize": 1339,
+          "uniqueClusterCount": 1220,
+          "clusterCi95": [
+            -0.2756,
+            -0.134
+          ]
+        },
+        "byTrendState": {
+          "WEAK_DOWNTREND": {
+            "trades": 287,
+            "winRatePct": 31.01,
+            "profitFactor": 0.6099,
+            "avgNetR": -0.3294,
+            "totalNetR": -94.5362
+          },
+          "RANGING": {
+            "trades": 322,
+            "winRatePct": 35.4,
+            "profitFactor": 0.7768,
+            "avgNetR": -0.1772,
+            "totalNetR": -57.0582
+          },
+          "STRONG_DOWNTREND": {
+            "trades": 172,
+            "winRatePct": 30.81,
+            "profitFactor": 0.6009,
+            "avgNetR": -0.3303,
+            "totalNetR": -56.8105
+          },
+          "TRANSITIONING": {
+            "trades": 1084,
+            "winRatePct": 35.52,
+            "profitFactor": 0.79,
+            "avgNetR": -0.1607,
+            "totalNetR": -174.1908
+          },
+          "STRONG_UPTREND": {
+            "trades": 166,
+            "winRatePct": 31.93,
+            "profitFactor": 0.6694,
+            "avgNetR": -0.2709,
+            "totalNetR": -44.9672
+          },
+          "WEAK_UPTREND": {
+            "trades": 261,
+            "winRatePct": 35.63,
+            "profitFactor": 0.7852,
+            "avgNetR": -0.1665,
+            "totalNetR": -43.4643
+          }
+        },
+        "symbolCoverageCount": 19,
+        "positiveSymbolRatio": 0.1053
+      },
+      "qualification": {
+        "candidateId": "ALPHA-SR-REJECTION-V1",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7395 < 1.0)",
+          "oosPf (0.7672 < 1.15)",
+          "oosNetExpectancy (-0.1817 <= 0)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 2292,
+          "oosTrades": 619,
+          "effectiveSampleSize": 1339,
+          "overallPf": 0.7395,
+          "oosPf": 0.7672
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "ALPHA-VOL-COMPRESSION-V1": {
+      "spec": {
+        "strategyId": "ALPHA-VOL-COMPRESSION-V1",
+        "version": "1.0.0",
+        "family": "Volatility Compression and Expansion",
+        "timeframes": {
+          "context": "4h",
+          "primary": "1h",
+          "precisionOptional": "15m"
+        },
+        "timeframeRationale": "1h measures Bollinger/ATR squeeze and directional expansion with volume; 4h confirms directional bias.",
+        "allowedDirections": [
+          "LONG",
+          "SHORT"
+        ],
+        "rrTarget": 2,
+        "maxHoldBars": 36,
+        "defaultCostModel": "cost-v2-20bps",
+        "baseRiskPerTradePct": 1,
+        "regimeAssumptions": "Low-volatility compression transitioning into volume-backed directional displacement."
+      },
+      "rawSignals": 837,
+      "costSensitivity": {
+        "cost-v1-10bps": {
+          "resolvedSignals": 837,
+          "acceptedTrades": 635,
+          "rejectedTrades": 202,
+          "rejectionBreakdown": {
+            "one_per_symbol": 16,
+            "max_concurrent_positions": 180,
+            "symbol_loss_cooldown": 6
+          },
+          "overallProfitFactor": 0.8146,
+          "overallAvgNetR": -0.1309,
+          "oosTrades": 170,
+          "oosProfitFactor": 1.0315,
+          "oosAvgNetR": 0.0204
+        },
+        "cost-v2-20bps": {
+          "resolvedSignals": 837,
+          "acceptedTrades": 635,
+          "rejectedTrades": 202,
+          "rejectionBreakdown": {
+            "one_per_symbol": 16,
+            "max_concurrent_positions": 180,
+            "symbol_loss_cooldown": 6
+          },
+          "overallProfitFactor": 0.7168,
+          "overallAvgNetR": -0.216,
+          "oosTrades": 170,
+          "oosProfitFactor": 0.9191,
+          "oosAvgNetR": -0.0565
+        },
+        "cost-v3-30bps": {
+          "resolvedSignals": 837,
+          "acceptedTrades": 635,
+          "rejectedTrades": 202,
+          "rejectionBreakdown": {
+            "one_per_symbol": 16,
+            "max_concurrent_positions": 180,
+            "symbol_loss_cooldown": 6
+          },
+          "overallProfitFactor": 0.632,
+          "overallAvgNetR": -0.3019,
+          "oosTrades": 170,
+          "oosProfitFactor": 0.8203,
+          "oosAvgNetR": -0.1347
+        },
+        "cost-v4-50bps": {
+          "resolvedSignals": 837,
+          "acceptedTrades": 635,
+          "rejectedTrades": 202,
+          "rejectionBreakdown": {
+            "one_per_symbol": 16,
+            "max_concurrent_positions": 180,
+            "symbol_loss_cooldown": 6
+          },
+          "overallProfitFactor": 0.4939,
+          "overallAvgNetR": -0.4744,
+          "oosTrades": 170,
+          "oosProfitFactor": 0.6575,
+          "oosAvgNetR": -0.2927
+        },
+        "cost-v2-tiered": {
+          "resolvedSignals": 837,
+          "acceptedTrades": 635,
+          "rejectedTrades": 202,
+          "rejectionBreakdown": {
+            "one_per_symbol": 16,
+            "max_concurrent_positions": 180,
+            "symbol_loss_cooldown": 6
+          },
+          "overallProfitFactor": 0.6893,
+          "overallAvgNetR": -0.2426,
+          "oosTrades": 170,
+          "oosProfitFactor": 0.8842,
+          "oosAvgNetR": -0.0831
+        }
+      },
+      "primary20bps": {
+        "inSample": {
+          "trades": 312,
+          "winRatePct": 27.88,
+          "profitFactor": 0.5584,
+          "avgNetR": -0.3623,
+          "totalNetR": -113.046
+        },
+        "validation": {
+          "trades": 153,
+          "winRatePct": 37.25,
+          "profitFactor": 0.8676,
+          "avgNetR": -0.095,
+          "totalNetR": -14.5285
+        },
+        "untouchedOos": {
+          "trades": 170,
+          "winRatePct": 38.24,
+          "profitFactor": 0.9191,
+          "avgNetR": -0.0565,
+          "totalNetR": -9.5985
+        },
+        "overall": {
+          "trades": 635,
+          "winRatePct": 32.91,
+          "profitFactor": 0.7168,
+          "avgNetR": -0.216,
+          "totalNetR": -137.173
+        },
+        "long": {
+          "trades": 270,
+          "winRatePct": 34.81,
+          "profitFactor": 0.7601,
+          "avgNetR": -0.1798,
+          "totalNetR": -48.5414
+        },
+        "short": {
+          "trades": 365,
+          "winRatePct": 31.51,
+          "profitFactor": 0.6857,
+          "avgNetR": -0.2428,
+          "totalNetR": -88.6316
+        },
+        "walkForward": {
+          "evaluatedFolds": 0,
+          "positiveFolds": 0,
+          "positiveFoldRatio": 0,
+          "medianTestPf": 0,
+          "meanTestAvgNetR": 0
+        },
+        "dependence": {
+          "effectiveSampleSize": 335,
+          "uniqueClusterCount": 309,
+          "clusterCi95": [
+            -0.3453,
+            -0.0675
+          ]
+        },
+        "byTrendState": {
+          "TRANSITIONING": {
+            "trades": 150,
+            "winRatePct": 34,
+            "profitFactor": 0.7555,
+            "avgNetR": -0.1829,
+            "totalNetR": -27.4327
+          },
+          "RANGING": {
+            "trades": 47,
+            "winRatePct": 27.66,
+            "profitFactor": 0.5933,
+            "avgNetR": -0.3456,
+            "totalNetR": -16.2431
+          },
+          "WEAK_DOWNTREND": {
+            "trades": 178,
+            "winRatePct": 28.65,
+            "profitFactor": 0.609,
+            "avgNetR": -0.3177,
+            "totalNetR": -56.5472
+          },
+          "STRONG_DOWNTREND": {
+            "trades": 90,
+            "winRatePct": 41.11,
+            "profitFactor": 1.0104,
+            "avgNetR": 0.0066,
+            "totalNetR": 0.5956
+          },
+          "WEAK_UPTREND": {
+            "trades": 115,
+            "winRatePct": 32.17,
+            "profitFactor": 0.6494,
+            "avgNetR": -0.2767,
+            "totalNetR": -31.8219
+          },
+          "STRONG_UPTREND": {
+            "trades": 55,
+            "winRatePct": 36.36,
+            "profitFactor": 0.8556,
+            "avgNetR": -0.1041,
+            "totalNetR": -5.7237
+          }
+        },
+        "symbolCoverageCount": 19,
+        "positiveSymbolRatio": 0.1053
+      },
+      "qualification": {
+        "candidateId": "ALPHA-VOL-COMPRESSION-V1",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7168 < 1.0)",
+          "oosPf (0.9191 < 1.15)",
+          "oosNetExpectancy (-0.0565 <= 0)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 635,
+          "oosTrades": 170,
+          "effectiveSampleSize": 335,
+          "overallPf": 0.7168,
+          "oosPf": 0.9191
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    }
+  }
+}

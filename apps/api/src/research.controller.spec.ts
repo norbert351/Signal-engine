@@ -150,5 +150,13 @@ describe("ResearchController", () => {
     expect(recon.discrepancyCount).toBe(0);
 
     await expect(controller.getForwardShadowExperiment("NON_EXISTENT")).rejects.toBeInstanceOf(NotFoundException);
+
+    const specs = controller.getMultiStrategySpecs();
+    expect(specs.tradingExecution).toBe(false);
+    expect(specs.autoApproveAllowed).toBe(false);
+    expect(specs.strategies).toHaveLength(5);
+
+    const validation = controller.getMultiStrategyValidation();
+    expect(validation.tradingExecution).toBe(false);
   });
 });
