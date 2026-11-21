@@ -1,0 +1,15 @@
+# 04 — Integration Compatibility Matrix
+
+**Date:** 2026-11-21
+
+| Open-source project | Signal Engine module | Existing implementation | Reusable component | Integration method | Complexity | Expected benefit | Recommendation |
+|---|---|---|---|---|---|---|---|
+| **NautilusTrader** (`nautechsystems/nautilus_trader`) | Historical data & research storage | `scripts/collect_extended_crypto_history.mjs` (JSON) | `ParquetDataCatalog` / Arrow columnar schema (`crates/persistence`, `nautilus_trader/persistence/catalog/parquet.py`) | **STUDY** (adopt `pyarrow`/Parquet storage in `services/research`) | Low | 10x smaller dataset footprint & faster Python load | **STUDY** (use `pyarrow` directly; avoid LGPL runtime lock-in) |
+| **NautilusTrader** | Outcome simulator & backtester | `trade-outcome.ts`, `backtest.py` | `BacktestEngine`, `SimulatedExchange` | None | High | Sub-second tick/L2 replay (unneeded for 1h/4h OHLCV) | **REJECT** (overkill; `outcome-v3` is already tailored & tested) |
+| **Freqtrade** (`freqtrade/freqtrade`) | Risk protections | `packages/core/src/risk-engine.ts` | `freqtrade/plugins/protections/` (`StoplossGuard`, `CooldownPeriod`, `MaxDrawdown`) | **STUDY** (implement clean TS/Python equivalents) | Low | Automated cluster-loss cooldowns in research | **STUDY** (GPL-3.0 prohibits code reuse) |
+| **Freqtrade** | Telegram notifications | `apps/worker/src/telegram.ts` | `freqtrade/rpc/telegram.py` | **STUDY** (message formatting patterns) | Low | Cleaner alert summaries when enabled later | **STUDY** (GPL-3.0 prohibits code reuse) |
+| **Freqtrade** | Backtesting & Hyperopt | `backtest.py`, `rolling-walk-forward.ts` | `optimize/backtesting.py`, `optimize/hyperopt.py` | None | High | None (lacks `N_eff` & event-purged WF; encourages overfitting) | **REJECT** |
+| **QuantConnect LEAN** (`QuantConnect/Lean`) | Backtesting & portfolio | `backtest.py`, `portfolio-accounting.ts` | `Engine/`, `Algorithm.Framework/` | None | Very High | None (incompatible .NET CLR runtime) | **REJECT** |
+| **OpenBB** (`OpenBB-finance/OpenBB`) | Market data providers | `packages/market-data/src/{index,twelve-data}.ts` | `openbb_core/provider/abstract/fetcher.py` (`Fetcher[Q, R]` + Pydantic `standard_models`) | **STUDY** / **ADAPT** pattern in `services/research` for future macro/on-chain feeds | Low–Med | Standardized Pydantic schemas for new research data sources | **STUDY** (do not replace TS `BinanceUsdMProvider`/`TwelveDataProvider`) |
+| **vectorbt** (`polakowo/vectorbt`) | Preliminary hypothesis screening | `services/research/signal_engine_research/` | `Portfolio.from_signals`, vectorized Numba sweeps | **ADAPT** pure NumPy/Pandas vectorized pre-screener (avoiding Commons Clause dependency) | Med | 10x–50x faster preliminary hypothesis filtering before `outcome-v3` validation | **STUDY / REJECT direct dependency** (Commons Clause license risk) |
+| **TA-Lib** (`TA-Lib/ta-lib`) | Technical indicators | `packages/core/src/indicators.ts` | `talib` C functions | None | Med | None (we already have parity-tested TS/Python indicators) | **REJECT** (C build overhead, zero edge gain) |
