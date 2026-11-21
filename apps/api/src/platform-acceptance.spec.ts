@@ -166,6 +166,7 @@ import { DashboardController } from "./dashboard.controller.js";
 import { DashboardGuard } from "./dashboard.guard.js";
 import { DocsController } from "./docs.controller.js";
 import { redactSensitiveText } from "./security.js";
+import { SystemController } from "./system.controller.js";
 
 function mockCtx(headers: Record<string, string | undefined>): ExecutionContext {
   return {
@@ -282,5 +283,16 @@ describe("Full Platform Acceptance & Remediation Regression Suite", () => {
     expect(html).toContain("f-sort");
     expect(html).toContain("DATABASE UNAVAILABLE");
     expect(html).toContain("x-dashboard-token");
+    expect(html).toContain("/system/resources");
+  });
+
+  it("reports host and process resource telemetry without exposing secrets", () => {
+    const sys = new SystemController();
+    const res = sys.resources();
+    expect(res.tradingExecution).toBe(false);
+    expect(["HEALTHY", "SWAP_CONSTRAINED", "MEMORY_PRESSURE"]).toContain(res.pressureState);
+    expect(res.host.memTotalMb).toBeGreaterThan(0);
+    expect(res.host.availMemMb).toBeGreaterThan(0);
+    expect(res.process.rssMb).toBeGreaterThan(0);
   });
 });

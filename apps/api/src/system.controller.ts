@@ -1,4 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { readFileSync, statfsSync } from "node:fs";
+import os from "node:os";
 import { requestBackfill, resetBackfill } from "@signal-engine/database/admin-repository";
 import {
   applyRetention,
@@ -86,6 +88,70 @@ export class SystemController {
       tradingExecution: false,
       staleAfterSeconds: STALE_MS / 1000,
       checkedAt: new Date(now).toISOString()
+    };
+  }
+
+  @Get("resources")
+  resources() {
+    let memTotalMb = Math.round(os.totalmem() / 1048576);
+    let availMemMb = Math.round(os.freemem() / 1048576);
+    let swapTotalMb = 0;
+    let freeSwapMb = 0;
+    try {
+      const meminfo = readFileSync("/proc/meminfo", "utf8");
+      const getKb = (k: string) => {
+        const m = meminfo.match(new RegExp(`^${k}:\\s+(\\d+)\\s+kB`, "m"));
+        return m ? Math.round(Number(m[1]) / 1024) : null;
+      };
+      memTotalMb = getKb("MemTotal") ?? memTotalMb;
+      availMemMb = getKb("MemAvailable") ?? availMemMb;
+      swapTotalMb = getKb("SwapTotal") ?? 0;
+      freeSwapMb = getKb("SwapFree") ?? 0;
+    } catch {
+      // fallback to os.* metrics on non-Linux hosts
+    }
+    let psiSomeAvg10: number | null = null;
+    try {
+      const psi = readFileSync("/proc/pressure/memory", "utf8");
+      const m = psi.match(/some avg10=([0-9.]+)/);
+      if (m) psiSomeAvg10 = Number(m[1]);
+    } catch {
+      // ignore if PSI unavailable
+    }
+    let diskFreeGb: number | null = null;
+    let diskTotalGb: number | null = null;
+    try {
+      const st = statfsSync(".");
+      diskFreeGb = Number(((st.bavail * st.bsize) / 1073741824).toFixed(2));
+      diskTotalGb = Number(((st.blocks * st.bsize) / 1073741824).toFixed(2));
+    } catch {
+      // ignore
+    }
+    const loadAvg = os.loadavg().map((n) => Number(n.toFixed(2)));
+    const procMem = process.memoryUsage();
+    const pressureState =
+      availMemMb < 512 ? "MEMORY_PRESSURE" : freeSwapMb < 128 ? "SWAP_CONSTRAINED" : "HEALTHY";
+    return {
+      tradingExecution: false,
+      checkedAt: new Date().toISOString(),
+      pressureState,
+      host: {
+        cpus: os.cpus().length,
+        loadAvg,
+        memTotalMb,
+        availMemMb,
+        swapTotalMb,
+        freeSwapMb,
+        psiSomeAvg10,
+        diskFreeGb,
+        diskTotalGb
+      },
+      process: {
+        rssMb: Math.round(procMem.rss / 1048576),
+        heapUsedMb: Math.round(procMem.heapUsed / 1048576),
+        heapTotalMb: Math.round(procMem.heapTotal / 1048576),
+        uptimeSeconds: Math.round(process.uptime())
+      }
     };
   }
 

@@ -225,9 +225,10 @@ export const dashboardHtml = `<!doctype html>
     async function renderOverview() {
       el("view-title").textContent = "Overview";
       el("view-sub").textContent = "Separated shadow evaluations, prospective experiments, live markets, and historical backtests";
-      const [d, markets] = await Promise.all([
+      const [d, markets, resMon] = await Promise.all([
         api("/dashboard/overview"),
-        api("/dashboard/live-markets").catch(() => ({ total: 0, data: [] }))
+        api("/dashboard/live-markets").catch(() => ({ total: 0, data: [] })),
+        api("/system/resources").catch(() => null)
       ]);
       const s = d.shadowOverview;
       const e8 = d.prospectiveExperiments.exp08;
@@ -247,6 +248,7 @@ export const dashboardHtml = `<!doctype html>
           <div class="card"><h3>EXP-08 (Volatility 1h)</h3><div class="metric">\${esc(e8.state)}</div><div class="sub">Hash: <code>\${esc(e8.configurationHash || "—")}</code> | Signals: \${e8.totalSignals} (Pending: \${e8.pendingOutcomes})</div></div>
           <div class="card"><h3>Live Instruments</h3><div class="metric">\${esc(markets.total)}</div><div class="sub">TONUSDT Disabled | Backtests: \${esc(d.historicalBacktests.totalRuns)}</div></div>
           <div class="card"><h3>Open System Alerts</h3><div class="metric">\${esc(d.openAlertsCount)}</div><div class="sub">AI Mode: \${esc(d.aiStatus?.mode || "DETERMINISTIC_FALLBACK")}</div></div>
+          <div class="card"><h3>Host Resources</h3><div class="metric">\${esc(resMon ? resMon.pressureState : "UNKNOWN")}</div><div class="sub">\${resMon ? "Avail RAM: " + resMon.host.availMemMb + " MB | Free Swap: " + resMon.host.freeSwapMb + " MB | Disk: " + resMon.host.diskFreeGb + " GB" : "Resource telemetry unavailable"}</div></div>
         </div>
         <div class="split">
           <div class="card">
