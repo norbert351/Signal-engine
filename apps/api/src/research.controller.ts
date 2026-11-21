@@ -22,6 +22,10 @@ import {
   listDependenceAnalysisResultsDb,
   listDrawdownEventsDb,
   listForwardShadowQualificationReportsDb,
+  getForwardExperimentDb,
+  listForwardAuditLogsDb,
+  listForwardExperimentsDb,
+  listForwardSignalsDb,
   listHistoricalDatasetVersionsDb,
   listHypotheticalPositionsDb,
   listMarketEventClustersDb,
@@ -843,5 +847,107 @@ export class ResearchController {
   async robustnessExperiments() {
     const data = await listRobustnessExperimentsDb(50);
     return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments")
+  async listForwardShadowExperiments() {
+    const data = await listForwardExperimentsDb(20);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments/:id")
+  async getForwardShadowExperiment(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, experiment: exp };
+  }
+
+  @Get("forward-shadow/experiments/:id/status")
+  async getForwardShadowStatus(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const resolved = signals.filter((s) => s.outcomeStatus !== "PENDING_OUTCOME");
+    const pending = signals.filter((s) => s.outcomeStatus === "PENDING_OUTCOME");
+    const rejected = signals.filter((s) => s.decision === "REJECTED");
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      experimentId: exp.experimentId,
+      state: exp.state,
+      configurationHash: exp.configurationHash,
+      startedAt: exp.startedAt,
+      lastIngestionAt: exp.lastIngestionAt,
+      lastEvaluationAt: exp.lastEvaluationAt,
+      lastOutcomeAt: exp.lastOutcomeAt,
+      lastReconciliationAt: exp.lastReconciliationAt,
+      counts: {
+        generatedSignals: signals.length,
+        acceptedSignals: signals.filter((s) => s.decision === "ACCEPTED").length,
+        rejectedSignals: rejected.length,
+        pendingOutcomes: pending.length,
+        resolvedOutcomes: resolved.length,
+        ambiguousOutcomes: signals.filter((s) => s.outcomeStatus === "AMBIGUOUS").length
+      }
+    };
+  }
+
+  @Get("forward-shadow/experiments/:id/signals")
+  async getForwardShadowSignals(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const data = await listForwardSignalsDb(id, 500);
+    return { tradingExecution: false, experimentId: id, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments/:id/rejections")
+  async getForwardShadowRejections(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const data = signals.filter((s) => s.decision !== "ACCEPTED");
+    return { tradingExecution: false, experimentId: id, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments/:id/outcomes")
+  async getForwardShadowOutcomes(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const data = signals.filter((s) => s.outcomeStatus !== "PENDING_OUTCOME");
+    return { tradingExecution: false, experimentId: id, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments/:id/performance")
+  async getForwardShadowPerformance(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const resolvedAccepted = signals.filter(
+      (s) => s.decision === "ACCEPTED" && s.outcomeStatus !== "PENDING_OUTCOME" && s.outcomeStatus !== "AMBIGUOUS" && s.realizedNetR !== null
+    );
+    const rs = resolvedAccepted.map((s) => Number(s.realizedNetR));
+    const wins = rs.filter((r) => r > 0).length;
+    const gp = rs.filter((r) => r > 0).reduce((a, b) => a + b, 0);
+    const gl = rs.filter((r) => r <= 0).reduce((a, b) => a + Math.abs(b), 0);
+    const sampleSufficient = rs.length >= 30;
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      experimentId: id,
+      resolvedTrades: rs.length,
+      sampleSufficientForPf: sampleSufficient,
+      profitFactor: sampleSufficient ? (gl === 0 ? (gp > 0 ? 999 : 0) : Number((gp / gl).toFixed(4))) : null,
+      avgNetR: rs.length > 0 ? Number((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(4)) : null,
+      winRatePct: rs.length > 0 ? Number(((wins / rs.length) * 100).toFixed(2)) : null
+    };
+  }
+
+  @Get("forward-shadow/experiments/:id/audit")
+  async getForwardShadowAudit(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const data = await listForwardAuditLogsDb(id, 200);
+    return { tradingExecution: false, experimentId: id, total: data.length, data };
   }
 }

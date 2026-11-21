@@ -32,7 +32,17 @@ vi.mock("@signal-engine/database", () => ({
   listRobustnessExperimentsDb: vi.fn(async () => []),
   listRobustnessExperimentFoldsDb: vi.fn(async () => []),
   listDependenceAnalysisResultsDb: vi.fn(async () => []),
-  listForwardShadowQualificationReportsDb: vi.fn(async () => [])
+  listForwardShadowQualificationReportsDb: vi.fn(async () => []),
+  listForwardExperimentsDb: vi.fn(async () => [
+    { experimentId: "EXP-08-FORWARD-SHADOW-V1", state: "READY", configurationHash: "b62f70677f206c08" }
+  ]),
+  getForwardExperimentDb: vi.fn(async (id: string) =>
+    id === "EXP-08-FORWARD-SHADOW-V1"
+      ? { experimentId: id, state: "READY", configurationHash: "b62f70677f206c08" }
+      : null
+  ),
+  listForwardSignalsDb: vi.fn(async () => []),
+  listForwardAuditLogsDb: vi.fn(async () => [])
 }));
 
 import { ResearchController } from "./research.controller.js";
@@ -113,5 +123,24 @@ describe("ResearchController", () => {
     expect(robSummary.tradingExecution).toBe(false);
     expect(robSummary.strategiesEnabled).toBe(0);
     expect(robSummary.strategiesApproved).toBe(0);
+  });
+
+  it("exposes read-only forward-shadow endpoints scoped to experiment ID", async () => {
+    const controller = new ResearchController();
+    const list = await controller.listForwardShadowExperiments();
+    expect(list.tradingExecution).toBe(false);
+    expect(list.actualUserAccountExposureKnown).toBe(false);
+    expect(list.total).toBe(1);
+
+    const status = await controller.getForwardShadowStatus("EXP-08-FORWARD-SHADOW-V1");
+    expect(status.tradingExecution).toBe(false);
+    expect(status.state).toBe("READY");
+    expect(status.configurationHash).toBe("b62f70677f206c08");
+
+    const perf = await controller.getForwardShadowPerformance("EXP-08-FORWARD-SHADOW-V1");
+    expect(perf.sampleSufficientForPf).toBe(false);
+    expect(perf.profitFactor).toBeNull();
+
+    await expect(controller.getForwardShadowExperiment("NON_EXISTENT")).rejects.toBeInstanceOf(NotFoundException);
   });
 });
