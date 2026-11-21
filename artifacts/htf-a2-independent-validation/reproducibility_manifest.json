@@ -1,0 +1,16 @@
+{
+  "branch": "research/htf-a2-independent-validation",
+  "parentCommit": "6ad3e6fc22817b8bb3f3f914e6a821dc08a4a402",
+  "previousHtfBaselineCommit": "ca424fdae4c4861e361fa2682cf7b8211d50110e",
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "script": "scripts/run_htf_a2_independent_validation.mjs",
+  "artifact": "artifacts/htf-a2-independent-validation/independent_validation_results.json",
+  "readinessDecision": "READY_PENDING_OWNER_APPROVAL",
+  "qualificationStatus": "INCONCLUSIVE",
+  "exp08Preserved": {
+    "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+    "state": "RUNNING",
+    "configurationHash": "b62f70677f206c08",
+    "startedAt": "2026-11-21 08:09:40.278+00"
+  }
+}

@@ -1,0 +1,3281 @@
+{
+  "datasetAudit": {
+    "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+    "totalRawRows": 304304,
+    "tonusdtRowsExcluded": 0,
+    "symbols": {
+      "ADAUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "APTUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "ARBUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "AVAXUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "BCHUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "BNBUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "BTCUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "DOGEUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "DOTUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "ETHUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "LINKUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "LTCUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "NEARUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "OPUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "SOLUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "SUIUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "TRXUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "UNIUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      },
+      "XRPUSDT": {
+        "bars1h": 8759,
+        "firstOpenIso": "2025-11-20T23:00:00.000Z",
+        "lastCloseIso": "2026-11-20T21:59:59.999Z",
+        "duplicates": 0,
+        "gaps": 0,
+        "incomplete": 0
+      }
+    },
+    "partitions": {
+      "minIso": "2025-11-20T23:00:00.000Z",
+      "inSampleEndIso": "2026-05-22T10:29:59.999Z",
+      "validationEndIso": "2026-08-21T16:14:59.999Z",
+      "maxIso": "2026-11-20T21:59:59.999Z"
+    }
+  },
+  "reproduction": {
+    "configA": {
+      "rawSignals": 4737,
+      "accepted": 433,
+      "rejectedByPortfolio": 4268,
+      "rejectionBreakdown": {
+        "max_concurrent_positions": 3770,
+        "one_per_symbol": 450,
+        "symbol_loss_cooldown": 48
+      },
+      "winRatePct": 40.88,
+      "avgGrossR": 0.1141,
+      "avgNetR": 0.0641,
+      "costDragR": 0.05,
+      "pf": 1.1085,
+      "oosTrades": 89,
+      "oosPf": 1.8777,
+      "oosAvgNetR": 0.3968,
+      "isValTrades": 344,
+      "isValPf": 0.965,
+      "isValAvgNetR": -0.022,
+      "compoundedReturnPct": 8.78,
+      "maxDrawdownPct": 35.4991,
+      "maxDrawdownDurationHours": 6763,
+      "longestLosingStreak": 24,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "wfDetails": [
+        {
+          "foldIndex": 0,
+          "trainStartIso": "2025-12-21T03:59:59.999Z",
+          "trainEndIso": "2026-03-21T03:59:59.999Z",
+          "valEndIso": "2026-05-05T03:59:59.999Z",
+          "testEndIso": "2026-06-19T03:59:59.999Z",
+          "trainTrades": 121,
+          "valTrades": 56,
+          "testTrades": 55,
+          "purgedCount": 3,
+          "trainPf": 1.1845,
+          "valPf": 0.3875,
+          "testPf": 2.2258,
+          "testAvgNetR": 0.4992,
+          "testMaxDrawdownPct": 12.0188,
+          "testUniqueSymbols": 18,
+          "positiveFold": true,
+          "foldPass": true
+        },
+        {
+          "foldIndex": 1,
+          "trainStartIso": "2026-01-20T03:59:59.999Z",
+          "trainEndIso": "2026-04-20T03:59:59.999Z",
+          "valEndIso": "2026-06-04T03:59:59.999Z",
+          "testEndIso": "2026-07-19T03:59:59.999Z",
+          "trainTrades": 133,
+          "valTrades": 47,
+          "testTrades": 71,
+          "purgedCount": 2,
+          "trainPf": 1.2388,
+          "valPf": 1.3878,
+          "testPf": 0.4371,
+          "testAvgNetR": -0.4039,
+          "testMaxDrawdownPct": 25.2705,
+          "testUniqueSymbols": 19,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 2,
+          "trainStartIso": "2026-02-19T03:59:59.999Z",
+          "trainEndIso": "2026-05-20T03:59:59.999Z",
+          "valEndIso": "2026-07-04T03:59:59.999Z",
+          "testEndIso": "2026-08-18T03:59:59.999Z",
+          "trainTrades": 104,
+          "valTrades": 80,
+          "testTrades": 72,
+          "purgedCount": 4,
+          "trainPf": 0.4828,
+          "valPf": 1.277,
+          "testPf": 0.7847,
+          "testAvgNetR": -0.142,
+          "testMaxDrawdownPct": 15.3713,
+          "testUniqueSymbols": 16,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 3,
+          "trainStartIso": "2026-03-21T03:59:59.999Z",
+          "trainEndIso": "2026-06-19T03:59:59.999Z",
+          "valEndIso": "2026-08-03T03:59:59.999Z",
+          "testEndIso": "2026-09-17T03:59:59.999Z",
+          "trainTrades": 109,
+          "valTrades": 71,
+          "testTrades": 37,
+          "purgedCount": 6,
+          "trainPf": 0.9556,
+          "valPf": 0.6521,
+          "testPf": 0.9037,
+          "testAvgNetR": -0.0664,
+          "testMaxDrawdownPct": 8.3656,
+          "testUniqueSymbols": 14,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 4,
+          "trainStartIso": "2026-04-20T03:59:59.999Z",
+          "trainEndIso": "2026-07-19T03:59:59.999Z",
+          "valEndIso": "2026-09-02T03:59:59.999Z",
+          "testEndIso": "2026-10-17T03:59:59.999Z",
+          "trainTrades": 119,
+          "valTrades": 58,
+          "testTrades": 26,
+          "purgedCount": 4,
+          "trainPf": 0.8851,
+          "valPf": 0.9289,
+          "testPf": 1.5473,
+          "testAvgNetR": 0.2776,
+          "testMaxDrawdownPct": 4.4539,
+          "testUniqueSymbols": 11,
+          "positiveFold": true,
+          "foldPass": true
+        },
+        {
+          "foldIndex": 5,
+          "trainStartIso": "2026-05-20T03:59:59.999Z",
+          "trainEndIso": "2026-08-18T03:59:59.999Z",
+          "valEndIso": "2026-10-02T03:59:59.999Z",
+          "testEndIso": "2026-11-16T03:59:59.999Z",
+          "trainTrades": 150,
+          "valTrades": 8,
+          "testTrades": 74,
+          "purgedCount": 4,
+          "trainPf": 1.0783,
+          "valPf": 0.2561,
+          "testPf": 1.7873,
+          "testAvgNetR": 0.3571,
+          "testMaxDrawdownPct": 7.3485,
+          "testUniqueSymbols": 18,
+          "positiveFold": true,
+          "foldPass": true
+        }
+      ],
+      "dependence": {
+        "rawTradeCount": 433,
+        "uniqueEventCount": 433,
+        "uniqueClusterCount": 315,
+        "avgClusterSize": 1.37,
+        "intraClusterCorrelationProxy": 0.9593,
+        "effectiveSampleSize": 319,
+        "sampleInflationRatio": 1.36,
+        "rawMeanNetR": 0.0641,
+        "clusterMeanNetR": 0.0364,
+        "clusterStandardError": 0.0748,
+        "clusterCi95": [
+          -0.1102,
+          0.183
+        ],
+        "blockBootstrapCi95": [
+          -0.1267,
+          0.2602
+        ],
+        "probabilityOfPositiveExpectancy": 0.718,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 11,
+      "posSymRatio": 0.5789,
+      "symMetrics": {
+        "BNBUSDT": {
+          "trades": 23,
+          "winRatePct": 43.48,
+          "pf": 0.8885,
+          "avgNetR": -0.0688,
+          "avgGrossR": 0.0007,
+          "totalNetR": -1.5814
+        },
+        "NEARUSDT": {
+          "trades": 21,
+          "winRatePct": 28.57,
+          "pf": 0.48,
+          "avgNetR": -0.367,
+          "avgGrossR": -0.3279,
+          "totalNetR": -7.7071
+        },
+        "LINKUSDT": {
+          "trades": 13,
+          "winRatePct": 61.54,
+          "pf": 2.8308,
+          "avgNetR": 0.7398,
+          "avgGrossR": 0.7796,
+          "totalNetR": 9.6172
+        },
+        "ADAUSDT": {
+          "trades": 35,
+          "winRatePct": 42.86,
+          "pf": 1.1816,
+          "avgNetR": 0.1083,
+          "avgGrossR": 0.1473,
+          "totalNetR": 3.7893
+        },
+        "OPUSDT": {
+          "trades": 28,
+          "winRatePct": 50,
+          "pf": 1.9119,
+          "avgNetR": 0.4222,
+          "avgGrossR": 0.4502,
+          "totalNetR": 11.8225
+        },
+        "AVAXUSDT": {
+          "trades": 19,
+          "winRatePct": 31.58,
+          "pf": 0.7773,
+          "avgNetR": -0.1531,
+          "avgGrossR": -0.1135,
+          "totalNetR": -2.9097
+        },
+        "DOTUSDT": {
+          "trades": 32,
+          "winRatePct": 46.88,
+          "pf": 1.5185,
+          "avgNetR": 0.2843,
+          "avgGrossR": 0.3281,
+          "totalNetR": 9.0967
+        },
+        "SUIUSDT": {
+          "trades": 25,
+          "winRatePct": 32,
+          "pf": 0.7619,
+          "avgNetR": -0.1561,
+          "avgGrossR": -0.1127,
+          "totalNetR": -3.9037
+        },
+        "ARBUSDT": {
+          "trades": 20,
+          "winRatePct": 30,
+          "pf": 0.847,
+          "avgNetR": -0.0978,
+          "avgGrossR": -0.0697,
+          "totalNetR": -1.956
+        },
+        "ETHUSDT": {
+          "trades": 17,
+          "winRatePct": 47.06,
+          "pf": 1.4989,
+          "avgNetR": 0.2517,
+          "avgGrossR": 0.3066,
+          "totalNetR": 4.279
+        },
+        "DOGEUSDT": {
+          "trades": 33,
+          "winRatePct": 48.48,
+          "pf": 1.3295,
+          "avgNetR": 0.1753,
+          "avgGrossR": 0.2214,
+          "totalNetR": 5.784
+        },
+        "SOLUSDT": {
+          "trades": 15,
+          "winRatePct": 40,
+          "pf": 1.504,
+          "avgNetR": 0.2618,
+          "avgGrossR": 0.3117,
+          "totalNetR": 3.9267
+        },
+        "BTCUSDT": {
+          "trades": 18,
+          "winRatePct": 16.67,
+          "pf": 0.3571,
+          "avgNetR": -0.5801,
+          "avgGrossR": -0.5,
+          "totalNetR": -10.4411
+        },
+        "XRPUSDT": {
+          "trades": 22,
+          "winRatePct": 45.45,
+          "pf": 1.3616,
+          "avgNetR": 0.1881,
+          "avgGrossR": 0.2475,
+          "totalNetR": 4.1376
+        },
+        "UNIUSDT": {
+          "trades": 19,
+          "winRatePct": 31.58,
+          "pf": 0.7602,
+          "avgNetR": -0.1649,
+          "avgGrossR": -0.1312,
+          "totalNetR": -3.1333
+        },
+        "LTCUSDT": {
+          "trades": 19,
+          "winRatePct": 57.89,
+          "pf": 1.7751,
+          "avgNetR": 0.3501,
+          "avgGrossR": 0.4051,
+          "totalNetR": 6.6525
+        },
+        "BCHUSDT": {
+          "trades": 29,
+          "winRatePct": 44.83,
+          "pf": 1.0608,
+          "avgNetR": 0.0342,
+          "avgGrossR": 0.0794,
+          "totalNetR": 0.9924
+        },
+        "APTUSDT": {
+          "trades": 25,
+          "winRatePct": 40,
+          "pf": 1.4123,
+          "avgNetR": 0.2138,
+          "avgGrossR": 0.2435,
+          "totalNetR": 5.3442
+        },
+        "TRXUSDT": {
+          "trades": 20,
+          "winRatePct": 30,
+          "pf": 0.6063,
+          "avgNetR": -0.3024,
+          "avgGrossR": -0.1487,
+          "totalNetR": -6.0472
+        }
+      },
+      "qualStatus": "RESEARCH_CANDIDATE",
+      "failedGates": [
+        "maxDrawdownPct (35.50% > 20%)"
+      ]
+    },
+    "configB": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "wfDetails": [
+        {
+          "foldIndex": 0,
+          "trainStartIso": "2025-12-21T15:59:59.999Z",
+          "trainEndIso": "2026-03-21T15:59:59.999Z",
+          "valEndIso": "2026-05-05T15:59:59.999Z",
+          "testEndIso": "2026-06-19T15:59:59.999Z",
+          "trainTrades": 98,
+          "valTrades": 34,
+          "testTrades": 51,
+          "purgedCount": 2,
+          "trainPf": 1.3785,
+          "valPf": 0.6744,
+          "testPf": 2.5874,
+          "testAvgNetR": 0.5976,
+          "testMaxDrawdownPct": 8.0029,
+          "testUniqueSymbols": 18,
+          "positiveFold": true,
+          "foldPass": true
+        },
+        {
+          "foldIndex": 1,
+          "trainStartIso": "2026-01-20T15:59:59.999Z",
+          "trainEndIso": "2026-04-20T15:59:59.999Z",
+          "valEndIso": "2026-06-04T15:59:59.999Z",
+          "testEndIso": "2026-07-19T15:59:59.999Z",
+          "trainTrades": 115,
+          "valTrades": 39,
+          "testTrades": 54,
+          "purgedCount": 0,
+          "trainPf": 1.3567,
+          "valPf": 2.6326,
+          "testPf": 0.642,
+          "testAvgNetR": -0.2247,
+          "testMaxDrawdownPct": 17.3709,
+          "testUniqueSymbols": 19,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 2,
+          "trainStartIso": "2026-02-19T15:59:59.999Z",
+          "trainEndIso": "2026-05-20T15:59:59.999Z",
+          "valEndIso": "2026-07-04T15:59:59.999Z",
+          "testEndIso": "2026-08-18T15:59:59.999Z",
+          "trainTrades": 76,
+          "valTrades": 63,
+          "testTrades": 55,
+          "purgedCount": 3,
+          "trainPf": 0.5886,
+          "valPf": 2.1125,
+          "testPf": 0.6063,
+          "testAvgNetR": -0.2653,
+          "testMaxDrawdownPct": 13.9127,
+          "testUniqueSymbols": 14,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 3,
+          "trainStartIso": "2026-03-21T15:59:59.999Z",
+          "trainEndIso": "2026-06-19T15:59:59.999Z",
+          "valEndIso": "2026-08-03T15:59:59.999Z",
+          "testEndIso": "2026-09-17T15:59:59.999Z",
+          "trainTrades": 83,
+          "valTrades": 54,
+          "testTrades": 26,
+          "purgedCount": 5,
+          "trainPf": 1.4577,
+          "valPf": 0.7537,
+          "testPf": 0.6507,
+          "testAvgNetR": -0.2312,
+          "testMaxDrawdownPct": 8.5478,
+          "testUniqueSymbols": 12,
+          "positiveFold": false,
+          "foldPass": false
+        },
+        {
+          "foldIndex": 4,
+          "trainStartIso": "2026-04-20T15:59:59.999Z",
+          "trainEndIso": "2026-07-19T15:59:59.999Z",
+          "valEndIso": "2026-09-02T15:59:59.999Z",
+          "testEndIso": "2026-10-17T15:59:59.999Z",
+          "trainTrades": 89,
+          "valTrades": 41,
+          "testTrades": 15,
+          "purgedCount": 5,
+          "trainPf": 1.3417,
+          "valPf": 0.7481,
+          "testPf": 1.6626,
+          "testAvgNetR": 0.3253,
+          "testMaxDrawdownPct": 5.159,
+          "testUniqueSymbols": 9,
+          "positiveFold": true,
+          "foldPass": true
+        },
+        {
+          "foldIndex": 5,
+          "trainStartIso": "2026-05-20T15:59:59.999Z",
+          "trainEndIso": "2026-08-18T15:59:59.999Z",
+          "valEndIso": "2026-10-02T15:59:59.999Z",
+          "testEndIso": "2026-11-16T15:59:59.999Z",
+          "trainTrades": 120,
+          "valTrades": 5,
+          "testTrades": 61,
+          "purgedCount": 0,
+          "trainPf": 1.238,
+          "valPf": 0.473,
+          "testPf": 1.8273,
+          "testAvgNetR": 0.375,
+          "testMaxDrawdownPct": 9.0034,
+          "testUniqueSymbols": 18,
+          "positiveFold": true,
+          "foldPass": true
+        }
+      ],
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "symMetrics": {
+        "SUIUSDT": {
+          "trades": 26,
+          "winRatePct": 34.62,
+          "pf": 0.9442,
+          "avgNetR": -0.0374,
+          "avgGrossR": 0.0096,
+          "totalNetR": -0.9728
+        },
+        "DOGEUSDT": {
+          "trades": 27,
+          "winRatePct": 48.15,
+          "pf": 1.2205,
+          "avgNetR": 0.1169,
+          "avgGrossR": 0.1566,
+          "totalNetR": 3.1563
+        },
+        "ADAUSDT": {
+          "trades": 18,
+          "winRatePct": 44.44,
+          "pf": 1.7059,
+          "avgNetR": 0.3601,
+          "avgGrossR": 0.3995,
+          "totalNetR": 6.4823
+        },
+        "DOTUSDT": {
+          "trades": 26,
+          "winRatePct": 38.46,
+          "pf": 0.9081,
+          "avgNetR": -0.0595,
+          "avgGrossR": -0.0184,
+          "totalNetR": -1.5463
+        },
+        "BNBUSDT": {
+          "trades": 16,
+          "winRatePct": 56.25,
+          "pf": 2.3227,
+          "avgNetR": 0.5462,
+          "avgGrossR": 0.6064,
+          "totalNetR": 8.7388
+        },
+        "LINKUSDT": {
+          "trades": 12,
+          "winRatePct": 58.33,
+          "pf": 3.3411,
+          "avgNetR": 0.737,
+          "avgGrossR": 0.7715,
+          "totalNetR": 8.8445
+        },
+        "NEARUSDT": {
+          "trades": 14,
+          "winRatePct": 28.57,
+          "pf": 0.4391,
+          "avgNetR": -0.3483,
+          "avgGrossR": -0.3236,
+          "totalNetR": -4.8762
+        },
+        "UNIUSDT": {
+          "trades": 16,
+          "winRatePct": 43.75,
+          "pf": 1.1371,
+          "avgNetR": 0.0803,
+          "avgGrossR": 0.1159,
+          "totalNetR": 1.2853
+        },
+        "BCHUSDT": {
+          "trades": 22,
+          "winRatePct": 31.82,
+          "pf": 0.7043,
+          "avgNetR": -0.1954,
+          "avgGrossR": -0.161,
+          "totalNetR": -4.2995
+        },
+        "LTCUSDT": {
+          "trades": 17,
+          "winRatePct": 58.82,
+          "pf": 1.8804,
+          "avgNetR": 0.3877,
+          "avgGrossR": 0.4357,
+          "totalNetR": 6.5915
+        },
+        "AVAXUSDT": {
+          "trades": 16,
+          "winRatePct": 50,
+          "pf": 1.6735,
+          "avgNetR": 0.3502,
+          "avgGrossR": 0.3873,
+          "totalNetR": 5.6027
+        },
+        "ARBUSDT": {
+          "trades": 20,
+          "winRatePct": 45,
+          "pf": 1.5973,
+          "avgNetR": 0.3127,
+          "avgGrossR": 0.3428,
+          "totalNetR": 6.2542
+        },
+        "SOLUSDT": {
+          "trades": 12,
+          "winRatePct": 58.33,
+          "pf": 3.1779,
+          "avgNetR": 0.7827,
+          "avgGrossR": 0.8226,
+          "totalNetR": 9.3922
+        },
+        "ETHUSDT": {
+          "trades": 17,
+          "winRatePct": 52.94,
+          "pf": 1.7201,
+          "avgNetR": 0.3188,
+          "avgGrossR": 0.3748,
+          "totalNetR": 5.4192
+        },
+        "TRXUSDT": {
+          "trades": 4,
+          "winRatePct": 50,
+          "pf": 0.505,
+          "avgNetR": -0.2667,
+          "avgGrossR": -0.2139,
+          "totalNetR": -1.0666
+        },
+        "APTUSDT": {
+          "trades": 23,
+          "winRatePct": 43.48,
+          "pf": 1.1712,
+          "avgNetR": 0.1003,
+          "avgGrossR": 0.1341,
+          "totalNetR": 2.3078
+        },
+        "BTCUSDT": {
+          "trades": 10,
+          "winRatePct": 30,
+          "pf": 0.8739,
+          "avgNetR": -0.084,
+          "avgGrossR": -0.0235,
+          "totalNetR": -0.8395
+        },
+        "XRPUSDT": {
+          "trades": 18,
+          "winRatePct": 50,
+          "pf": 1.3926,
+          "avgNetR": 0.19,
+          "avgGrossR": 0.2264,
+          "totalNetR": 3.42
+        },
+        "OPUSDT": {
+          "trades": 20,
+          "winRatePct": 45,
+          "pf": 1.4962,
+          "avgNetR": 0.2453,
+          "avgGrossR": 0.2743,
+          "totalNetR": 4.906
+        }
+      },
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "dependenceConfigB_24exps": {
+      "rawTradeCount": 334,
+      "uniqueEventCount": 334,
+      "uniqueClusterCount": 257,
+      "avgClusterSize": 1.3,
+      "intraClusterCorrelationProxy": 0.9218,
+      "effectiveSampleSize": 262,
+      "sampleInflationRatio": 1.27,
+      "rawMeanNetR": 0.176,
+      "clusterMeanNetR": 0.1012,
+      "clusterStandardError": 0.0814,
+      "clusterCi95": [
+        -0.0583,
+        0.2607
+      ],
+      "blockBootstrapCi95": [
+        -0.0444,
+        0.4153
+      ],
+      "probabilityOfPositiveExpectancy": 0.936,
+      "experimentsTested": 24,
+      "bonferroniAlpha": 0.002083,
+      "statisticallySignificantAfterMultipleTesting": false,
+      "dependenceAssumptions": [
+        "Simultaneous trades grouped in 4h chronological clusters",
+        "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+        "Chronological block bootstrap (blockSize=5, resamples=500)",
+        "Bonferroni multiple-testing control across 24 experiments"
+      ]
+    },
+    "dependenceConfigB_46exps": {
+      "rawTradeCount": 334,
+      "uniqueEventCount": 334,
+      "uniqueClusterCount": 257,
+      "avgClusterSize": 1.3,
+      "intraClusterCorrelationProxy": 0.9218,
+      "effectiveSampleSize": 262,
+      "sampleInflationRatio": 1.27,
+      "rawMeanNetR": 0.176,
+      "clusterMeanNetR": 0.1012,
+      "clusterStandardError": 0.0814,
+      "clusterCi95": [
+        -0.0583,
+        0.2607
+      ],
+      "blockBootstrapCi95": [
+        -0.0444,
+        0.4153
+      ],
+      "probabilityOfPositiveExpectancy": 0.936,
+      "experimentsTested": 46,
+      "bonferroniAlpha": 0.001087,
+      "statisticallySignificantAfterMultipleTesting": false,
+      "dependenceAssumptions": [
+        "Simultaneous trades grouped in 4h chronological clusters",
+        "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+        "Chronological block bootstrap (blockSize=5, resamples=500)",
+        "Bonferroni multiple-testing control across 46 experiments"
+      ]
+    }
+  },
+  "costSensitivityB": {
+    "cost-v0-zero": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.2161,
+      "costDragR": 0,
+      "pf": 1.4206,
+      "oosTrades": 70,
+      "oosPf": 2.0234,
+      "oosAvgNetR": 0.4454,
+      "isValTrades": 264,
+      "isValPf": 1.2906,
+      "isValAvgNetR": 0.1554,
+      "compoundedReturnPct": 29.4,
+      "maxDrawdownPct": 16.1946,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9223,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.2161,
+        "clusterMeanNetR": 0.1422,
+        "clusterStandardError": 0.0813,
+        "clusterCi95": [
+          -0.0171,
+          0.3014
+        ],
+        "blockBootstrapCi95": [
+          -0.0038,
+          0.4538
+        ],
+        "probabilityOfPositiveExpectancy": 0.972,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 14,
+      "posSymRatio": 0.7368,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cost-v1-10bps": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.1866,
+      "costDragR": 0.0295,
+      "pf": 1.3519,
+      "oosTrades": 70,
+      "oosPf": 1.9318,
+      "oosAvgNetR": 0.4179,
+      "isValTrades": 264,
+      "isValPf": 1.227,
+      "isValAvgNetR": 0.1253,
+      "compoundedReturnPct": 21.62,
+      "maxDrawdownPct": 17.9732,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9219,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.1866,
+        "clusterMeanNetR": 0.112,
+        "clusterStandardError": 0.0812,
+        "clusterCi95": [
+          -0.0472,
+          0.2713
+        ],
+        "blockBootstrapCi95": [
+          -0.033,
+          0.4249
+        ],
+        "probabilityOfPositiveExpectancy": 0.946,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cost-v2-20bps": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cost-v3-30bps": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.156,
+      "costDragR": 0.0601,
+      "pf": 1.2834,
+      "oosTrades": 70,
+      "oosPf": 1.8371,
+      "oosAvgNetR": 0.388,
+      "isValTrades": 264,
+      "isValPf": 1.1648,
+      "isValAvgNetR": 0.0945,
+      "compoundedReturnPct": 14.17,
+      "maxDrawdownPct": 19.5529,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9215,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.156,
+        "clusterMeanNetR": 0.0807,
+        "clusterStandardError": 0.0815,
+        "clusterCi95": [
+          -0.079,
+          0.2404
+        ],
+        "blockBootstrapCi95": [
+          -0.0644,
+          0.3962
+        ],
+        "probabilityOfPositiveExpectancy": 0.902,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cost-v4-50bps": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.61,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.1064,
+      "costDragR": 0.1097,
+      "pf": 1.1838,
+      "oosTrades": 70,
+      "oosPf": 1.7021,
+      "oosAvgNetR": 0.3413,
+      "isValTrades": 264,
+      "isValPf": 1.0731,
+      "isValAvgNetR": 0.0442,
+      "compoundedReturnPct": 2.9,
+      "maxDrawdownPct": 23.2257,
+      "maxDrawdownDurationHours": 6764,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9208,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.1064,
+        "clusterMeanNetR": 0.0301,
+        "clusterStandardError": 0.0816,
+        "clusterCi95": [
+          -0.1298,
+          0.1899
+        ],
+        "blockBootstrapCi95": [
+          -0.1146,
+          0.3486
+        ],
+        "probabilityOfPositiveExpectancy": 0.828,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "RESEARCH_CANDIDATE",
+      "failedGates": [
+        "maxDrawdownPct (23.23% > 20%)"
+      ]
+    },
+    "cost-v2-tiered": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.1665,
+      "costDragR": 0.0496,
+      "pf": 1.3062,
+      "oosTrades": 70,
+      "oosPf": 1.8745,
+      "oosAvgNetR": 0.4003,
+      "isValTrades": 264,
+      "isValPf": 1.1844,
+      "isValAvgNetR": 0.1045,
+      "compoundedReturnPct": 16.6,
+      "maxDrawdownPct": 19.1002,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.922,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.1665,
+        "clusterMeanNetR": 0.0912,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0684,
+          0.2508
+        ],
+        "blockBootstrapCi95": [
+          -0.0541,
+          0.4068
+        ],
+        "probabilityOfPositiveExpectancy": 0.922,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    }
+  },
+  "riskSensitivityB": {
+    "risk_1.00pct": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "risk_0.75pct": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 14.21,
+      "maxDrawdownPct": 14.1233,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 3.75,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "risk_0.50pct": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 9.42,
+      "maxDrawdownPct": 9.6107,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 2.5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    }
+  },
+  "regimeSensitivityB": {
+    "byRegime4hTrend": {
+      "STRONG_DOWNTREND": {
+        "trades": 162,
+        "winRatePct": 50.62,
+        "pf": 1.6722,
+        "avgNetR": 0.3386,
+        "avgGrossR": 0.3807,
+        "totalNetR": 54.8457
+      },
+      "WEAK_DOWNTREND": {
+        "trades": 141,
+        "winRatePct": 38.3,
+        "pf": 0.9461,
+        "avgNetR": -0.0311,
+        "avgGrossR": 0.0041,
+        "totalNetR": -4.3789
+      },
+      "TRANSITIONING": {
+        "trades": 22,
+        "winRatePct": 45.45,
+        "pf": 1.4964,
+        "avgNetR": 0.2645,
+        "avgGrossR": 0.3157,
+        "totalNetR": 5.8194
+      },
+      "RANGING": {
+        "trades": 9,
+        "winRatePct": 44.44,
+        "pf": 1.4803,
+        "avgNetR": 0.2793,
+        "avgGrossR": 0.3333,
+        "totalNetR": 2.5137
+      }
+    },
+    "byRegime4hVolatility": {
+      "NORMAL": {
+        "trades": 173,
+        "winRatePct": 45.66,
+        "pf": 1.361,
+        "avgNetR": 0.1935,
+        "avgGrossR": 0.2332,
+        "totalNetR": 33.4761
+      },
+      "LOW": {
+        "trades": 85,
+        "winRatePct": 36.47,
+        "pf": 0.9601,
+        "avgNetR": -0.026,
+        "avgGrossR": 0.0224,
+        "totalNetR": -2.2116
+      },
+      "HIGH": {
+        "trades": 71,
+        "winRatePct": 49.3,
+        "pf": 1.7367,
+        "avgNetR": 0.3276,
+        "avgGrossR": 0.3612,
+        "totalNetR": 23.2596
+      },
+      "EXTREME": {
+        "trades": 5,
+        "winRatePct": 100,
+        "pf": 999,
+        "avgNetR": 0.8552,
+        "avgGrossR": 0.8605,
+        "totalNetR": 4.2758
+      }
+    },
+    "byRegime4hStructure": {
+      "BEARISH_STRUCTURE": {
+        "trades": 164,
+        "winRatePct": 43.29,
+        "pf": 1.2601,
+        "avgNetR": 0.144,
+        "avgGrossR": 0.1849,
+        "totalNetR": 23.6152
+      },
+      "RANGE_STRUCTURE": {
+        "trades": 147,
+        "winRatePct": 46.94,
+        "pf": 1.4327,
+        "avgNetR": 0.2291,
+        "avgGrossR": 0.2682,
+        "totalNetR": 33.6736
+      },
+      "STRUCTURE_TRANSITION": {
+        "trades": 23,
+        "winRatePct": 43.48,
+        "pf": 1.1357,
+        "avgNetR": 0.0657,
+        "avgGrossR": 0.1063,
+        "totalNetR": 1.5111
+      }
+    },
+    "byRegime4hParticipation": {
+      "MIXED_MARKET_PARTICIPATION": {
+        "trades": 124,
+        "winRatePct": 36.29,
+        "pf": 0.9245,
+        "avgNetR": -0.0478,
+        "avgGrossR": -0.003,
+        "totalNetR": -5.9281
+      },
+      "BROAD_MARKET_ALIGNMENT": {
+        "trades": 106,
+        "winRatePct": 51.89,
+        "pf": 1.8879,
+        "avgNetR": 0.4063,
+        "avgGrossR": 0.4447,
+        "totalNetR": 43.0717
+      },
+      "WEAK_MARKET_PARTICIPATION": {
+        "trades": 99,
+        "winRatePct": 45.45,
+        "pf": 1.3297,
+        "avgNetR": 0.1756,
+        "avgGrossR": 0.2134,
+        "totalNetR": 17.3805
+      },
+      "MARKET_WIDE_STRESS": {
+        "trades": 5,
+        "winRatePct": 100,
+        "pf": 999,
+        "avgNetR": 0.8552,
+        "avgGrossR": 0.8605,
+        "totalNetR": 4.2758
+      }
+    },
+    "byRegime1dTrend": {
+      "STRONG_DOWNTREND": {
+        "trades": 133,
+        "winRatePct": 51.13,
+        "pf": 1.7081,
+        "avgNetR": 0.3417,
+        "avgGrossR": 0.3778,
+        "totalNetR": 45.4408
+      },
+      "WEAK_DOWNTREND": {
+        "trades": 101,
+        "winRatePct": 43.56,
+        "pf": 1.3114,
+        "avgNetR": 0.1653,
+        "avgGrossR": 0.2055,
+        "totalNetR": 16.6937
+      },
+      "TRANSITIONING": {
+        "trades": 100,
+        "winRatePct": 38,
+        "pf": 0.9462,
+        "avgNetR": -0.0333,
+        "avgGrossR": 0.0119,
+        "totalNetR": -3.3346
+      }
+    },
+    "byBtcRegime4hTrend": {
+      "STRONG_DOWNTREND": {
+        "trades": 118,
+        "winRatePct": 58.47,
+        "pf": 2.3831,
+        "avgNetR": 0.5865,
+        "avgGrossR": 0.6287,
+        "totalNetR": 69.2124
+      },
+      "TRANSITIONING": {
+        "trades": 115,
+        "winRatePct": 46.09,
+        "pf": 1.2737,
+        "avgNetR": 0.1472,
+        "avgGrossR": 0.1857,
+        "totalNetR": 16.9294
+      },
+      "WEAK_DOWNTREND": {
+        "trades": 61,
+        "winRatePct": 27.87,
+        "pf": 0.5779,
+        "avgNetR": -0.2641,
+        "avgGrossR": -0.2301,
+        "totalNetR": -16.1072
+      },
+      "WEAK_UPTREND": {
+        "trades": 22,
+        "winRatePct": 22.73,
+        "pf": 0.3952,
+        "avgNetR": -0.4692,
+        "avgGrossR": -0.4233,
+        "totalNetR": -10.3224
+      },
+      "RANGING": {
+        "trades": 18,
+        "winRatePct": 33.33,
+        "pf": 0.9279,
+        "avgNetR": -0.0507,
+        "avgGrossR": 0,
+        "totalNetR": -0.9123
+      }
+    },
+    "byAdxBucket": {
+      "ADX_20_30": {
+        "trades": 126,
+        "winRatePct": 40.48,
+        "pf": 1.1564,
+        "avgNetR": 0.0874,
+        "avgGrossR": 0.129,
+        "totalNetR": 11.0091
+      },
+      "ADX_>=30": {
+        "trades": 120,
+        "winRatePct": 55,
+        "pf": 1.964,
+        "avgNetR": 0.4536,
+        "avgGrossR": 0.4948,
+        "totalNetR": 54.4291
+      },
+      "ADX_<20": {
+        "trades": 88,
+        "winRatePct": 37.5,
+        "pf": 0.8746,
+        "avgNetR": -0.0754,
+        "avgGrossR": -0.0391,
+        "totalNetR": -6.6383
+      }
+    }
+  },
+  "symbolAnalysisB": {
+    "totalNetR": 58.7999,
+    "exBtcEth": {
+      "trades": 307,
+      "winRatePct": 44.95,
+      "pf": 1.3274,
+      "avgNetR": 0.1766,
+      "avgGrossR": 0.2152,
+      "totalNetR": 54.2202
+    },
+    "topContributors": [
+      [
+        "SOLUSDT",
+        {
+          "trades": 12,
+          "winRatePct": 58.33,
+          "pf": 3.1779,
+          "avgNetR": 0.7827,
+          "avgGrossR": 0.8226,
+          "totalNetR": 9.3922
+        }
+      ],
+      [
+        "LINKUSDT",
+        {
+          "trades": 12,
+          "winRatePct": 58.33,
+          "pf": 3.3411,
+          "avgNetR": 0.737,
+          "avgGrossR": 0.7715,
+          "totalNetR": 8.8445
+        }
+      ],
+      [
+        "BNBUSDT",
+        {
+          "trades": 16,
+          "winRatePct": 56.25,
+          "pf": 2.3227,
+          "avgNetR": 0.5462,
+          "avgGrossR": 0.6064,
+          "totalNetR": 8.7388
+        }
+      ],
+      [
+        "LTCUSDT",
+        {
+          "trades": 17,
+          "winRatePct": 58.82,
+          "pf": 1.8804,
+          "avgNetR": 0.3877,
+          "avgGrossR": 0.4357,
+          "totalNetR": 6.5915
+        }
+      ],
+      [
+        "ADAUSDT",
+        {
+          "trades": 18,
+          "winRatePct": 44.44,
+          "pf": 1.7059,
+          "avgNetR": 0.3601,
+          "avgGrossR": 0.3995,
+          "totalNetR": 6.4823
+        }
+      ]
+    ],
+    "bottomContributors": [
+      [
+        "SUIUSDT",
+        {
+          "trades": 26,
+          "winRatePct": 34.62,
+          "pf": 0.9442,
+          "avgNetR": -0.0374,
+          "avgGrossR": 0.0096,
+          "totalNetR": -0.9728
+        }
+      ],
+      [
+        "TRXUSDT",
+        {
+          "trades": 4,
+          "winRatePct": 50,
+          "pf": 0.505,
+          "avgNetR": -0.2667,
+          "avgGrossR": -0.2139,
+          "totalNetR": -1.0666
+        }
+      ],
+      [
+        "DOTUSDT",
+        {
+          "trades": 26,
+          "winRatePct": 38.46,
+          "pf": 0.9081,
+          "avgNetR": -0.0595,
+          "avgGrossR": -0.0184,
+          "totalNetR": -1.5463
+        }
+      ],
+      [
+        "BCHUSDT",
+        {
+          "trades": 22,
+          "winRatePct": 31.82,
+          "pf": 0.7043,
+          "avgNetR": -0.1954,
+          "avgGrossR": -0.161,
+          "totalNetR": -4.2995
+        }
+      ],
+      [
+        "NEARUSDT",
+        {
+          "trades": 14,
+          "winRatePct": 28.57,
+          "pf": 0.4391,
+          "avgNetR": -0.3483,
+          "avgGrossR": -0.3236,
+          "totalNetR": -4.8762
+        }
+      ]
+    ],
+    "allSymbols": {
+      "SUIUSDT": {
+        "trades": 26,
+        "winRatePct": 34.62,
+        "pf": 0.9442,
+        "avgNetR": -0.0374,
+        "avgGrossR": 0.0096,
+        "totalNetR": -0.9728
+      },
+      "DOGEUSDT": {
+        "trades": 27,
+        "winRatePct": 48.15,
+        "pf": 1.2205,
+        "avgNetR": 0.1169,
+        "avgGrossR": 0.1566,
+        "totalNetR": 3.1563
+      },
+      "ADAUSDT": {
+        "trades": 18,
+        "winRatePct": 44.44,
+        "pf": 1.7059,
+        "avgNetR": 0.3601,
+        "avgGrossR": 0.3995,
+        "totalNetR": 6.4823
+      },
+      "DOTUSDT": {
+        "trades": 26,
+        "winRatePct": 38.46,
+        "pf": 0.9081,
+        "avgNetR": -0.0595,
+        "avgGrossR": -0.0184,
+        "totalNetR": -1.5463
+      },
+      "BNBUSDT": {
+        "trades": 16,
+        "winRatePct": 56.25,
+        "pf": 2.3227,
+        "avgNetR": 0.5462,
+        "avgGrossR": 0.6064,
+        "totalNetR": 8.7388
+      },
+      "LINKUSDT": {
+        "trades": 12,
+        "winRatePct": 58.33,
+        "pf": 3.3411,
+        "avgNetR": 0.737,
+        "avgGrossR": 0.7715,
+        "totalNetR": 8.8445
+      },
+      "NEARUSDT": {
+        "trades": 14,
+        "winRatePct": 28.57,
+        "pf": 0.4391,
+        "avgNetR": -0.3483,
+        "avgGrossR": -0.3236,
+        "totalNetR": -4.8762
+      },
+      "UNIUSDT": {
+        "trades": 16,
+        "winRatePct": 43.75,
+        "pf": 1.1371,
+        "avgNetR": 0.0803,
+        "avgGrossR": 0.1159,
+        "totalNetR": 1.2853
+      },
+      "BCHUSDT": {
+        "trades": 22,
+        "winRatePct": 31.82,
+        "pf": 0.7043,
+        "avgNetR": -0.1954,
+        "avgGrossR": -0.161,
+        "totalNetR": -4.2995
+      },
+      "LTCUSDT": {
+        "trades": 17,
+        "winRatePct": 58.82,
+        "pf": 1.8804,
+        "avgNetR": 0.3877,
+        "avgGrossR": 0.4357,
+        "totalNetR": 6.5915
+      },
+      "AVAXUSDT": {
+        "trades": 16,
+        "winRatePct": 50,
+        "pf": 1.6735,
+        "avgNetR": 0.3502,
+        "avgGrossR": 0.3873,
+        "totalNetR": 5.6027
+      },
+      "ARBUSDT": {
+        "trades": 20,
+        "winRatePct": 45,
+        "pf": 1.5973,
+        "avgNetR": 0.3127,
+        "avgGrossR": 0.3428,
+        "totalNetR": 6.2542
+      },
+      "SOLUSDT": {
+        "trades": 12,
+        "winRatePct": 58.33,
+        "pf": 3.1779,
+        "avgNetR": 0.7827,
+        "avgGrossR": 0.8226,
+        "totalNetR": 9.3922
+      },
+      "ETHUSDT": {
+        "trades": 17,
+        "winRatePct": 52.94,
+        "pf": 1.7201,
+        "avgNetR": 0.3188,
+        "avgGrossR": 0.3748,
+        "totalNetR": 5.4192
+      },
+      "TRXUSDT": {
+        "trades": 4,
+        "winRatePct": 50,
+        "pf": 0.505,
+        "avgNetR": -0.2667,
+        "avgGrossR": -0.2139,
+        "totalNetR": -1.0666
+      },
+      "APTUSDT": {
+        "trades": 23,
+        "winRatePct": 43.48,
+        "pf": 1.1712,
+        "avgNetR": 0.1003,
+        "avgGrossR": 0.1341,
+        "totalNetR": 2.3078
+      },
+      "BTCUSDT": {
+        "trades": 10,
+        "winRatePct": 30,
+        "pf": 0.8739,
+        "avgNetR": -0.084,
+        "avgGrossR": -0.0235,
+        "totalNetR": -0.8395
+      },
+      "XRPUSDT": {
+        "trades": 18,
+        "winRatePct": 50,
+        "pf": 1.3926,
+        "avgNetR": 0.19,
+        "avgGrossR": 0.2264,
+        "totalNetR": 3.42
+      },
+      "OPUSDT": {
+        "trades": 20,
+        "winRatePct": 45,
+        "pf": 1.4962,
+        "avgNetR": 0.2453,
+        "avgGrossR": 0.2743,
+        "totalNetR": 4.906
+      }
+    }
+  },
+  "parameterStability": {
+    "slMin_1": {
+      "rawSignals": 2924,
+      "accepted": 335,
+      "rejectedByPortfolio": 2558,
+      "rejectionBreakdown": {
+        "one_per_symbol": 326,
+        "max_concurrent_positions": 2146,
+        "symbol_loss_cooldown": 86
+      },
+      "winRatePct": 45.07,
+      "avgGrossR": 0.2176,
+      "avgNetR": 0.1768,
+      "costDragR": 0.0408,
+      "pf": 1.3279,
+      "oosTrades": 70,
+      "oosPf": 1.9029,
+      "oosAvgNetR": 0.4093,
+      "isValTrades": 265,
+      "isValPf": 1.2054,
+      "isValAvgNetR": 0.1154,
+      "compoundedReturnPct": 19.27,
+      "maxDrawdownPct": 19.4109,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 335,
+        "uniqueEventCount": 335,
+        "uniqueClusterCount": 256,
+        "avgClusterSize": 1.31,
+        "intraClusterCorrelationProxy": 0.919,
+        "effectiveSampleSize": 261,
+        "sampleInflationRatio": 1.28,
+        "rawMeanNetR": 0.1768,
+        "clusterMeanNetR": 0.1052,
+        "clusterStandardError": 0.0816,
+        "clusterCi95": [
+          -0.0547,
+          0.2652
+        ],
+        "blockBootstrapCi95": [
+          -0.0467,
+          0.4185
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 15,
+      "posSymRatio": 0.7895,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "slMin_1.25": {
+      "rawSignals": 2898,
+      "accepted": 334,
+      "rejectedByPortfolio": 2533,
+      "rejectionBreakdown": {
+        "one_per_symbol": 330,
+        "max_concurrent_positions": 2117,
+        "symbol_loss_cooldown": 86
+      },
+      "winRatePct": 45.21,
+      "avgGrossR": 0.2213,
+      "avgNetR": 0.181,
+      "costDragR": 0.0403,
+      "pf": 1.3368,
+      "oosTrades": 70,
+      "oosPf": 1.9029,
+      "oosAvgNetR": 0.4093,
+      "isValTrades": 264,
+      "isValPf": 1.2152,
+      "isValAvgNetR": 0.1204,
+      "compoundedReturnPct": 20.7,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 256,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9183,
+        "effectiveSampleSize": 261,
+        "sampleInflationRatio": 1.28,
+        "rawMeanNetR": 0.181,
+        "clusterMeanNetR": 0.1058,
+        "clusterStandardError": 0.0816,
+        "clusterCi95": [
+          -0.0541,
+          0.2657
+        ],
+        "blockBootstrapCi95": [
+          -0.0401,
+          0.4146
+        ],
+        "probabilityOfPositiveExpectancy": 0.938,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 15,
+      "posSymRatio": 0.7895,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "slMin_1.5": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "slMin_1.75": {
+      "rawSignals": 2798,
+      "accepted": 327,
+      "rejectedByPortfolio": 2440,
+      "rejectionBreakdown": {
+        "one_per_symbol": 314,
+        "max_concurrent_positions": 2041,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.95,
+      "avgGrossR": 0.2218,
+      "avgNetR": 0.1834,
+      "costDragR": 0.0384,
+      "pf": 1.3439,
+      "oosTrades": 68,
+      "oosPf": 2.0195,
+      "oosAvgNetR": 0.4468,
+      "isValTrades": 259,
+      "isValPf": 1.2047,
+      "isValAvgNetR": 0.1143,
+      "compoundedReturnPct": 22.06,
+      "maxDrawdownPct": 16.6966,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 327,
+        "uniqueEventCount": 327,
+        "uniqueClusterCount": 251,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9195,
+        "effectiveSampleSize": 256,
+        "sampleInflationRatio": 1.28,
+        "rawMeanNetR": 0.1834,
+        "clusterMeanNetR": 0.1084,
+        "clusterStandardError": 0.0822,
+        "clusterCi95": [
+          -0.0527,
+          0.2694
+        ],
+        "blockBootstrapCi95": [
+          -0.0299,
+          0.4093
+        ],
+        "probabilityOfPositiveExpectancy": 0.93,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "slMin_2": {
+      "rawSignals": 2708,
+      "accepted": 324,
+      "rejectedByPortfolio": 2353,
+      "rejectionBreakdown": {
+        "one_per_symbol": 296,
+        "max_concurrent_positions": 1975,
+        "symbol_loss_cooldown": 82
+      },
+      "winRatePct": 44.75,
+      "avgGrossR": 0.2112,
+      "avgNetR": 0.1738,
+      "costDragR": 0.0374,
+      "pf": 1.3243,
+      "oosTrades": 68,
+      "oosPf": 1.9643,
+      "oosAvgNetR": 0.4286,
+      "isValTrades": 256,
+      "isValPf": 1.1894,
+      "isValAvgNetR": 0.1061,
+      "compoundedReturnPct": 17.31,
+      "maxDrawdownPct": 19.9976,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 324,
+        "uniqueEventCount": 324,
+        "uniqueClusterCount": 245,
+        "avgClusterSize": 1.32,
+        "intraClusterCorrelationProxy": 0.9132,
+        "effectiveSampleSize": 250,
+        "sampleInflationRatio": 1.3,
+        "rawMeanNetR": 0.1738,
+        "clusterMeanNetR": 0.08,
+        "clusterStandardError": 0.0826,
+        "clusterCi95": [
+          -0.0819,
+          0.2419
+        ],
+        "blockBootstrapCi95": [
+          -0.0648,
+          0.4112
+        ],
+        "probabilityOfPositiveExpectancy": 0.906,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "corr_0.6": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 26.48,
+      "maxDrawdownPct": 14.7546,
+      "maxDrawdownDurationHours": 3479,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "corr_0.7": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "corr_0.8": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 27.73,
+      "maxDrawdownPct": 20.3296,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "RESEARCH_CANDIDATE",
+      "failedGates": [
+        "maxDrawdownPct (20.33% > 20%)"
+      ]
+    },
+    "cd1_24h": {
+      "rawSignals": 2861,
+      "accepted": 331,
+      "rejectedByPortfolio": 2499,
+      "rejectionBreakdown": {
+        "one_per_symbol": 333,
+        "max_concurrent_positions": 2143,
+        "symbol_loss_cooldown": 23
+      },
+      "winRatePct": 45.32,
+      "avgGrossR": 0.2055,
+      "avgNetR": 0.1662,
+      "costDragR": 0.0393,
+      "pf": 1.3119,
+      "oosTrades": 65,
+      "oosPf": 1.9029,
+      "oosAvgNetR": 0.3967,
+      "isValTrades": 266,
+      "isValPf": 1.1977,
+      "isValAvgNetR": 0.1099,
+      "compoundedReturnPct": 17,
+      "maxDrawdownPct": 18.6671,
+      "maxDrawdownDurationHours": 3484,
+      "longestLosingStreak": 13,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 331,
+        "uniqueEventCount": 331,
+        "uniqueClusterCount": 255,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9254,
+        "effectiveSampleSize": 259,
+        "sampleInflationRatio": 1.28,
+        "rawMeanNetR": 0.1662,
+        "clusterMeanNetR": 0.0757,
+        "clusterStandardError": 0.081,
+        "clusterCi95": [
+          -0.0829,
+          0.2344
+        ],
+        "blockBootstrapCi95": [
+          -0.0682,
+          0.3869
+        ],
+        "probabilityOfPositiveExpectancy": 0.92,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 14,
+      "posSymRatio": 0.7368,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cd1_48h": {
+      "rawSignals": 2861,
+      "accepted": 334,
+      "rejectedByPortfolio": 2496,
+      "rejectionBreakdown": {
+        "one_per_symbol": 332,
+        "max_concurrent_positions": 2079,
+        "symbol_loss_cooldown": 85
+      },
+      "winRatePct": 44.91,
+      "avgGrossR": 0.2161,
+      "avgNetR": 0.176,
+      "costDragR": 0.0401,
+      "pf": 1.3271,
+      "oosTrades": 70,
+      "oosPf": 1.8966,
+      "oosAvgNetR": 0.4071,
+      "isValTrades": 264,
+      "isValPf": 1.2048,
+      "isValAvgNetR": 0.1148,
+      "compoundedReturnPct": 19.04,
+      "maxDrawdownPct": 18.4484,
+      "maxDrawdownDurationHours": 3480,
+      "longestLosingStreak": 17,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 5,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 334,
+        "uniqueEventCount": 334,
+        "uniqueClusterCount": 257,
+        "avgClusterSize": 1.3,
+        "intraClusterCorrelationProxy": 0.9218,
+        "effectiveSampleSize": 262,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.176,
+        "clusterMeanNetR": 0.1012,
+        "clusterStandardError": 0.0814,
+        "clusterCi95": [
+          -0.0583,
+          0.2607
+        ],
+        "blockBootstrapCi95": [
+          -0.0444,
+          0.4153
+        ],
+        "probabilityOfPositiveExpectancy": 0.936,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 13,
+      "posSymRatio": 0.6842,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    },
+    "cd1_72h": {
+      "rawSignals": 2861,
+      "accepted": 330,
+      "rejectedByPortfolio": 2500,
+      "rejectionBreakdown": {
+        "one_per_symbol": 333,
+        "max_concurrent_positions": 1953,
+        "symbol_loss_cooldown": 214
+      },
+      "winRatePct": 46.06,
+      "avgGrossR": 0.2327,
+      "avgNetR": 0.1929,
+      "costDragR": 0.0398,
+      "pf": 1.3646,
+      "oosTrades": 69,
+      "oosPf": 2.0912,
+      "oosAvgNetR": 0.4557,
+      "isValTrades": 261,
+      "isValPf": 1.221,
+      "isValAvgNetR": 0.1234,
+      "compoundedReturnPct": 24,
+      "maxDrawdownPct": 16.4018,
+      "maxDrawdownDurationHours": 3440,
+      "longestLosingStreak": 15,
+      "maxConcurrency": 5,
+      "maxClusterConcurrency": 1,
+      "maxAggregateRiskPct": 4.9532,
+      "wfFolds": "3/6",
+      "wfRatio": 0.5,
+      "dependence": {
+        "rawTradeCount": 330,
+        "uniqueEventCount": 330,
+        "uniqueClusterCount": 256,
+        "avgClusterSize": 1.29,
+        "intraClusterCorrelationProxy": 0.9293,
+        "effectiveSampleSize": 260,
+        "sampleInflationRatio": 1.27,
+        "rawMeanNetR": 0.1929,
+        "clusterMeanNetR": 0.1241,
+        "clusterStandardError": 0.0817,
+        "clusterCi95": [
+          -0.0361,
+          0.2842
+        ],
+        "blockBootstrapCi95": [
+          -0.0112,
+          0.4192
+        ],
+        "probabilityOfPositiveExpectancy": 0.96,
+        "experimentsTested": 1,
+        "bonferroniAlpha": 0.05,
+        "statisticallySignificantAfterMultipleTesting": false,
+        "dependenceAssumptions": [
+          "Simultaneous trades grouped in 4h chronological clusters",
+          "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+          "Chronological block bootstrap (blockSize=5, resamples=500)",
+          "Bonferroni multiple-testing control across 1 experiments"
+        ]
+      },
+      "symCount": 19,
+      "posSymCount": 14,
+      "posSymRatio": 0.7368,
+      "qualStatus": "QUALIFIED_FOR_REVIEW",
+      "failedGates": []
+    }
+  },
+  "drawdownInvestigation": {
+    "worstEpisode": {
+      "maxDrawdownPct": 18.4484,
+      "peakIso": "2026-06-28T20:59:59.999Z",
+      "troughIso": "2026-10-14T00:59:59.999Z",
+      "tradesInEpisode": 73,
+      "episodeNetR": -19.9889,
+      "bySymbol": {
+        "DOGEUSDT": {
+          "trades": 8,
+          "winRatePct": 37.5,
+          "pf": 0.4678,
+          "avgNetR": -0.3282,
+          "avgGrossR": -0.2861,
+          "totalNetR": -2.6254
+        },
+        "SUIUSDT": {
+          "trades": 8,
+          "winRatePct": 37.5,
+          "pf": 1.0952,
+          "avgNetR": 0.0631,
+          "avgGrossR": 0.125,
+          "totalNetR": 0.5048
+        },
+        "DOTUSDT": {
+          "trades": 7,
+          "winRatePct": 28.57,
+          "pf": 0.5473,
+          "avgNetR": -0.3397,
+          "avgGrossR": -0.2986,
+          "totalNetR": -2.3776
+        },
+        "APTUSDT": {
+          "trades": 6,
+          "winRatePct": 16.67,
+          "pf": 0.3725,
+          "avgNetR": -0.5438,
+          "avgGrossR": -0.5,
+          "totalNetR": -3.2629
+        },
+        "XRPUSDT": {
+          "trades": 6,
+          "winRatePct": 83.33,
+          "pf": 4.1856,
+          "avgNetR": 0.5492,
+          "avgGrossR": 0.5793,
+          "totalNetR": 3.2952
+        },
+        "OPUSDT": {
+          "trades": 6,
+          "winRatePct": 16.67,
+          "pf": 0.4472,
+          "avgNetR": -0.4067,
+          "avgGrossR": -0.36,
+          "totalNetR": -2.4402
+        },
+        "BCHUSDT": {
+          "trades": 6,
+          "winRatePct": 16.67,
+          "pf": 0.1817,
+          "avgNetR": -0.7116,
+          "avgGrossR": -0.6722,
+          "totalNetR": -4.2696
+        },
+        "NEARUSDT": {
+          "trades": 5,
+          "winRatePct": 20,
+          "pf": 0.5929,
+          "avgNetR": -0.2719,
+          "avgGrossR": -0.2447,
+          "totalNetR": -1.3594
+        },
+        "ARBUSDT": {
+          "trades": 5,
+          "winRatePct": 20,
+          "pf": 0.5971,
+          "avgNetR": -0.2606,
+          "avgGrossR": -0.2271,
+          "totalNetR": -1.3028
+        },
+        "AVAXUSDT": {
+          "trades": 4,
+          "winRatePct": 50,
+          "pf": 1.9119,
+          "avgNetR": 0.4672,
+          "avgGrossR": 0.5,
+          "totalNetR": 1.8689
+        },
+        "UNIUSDT": {
+          "trades": 3,
+          "winRatePct": 33.33,
+          "pf": 0.3677,
+          "avgNetR": -0.4382,
+          "avgGrossR": -0.4095,
+          "totalNetR": -1.3147
+        },
+        "ADAUSDT": {
+          "trades": 3,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": -1.0501,
+          "avgGrossR": -1,
+          "totalNetR": -3.1503
+        },
+        "ETHUSDT": {
+          "trades": 2,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": -1.0905,
+          "avgGrossR": -1,
+          "totalNetR": -2.1811
+        },
+        "LTCUSDT": {
+          "trades": 2,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": -1.1088,
+          "avgGrossR": -1,
+          "totalNetR": -2.2176
+        },
+        "BNBUSDT": {
+          "trades": 2,
+          "winRatePct": 50,
+          "pf": 1.7913,
+          "avgNetR": 0.4219,
+          "avgGrossR": 0.5,
+          "totalNetR": 0.8438
+        }
+      },
+      "byBtcRegime": {
+        "TRANSITIONING": {
+          "trades": 37,
+          "winRatePct": 29.73,
+          "pf": 0.654,
+          "avgNetR": -0.2447,
+          "avgGrossR": -0.1973,
+          "totalNetR": -9.0524
+        },
+        "STRONG_DOWNTREND": {
+          "trades": 15,
+          "winRatePct": 33.33,
+          "pf": 0.654,
+          "avgNetR": -0.241,
+          "avgGrossR": -0.1985,
+          "totalNetR": -3.6143
+        },
+        "WEAK_UPTREND": {
+          "trades": 13,
+          "winRatePct": 30.77,
+          "pf": 0.5473,
+          "avgNetR": -0.3029,
+          "avgGrossR": -0.2549,
+          "totalNetR": -3.9374
+        },
+        "WEAK_DOWNTREND": {
+          "trades": 6,
+          "winRatePct": 16.67,
+          "pf": 0.0066,
+          "avgNetR": -0.7148,
+          "avgGrossR": -0.6824,
+          "totalNetR": -4.289
+        },
+        "RANGING": {
+          "trades": 2,
+          "winRatePct": 50,
+          "pf": 1.8614,
+          "avgNetR": 0.4521,
+          "avgGrossR": 0.5,
+          "totalNetR": 0.9042
+        }
+      }
+    },
+    "drawdownAlternatives": {
+      "R0_BASELINE": {
+        "rawSignals": 2861,
+        "accepted": 335,
+        "rejectedByPortfolio": 2495,
+        "rejectionBreakdown": {
+          "one_per_symbol": 328,
+          "max_concurrent_positions": 2154,
+          "symbol_loss_cooldown": 13
+        },
+        "winRatePct": 44.48,
+        "avgGrossR": 0.1954,
+        "avgNetR": 0.1558,
+        "costDragR": 0.0396,
+        "pf": 1.2875,
+        "oosTrades": 66,
+        "oosPf": 2.0295,
+        "oosAvgNetR": 0.4455,
+        "isValTrades": 269,
+        "isValPf": 1.149,
+        "isValAvgNetR": 0.0847,
+        "compoundedReturnPct": 36.82,
+        "maxDrawdownPct": 26.7371,
+        "maxDrawdownDurationHours": 3479,
+        "longestLosingStreak": 13,
+        "maxConcurrency": 5,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 5,
+        "wfFolds": "3/6",
+        "wfRatio": 0.5,
+        "dependence": {
+          "rawTradeCount": 335,
+          "uniqueEventCount": 335,
+          "uniqueClusterCount": 255,
+          "avgClusterSize": 1.31,
+          "intraClusterCorrelationProxy": 0.9174,
+          "effectiveSampleSize": 260,
+          "sampleInflationRatio": 1.29,
+          "rawMeanNetR": 0.1558,
+          "clusterMeanNetR": 0.0634,
+          "clusterStandardError": 0.081,
+          "clusterCi95": [
+            -0.0954,
+            0.2222
+          ],
+          "blockBootstrapCi95": [
+            -0.0828,
+            0.3731
+          ],
+          "probabilityOfPositiveExpectancy": 0.904,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 14,
+        "posSymRatio": 0.7368,
+        "qualStatus": "RESEARCH_CANDIDATE",
+        "failedGates": [
+          "maxDrawdownPct (26.74% > 20%)"
+        ]
+      },
+      "R6_CORR07_CD1_48H": {
+        "rawSignals": 2861,
+        "accepted": 334,
+        "rejectedByPortfolio": 2496,
+        "rejectionBreakdown": {
+          "one_per_symbol": 332,
+          "max_concurrent_positions": 2079,
+          "symbol_loss_cooldown": 85
+        },
+        "winRatePct": 44.91,
+        "avgGrossR": 0.2161,
+        "avgNetR": 0.176,
+        "costDragR": 0.0401,
+        "pf": 1.3271,
+        "oosTrades": 70,
+        "oosPf": 1.8966,
+        "oosAvgNetR": 0.4071,
+        "isValTrades": 264,
+        "isValPf": 1.2048,
+        "isValAvgNetR": 0.1148,
+        "compoundedReturnPct": 19.04,
+        "maxDrawdownPct": 18.4484,
+        "maxDrawdownDurationHours": 3480,
+        "longestLosingStreak": 17,
+        "maxConcurrency": 5,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 5,
+        "wfFolds": "3/6",
+        "wfRatio": 0.5,
+        "dependence": {
+          "rawTradeCount": 334,
+          "uniqueEventCount": 334,
+          "uniqueClusterCount": 257,
+          "avgClusterSize": 1.3,
+          "intraClusterCorrelationProxy": 0.9218,
+          "effectiveSampleSize": 262,
+          "sampleInflationRatio": 1.27,
+          "rawMeanNetR": 0.176,
+          "clusterMeanNetR": 0.1012,
+          "clusterStandardError": 0.0814,
+          "clusterCi95": [
+            -0.0583,
+            0.2607
+          ],
+          "blockBootstrapCi95": [
+            -0.0444,
+            0.4153
+          ],
+          "probabilityOfPositiveExpectancy": 0.936,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 13,
+        "posSymRatio": 0.6842,
+        "qualStatus": "QUALIFIED_FOR_REVIEW",
+        "failedGates": []
+      },
+      "R6_CORR06_CD1_48H": {
+        "rawSignals": 2861,
+        "accepted": 334,
+        "rejectedByPortfolio": 2496,
+        "rejectionBreakdown": {
+          "one_per_symbol": 332,
+          "max_concurrent_positions": 2079,
+          "symbol_loss_cooldown": 85
+        },
+        "winRatePct": 44.91,
+        "avgGrossR": 0.2161,
+        "avgNetR": 0.176,
+        "costDragR": 0.0401,
+        "pf": 1.3271,
+        "oosTrades": 70,
+        "oosPf": 1.8966,
+        "oosAvgNetR": 0.4071,
+        "isValTrades": 264,
+        "isValPf": 1.2048,
+        "isValAvgNetR": 0.1148,
+        "compoundedReturnPct": 26.48,
+        "maxDrawdownPct": 14.7546,
+        "maxDrawdownDurationHours": 3479,
+        "longestLosingStreak": 17,
+        "maxConcurrency": 5,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 5,
+        "wfFolds": "3/6",
+        "wfRatio": 0.5,
+        "dependence": {
+          "rawTradeCount": 334,
+          "uniqueEventCount": 334,
+          "uniqueClusterCount": 257,
+          "avgClusterSize": 1.3,
+          "intraClusterCorrelationProxy": 0.9218,
+          "effectiveSampleSize": 262,
+          "sampleInflationRatio": 1.27,
+          "rawMeanNetR": 0.176,
+          "clusterMeanNetR": 0.1012,
+          "clusterStandardError": 0.0814,
+          "clusterCi95": [
+            -0.0583,
+            0.2607
+          ],
+          "blockBootstrapCi95": [
+            -0.0444,
+            0.4153
+          ],
+          "probabilityOfPositiveExpectancy": 0.936,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 13,
+        "posSymRatio": 0.6842,
+        "qualStatus": "QUALIFIED_FOR_REVIEW",
+        "failedGates": []
+      },
+      "R6_CORR07_CD2_24H": {
+        "rawSignals": 2861,
+        "accepted": 335,
+        "rejectedByPortfolio": 2495,
+        "rejectionBreakdown": {
+          "one_per_symbol": 328,
+          "max_concurrent_positions": 2154,
+          "symbol_loss_cooldown": 13
+        },
+        "winRatePct": 44.48,
+        "avgGrossR": 0.1954,
+        "avgNetR": 0.1558,
+        "costDragR": 0.0396,
+        "pf": 1.2875,
+        "oosTrades": 66,
+        "oosPf": 2.0295,
+        "oosAvgNetR": 0.4455,
+        "isValTrades": 269,
+        "isValPf": 1.149,
+        "isValAvgNetR": 0.0847,
+        "compoundedReturnPct": 14.56,
+        "maxDrawdownPct": 18.6671,
+        "maxDrawdownDurationHours": 3484,
+        "longestLosingStreak": 13,
+        "maxConcurrency": 5,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 5,
+        "wfFolds": "3/6",
+        "wfRatio": 0.5,
+        "dependence": {
+          "rawTradeCount": 335,
+          "uniqueEventCount": 335,
+          "uniqueClusterCount": 255,
+          "avgClusterSize": 1.31,
+          "intraClusterCorrelationProxy": 0.9174,
+          "effectiveSampleSize": 260,
+          "sampleInflationRatio": 1.29,
+          "rawMeanNetR": 0.1558,
+          "clusterMeanNetR": 0.0634,
+          "clusterStandardError": 0.081,
+          "clusterCi95": [
+            -0.0954,
+            0.2222
+          ],
+          "blockBootstrapCi95": [
+            -0.0828,
+            0.3731
+          ],
+          "probabilityOfPositiveExpectancy": 0.904,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 14,
+        "posSymRatio": 0.7368,
+        "qualStatus": "QUALIFIED_FOR_REVIEW",
+        "failedGates": []
+      },
+      "R6_CORR07_MAXCONC3": {
+        "rawSignals": 2861,
+        "accepted": 226,
+        "rejectedByPortfolio": 2604,
+        "rejectionBreakdown": {
+          "one_per_symbol": 120,
+          "max_concurrent_positions": 2424,
+          "symbol_loss_cooldown": 60
+        },
+        "winRatePct": 45.58,
+        "avgGrossR": 0.2358,
+        "avgNetR": 0.1943,
+        "costDragR": 0.0415,
+        "pf": 1.3679,
+        "oosTrades": 46,
+        "oosPf": 1.685,
+        "oosAvgNetR": 0.328,
+        "isValTrades": 180,
+        "isValPf": 1.2961,
+        "isValAvgNetR": 0.1601,
+        "compoundedReturnPct": 22.23,
+        "maxDrawdownPct": 13.7812,
+        "maxDrawdownDurationHours": 3483,
+        "longestLosingStreak": 13,
+        "maxConcurrency": 3,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 3,
+        "wfFolds": "4/6",
+        "wfRatio": 0.6667,
+        "dependence": {
+          "rawTradeCount": 226,
+          "uniqueEventCount": 226,
+          "uniqueClusterCount": 194,
+          "avgClusterSize": 1.16,
+          "intraClusterCorrelationProxy": 0.9978,
+          "effectiveSampleSize": 194,
+          "sampleInflationRatio": 1.16,
+          "rawMeanNetR": 0.1943,
+          "clusterMeanNetR": 0.1772,
+          "clusterStandardError": 0.0972,
+          "clusterCi95": [
+            -0.0133,
+            0.3678
+          ],
+          "blockBootstrapCi95": [
+            -0.052,
+            0.4193
+          ],
+          "probabilityOfPositiveExpectancy": 0.944,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 10,
+        "posSymRatio": 0.5263,
+        "qualStatus": "QUALIFIED_FOR_REVIEW",
+        "failedGates": []
+      },
+      "R6_VOLBASE15_075PCT": {
+        "rawSignals": 2861,
+        "accepted": 334,
+        "rejectedByPortfolio": 2496,
+        "rejectionBreakdown": {
+          "one_per_symbol": 332,
+          "max_concurrent_positions": 2079,
+          "symbol_loss_cooldown": 85
+        },
+        "winRatePct": 44.91,
+        "avgGrossR": 0.2161,
+        "avgNetR": 0.176,
+        "costDragR": 0.0401,
+        "pf": 1.3271,
+        "oosTrades": 70,
+        "oosPf": 1.8966,
+        "oosAvgNetR": 0.4071,
+        "isValTrades": 264,
+        "isValPf": 1.2048,
+        "isValAvgNetR": 0.1148,
+        "compoundedReturnPct": 12.06,
+        "maxDrawdownPct": 11.4761,
+        "maxDrawdownDurationHours": 3480,
+        "longestLosingStreak": 17,
+        "maxConcurrency": 5,
+        "maxClusterConcurrency": 1,
+        "maxAggregateRiskPct": 3.4819,
+        "wfFolds": "3/6",
+        "wfRatio": 0.5,
+        "dependence": {
+          "rawTradeCount": 334,
+          "uniqueEventCount": 334,
+          "uniqueClusterCount": 257,
+          "avgClusterSize": 1.3,
+          "intraClusterCorrelationProxy": 0.9218,
+          "effectiveSampleSize": 262,
+          "sampleInflationRatio": 1.27,
+          "rawMeanNetR": 0.176,
+          "clusterMeanNetR": 0.1012,
+          "clusterStandardError": 0.0814,
+          "clusterCi95": [
+            -0.0583,
+            0.2607
+          ],
+          "blockBootstrapCi95": [
+            -0.0444,
+            0.4153
+          ],
+          "probabilityOfPositiveExpectancy": 0.936,
+          "experimentsTested": 1,
+          "bonferroniAlpha": 0.05,
+          "statisticallySignificantAfterMultipleTesting": false,
+          "dependenceAssumptions": [
+            "Simultaneous trades grouped in 4h chronological clusters",
+            "Design-effect N_eff = N / (1 + (avgClusterSize - 1) * ICC)",
+            "Chronological block bootstrap (blockSize=5, resamples=500)",
+            "Bonferroni multiple-testing control across 1 experiments"
+          ]
+        },
+        "symCount": 19,
+        "posSymCount": 13,
+        "posSymRatio": 0.6842,
+        "qualStatus": "QUALIFIED_FOR_REVIEW",
+        "failedGates": []
+      }
+    }
+  }
+}

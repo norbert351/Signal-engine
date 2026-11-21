@@ -26,6 +26,9 @@ export type QualificationEvidenceInput = {
   walkForwardPositiveRatio: number;
   crossSymbolConsistent: boolean;
   forwardShadowCompletedCount: number;
+  clusterCi95Lower?: number;
+  statisticallySignificantAfterMultipleTesting?: boolean;
+  parameterStable?: boolean;
 };
 
 export type QualificationEvaluationResult = {
@@ -98,6 +101,15 @@ export function evaluateQualificationMaturity(input: QualificationEvidenceInput)
   if (input.maxDrawdownPct > 20) failedGates.push(`maxDrawdownPct (${input.maxDrawdownPct.toFixed(2)}% > 20%)`);
   if (input.walkForwardPositiveRatio < 0.5) failedGates.push(`walkForwardPositiveRatio (${input.walkForwardPositiveRatio.toFixed(2)} < 0.5)`);
   if (!input.crossSymbolConsistent) failedGates.push("crossSymbolConsistent");
+  if (input.clusterCi95Lower !== undefined && input.clusterCi95Lower <= 0) {
+    failedGates.push(`clusterCi95Lower (${input.clusterCi95Lower.toFixed(4)} <= 0)`);
+  }
+  if (input.statisticallySignificantAfterMultipleTesting === false) {
+    failedGates.push("multipleTestingNotSignificant");
+  }
+  if (input.parameterStable === false) {
+    failedGates.push("isolatedParameterPeak");
+  }
 
   let status: QualificationMaturityState = "FAILED";
   if (failedGates.length === 0) {
@@ -108,6 +120,14 @@ export function evaluateQualificationMaturity(input: QualificationEvidenceInput)
     status = "DEGRADED";
   } else if (input.overallPf >= 1.0 && input.oosPf >= 1.15 && input.maxDrawdownPct > 20) {
     status = "RESEARCH_CANDIDATE";
+  } else if (
+    input.overallPf >= 1.0 &&
+    input.oosPf >= 1.15 &&
+    input.maxDrawdownPct <= 20 &&
+    ((input.clusterCi95Lower !== undefined && input.clusterCi95Lower <= 0) ||
+      input.statisticallySignificantAfterMultipleTesting === false)
+  ) {
+    status = "INCONCLUSIVE";
   }
 
   return {

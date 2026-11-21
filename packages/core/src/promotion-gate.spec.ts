@@ -4,6 +4,7 @@ import {
   ResearchPromotionGateService,
   type PromotionCandidateEvidence
 } from "./promotion-gate.js";
+import { evaluateQualificationMaturity } from "./qualification-engine.js";
 
 function baseEvidence(overrides: Partial<PromotionCandidateEvidence> = {}): PromotionCandidateEvidence {
   return {
@@ -78,5 +79,32 @@ describe("ResearchPromotionGateService", () => {
     const ranked = ResearchPromotionGateService.rankCandidates([fail, insuf, pass]);
     expect(ranked.map((r) => r.candidateId)).toEqual(["PASS", "INSUF", "FAIL"]);
     expect(ranked.map((r) => r.rank)).toEqual([1, 2, 3]);
+  });
+
+  it("blocks QUALIFIED_FOR_REVIEW and returns INCONCLUSIVE when cluster 95% CI spans zero", () => {
+    const res = evaluateQualificationMaturity({
+      candidateId: "HTF-A2-CANDIDATE",
+      dataQualityValid: true,
+      implementationValid: true,
+      noLookahead: true,
+      noDuplicateEventInflation: true,
+      totalTrades: 334,
+      oosTrades: 70,
+      effectiveSampleSize: 262,
+      overallPf: 1.3271,
+      oosPf: 1.8966,
+      oosNetExpectancy: 0.2,
+      maxDrawdownPct: 18.45,
+      walkForwardPositiveRatio: 0.5,
+      crossSymbolConsistent: true,
+      forwardShadowCompletedCount: 0,
+      clusterCi95Lower: -0.0583,
+      statisticallySignificantAfterMultipleTesting: false,
+      parameterStable: true
+    });
+    expect(res.status).toBe("INCONCLUSIVE");
+    expect(res.autoApproveAllowed).toBe(false);
+    expect(res.failedGates).toContain("clusterCi95Lower (-0.0583 <= 0)");
+    expect(res.failedGates).toContain("multipleTestingNotSignificant");
   });
 });
