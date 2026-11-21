@@ -200,3 +200,4 @@ export * from "./cluster-risk-engine.js";
 export * from "./regime-transition.js";
 export * from "./forward-shadow-engine.js";
 export * from "./multi-strategy-alpha.js";
+export * from "./htf-alpha-engine.js";
