@@ -1653,3 +1653,79 @@ export const forwardShadowQualificationReports = pgTable("forward_shadow_qualifi
   summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: createdAt()
 });
+
+export const researchForwardExperiments = pgTable("research_forward_experiments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  experimentId: varchar("experiment_id", { length: 96 }).notNull().unique(),
+  experimentVersion: varchar("experiment_version", { length: 32 }).notNull(),
+  strategyReference: varchar("strategy_reference", { length: 128 }).notNull(),
+  configurationHash: varchar("configuration_hash", { length: 64 }).notNull(),
+  state: varchar("state", { length: 32 }).notNull().default("DRAFT"),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  pausedAt: timestamp("paused_at", { withTimezone: true }),
+  lastIngestionAt: timestamp("last_ingestion_at", { withTimezone: true }),
+  lastEvaluationAt: timestamp("last_evaluation_at", { withTimezone: true }),
+  lastOutcomeAt: timestamp("last_outcome_at", { withTimezone: true }),
+  lastReconciliationAt: timestamp("last_reconciliation_at", { withTimezone: true }),
+  config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+  checkpoint: jsonb("checkpoint").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: createdAt()
+});
+
+export const researchForwardSignals = pgTable(
+  "research_forward_signals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalKey: varchar("signal_key", { length: 128 }).notNull().unique(),
+    researchExperimentId: varchar("research_experiment_id", { length: 96 }).notNull(),
+    configurationHash: varchar("configuration_hash", { length: 64 }).notNull(),
+    datasetOrStreamIdentity: varchar("dataset_or_stream_identity", { length: 96 }).notNull(),
+    instrument: varchar("instrument", { length: 24 }).notNull(),
+    timeframe: varchar("timeframe", { length: 12 }).notNull(),
+    eventId: varchar("event_id", { length: 128 }).notNull(),
+    clusterId: varchar("cluster_id", { length: 128 }).notNull(),
+    regimeSnapshotId: varchar("regime_snapshot_id", { length: 128 }).notNull(),
+    transitionId: varchar("transition_id", { length: 128 }),
+    evaluationTimestamp: timestamp("evaluation_timestamp", { withTimezone: true }).notNull(),
+    candleOpenTimestamp: timestamp("candle_open_timestamp", { withTimezone: true }).notNull(),
+    candleCloseTimestamp: timestamp("candle_close_timestamp", { withTimezone: true }).notNull(),
+    ingestionTimestamp: timestamp("ingestion_timestamp", { withTimezone: true }).notNull(),
+    processingTimestamp: timestamp("processing_timestamp", { withTimezone: true }).notNull(),
+    dataQualityState: varchar("data_quality_state", { length: 24 }).notNull(),
+    decision: varchar("decision", { length: 32 }).notNull(),
+    rejectionReason: varchar("rejection_reason", { length: 96 }),
+    riskAssessment: jsonb("risk_assessment").$type<Record<string, unknown>>().notNull().default({}),
+    hypotheticalPositionSize: numeric("hypothetical_position_size", { precision: 18, scale: 6 }).notNull().default("0"),
+    hypotheticalInitialRiskPct: numeric("hypothetical_initial_risk_pct", { precision: 10, scale: 4 }).notNull().default("0"),
+    entryPrice: numeric("entry_price", { precision: 24, scale: 8 }).notNull(),
+    stopLossPrice: numeric("stop_loss_price", { precision: 24, scale: 8 }).notNull(),
+    targetPrice: numeric("target_price", { precision: 24, scale: 8 }).notNull(),
+    costModel: varchar("cost_model", { length: 48 }).notNull(),
+    outcomeStatus: varchar("outcome_status", { length: 32 }).notNull().default("PENDING_OUTCOME"),
+    realizedNetR: numeric("realized_net_r", { precision: 12, scale: 4 }),
+    outcomeResolutionTimestamp: timestamp("outcome_resolution_timestamp", { withTimezone: true }),
+    reconciliationStatus: varchar("reconciliation_status", { length: 32 }).notNull().default("PENDING"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [
+    index("rfs_exp_eval_idx").on(t.researchExperimentId, t.evaluationTimestamp),
+    index("rfs_exp_outcome_idx").on(t.researchExperimentId, t.outcomeStatus)
+  ]
+);
+
+export const researchForwardAuditLogs = pgTable(
+  "research_forward_audit_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    researchExperimentId: varchar("research_experiment_id", { length: 96 }).notNull(),
+    eventType: varchar("event_type", { length: 48 }).notNull(),
+    previousState: varchar("previous_state", { length: 32 }),
+    newState: varchar("new_state", { length: 32 }),
+    reason: text("reason").notNull(),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("rfal_exp_created_idx").on(t.researchExperimentId, t.createdAt)]
+);
