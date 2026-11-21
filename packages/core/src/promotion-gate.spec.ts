@@ -81,9 +81,9 @@ describe("ResearchPromotionGateService", () => {
     expect(ranked.map((r) => r.rank)).toEqual([1, 2, 3]);
   });
 
-  it("blocks QUALIFIED_FOR_REVIEW and returns INCONCLUSIVE when cluster 95% CI spans zero", () => {
-    const res = evaluateQualificationMaturity({
-      candidateId: "HTF-A2-CANDIDATE",
+  it("enforces all statistical qualification cases A through H", () => {
+    const base = {
+      candidateId: "CASE-TEST",
       dataQualityValid: true,
       implementationValid: true,
       noLookahead: true,
@@ -98,13 +98,54 @@ describe("ResearchPromotionGateService", () => {
       walkForwardPositiveRatio: 0.5,
       crossSymbolConsistent: true,
       forwardShadowCompletedCount: 0,
-      clusterCi95Lower: -0.0583,
-      statisticallySignificantAfterMultipleTesting: false,
+      clusterCi95Lower: 0.02,
+      statisticallySignificantAfterMultipleTesting: true,
       parameterStable: true
+    };
+
+    // Case A: clusterCi95Lower > 0 and all other gates pass -> QUALIFIED_FOR_REVIEW
+    expect(evaluateQualificationMaturity(base).status).toBe("QUALIFIED_FOR_REVIEW");
+
+    // Case B: clusterCi95Lower === 0 -> INCONCLUSIVE
+    expect(evaluateQualificationMaturity({ ...base, clusterCi95Lower: 0 }).status).toBe("INCONCLUSIVE");
+
+    // Case C: clusterCi95Lower < 0 -> INCONCLUSIVE
+    const caseC = evaluateQualificationMaturity({ ...base, clusterCi95Lower: -0.0583 });
+    expect(caseC.status).toBe("INCONCLUSIVE");
+    expect(caseC.failedGates).toContain("clusterCi95Lower (-0.0583 <= 0)");
+
+    // Case D: statisticallySignificantAfterMultipleTesting === false -> INCONCLUSIVE
+    const caseD = evaluateQualificationMaturity({ ...base, statisticallySignificantAfterMultipleTesting: false });
+    expect(caseD.status).toBe("INCONCLUSIVE");
+    expect(caseD.failedGates).toContain("multipleTestingNotSignificant");
+
+    // Case E: parameterStable === false -> FAILED
+    const caseE = evaluateQualificationMaturity({ ...base, parameterStable: false });
+    expect(caseE.status).toBe("FAILED");
+    expect(caseE.failedGates).toContain("isolatedParameterPeak");
+
+    // Case F: required statistical evidence missing -> cannot silently return QUALIFIED_FOR_REVIEW
+    const caseF = evaluateQualificationMaturity({
+      ...base,
+      clusterCi95Lower: undefined,
+      statisticallySignificantAfterMultipleTesting: undefined
     });
-    expect(res.status).toBe("INCONCLUSIVE");
-    expect(res.autoApproveAllowed).toBe(false);
-    expect(res.failedGates).toContain("clusterCi95Lower (-0.0583 <= 0)");
-    expect(res.failedGates).toContain("multipleTestingNotSignificant");
+    expect(caseF.status).toBe("INCONCLUSIVE");
+    expect(caseF.failedGates).toContain("missingClusterCi95");
+    expect(caseF.failedGates).toContain("missingMultipleTestingEvidence");
+
+    // Case G: historical performance passes but statistical confidence insufficient -> INCONCLUSIVE
+    expect(
+      evaluateQualificationMaturity({
+        ...base,
+        clusterCi95Lower: -0.01,
+        statisticallySignificantAfterMultipleTesting: false
+      }).status
+    ).toBe("INCONCLUSIVE");
+
+    // Case H: strong strategy fails drawdown > 20% -> RESEARCH_CANDIDATE
+    const caseH = evaluateQualificationMaturity({ ...base, maxDrawdownPct: 23.23 });
+    expect(caseH.status).toBe("RESEARCH_CANDIDATE");
+    expect(caseH.failedGates.some((g) => g.includes("maxDrawdownPct"))).toBe(true);
   });
 });

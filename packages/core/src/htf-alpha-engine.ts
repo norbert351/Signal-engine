@@ -757,3 +757,58 @@ export function evaluateHtfHypothesesAt4hBar(input: {
     return true;
   });
 }
+
+export const HTF_A2_BFG_FROZEN_SPEC = {
+  hypothesisId: "HTF-A2-TREND-PULLBACK-SHORT" as const,
+  strategyVersion: "1.0.0" as const,
+  timeframe: "4h" as const,
+  contextTimeframe: "1d" as const,
+  direction: "SHORT" as const,
+  rrTarget: 2.0,
+  maxHoldHours: 120,
+  enableStructureFilter: true,
+  enableMtfFilter: true,
+  enableCrossMarketFilter: true,
+  minStopDistancePct: 1.5,
+  costModel: "cost-v2-20bps" as const,
+  outcomeVersion: "outcome-v3" as const,
+  baseRiskPerTradePct: 1.0,
+  maxConcurrentPositions: 5,
+  onePerSymbol: true,
+  maxPerCluster: 2,
+  clusterRiskBudgetR: 1.5,
+  cooldownAfterConsecutiveLosses: 1,
+  cooldownDurationHours: 48,
+  correlationExposureEnabled: true,
+  minCorrThreshold: 0.7,
+  volatilitySizingEnabled: true,
+  baselineAtrPct: 2.0,
+  minVolScale: 0.35,
+  maxVolScale: 1.0
+} as const;
+
+export const HTF_A2_BFG_CONFIG_HASH = deterministicHexHash(
+  JSON.stringify(HTF_A2_BFG_FROZEN_SPEC)
+).slice(0, 16);
+
+export function evaluateCanonicalHtfA2Bfg(input: {
+  symbol: string;
+  candles4h: Candle[];
+  candles1d: Candle[];
+  candles1h?: Candle[];
+  btcCandles4h?: Candle[];
+}): HtfSignal[] {
+  return evaluateHtfHypothesesAt4hBar({
+    symbol: input.symbol,
+    candles4h: input.candles4h,
+    candles1d: input.candles1d,
+    intelligenceOptions: {
+      enableStructureFilter: HTF_A2_BFG_FROZEN_SPEC.enableStructureFilter,
+      enableMtfFilter: HTF_A2_BFG_FROZEN_SPEC.enableMtfFilter,
+      enableCrossMarketFilter: HTF_A2_BFG_FROZEN_SPEC.enableCrossMarketFilter,
+      minStopDistancePct: HTF_A2_BFG_FROZEN_SPEC.minStopDistancePct,
+      ...(input.candles1h ? { candles1h: input.candles1h } : {}),
+      ...(input.btcCandles4h ? { btcCandles4h: input.btcCandles4h } : {})
+    }
+  }).filter((s) => s.hypothesisId === "HTF-A2-TREND-PULLBACK-SHORT");
+}

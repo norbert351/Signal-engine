@@ -1,0 +1,43 @@
+{
+  "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1",
+  "strategyReference": "HTF-A2-TREND-PULLBACK-SHORT:4h_SHORT:BFG_SL_MIN15_R6",
+  "configurationHash": "f97254aabcaeb0b8",
+  "state": "READY_PENDING_OWNER_APPROVAL",
+  "branch": "research/htf-a2-final-verification",
+  "parentCommit": "3547e23f8fc8927a225ec9ea5797bc9d7d93b0d3",
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "spec": {
+    "hypothesisId": "HTF-A2-TREND-PULLBACK-SHORT",
+    "strategyVersion": "1.0.0",
+    "timeframe": "4h",
+    "contextTimeframe": "1d",
+    "direction": "SHORT",
+    "rrTarget": 2.0,
+    "maxHoldHours": 120,
+    "enableStructureFilter": true,
+    "enableMtfFilter": true,
+    "enableCrossMarketFilter": true,
+    "minStopDistancePct": 1.5,
+    "costModel": "cost-v2-20bps",
+    "outcomeVersion": "outcome-v3",
+    "baseRiskPerTradePct": 1.0,
+    "maxConcurrentPositions": 5,
+    "onePerSymbol": true,
+    "maxPerCluster": 2,
+    "clusterRiskBudgetR": 1.5,
+    "cooldownAfterConsecutiveLosses": 1,
+    "cooldownDurationHours": 48,
+    "correlationExposureEnabled": true,
+    "minCorrThreshold": 0.7,
+    "volatilitySizingEnabled": true,
+    "baselineAtrPct": 2.0,
+    "minVolScale": 0.35,
+    "maxVolScale": 1.0
+  },
+  "exp08Preserved": {
+    "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+    "state": "RUNNING",
+    "configurationHash": "b62f70677f206c08",
+    "startedAt": "2026-11-21 08:09:40.278+00"
+  }
+}

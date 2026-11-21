@@ -1,0 +1,1859 @@
+{
+  "rawCountCanonical": 2861,
+  "rawCountStageBNoBtcLed": 2760,
+  "rawDiffSignals": [
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-05-22T19:59:59.999Z",
+      "eventKey": "htf_evt_e4520c8c027f08d0463d",
+      "signalKey": "htf_sig_2277cc739cd0b0c069e6db66",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.3233
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-05-22T23:59:59.999Z",
+      "eventKey": "htf_evt_1e92df005544ef9f8e31",
+      "signalKey": "htf_sig_e910e03342cdda970b187589",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2834
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_fd80d38eb0408bda873c",
+      "signalKey": "htf_sig_193967e358efa1f607cff1a4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9754
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_0747443fe782acf84a7f",
+      "signalKey": "htf_sig_5a8f386befa40592e0fef225",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9664
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-06-23T07:59:59.999Z",
+      "eventKey": "htf_evt_0dcc0497402602b8ff29",
+      "signalKey": "htf_sig_552fc00bdf0e1848785ca245",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9643
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-06-25T19:59:59.999Z",
+      "eventKey": "htf_evt_12de013c3ee780f90883",
+      "signalKey": "htf_sig_2fe1ead3eadfa748d85df338",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.2345
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-07-17T07:59:59.999Z",
+      "eventKey": "htf_evt_7f6aececa3661fb72eb3",
+      "signalKey": "htf_sig_ca3c11fb22e97e6332d275a1",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0476
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_b250efa0cdad99460baa",
+      "signalKey": "htf_sig_f4d3a1176551c812901ce75d",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.0774
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_31a6d5440c529fde10c6",
+      "signalKey": "htf_sig_f655d4be5179f158bd6fce13",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9641
+    },
+    {
+      "symbol": "ADAUSDT",
+      "closeTimeIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_87c395267234f6f8157a",
+      "signalKey": "htf_sig_ff470a945dd9e2cd22e23407",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9726
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_fd30dded7bcd2d4bf33a",
+      "signalKey": "htf_sig_0c82d159c56b15df281311e4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9746
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-02-15T19:59:59.999Z",
+      "eventKey": "htf_evt_ab6b338e99f5baab79dd",
+      "signalKey": "htf_sig_0c68a3a86149f7dc66a0b471",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.4476
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-04-02T03:59:59.999Z",
+      "eventKey": "htf_evt_fd9747b5b0fb12997663",
+      "signalKey": "htf_sig_fcc6dc495f347e0e766195e4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.4609
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-06-24T15:59:59.999Z",
+      "eventKey": "htf_evt_84dd310ad2c8ef83f517",
+      "signalKey": "htf_sig_6104c7632bc9de91b00347a9",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.668
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-06-24T19:59:59.999Z",
+      "eventKey": "htf_evt_aa7eddf589be18ad280d",
+      "signalKey": "htf_sig_e8852b3d18fbb5f08fb82b0c",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.4477
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-07-31T15:59:59.999Z",
+      "eventKey": "htf_evt_8a5907b2a0a09ca623e0",
+      "signalKey": "htf_sig_08691618b589cc292cb952d8",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0246
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_3175cecbb381ad4718ad",
+      "signalKey": "htf_sig_cb871c41763e0cac2e371f29",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.0293
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-10-30T03:59:59.999Z",
+      "eventKey": "htf_evt_272d8cbb187dc76fc8bd",
+      "signalKey": "htf_sig_69f7159df6ca04233c5317d6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.0224
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-11-05T15:59:59.999Z",
+      "eventKey": "htf_evt_008140d52511fc452cb2",
+      "signalKey": "htf_sig_63562614ea542048f43aee79",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2742
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-11-05T23:59:59.999Z",
+      "eventKey": "htf_evt_9698961d7eb14778ff07",
+      "signalKey": "htf_sig_34e7556e818301a7230859c5",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2221
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-11-09T07:59:59.999Z",
+      "eventKey": "htf_evt_90acc72e53c471577ed1",
+      "signalKey": "htf_sig_e8bba87285c5ecc04d38f5a6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0289
+    },
+    {
+      "symbol": "APTUSDT",
+      "closeTimeIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_fff4cc4b4e7f2ad43a4a",
+      "signalKey": "htf_sig_5e9611222924a94f79bedf92",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9735
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-05-22T19:59:59.999Z",
+      "eventKey": "htf_evt_2b8d2e6bfed3f042b5f0",
+      "signalKey": "htf_sig_30accf9f8aa58c9b273487e2",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.0575
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-05-22T23:59:59.999Z",
+      "eventKey": "htf_evt_b0a09298fb16469cd818",
+      "signalKey": "htf_sig_8800828e650d60cf84a2095d",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.1731
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-05-28T03:59:59.999Z",
+      "eventKey": "htf_evt_901090c1a933c3c0babf",
+      "signalKey": "htf_sig_e831a0db2ea4a2841d7d3843",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.3465
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_8e710d802bc86fa7e2e1",
+      "signalKey": "htf_sig_11f9e824889b6c591a31a1a5",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9767
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_a06c431f41fff08cef53",
+      "signalKey": "htf_sig_4023da40398a2ce325436086",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9839
+    },
+    {
+      "symbol": "ARBUSDT",
+      "closeTimeIso": "2026-06-03T23:59:59.999Z",
+      "eventKey": "htf_evt_8435cba0bf12c5ab2978",
+      "signalKey": "htf_sig_1a30fd1c7df69ca88f2154d7",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.979
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_8570787aea805566b46c",
+      "signalKey": "htf_sig_eff6d619ef4049620f236319",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9695
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_0af626866fa6ac5a61e3",
+      "signalKey": "htf_sig_0996044c22bfcc7a9b22b5f6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9715
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_12bbe2d1c9a871f98c0e",
+      "signalKey": "htf_sig_ea7e3e656260d2849038bebd",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9634
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_fe83b45523115083f2d1",
+      "signalKey": "htf_sig_18185870010edf8d41cba2c6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.1866
+    },
+    {
+      "symbol": "BCHUSDT",
+      "closeTimeIso": "2026-01-19T03:59:59.999Z",
+      "eventKey": "htf_evt_a499cb09209dabafabf2",
+      "signalKey": "htf_sig_9db240f038c1ba01434b19e6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.4132
+    },
+    {
+      "symbol": "BCHUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_3f46cc6ebc1789cb5f79",
+      "signalKey": "htf_sig_aeb35e38ab76354103381b94",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9619
+    },
+    {
+      "symbol": "BCHUSDT",
+      "closeTimeIso": "2026-06-24T15:59:59.999Z",
+      "eventKey": "htf_evt_937de81d853b64800397",
+      "signalKey": "htf_sig_01c449777e62a5121e548e34",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0252
+    },
+    {
+      "symbol": "BCHUSDT",
+      "closeTimeIso": "2026-06-25T19:59:59.999Z",
+      "eventKey": "htf_evt_a389b9ef1470c69dcd32",
+      "signalKey": "htf_sig_09e97af0c4e3e2fba3213a15",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0278
+    },
+    {
+      "symbol": "BNBUSDT",
+      "closeTimeIso": "2026-02-15T19:59:59.999Z",
+      "eventKey": "htf_evt_d535b2e79304fd0d68d8",
+      "signalKey": "htf_sig_46f396b550fc9bc6388665ab",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.4956
+    },
+    {
+      "symbol": "BNBUSDT",
+      "closeTimeIso": "2026-07-24T15:59:59.999Z",
+      "eventKey": "htf_evt_c1883c2a4df5c613814b",
+      "signalKey": "htf_sig_485768f7441ab177ccacaade",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0663
+    },
+    {
+      "symbol": "BNBUSDT",
+      "closeTimeIso": "2026-10-14T15:59:59.999Z",
+      "eventKey": "htf_evt_38d868a18cdeeb7d2a38",
+      "signalKey": "htf_sig_e06336928818e7199bcbe50e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.0757
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-03-27T19:59:59.999Z",
+      "eventKey": "htf_evt_a8b05d3334c91efe4943",
+      "signalKey": "htf_sig_724da55eecb25965abd91ba4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0516
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_49586a5232f0c92f57ee",
+      "signalKey": "htf_sig_303644d696468653b025ffb5",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9676
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_11807ce9214bec7a97b9",
+      "signalKey": "htf_sig_d9dae5be526dcaeb5940be20",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9418
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-07-13T03:59:59.999Z",
+      "eventKey": "htf_evt_574f8b29a4d5a1228a44",
+      "signalKey": "htf_sig_ece06991b9428e71ad9f00cc",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0439
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-07-17T07:59:59.999Z",
+      "eventKey": "htf_evt_4bb64154edfb62b77561",
+      "signalKey": "htf_sig_a9e9023ec829dff2bfc4414a",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.3418
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-07-28T07:59:59.999Z",
+      "eventKey": "htf_evt_ba44859bec3cfbfe3503",
+      "signalKey": "htf_sig_2777c7b6bb731969750d0eed",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.0283
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-07-31T15:59:59.999Z",
+      "eventKey": "htf_evt_69aad196aeb728b9e84c",
+      "signalKey": "htf_sig_3531bd87b7be99ed34778faf",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0379
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-10-14T15:59:59.999Z",
+      "eventKey": "htf_evt_6ecda137cac543c51387",
+      "signalKey": "htf_sig_a20cd117a7ec7a649f513ecf",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.6218
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closeTimeIso": "2026-10-14T23:59:59.999Z",
+      "eventKey": "htf_evt_a6a78649c3e1dee8e8be",
+      "signalKey": "htf_sig_8e9d86245bbf705c6dc351ff",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.5532
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_5c26ad8cbe2410e9e8b2",
+      "signalKey": "htf_sig_b7ded8fa4ba5171a5213fa96",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9882
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-06-23T07:59:59.999Z",
+      "eventKey": "htf_evt_9914681256a7cf419ad4",
+      "signalKey": "htf_sig_e9c0a638f71e9486b15ab989",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 1.342
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-07-13T03:59:59.999Z",
+      "eventKey": "htf_evt_1f72d821daa576c762d8",
+      "signalKey": "htf_sig_8cacb51c2f5d3c040614d0ce",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0279
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-07-31T15:59:59.999Z",
+      "eventKey": "htf_evt_320d800336023d6f5334",
+      "signalKey": "htf_sig_5f115ea00d43417fe2972f39",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0579
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-11-05T15:59:59.999Z",
+      "eventKey": "htf_evt_0881008e76de634f39c2",
+      "signalKey": "htf_sig_17aa6e37e21e781603ad4c4e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.7903
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-11-05T23:59:59.999Z",
+      "eventKey": "htf_evt_e9d223a60ffbbc36b266",
+      "signalKey": "htf_sig_230b86f99236484d46d1dc2e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.99
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_b325e37232e660fab692",
+      "signalKey": "htf_sig_b5fcfc3ddf0b5d2ae3452805",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9662
+    },
+    {
+      "symbol": "DOTUSDT",
+      "closeTimeIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_27d171c7ef04d8e8fe73",
+      "signalKey": "htf_sig_51e10133e08e739f792abf3b",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.036
+    },
+    {
+      "symbol": "ETHUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_9f870b1aa0d11798150b",
+      "signalKey": "htf_sig_9d222deb3bb31d063c074e80",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9108
+    },
+    {
+      "symbol": "ETHUSDT",
+      "closeTimeIso": "2026-10-14T15:59:59.999Z",
+      "eventKey": "htf_evt_aec80164faa58e38bbdd",
+      "signalKey": "htf_sig_2387295ec014b757cc86bae1",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2254
+    },
+    {
+      "symbol": "ETHUSDT",
+      "closeTimeIso": "2026-10-14T23:59:59.999Z",
+      "eventKey": "htf_evt_6e411433cfd745043e87",
+      "signalKey": "htf_sig_e2a2715feb81a295ba5222e7",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.1507
+    },
+    {
+      "symbol": "LINKUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_bde6edfdf9150d9501dd",
+      "signalKey": "htf_sig_e694f048da89bde130f08c86",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9738
+    },
+    {
+      "symbol": "LINKUSDT",
+      "closeTimeIso": "2026-06-25T19:59:59.999Z",
+      "eventKey": "htf_evt_144498b25006bac5e94c",
+      "signalKey": "htf_sig_e5c1d653788cfb75d4fe8c52",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.0124
+    },
+    {
+      "symbol": "LINKUSDT",
+      "closeTimeIso": "2026-11-09T07:59:59.999Z",
+      "eventKey": "htf_evt_2854e9b4a761453cf44f",
+      "signalKey": "htf_sig_799c20176f6355946f422ce0",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 1.2226
+    },
+    {
+      "symbol": "LINKUSDT",
+      "closeTimeIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_2e4950219f50faed981f",
+      "signalKey": "htf_sig_35010987d0e21288341229ef",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9637
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-01-20T07:59:59.999Z",
+      "eventKey": "htf_evt_7cf9ca5a93ddbb50f220",
+      "signalKey": "htf_sig_6a74bff66e82e8683ebaca56",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2903
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_66475ae6839b05bcd57d",
+      "signalKey": "htf_sig_8559cca55bba3f28294f34ac",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.968
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-05-22T19:59:59.999Z",
+      "eventKey": "htf_evt_90598645560e303c3d04",
+      "signalKey": "htf_sig_1f9fa6e7aff5d683c0435ab4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.4012
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-05-22T23:59:59.999Z",
+      "eventKey": "htf_evt_fb8e3798b76fe47fa816",
+      "signalKey": "htf_sig_638311facb2248b2c39dbeea",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.2541
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-05-28T03:59:59.999Z",
+      "eventKey": "htf_evt_4c1004e275134f45735b",
+      "signalKey": "htf_sig_73e51be8258b6ff89fc8f5e0",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.5203
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-10-14T23:59:59.999Z",
+      "eventKey": "htf_evt_b8ff22ca6033281b75b6",
+      "signalKey": "htf_sig_d25219d4f402b54fa31675f9",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.0886
+    },
+    {
+      "symbol": "LTCUSDT",
+      "closeTimeIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_8ed664a3082b537ae8dd",
+      "signalKey": "htf_sig_b0a439b0d2679b295951c17e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 1.3253
+    },
+    {
+      "symbol": "NEARUSDT",
+      "closeTimeIso": "2026-02-23T03:59:59.999Z",
+      "eventKey": "htf_evt_ba2da992dd69b129bb37",
+      "signalKey": "htf_sig_6d92408ca70460a253c7b0cb",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.024
+    },
+    {
+      "symbol": "NEARUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_a58fdaef4a5bcc749098",
+      "signalKey": "htf_sig_97cf3091faf9faf9edd6af67",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.3143
+    },
+    {
+      "symbol": "NEARUSDT",
+      "closeTimeIso": "2026-11-05T23:59:59.999Z",
+      "eventKey": "htf_evt_dc8ed513f87bd9dd0ec1",
+      "signalKey": "htf_sig_0de4a9e6d471acbbadc1ddc6",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.069
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-07-24T15:59:59.999Z",
+      "eventKey": "htf_evt_9754bd6f8c397abc24f9",
+      "signalKey": "htf_sig_cd4e9b057b504ee6e2bce910",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0365
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-10-29T07:59:59.999Z",
+      "eventKey": "htf_evt_3cb95bdc70a99b17733f",
+      "signalKey": "htf_sig_3f50410514449dccda8df01e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0173
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_31c0c382aba0c99d77f4",
+      "signalKey": "htf_sig_62f4dc339858d650de900fd3",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0115
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-11-05T23:59:59.999Z",
+      "eventKey": "htf_evt_0bf55e1bca1e7a5e63f6",
+      "signalKey": "htf_sig_4dd4514acc2f44a4f7554b2f",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.1581
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-11-09T07:59:59.999Z",
+      "eventKey": "htf_evt_78cb932f11cec4271a2b",
+      "signalKey": "htf_sig_812e0d3bda373ce6d97c610d",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0334
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_5e2b68f383de4f237815",
+      "signalKey": "htf_sig_5f112ca0333cc5ad2795cc96",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9736
+    },
+    {
+      "symbol": "OPUSDT",
+      "closeTimeIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_4669bfd56703b9b5cc56",
+      "signalKey": "htf_sig_6802ef6ff7d8e0550dd6343e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9794
+    },
+    {
+      "symbol": "SOLUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_bd08c4c308fd70a123bc",
+      "signalKey": "htf_sig_d50a1d442fb4b357ce966467",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9735
+    },
+    {
+      "symbol": "SOLUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_82ee6e26dec713663227",
+      "signalKey": "htf_sig_0aece57c8d7f33f996fb7aa9",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9572
+    },
+    {
+      "symbol": "SOLUSDT",
+      "closeTimeIso": "2026-06-24T15:59:59.999Z",
+      "eventKey": "htf_evt_37eb6589307083f60fb6",
+      "signalKey": "htf_sig_632423876a27a7ff423ce565",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0252
+    },
+    {
+      "symbol": "SOLUSDT",
+      "closeTimeIso": "2026-06-25T19:59:59.999Z",
+      "eventKey": "htf_evt_9c9538cc1d0f6b866ada",
+      "signalKey": "htf_sig_57dfaeca4b5f41af50c6d0a8",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0289
+    },
+    {
+      "symbol": "SOLUSDT",
+      "closeTimeIso": "2026-10-14T15:59:59.999Z",
+      "eventKey": "htf_evt_96e31e84f9f9affb90e8",
+      "signalKey": "htf_sig_935b2293617f8982263ad99b",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.1067
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_d96e7c6a1e18bea5acab",
+      "signalKey": "htf_sig_3ad0fa480b6942986dce7d91",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9743
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-03-27T15:59:59.999Z",
+      "eventKey": "htf_evt_70135d7fddc67f655dd0",
+      "signalKey": "htf_sig_95d8c5f4963676ca40483303",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.3082
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-06-24T15:59:59.999Z",
+      "eventKey": "htf_evt_3e2259d7aee6ee23e8ef",
+      "signalKey": "htf_sig_22fc7bbb23cb2c3177269909",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.4812
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-06-24T19:59:59.999Z",
+      "eventKey": "htf_evt_a9ecf41ead88bafafac3",
+      "signalKey": "htf_sig_e2b6989d318c5f6c1fc6421e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.6472
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-06-25T19:59:59.999Z",
+      "eventKey": "htf_evt_0d8c725b61a35678c94a",
+      "signalKey": "htf_sig_ee0196e2ec7e1b19d8681a59",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "STOP_LOSS_HIT",
+      "netR": -1.0284
+    },
+    {
+      "symbol": "SUIUSDT",
+      "closeTimeIso": "2026-07-31T15:59:59.999Z",
+      "eventKey": "htf_evt_af9f4161199d916ef1bb",
+      "signalKey": "htf_sig_f9be8d10128016ec9a9242bb",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.524
+    },
+    {
+      "symbol": "TRXUSDT",
+      "closeTimeIso": "2026-11-09T07:59:59.999Z",
+      "eventKey": "htf_evt_751b5a2148ceef90a4d5",
+      "signalKey": "htf_sig_174b4f478f6edfc254a02ce4",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.6216
+    },
+    {
+      "symbol": "UNIUSDT",
+      "closeTimeIso": "2026-06-01T15:59:59.999Z",
+      "eventKey": "htf_evt_769149a6a20987237b4d",
+      "signalKey": "htf_sig_08e301bc8175ac856f30592c",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9728
+    },
+    {
+      "symbol": "UNIUSDT",
+      "closeTimeIso": "2026-06-02T11:59:59.999Z",
+      "eventKey": "htf_evt_bb90a94b2c435eef00e7",
+      "signalKey": "htf_sig_4abfbbe780a675b9380ab181",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9625
+    },
+    {
+      "symbol": "UNIUSDT",
+      "closeTimeIso": "2026-06-03T23:59:59.999Z",
+      "eventKey": "htf_evt_37b8d044ade9f8c9991f",
+      "signalKey": "htf_sig_965a615f948df73800a4d20e",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9735
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-02-03T19:59:59.999Z",
+      "eventKey": "htf_evt_15e5d5212cd6c4936534",
+      "signalKey": "htf_sig_e7e40f971f741681de04acbd",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "TARGET_1_HIT",
+      "netR": 1.9665
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-05-22T19:59:59.999Z",
+      "eventKey": "htf_evt_458e726e19e6f478d04e",
+      "signalKey": "htf_sig_50cfe6168c6eb5a45bdd29da",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "STRONG_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.1579
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-08-10T19:59:59.999Z",
+      "eventKey": "htf_evt_a3252eb52e6e2814824c",
+      "signalKey": "htf_sig_8afee0036df013a733feb778",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.6716
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-08-10T23:59:59.999Z",
+      "eventKey": "htf_evt_4d9874cd14c49a789369",
+      "signalKey": "htf_sig_24e6554a64c63a529e422366",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "TRANSITIONING",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.3178
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-10-14T15:59:59.999Z",
+      "eventKey": "htf_evt_d6f86cdbd8097809bed7",
+      "signalKey": "htf_sig_f3ddf36a682068b04b9662b0",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": 0.3501
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closeTimeIso": "2026-10-29T23:59:59.999Z",
+      "eventKey": "htf_evt_f3cd53fb005ab67b38c0",
+      "signalKey": "htf_sig_14f0e5cc8357d99fd3673c41",
+      "btcLedShock": true,
+      "btcRegime4hTrend": "WEAK_DOWNTREND",
+      "outcomeStatus": "EXPIRED",
+      "netR": -0.2783
+    }
+  ],
+  "accepted334Count": 334,
+  "accepted333Count": 333,
+  "acceptedOnlyIn334": [
+    {
+      "symbol": "BCHUSDT",
+      "entryIso": "2026-01-19T03:59:59.999Z",
+      "exitIso": "2026-01-24T04:59:59.999Z",
+      "eventKey": "htf_evt_a499cb09209dabafabf2",
+      "signalKey": "htf_sig_9db240f038c1ba01434b19e6",
+      "btcLed": true,
+      "netR": -0.4132
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-01-20T07:59:59.999Z",
+      "exitIso": "2026-01-25T08:59:59.999Z",
+      "eventKey": "htf_evt_7cf9ca5a93ddbb50f220",
+      "signalKey": "htf_sig_6a74bff66e82e8683ebaca56",
+      "btcLed": true,
+      "netR": 0.2903
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-01-24T07:59:59.999Z",
+      "exitIso": "2026-01-25T19:59:59.999Z",
+      "eventKey": "htf_evt_855da7443e0b1baf096c",
+      "signalKey": "htf_sig_46874debca6939d4db5a3b66",
+      "btcLed": false,
+      "netR": 1.95
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-01-25T11:59:59.999Z",
+      "exitIso": "2026-01-25T19:59:59.999Z",
+      "eventKey": "htf_evt_5b1503a459986584602f",
+      "signalKey": "htf_sig_9e6fc0d215f3f8a041bef0da",
+      "btcLed": false,
+      "netR": 1.9059
+    },
+    {
+      "symbol": "BCHUSDT",
+      "entryIso": "2026-01-26T11:59:59.999Z",
+      "exitIso": "2026-01-27T02:59:59.999Z",
+      "eventKey": "htf_evt_38fa8d044f1d777b6173",
+      "signalKey": "htf_sig_f6c3ebdc2a1e8455144e647f",
+      "btcLed": false,
+      "netR": -1.0851
+    },
+    {
+      "symbol": "ARBUSDT",
+      "entryIso": "2026-01-27T03:59:59.999Z",
+      "exitIso": "2026-01-29T15:59:59.999Z",
+      "eventKey": "htf_evt_c804945dde6ce72d153a",
+      "signalKey": "htf_sig_db55dbc5474c7ff7fd68fcdc",
+      "btcLed": false,
+      "netR": 1.9633
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-01-27T19:59:59.999Z",
+      "exitIso": "2026-01-29T12:59:59.999Z",
+      "eventKey": "htf_evt_c93eaabe776715b95f59",
+      "signalKey": "htf_sig_6de3a570bc2a3dec325365a5",
+      "btcLed": false,
+      "netR": 1.952
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-02-03T19:59:59.999Z",
+      "exitIso": "2026-02-05T11:59:59.999Z",
+      "eventKey": "htf_evt_d96e7c6a1e18bea5acab",
+      "signalKey": "htf_sig_3ad0fa480b6942986dce7d91",
+      "btcLed": true,
+      "netR": 1.9743
+    },
+    {
+      "symbol": "BNBUSDT",
+      "entryIso": "2026-02-04T11:59:59.999Z",
+      "exitIso": "2026-02-05T11:59:59.999Z",
+      "eventKey": "htf_evt_cd77ac002b28052989fb",
+      "signalKey": "htf_sig_9ab0f6209954bc73923ca50d",
+      "btcLed": false,
+      "netR": 1.9611
+    },
+    {
+      "symbol": "NEARUSDT",
+      "entryIso": "2026-02-23T03:59:59.999Z",
+      "exitIso": "2026-02-25T12:59:59.999Z",
+      "eventKey": "htf_evt_ba2da992dd69b129bb37",
+      "signalKey": "htf_sig_6d92408ca70460a253c7b0cb",
+      "btcLed": true,
+      "netR": -1.024
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-02-24T07:59:59.999Z",
+      "exitIso": "2026-02-25T01:59:59.999Z",
+      "eventKey": "htf_evt_1239bd5cc75e3593d522",
+      "signalKey": "htf_sig_bb859d67c9aea8d937c63187",
+      "btcLed": false,
+      "netR": -1.0451
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-02-25T07:59:59.999Z",
+      "exitIso": "2026-02-25T13:59:59.999Z",
+      "eventKey": "htf_evt_194ad022cfb632213c14",
+      "signalKey": "htf_sig_9e79ad1f04649103af7a0ff0",
+      "btcLed": false,
+      "netR": -1.0563
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-02-28T03:59:59.999Z",
+      "exitIso": "2026-03-01T01:59:59.999Z",
+      "eventKey": "htf_evt_ef591e30f9c3c30f131f",
+      "signalKey": "htf_sig_ecce00457eca9a3ae9b8b289",
+      "btcLed": false,
+      "netR": -1.0511
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-03-03T19:59:59.999Z",
+      "exitIso": "2026-03-04T09:59:59.999Z",
+      "eventKey": "htf_evt_933e21378f4162250faa",
+      "signalKey": "htf_sig_6ea1c9226842c711a672332a",
+      "btcLed": false,
+      "netR": -1.0467
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entryIso": "2026-03-29T23:59:59.999Z",
+      "exitIso": "2026-03-30T02:59:59.999Z",
+      "eventKey": "htf_evt_30ff962ff87f25901e19",
+      "signalKey": "htf_sig_1db1f9f94171b9d1b17498da",
+      "btcLed": false,
+      "netR": -1.0948
+    },
+    {
+      "symbol": "BNBUSDT",
+      "entryIso": "2026-03-30T19:59:59.999Z",
+      "exitIso": "2026-04-02T10:59:59.999Z",
+      "eventKey": "htf_evt_09a1c4c30d23c22d9ad3",
+      "signalKey": "htf_sig_ad71132c2b28d44fc7d06a52",
+      "btcLed": false,
+      "netR": 1.9469
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-04-02T03:59:59.999Z",
+      "exitIso": "2026-04-07T04:59:59.999Z",
+      "eventKey": "htf_evt_fd9747b5b0fb12997663",
+      "signalKey": "htf_sig_fcc6dc495f347e0e766195e4",
+      "btcLed": true,
+      "netR": 0.4609
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-04-07T11:59:59.999Z",
+      "exitIso": "2026-04-07T22:59:59.999Z",
+      "eventKey": "htf_evt_6e81479fffd37604c299",
+      "signalKey": "htf_sig_231c2b7690c36d45b43f04b5",
+      "btcLed": false,
+      "netR": -1.0435
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-05-28T03:59:59.999Z",
+      "exitIso": "2026-06-02T04:59:59.999Z",
+      "eventKey": "htf_evt_4c1004e275134f45735b",
+      "signalKey": "htf_sig_73e51be8258b6ff89fc8f5e0",
+      "btcLed": true,
+      "netR": 0.5203
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-06-02T07:59:59.999Z",
+      "exitIso": "2026-06-02T15:59:59.999Z",
+      "eventKey": "htf_evt_db9b5ccc8c5c59d5220b",
+      "signalKey": "htf_sig_caac36225f9bba9817b40a88",
+      "btcLed": false,
+      "netR": 1.931
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-06-02T11:59:59.999Z",
+      "exitIso": "2026-06-02T15:59:59.999Z",
+      "eventKey": "htf_evt_9f870b1aa0d11798150b",
+      "signalKey": "htf_sig_9d222deb3bb31d063c074e80",
+      "btcLed": true,
+      "netR": 1.9108
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-06-24T19:59:59.999Z",
+      "exitIso": "2026-06-29T20:59:59.999Z",
+      "eventKey": "htf_evt_a9ecf41ead88bafafac3",
+      "signalKey": "htf_sig_e2b6989d318c5f6c1fc6421e",
+      "btcLed": true,
+      "netR": -0.6472
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-06-24T19:59:59.999Z",
+      "exitIso": "2026-06-29T20:59:59.999Z",
+      "eventKey": "htf_evt_aa7eddf589be18ad280d",
+      "signalKey": "htf_sig_e8852b3d18fbb5f08fb82b0c",
+      "btcLed": true,
+      "netR": 0.4477
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-06-29T23:59:59.999Z",
+      "exitIso": "2026-07-02T07:59:59.999Z",
+      "eventKey": "htf_evt_282c8c56a04586c69e25",
+      "signalKey": "htf_sig_5d1ebdfcb0d07b30cf064c22",
+      "btcLed": false,
+      "netR": -1.0312
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-06-30T03:59:59.999Z",
+      "exitIso": "2026-07-02T13:59:59.999Z",
+      "eventKey": "htf_evt_c51509e3e3a814184c84",
+      "signalKey": "htf_sig_4e7e5034b15c482014c5e283",
+      "btcLed": false,
+      "netR": -1.0381
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-07-13T03:59:59.999Z",
+      "exitIso": "2026-07-14T14:59:59.999Z",
+      "eventKey": "htf_evt_574f8b29a4d5a1228a44",
+      "signalKey": "htf_sig_ece06991b9428e71ad9f00cc",
+      "btcLed": true,
+      "netR": -1.0439
+    },
+    {
+      "symbol": "BNBUSDT",
+      "entryIso": "2026-07-24T15:59:59.999Z",
+      "exitIso": "2026-07-26T15:59:59.999Z",
+      "eventKey": "htf_evt_c1883c2a4df5c613814b",
+      "signalKey": "htf_sig_485768f7441ab177ccacaade",
+      "btcLed": true,
+      "netR": -1.0663
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-07-28T07:59:59.999Z",
+      "exitIso": "2026-08-02T08:59:59.999Z",
+      "eventKey": "htf_evt_ba44859bec3cfbfe3503",
+      "signalKey": "htf_sig_2777c7b6bb731969750d0eed",
+      "btcLed": true,
+      "netR": 0.0283
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-10-14T23:59:59.999Z",
+      "exitIso": "2026-10-20T00:59:59.999Z",
+      "eventKey": "htf_evt_6e411433cfd745043e87",
+      "signalKey": "htf_sig_e2a2715feb81a295ba5222e7",
+      "btcLed": true,
+      "netR": 0.1507
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-10-17T23:59:59.999Z",
+      "exitIso": "2026-10-20T14:59:59.999Z",
+      "eventKey": "htf_evt_8e0a1eac3325cb054caf",
+      "signalKey": "htf_sig_718c7e5ba99e426212b58efe",
+      "btcLed": false,
+      "netR": -1.0427
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-10-20T11:59:59.999Z",
+      "exitIso": "2026-10-20T14:59:59.999Z",
+      "eventKey": "htf_evt_bf150cc7e107eb3bf5d2",
+      "signalKey": "htf_sig_354857e72c6cc56bbfb5363e",
+      "btcLed": false,
+      "netR": -1.0874
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-10-29T07:59:59.999Z",
+      "exitIso": "2026-10-30T20:59:59.999Z",
+      "eventKey": "htf_evt_3cb95bdc70a99b17733f",
+      "signalKey": "htf_sig_3f50410514449dccda8df01e",
+      "btcLed": true,
+      "netR": -1.0173
+    },
+    {
+      "symbol": "NEARUSDT",
+      "entryIso": "2026-10-29T23:59:59.999Z",
+      "exitIso": "2026-11-04T00:59:59.999Z",
+      "eventKey": "htf_evt_a58fdaef4a5bcc749098",
+      "signalKey": "htf_sig_97cf3091faf9faf9edd6af67",
+      "btcLed": true,
+      "netR": 0.3143
+    },
+    {
+      "symbol": "ARBUSDT",
+      "entryIso": "2026-10-30T23:59:59.999Z",
+      "exitIso": "2026-11-04T15:59:59.999Z",
+      "eventKey": "htf_evt_13c323e00dbc68576ed6",
+      "signalKey": "htf_sig_cb0c762cc8bad11fdc2ef059",
+      "btcLed": false,
+      "netR": -1.0103
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-11-04T03:59:59.999Z",
+      "exitIso": "2026-11-04T07:59:59.999Z",
+      "eventKey": "htf_evt_7c8892d6bf9052f97eeb",
+      "signalKey": "htf_sig_02cd21e2362201b16da81d45",
+      "btcLed": false,
+      "netR": -1.0386
+    },
+    {
+      "symbol": "DOTUSDT",
+      "entryIso": "2026-11-05T15:59:59.999Z",
+      "exitIso": "2026-11-10T16:59:59.999Z",
+      "eventKey": "htf_evt_0881008e76de634f39c2",
+      "signalKey": "htf_sig_17aa6e37e21e781603ad4c4e",
+      "btcLed": true,
+      "netR": 0.7903
+    },
+    {
+      "symbol": "NEARUSDT",
+      "entryIso": "2026-11-05T23:59:59.999Z",
+      "exitIso": "2026-11-11T00:59:59.999Z",
+      "eventKey": "htf_evt_dc8ed513f87bd9dd0ec1",
+      "signalKey": "htf_sig_0de4a9e6d471acbbadc1ddc6",
+      "btcLed": true,
+      "netR": 0.069
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-11-05T23:59:59.999Z",
+      "exitIso": "2026-11-11T00:59:59.999Z",
+      "eventKey": "htf_evt_0bf55e1bca1e7a5e63f6",
+      "signalKey": "htf_sig_4dd4514acc2f44a4f7554b2f",
+      "btcLed": true,
+      "netR": 0.1581
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-11-06T07:59:59.999Z",
+      "exitIso": "2026-11-08T21:59:59.999Z",
+      "eventKey": "htf_evt_65fbe69156527e57fffc",
+      "signalKey": "htf_sig_e9054a013526d7031410c53d",
+      "btcLed": false,
+      "netR": 1.9644
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-11-10T19:59:59.999Z",
+      "exitIso": "2026-11-14T15:59:59.999Z",
+      "eventKey": "htf_evt_223baa02aa3356c43072",
+      "signalKey": "htf_sig_c1ddca0a8a36d0b41c7cfd5c",
+      "btcLed": false,
+      "netR": 1.9836
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entryIso": "2026-11-11T03:59:59.999Z",
+      "exitIso": "2026-11-13T00:59:59.999Z",
+      "eventKey": "htf_evt_c9839e439be146b32c96",
+      "signalKey": "htf_sig_bc80612addebc8cb32733567",
+      "btcLed": false,
+      "netR": 1.9271
+    },
+    {
+      "symbol": "LINKUSDT",
+      "entryIso": "2026-11-11T07:59:59.999Z",
+      "exitIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_e7e143c7fd82cf43ac04",
+      "signalKey": "htf_sig_46f50939b46e7991c795536a",
+      "btcLed": false,
+      "netR": 1.9564
+    },
+    {
+      "symbol": "DOTUSDT",
+      "entryIso": "2026-11-13T03:59:59.999Z",
+      "exitIso": "2026-11-13T13:59:59.999Z",
+      "eventKey": "htf_evt_27d171c7ef04d8e8fe73",
+      "signalKey": "htf_sig_51e10133e08e739f792abf3b",
+      "btcLed": true,
+      "netR": -1.036
+    },
+    {
+      "symbol": "ADAUSDT",
+      "entryIso": "2026-11-13T03:59:59.999Z",
+      "exitIso": "2026-11-14T20:59:59.999Z",
+      "eventKey": "htf_evt_87c395267234f6f8157a",
+      "signalKey": "htf_sig_ff470a945dd9e2cd22e23407",
+      "btcLed": true,
+      "netR": 1.9726
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-11-13T03:59:59.999Z",
+      "exitIso": "2026-11-14T20:59:59.999Z",
+      "eventKey": "htf_evt_4669bfd56703b9b5cc56",
+      "signalKey": "htf_sig_6802ef6ff7d8e0550dd6343e",
+      "btcLed": true,
+      "netR": 1.9794
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-11-13T15:59:59.999Z",
+      "exitIso": "2026-11-14T14:59:59.999Z",
+      "eventKey": "htf_evt_d66af397a7b7ad23486b",
+      "signalKey": "htf_sig_d9f12f6b046184a1399797eb",
+      "btcLed": false,
+      "netR": 1.9564
+    },
+    {
+      "symbol": "LINKUSDT",
+      "entryIso": "2026-11-16T03:59:59.999Z",
+      "exitIso": "2026-11-20T15:59:59.999Z",
+      "eventKey": "htf_evt_25b5ba337e1c1944eb3d",
+      "signalKey": "htf_sig_57117c2ad0268d320acbc1aa",
+      "btcLed": false,
+      "netR": 1.9852
+    }
+  ],
+  "acceptedOnlyIn333": [
+    {
+      "symbol": "BCHUSDT",
+      "entryIso": "2026-01-19T11:59:59.999Z",
+      "exitIso": "2026-01-24T12:59:59.999Z",
+      "eventKey": "htf_evt_2c51f44e0d74d7071764",
+      "signalKey": "htf_sig_b1600115fd9803415da854c9",
+      "btcLed": false,
+      "netR": -0.4785
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-01-20T11:59:59.999Z",
+      "exitIso": "2026-01-25T12:59:59.999Z",
+      "eventKey": "htf_evt_bd669cc897dc853a680f",
+      "signalKey": "htf_sig_f2ec8bd60e41143d2418918b",
+      "btcLed": false,
+      "netR": -0.0964
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-01-24T15:59:59.999Z",
+      "exitIso": "2026-01-25T18:59:59.999Z",
+      "eventKey": "htf_evt_b28783d4f37c07bbc39b",
+      "signalKey": "htf_sig_140657c50234d2e60832943e",
+      "btcLed": false,
+      "netR": 1.9253
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-01-25T15:59:59.999Z",
+      "exitIso": "2026-01-25T19:59:59.999Z",
+      "eventKey": "htf_evt_65d176237294e4500984",
+      "signalKey": "htf_sig_f6ba8ce2046303f14811c906",
+      "btcLed": false,
+      "netR": 1.9009
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-01-26T11:59:59.999Z",
+      "exitIso": "2026-01-29T14:59:59.999Z",
+      "eventKey": "htf_evt_fb7d594a79260608fcf7",
+      "signalKey": "htf_sig_1fe58b3bcf8e82b8123cc900",
+      "btcLed": false,
+      "netR": 1.9679
+    },
+    {
+      "symbol": "ARBUSDT",
+      "entryIso": "2026-01-28T03:59:59.999Z",
+      "exitIso": "2026-01-29T14:59:59.999Z",
+      "eventKey": "htf_evt_0a77f8d90b4e071905e2",
+      "signalKey": "htf_sig_ab07c7189105e0fd82aaff66",
+      "btcLed": false,
+      "netR": 1.95
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-02-03T23:59:59.999Z",
+      "exitIso": "2026-02-05T15:59:59.999Z",
+      "eventKey": "htf_evt_a706cb5f91a8f3d149b4",
+      "signalKey": "htf_sig_b4c1c8363c40c7385b905669",
+      "btcLed": false,
+      "netR": 1.9748
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-02-04T11:59:59.999Z",
+      "exitIso": "2026-02-05T11:59:59.999Z",
+      "eventKey": "htf_evt_c7582c6c51c3da21881f",
+      "signalKey": "htf_sig_ca1c17cf38fcac5b1ac657a7",
+      "btcLed": false,
+      "netR": 1.9702
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-02-23T15:59:59.999Z",
+      "exitIso": "2026-02-25T12:59:59.999Z",
+      "eventKey": "htf_evt_9f0d5da03071450efa35",
+      "signalKey": "htf_sig_91ae45be5800dcd135fd26f0",
+      "btcLed": false,
+      "netR": -1.0409
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-02-24T07:59:59.999Z",
+      "exitIso": "2026-02-25T01:59:59.999Z",
+      "eventKey": "htf_evt_4eb16b5e6cfce31d7c48",
+      "signalKey": "htf_sig_6e3afa73892f9f885d6400c1",
+      "btcLed": false,
+      "netR": -1.0369
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entryIso": "2026-02-25T07:59:59.999Z",
+      "exitIso": "2026-02-25T14:59:59.999Z",
+      "eventKey": "htf_evt_7700c6567515023f6981",
+      "signalKey": "htf_sig_044e1c18f225b2050bd97bed",
+      "btcLed": false,
+      "netR": -1.0717
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-02-27T11:59:59.999Z",
+      "exitIso": "2026-03-04T12:59:59.999Z",
+      "eventKey": "htf_evt_bf64b5cc864ee7dc83ab",
+      "signalKey": "htf_sig_237ab947eb0aa6aa45fd4ade",
+      "btcLed": false,
+      "netR": -0.2081
+    },
+    {
+      "symbol": "BNBUSDT",
+      "entryIso": "2026-03-29T23:59:59.999Z",
+      "exitIso": "2026-03-30T02:59:59.999Z",
+      "eventKey": "htf_evt_765359a39c297377bec4",
+      "signalKey": "htf_sig_cd66a41bf32ee64353e00eb8",
+      "btcLed": false,
+      "netR": -1.1046
+    },
+    {
+      "symbol": "SUIUSDT",
+      "entryIso": "2026-03-31T07:59:59.999Z",
+      "exitIso": "2026-04-01T06:59:59.999Z",
+      "eventKey": "htf_evt_932996519d9d33e0d0fc",
+      "signalKey": "htf_sig_da1893ba4d4505e0539d2f1a",
+      "btcLed": false,
+      "netR": -1.0523
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-04-02T11:59:59.999Z",
+      "exitIso": "2026-04-07T12:59:59.999Z",
+      "eventKey": "htf_evt_6b39480867f6d0a878b6",
+      "signalKey": "htf_sig_8375a6c77f88cde2cb93c7ab",
+      "btcLed": false,
+      "netR": 0.6616
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-04-07T15:59:59.999Z",
+      "exitIso": "2026-04-07T21:59:59.999Z",
+      "eventKey": "htf_evt_98a4481c2f4070ad382a",
+      "signalKey": "htf_sig_b43cc15814de8ff0cd761006",
+      "btcLed": false,
+      "netR": -1.0608
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-05-28T11:59:59.999Z",
+      "exitIso": "2026-06-02T12:59:59.999Z",
+      "eventKey": "htf_evt_434c1a68bbb56be13e90",
+      "signalKey": "htf_sig_00e231aae57ccfaba19c42d0",
+      "btcLed": false,
+      "netR": 0.4844
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-06-25T03:59:59.999Z",
+      "exitIso": "2026-06-26T03:59:59.999Z",
+      "eventKey": "htf_evt_c9ec6942fe78431c5518",
+      "signalKey": "htf_sig_c405cdd0167192fe67a8c50e",
+      "btcLed": false,
+      "netR": 1.9418
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-06-25T03:59:59.999Z",
+      "exitIso": "2026-06-26T07:59:59.999Z",
+      "eventKey": "htf_evt_36c26b1d891a1906e0e4",
+      "signalKey": "htf_sig_28c5706fc09210b2b56db726",
+      "btcLed": false,
+      "netR": -1.0382
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "entryIso": "2026-06-26T03:59:59.999Z",
+      "exitIso": "2026-06-26T22:59:59.999Z",
+      "eventKey": "htf_evt_dc3cdf397567be876633",
+      "signalKey": "htf_sig_7cb2fea778d778a384013566",
+      "btcLed": false,
+      "netR": -1.0279
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-06-26T11:59:59.999Z",
+      "exitIso": "2026-06-27T02:59:59.999Z",
+      "eventKey": "htf_evt_a51548503035ff86188d",
+      "signalKey": "htf_sig_c205e3e823993b8229c6fdc8",
+      "btcLed": false,
+      "netR": -1.0522
+    },
+    {
+      "symbol": "APTUSDT",
+      "entryIso": "2026-06-26T23:59:59.999Z",
+      "exitIso": "2026-07-02T00:59:59.999Z",
+      "eventKey": "htf_evt_d17cd7d39b348224c49f",
+      "signalKey": "htf_sig_49d93864755fbcc1a1102d67",
+      "btcLed": false,
+      "netR": 0.1851
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-06-27T03:59:59.999Z",
+      "exitIso": "2026-06-30T12:59:59.999Z",
+      "eventKey": "htf_evt_2643de1d1a044aa9c406",
+      "signalKey": "htf_sig_710aedff4872b7a48e3a611f",
+      "btcLed": false,
+      "netR": 1.9724
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entryIso": "2026-06-30T23:59:59.999Z",
+      "exitIso": "2026-07-01T14:59:59.999Z",
+      "eventKey": "htf_evt_c3acbbd55e95e52ffda3",
+      "signalKey": "htf_sig_297b507f7973c0a4f22e38f6",
+      "btcLed": false,
+      "netR": -1.0852
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-07-01T19:59:59.999Z",
+      "exitIso": "2026-07-02T09:59:59.999Z",
+      "eventKey": "htf_evt_967d96c366ad2c0a2e83",
+      "signalKey": "htf_sig_4876a40487de1d73459a0a08",
+      "btcLed": false,
+      "netR": -1.0402
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-07-13T11:59:59.999Z",
+      "exitIso": "2026-07-14T14:59:59.999Z",
+      "eventKey": "htf_evt_3257b8fd3e33a42cfa47",
+      "signalKey": "htf_sig_6697b087b1a2b39791dcc547",
+      "btcLed": false,
+      "netR": -1.0513
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-07-28T11:59:59.999Z",
+      "exitIso": "2026-08-02T12:59:59.999Z",
+      "eventKey": "htf_evt_bb424ca9a7dc91919241",
+      "signalKey": "htf_sig_cf61106e08fab2e5b4487cac",
+      "btcLed": false,
+      "netR": -0.0277
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-10-15T19:59:59.999Z",
+      "exitIso": "2026-10-20T20:59:59.999Z",
+      "eventKey": "htf_evt_ed43dcd543529d33c873",
+      "signalKey": "htf_sig_1936df7742bb03b5e0fd7766",
+      "btcLed": false,
+      "netR": -0.2094
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-10-17T23:59:59.999Z",
+      "exitIso": "2026-10-20T14:59:59.999Z",
+      "eventKey": "htf_evt_0b0b18ffa192834cf62f",
+      "signalKey": "htf_sig_bdc14f944eef9d1ca19412a8",
+      "btcLed": false,
+      "netR": -1.0509
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entryIso": "2026-10-30T11:59:59.999Z",
+      "exitIso": "2026-11-04T12:59:59.999Z",
+      "eventKey": "htf_evt_99516dcdaf863532d532",
+      "signalKey": "htf_sig_cdecd4c6cb6662e299b6406a",
+      "btcLed": false,
+      "netR": -0.6688
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-10-30T11:59:59.999Z",
+      "exitIso": "2026-11-04T12:59:59.999Z",
+      "eventKey": "htf_evt_c81ea0ba1d879250dcc8",
+      "signalKey": "htf_sig_259499a6d12ab25e72395599",
+      "btcLed": false,
+      "netR": 0.1483
+    },
+    {
+      "symbol": "DOTUSDT",
+      "entryIso": "2026-11-06T07:59:59.999Z",
+      "exitIso": "2026-11-08T21:59:59.999Z",
+      "eventKey": "htf_evt_a10d81a4aee92322f8f8",
+      "signalKey": "htf_sig_d791506499bf40523706fe05",
+      "btcLed": false,
+      "netR": 1.9724
+    },
+    {
+      "symbol": "UNIUSDT",
+      "entryIso": "2026-11-06T15:59:59.999Z",
+      "exitIso": "2026-11-11T16:59:59.999Z",
+      "eventKey": "htf_evt_49c9f20e42a5b821da10",
+      "signalKey": "htf_sig_d04ccce36dee72dff5ff4a46",
+      "btcLed": false,
+      "netR": 0.9713
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-11-06T19:59:59.999Z",
+      "exitIso": "2026-11-08T21:59:59.999Z",
+      "eventKey": "htf_evt_85d448b655461f4fd992",
+      "signalKey": "htf_sig_439cd75f0d997836f10da861",
+      "btcLed": false,
+      "netR": 1.9562
+    },
+    {
+      "symbol": "ADAUSDT",
+      "entryIso": "2026-11-06T19:59:59.999Z",
+      "exitIso": "2026-11-08T21:59:59.999Z",
+      "eventKey": "htf_evt_f8c9a7bc86a1e1db630d",
+      "signalKey": "htf_sig_c4ad8f25bc88f45e053d7112",
+      "btcLed": false,
+      "netR": 1.9661
+    },
+    {
+      "symbol": "NEARUSDT",
+      "entryIso": "2026-11-08T23:59:59.999Z",
+      "exitIso": "2026-11-11T11:59:59.999Z",
+      "eventKey": "htf_evt_2d50c2dd53a493e02117",
+      "signalKey": "htf_sig_c8e3a6e872c3de4687e3f665",
+      "btcLed": false,
+      "netR": -1.0218
+    },
+    {
+      "symbol": "LINKUSDT",
+      "entryIso": "2026-11-09T19:59:59.999Z",
+      "exitIso": "2026-11-12T11:59:59.999Z",
+      "eventKey": "htf_evt_5614e84402d981ef3492",
+      "signalKey": "htf_sig_00611fbc7472c5b067aa06fb",
+      "btcLed": false,
+      "netR": 1.9655
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entryIso": "2026-11-11T15:59:59.999Z",
+      "exitIso": "2026-11-12T15:59:59.999Z",
+      "eventKey": "htf_evt_3ea07e0bacbb5808447d",
+      "signalKey": "htf_sig_853a68acf817e4964a1dcf31",
+      "btcLed": false,
+      "netR": 1.907
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-11-11T19:59:59.999Z",
+      "exitIso": "2026-11-13T03:59:59.999Z",
+      "eventKey": "htf_evt_0038b03ca3696343ea1e",
+      "signalKey": "htf_sig_7464fb81f77a897bc216b4ef",
+      "btcLed": false,
+      "netR": 1.9624
+    },
+    {
+      "symbol": "SOLUSDT",
+      "entryIso": "2026-11-12T11:59:59.999Z",
+      "exitIso": "2026-11-14T02:59:59.999Z",
+      "eventKey": "htf_evt_658988c2e879ac65c422",
+      "signalKey": "htf_sig_69e80d48e5a3cec785f9029f",
+      "btcLed": false,
+      "netR": 1.9626
+    },
+    {
+      "symbol": "OPUSDT",
+      "entryIso": "2026-11-13T11:59:59.999Z",
+      "exitIso": "2026-11-14T15:59:59.999Z",
+      "eventKey": "htf_evt_50c897914197636f107f",
+      "signalKey": "htf_sig_4ff548c370ccdbc066636b8f",
+      "btcLed": false,
+      "netR": 1.9669
+    },
+    {
+      "symbol": "XRPUSDT",
+      "entryIso": "2026-11-13T11:59:59.999Z",
+      "exitIso": "2026-11-14T16:59:59.999Z",
+      "eventKey": "htf_evt_76953e0af716c841abb2",
+      "signalKey": "htf_sig_73b95adcdb3703271a16be21",
+      "btcLed": false,
+      "netR": 1.9531
+    },
+    {
+      "symbol": "DOTUSDT",
+      "entryIso": "2026-11-13T15:59:59.999Z",
+      "exitIso": "2026-11-14T14:59:59.999Z",
+      "eventKey": "htf_evt_e5ca6d08e63b96f04b35",
+      "signalKey": "htf_sig_8b394a4a6fbd863b90b54694",
+      "btcLed": false,
+      "netR": 1.9573
+    },
+    {
+      "symbol": "LINKUSDT",
+      "entryIso": "2026-11-14T03:59:59.999Z",
+      "exitIso": "2026-11-19T04:59:59.999Z",
+      "eventKey": "htf_evt_a12712c96a3b36df65d5",
+      "signalKey": "htf_sig_22d7db78861f50497cd135ae",
+      "btcLed": false,
+      "netR": 0.5149
+    },
+    {
+      "symbol": "LTCUSDT",
+      "entryIso": "2026-11-19T11:59:59.999Z",
+      "exitIso": "2026-11-19T21:59:59.999Z",
+      "eventKey": "htf_evt_2946b2b53998ba852ee7",
+      "signalKey": "htf_sig_839c34dc7b4dc45ae5227251",
+      "btcLed": false,
+      "netR": 1.9373
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "entryIso": "2026-11-19T23:59:59.999Z",
+      "exitIso": "2026-11-20T15:59:59.999Z",
+      "eventKey": "htf_evt_cea9ce3cb7c09b06227b",
+      "signalKey": "htf_sig_92c5f52ce6c76c11db4bcb64",
+      "btcLed": false,
+      "netR": 1.9519
+    }
+  ]
+}

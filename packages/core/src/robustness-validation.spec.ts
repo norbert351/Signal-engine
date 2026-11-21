@@ -82,7 +82,10 @@ describe("Stages 3, 4 & 12: Rolling Walk-Forward, Dependence Analysis & Qualific
       maxDrawdownPct: 21.37,
       walkForwardPositiveRatio: 0.75,
       crossSymbolConsistent: true,
-      forwardShadowCompletedCount: 0
+      forwardShadowCompletedCount: 0,
+      clusterCi95Lower: 0.05,
+      statisticallySignificantAfterMultipleTesting: true,
+      parameterStable: true
     });
     expect(failDd.status).toBe("RESEARCH_CANDIDATE");
     expect(failDd.autoApproveAllowed).toBe(false);
@@ -103,7 +106,10 @@ describe("Stages 3, 4 & 12: Rolling Walk-Forward, Dependence Analysis & Qualific
       maxDrawdownPct: 14.5,
       walkForwardPositiveRatio: 0.75,
       crossSymbolConsistent: true,
-      forwardShadowCompletedCount: 0
+      forwardShadowCompletedCount: 0,
+      clusterCi95Lower: 0.05,
+      statisticallySignificantAfterMultipleTesting: true,
+      parameterStable: true
     });
     expect(qualified.status).toBe("QUALIFIED_FOR_REVIEW");
     expect(qualified.autoApproveAllowed).toBe(false);
