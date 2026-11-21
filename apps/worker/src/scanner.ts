@@ -16,9 +16,11 @@ import {
   scoreOpportunity,
   SHADOW_CALCULATION_VERSION,
   StrategyEvaluationRegistry,
+  TradingKnowledgeService,
   type Candle,
   type CanonicalMarketEvent,
   type Direction,
+  type KnowledgePack,
   type PriorSignalRecord,
   type ShadowAccountingInput,
   type ShadowOutcomeStatus,
@@ -30,6 +32,7 @@ import {
   listOpenShadowEvaluations,
   listShadowSignalEvaluations,
   listStrategySignalsDb,
+  loadKnowledgePackFromDb,
   persistMarketEventClusterDb,
   persistMarketIntelligenceSnapshot,
   persistShadowReport,
@@ -246,6 +249,9 @@ export async function runShadowEvaluationCycle(
 
   const registry = new StrategyEvaluationRegistry(CORE_STRATEGY_REGISTRY);
   await syncStrategyEvaluationRegistryDb(registry.list()).catch(() => undefined);
+  const knowledgeService = await loadKnowledgePackFromDb()
+    .then((pack) => new TradingKnowledgeService((pack as KnowledgePack | null) ?? null))
+    .catch(() => new TradingKnowledgeService(null));
   const dedupeStore = new InMemoryEventDeduplicationStore();
   const existingSignals = await listStrategySignalsDb(undefined, 500).catch(() => []);
   const priorSignals: PriorSignalRecord[] = existingSignals.map((s) => ({
@@ -365,6 +371,7 @@ export async function runShadowEvaluationCycle(
               confirmationTimeframe: plan.confirmationTimeframe,
               entryCandles: entry,
               trendCandles: trend,
+              knowledgeService,
               strategyId: key,
               registry,
               dedupeStore,
@@ -494,7 +501,15 @@ export async function runShadowEvaluationCycle(
                 setupsDetected: setups.map((s) => s.family),
                 costedRewardRisk: risk.costedRewardRisk,
                 canonicalEventKey: canonicalEvent.eventKey,
-                signalKey: pipeRes.signalKey
+                signalKey: pipeRes.signalKey,
+                ...(pipeRes.knowledgeContext
+                  ? {
+                      knowledgeStatus: pipeRes.knowledgeContext.status,
+                      knowledgeCitations: pipeRes.knowledgeContext.citations.map((c) => c.citationTag),
+                      knowledgeRules: pipeRes.knowledgeContext.matchedRules.map((r) => r.ruleId),
+                      knowledgeConflicts: pipeRes.knowledgeContext.conflicts.map((cf) => cf.conflictKey)
+                    }
+                  : {})
               },
               evaluatedAt: new Date(result.triggerCloseTime),
               expiresAt,

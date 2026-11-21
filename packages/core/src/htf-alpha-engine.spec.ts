@@ -51,4 +51,19 @@ describe("htf-alpha-engine causal integrity", () => {
     const c1d = buildCausalTimeframeCandles(c1h, cutoff, ONE_DAY_MS, 24);
     expect(evaluateHtfHypothesesAt4hBar({ symbol: "BTCUSDT", candles4h: c4h, candles1d: c1d })).toEqual([]);
   });
+
+  it("preserves baseline behavior when intelligenceOptions is omitted and supports causal opt-in filters", () => {
+    const c1h = make1hCandles(800);
+    const cutoff = c1h.at(-1)!.closeTime;
+    const c4h = buildCausalTimeframeCandles(c1h, cutoff, FOUR_HOUR_MS, 4);
+    const c1d = buildCausalTimeframeCandles(c1h, cutoff, ONE_DAY_MS, 24);
+    const base = evaluateHtfHypothesesAt4hBar({ symbol: "BTCUSDT", candles4h: c4h, candles1d: c1d });
+    const withEmptyOpts = evaluateHtfHypothesesAt4hBar({
+      symbol: "BTCUSDT",
+      candles4h: c4h,
+      candles1d: c1d,
+      intelligenceOptions: {}
+    });
+    expect(withEmptyOpts).toEqual(base);
+  });
 });

@@ -11,12 +11,15 @@ import {
 } from "./market-structure.js";
 import { analyzeMultiTimeframe, type MultiTimeframeAssessment, type TimeframeRole } from "./multi-timeframe.js";
 import {
+  analyzePairRelationship,
   assessAdvisoryExposure,
   type AdvisoryExposureWarning,
   type CrossMarketRelationship
 } from "./cross-market.js";
 import type { MarketResearchAiResult } from "./deepseek-research.js";
 import { deterministicHexHash } from "./news-intelligence.js";
+import { detectMarketRegimeV2, type MarketRegimeSnapshotV2 } from "./regime-engine-v2.js";
+import type { KnowledgeSignalContext } from "./trading-knowledge.js";
 
 export type IntelligenceState = "COMPLETE" | "PARTIAL" | "STALE" | "INVALID" | "INSUFFICIENT_DATA";
 export type AiAvailabilityState = "AI_READY" | "AI_PENDING" | "AI_UNAVAILABLE";
@@ -33,6 +36,7 @@ export type MarketIntelligenceSnapshot = {
   multiTimeframe: MultiTimeframeAssessment;
   primaryTimeframe: TimeframeRole;
   primaryStructure: MarketStructure;
+  regimeV2?: MarketRegimeSnapshotV2;
   liquidity: { levels: LiquidityLevel[]; sweeps: LiquiditySweepEvent[] };
   supplyDemandZones: SupplyDemandZone[];
   candlestickPatterns: CandlestickPatternEvent[];
@@ -61,6 +65,7 @@ export function buildMarketIntelligenceSnapshot(input: {
   primaryTimeframe?: TimeframeRole;
   candlesByTimeframe: Partial<Record<TimeframeRole, Candle[]>>;
   dataQualityByTimeframe?: Partial<Record<TimeframeRole, string>>;
+  btcCandles?: Candle[];
   crossMarket?: CrossMarketRelationship[];
   advisoryExposureWarnings?: AdvisoryExposureWarning[];
   eventContext?: MarketIntelligenceSnapshot["eventContext"];
@@ -80,9 +85,38 @@ export function buildMarketIntelligenceSnapshot(input: {
     .sort((a, b) => a.closeTime - b.closeTime);
 
   const primaryStructure = analyzeMarketStructure(primaryCandles, 2, 2);
+  const dqPrimary = input.dataQualityByTimeframe?.[primaryTimeframe];
+  const regimeV2 =
+    primaryCandles.length >= 60
+      ? detectMarketRegimeV2({
+          instrument: input.symbol,
+          timeframe: primaryTimeframe,
+          candles: primaryCandles,
+          evaluationTimestamp: input.snapshotTimestamp,
+          ...(dqPrimary ? { dataQualityState: dqPrimary } : {})
+        })
+      : undefined;
   const liquidity = analyzeLiquidity(primaryCandles, 2, 2, 0.002, 30);
   const supplyDemandZones = detectSupplyDemandZones(primaryCandles, 120, 14);
   const candlestickPatterns = detectCandlestickPatterns(primaryCandles, 14, 15);
+
+  let crossMarket = input.crossMarket ?? [];
+  if (crossMarket.length === 0 && input.btcCandles && input.btcCandles.length >= 25 && input.symbol !== "BTCUSDT") {
+    const causalBtc = input.btcCandles.filter((c) => c.complete && c.closeTime <= input.snapshotTimestamp);
+    if (causalBtc.length >= 25 && primaryCandles.length >= 25) {
+      crossMarket = [
+        analyzePairRelationship({
+          symbolA: input.symbol,
+          candlesA: primaryCandles,
+          symbolB: "BTCUSDT",
+          candlesB: causalBtc,
+          timeframe: primaryTimeframe,
+          windowBars: 60,
+          minSampleSize: 20
+        })
+      ];
+    }
+  }
 
   const dqValues = Object.values(mtf.dataFreshness);
   let overallDataQualityState = "HEALTHY";
@@ -125,10 +159,11 @@ export function buildMarketIntelligenceSnapshot(input: {
     multiTimeframe: mtf,
     primaryTimeframe,
     primaryStructure,
+    ...(regimeV2 ? { regimeV2 } : {}),
     liquidity,
     supplyDemandZones,
     candlestickPatterns,
-    crossMarket: input.crossMarket ?? [],
+    crossMarket,
     advisoryExposureWarnings: input.advisoryExposureWarnings ?? [],
     eventContext: input.eventContext ?? { nearbyHighImpactEvents: 0, eventRiskLevel: "low", notes: [] },
     ...(input.aiAnalysis ? { aiAnalysis: input.aiAnalysis } : {}),
@@ -213,6 +248,36 @@ export function evaluateSignalWithIntelligence(input: {
   }
   if (snapshot.eventContext.eventRiskLevel === "elevated" || snapshot.eventContext.eventRiskLevel === "extreme") {
     advisoryWarnings.push(`Event risk is ${snapshot.eventContext.eventRiskLevel}`);
+  }
+  if (
+    (input.direction === "SHORT" && snapshot.primaryStructure.trend === "up") ||
+    (input.direction === "LONG" && snapshot.primaryStructure.trend === "down")
+  ) {
+    advisoryWarnings.push(
+      `Primary structure trend (${snapshot.primaryStructure.trend}) opposes ${input.direction} signal`
+    );
+  }
+  const recentChochConflict = snapshot.primaryStructure.events
+    .slice(-3)
+    .some(
+      (e) =>
+        (input.direction === "SHORT" && e.type === "CHOCH_UP") ||
+        (input.direction === "LONG" && e.type === "CHOCH_DOWN")
+    );
+  if (recentChochConflict) {
+    advisoryWarnings.push(`Recent opposing CHoCH detected against ${input.direction} signal`);
+  }
+  const opposingSweep = snapshot.liquidity.sweeps.some(
+    (sw) =>
+      sw.outcome === "REJECTION" &&
+      ((input.direction === "SHORT" && sw.side === "sellside") ||
+        (input.direction === "LONG" && sw.side === "buyside"))
+  );
+  if (opposingSweep) {
+    advisoryWarnings.push(`Opposing liquidity rejection sweep detected against ${input.direction} signal`);
+  }
+  if (snapshot.regimeV2?.volatilityState === "EXTREME") {
+    advisoryWarnings.push(`Regime v2 volatility state is EXTREME`);
   }
   if (input.hypotheticalPeerSignals && input.hypotheticalPeerSignals.length > 0) {
     const expWarnings = assessAdvisoryExposure([

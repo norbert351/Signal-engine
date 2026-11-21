@@ -15,6 +15,7 @@ import { evaluateReentryPolicy, type PriorSignalRecord } from "./reentry-policy.
 import { assessSignalRisk } from "./risk.js";
 import { evaluateStrategy, resolveStrategyConfig, type StrategyConfig, type StrategyResult } from "./strategies.js";
 import { StrategyEvaluationRegistry, type StrategyRegistryEntry } from "./strategy-registry.js";
+import type { KnowledgeSignalContext, TradingKnowledgeService } from "./trading-knowledge.js";
 
 export const SIGNAL_IDENTITY_VERSION = "sig-id-v1" as const;
 
@@ -70,6 +71,7 @@ export type EvaluatedSignalPipelineResult = {
   strategyResult: StrategyResult | null;
   candidate: SignalCandidate | null;
   snapshot: MarketIntelligenceSnapshot | null;
+  knowledgeContext?: KnowledgeSignalContext | null;
   rejection: RejectedSetupRecord | null;
   advisoryWarnings: string[];
 };
@@ -137,6 +139,8 @@ export function evaluateStrategyWithIntegrity(input: {
   entryCandles: Candle[];
   trendCandles: Candle[];
   higherTimeframeCandles?: Partial<Record<"1d" | "4h" | "1h" | "15m", Candle[]>>;
+  btcCandles?: Candle[];
+  knowledgeService?: TradingKnowledgeService;
   strategyId: string;
   strategyConfig?: Partial<StrategyConfig>;
   registry?: StrategyEvaluationRegistry;
@@ -306,6 +310,7 @@ export function evaluateStrategyWithIntegrity(input: {
     provider: input.provider,
     snapshotTimestamp: evalTs,
     primaryTimeframe: input.timeframe as "1d" | "4h" | "1h" | "15m" | "5m" | "1m",
+    ...(input.btcCandles ? { btcCandles: input.btcCandles } : {}),
     candlesByTimeframe: {
       ...(input.higherTimeframeCandles ?? {}),
       [input.timeframe]: closedEntry,
@@ -380,6 +385,24 @@ export function evaluateStrategyWithIntegrity(input: {
   // Consume event for this strategy so repeated scans cannot re-trigger
   input.dedupeStore.recordStrategyConsumption(registeredEvent.eventKey, input.strategyId, signalKey, evalTs);
 
+  const knowledgeContext = input.knowledgeService
+    ? input.knowledgeService.assessTechnicalSignal({
+        symbol: input.symbol,
+        market: input.market,
+        timeframe: input.timeframe,
+        strategyKey: input.strategyId,
+        strategyVersion: entryMeta?.strategyVersion ?? strategyResult.strategyVersion,
+        direction: strategyResult.direction,
+        entry: strategyResult.candidate.entry,
+        stopLoss: strategyResult.candidate.stopLoss,
+        targets: strategyResult.candidate.targets,
+        rewardRisk: levelCheck.rewardRisk[0] ?? 0,
+        qualityScore: 0,
+        quantitativeValid: true,
+        publishedAtMs: evalTs
+      })
+    : null;
+
   return {
     status: intelEval.eligible ? "ELIGIBLE" : "SHADOW_CANDIDATE",
     signalKey,
@@ -387,6 +410,7 @@ export function evaluateStrategyWithIntegrity(input: {
     strategyResult,
     candidate: strategyResult.candidate,
     snapshot,
+    knowledgeContext,
     rejection: null,
     advisoryWarnings: [...intelEval.advisoryWarnings, ...riskCheck.volatilityWarnings, ...riskCheck.liquidityWarnings]
   };

@@ -1,7 +1,8 @@
 import type { Candle, Direction } from "./index.js";
 import { ema, rewardRisk, validateSignalLevels } from "./index.js";
-import { atr, rsi } from "./indicators.js";
+import { analyzeMarketStructure, atr, rsi } from "./indicators.js";
 import { analyzeLiquidity } from "./market-structure.js";
+import { analyzeMultiTimeframe } from "./multi-timeframe.js";
 import { deterministicHexHash } from "./news-intelligence.js";
 import { detectMarketRegimeV2, type MarketRegimeSnapshotV2 } from "./regime-engine-v2.js";
 
@@ -288,10 +289,20 @@ function makeHtfSignal(input: {
   };
 }
 
+export type HtfIntelligenceFilterOptions = {
+  enableStructureFilter?: boolean;
+  enableMtfFilter?: boolean;
+  enableCrossMarketFilter?: boolean;
+  minStopDistancePct?: number;
+  candles1h?: Candle[];
+  btcCandles4h?: Candle[];
+};
+
 export function evaluateHtfHypothesesAt4hBar(input: {
   symbol: string;
   candles4h: Candle[];
   candles1d: Candle[];
+  intelligenceOptions?: HtfIntelligenceFilterOptions;
 }): HtfSignal[] {
   const c4h = input.candles4h.filter((c) => c.complete);
   if (c4h.length < 80) return [];
@@ -675,5 +686,74 @@ export function evaluateHtfHypothesesAt4hBar(input: {
     }
   }
 
-  return signals;
+  const opts = input.intelligenceOptions;
+  if (!opts) return signals;
+
+  const needStruct = Boolean(opts.enableStructureFilter);
+  const needMtf = Boolean(opts.enableMtfFilter);
+  const needXmk = Boolean(opts.enableCrossMarketFilter);
+  const minStopPct = opts.minStopDistancePct ?? 0;
+  if (!needStruct && !needMtf && !needXmk && minStopPct <= 0) return signals;
+
+  const struct4h = needStruct ? analyzeMarketStructure(c4h.slice(-120), 2, 2) : null;
+  const recentStruct4h = struct4h
+    ? struct4h.events.filter((e) => e.index >= Math.max(0, Math.min(120, c4h.length) - 6)).map((e) => e.type)
+    : [];
+
+  const mtf = needMtf
+    ? analyzeMultiTimeframe({
+        symbol: input.symbol,
+        snapshotTimestamp: curr.closeTime,
+        candlesByTimeframe: {
+          "1d": c1d.slice(-60),
+          "4h": c4h.slice(-120),
+          ...(opts.candles1h ? { "1h": opts.candles1h.filter((c) => c.complete && c.closeTime <= curr.closeTime).slice(-120) } : {})
+        }
+      })
+    : null;
+  const regime1d = needMtf
+    ? detectMarketRegimeV2({
+        instrument: input.symbol,
+        timeframe: "1d",
+        candles: c1d.slice(-60),
+        evaluationTimestamp: curr.closeTime,
+        minBars: 30
+      })
+    : null;
+  const btcRegime4h =
+    needXmk && opts.btcCandles4h && opts.btcCandles4h.length >= 60
+      ? detectMarketRegimeV2({
+          instrument: "BTCUSDT",
+          timeframe: "4h",
+          candles: opts.btcCandles4h.filter((c) => c.complete && c.closeTime <= curr.closeTime).slice(-120),
+          evaluationTimestamp: curr.closeTime
+        })
+      : null;
+
+  return signals.filter((s) => {
+    if (minStopPct > 0) {
+      const stopDistPct = (Math.abs(s.entryPrice - s.stopLossPrice) / s.entryPrice) * 100;
+      if (stopDistPct < minStopPct) return false;
+    }
+    if (struct4h) {
+      if (s.direction === "SHORT" && (struct4h.trend === "up" || recentStruct4h.includes("CHOCH_UP"))) return false;
+      if (s.direction === "LONG" && (struct4h.trend === "down" || recentStruct4h.includes("CHOCH_DOWN"))) return false;
+    }
+    if (mtf && regime1d) {
+      const expectedBias = s.direction === "LONG" ? "BULLISH" : "BEARISH";
+      if (
+        mtf.higherTimeframeBias !== expectedBias ||
+        mtf.structuralAlignment === "CONFLICTING_STRUCTURE" ||
+        mtf.structuralAlignment === "COUNTERTREND_MOVEMENT" ||
+        regime1d.trendState === "RANGING"
+      ) {
+        return false;
+      }
+    }
+    if (btcRegime4h) {
+      if (s.direction === "SHORT" && btcRegime4h.trendState === "STRONG_UPTREND") return false;
+      if (s.direction === "LONG" && btcRegime4h.trendState === "STRONG_DOWNTREND") return false;
+    }
+    return true;
+  });
 }

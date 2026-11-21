@@ -1,0 +1,21 @@
+{
+  "branch": "research/existing-intelligence-optimization",
+  "baseCommit": "ca424fdae4c4861e361fa2682cf7b8211d50110e",
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "datasetPath": "/home/deploy/.gemini/antigravity-cli/brain/9a3de71a-4dbc-400b-92c5-43953cbe9c3a/scratch/extended_crypto_19_dataset_v2.json",
+  "costModelPrimary": "cost-v2-20bps",
+  "artifacts": [
+    "artifacts/existing-intelligence-optimization/stage_a_ablation_and_attribution.json",
+    "artifacts/existing-intelligence-optimization/stage_b_optimization_results.json"
+  ],
+  "scripts": [
+    "scripts/run_existing_intelligence_ablation.mjs",
+    "scripts/run_stage_b_optimization_validation.mjs"
+  ],
+  "exp08Preserved": {
+    "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+    "state": "RUNNING",
+    "configurationHash": "b62f70677f206c08",
+    "startedAt": "2026-11-21 08:09:40.278+00"
+  }
+}

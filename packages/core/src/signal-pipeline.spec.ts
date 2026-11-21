@@ -5,6 +5,8 @@ import { assessSignalRisk } from "./risk.js";
 import { rankSignals } from "./signal-ranking.js";
 import { evaluateAiExplanationQuality, explainSignalWithDeepSeek } from "./deepseek-research.js";
 import { trackShadowSignalOutcome } from "./shadow-tracker.js";
+import { buildMarketIntelligenceSnapshot, evaluateSignalWithIntelligence } from "./market-intelligence-snapshot.js";
+import { TradingKnowledgeService } from "./trading-knowledge.js";
 
 function trendBars(count: number, stepMs: number, startPrice: number, drift: number, startMs = Date.UTC(2026, 0, 1)): Candle[] {
   return Array.from({ length: count }, (_, i) => {
@@ -208,5 +210,63 @@ describe("Complete Signal Pipeline (Setups, Risk, Ranking, Explanation, Shadow)"
     });
     expect(invalidated.resolved).toBe(true);
     expect(invalidated.status).toBe("INVALIDATED");
+  });
+
+  it("enriches MarketIntelligenceSnapshot with regimeV2, crossMarket, and structure/liquidity advisories without altering levels", () => {
+    const startMs = Date.UTC(2026, 0, 1);
+    const eth1h = trendBars(80, 3_600_000, 200, -0.4, startMs).map((b, i) => {
+      const wave = Math.sin(i * 0.5) * 2.5;
+      return { ...b, open: b.open + wave, high: b.high + wave, low: b.low + wave, close: b.close + wave };
+    });
+    const eth4h = trendBars(80, 14_400_000, 200, -1.2, startMs - 80 * 14_400_000);
+    const btc1h = trendBars(80, 3_600_000, 50000, -100, startMs);
+    const snap = buildMarketIntelligenceSnapshot({
+      symbol: "ETHUSDT",
+      market: "crypto_perpetual",
+      provider: "binance_usdm",
+      snapshotTimestamp: eth1h.at(-1)!.closeTime,
+      primaryTimeframe: "1h",
+      btcCandles: btc1h,
+      candlesByTimeframe: { "1h": eth1h, "4h": eth4h }
+    });
+    expect(snap.regimeV2).toBeDefined();
+    expect(snap.crossMarket).toHaveLength(1);
+    expect(snap.crossMarket[0]!.symbolB).toBe("BTCUSDT");
+
+    const evalRes = evaluateSignalWithIntelligence({
+      snapshot: snap,
+      strategyKey: "ema-trend-pullback",
+      strategyVersion: 1,
+      direction: "LONG",
+      entry: 170,
+      stopLoss: 165,
+      targets: [180],
+      quantitativeValid: true,
+      strategyEnabled: true,
+      strategyApproved: true,
+      instrumentAvailable: true
+    });
+    expect(evalRes.preservedLevels.entry).toBe(170);
+    expect(evalRes.preservedLevels.stopLoss).toBe(165);
+    expect(evalRes.advisoryWarnings.some((w) => w.includes("Primary structure trend"))).toBe(true);
+
+    const kSvc = new TradingKnowledgeService(null);
+    const kCtx = kSvc.assessTechnicalSignal({
+      symbol: "ETHUSDT",
+      market: "crypto_perpetual",
+      timeframe: "1h",
+      strategyKey: "ema-trend-pullback",
+      strategyVersion: 1,
+      direction: "LONG",
+      entry: 170,
+      stopLoss: 165,
+      targets: [180],
+      rewardRisk: 2.0,
+      qualityScore: 75,
+      quantitativeValid: true,
+      publishedAtMs: eth1h.at(-1)!.closeTime
+    });
+    expect(kCtx.status).toBe("RAG_UNAVAILABLE");
+    expect(kCtx.preservedPrices.entry).toBe(170);
   });
 });
