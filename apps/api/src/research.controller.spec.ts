@@ -27,7 +27,12 @@ vi.mock("@signal-engine/database", () => ({
   listStrategyRegimeEvaluationsDb: vi.fn(async () => []),
   listSpecializationExperimentsDb: vi.fn(async () => []),
   listSpecializationExperimentResultsDb: vi.fn(async () => []),
-  listStrategySignalsDb: vi.fn(async () => [])
+  listStrategySignalsDb: vi.fn(async () => []),
+  listHistoricalDatasetVersionsDb: vi.fn(async () => []),
+  listRobustnessExperimentsDb: vi.fn(async () => []),
+  listRobustnessExperimentFoldsDb: vi.fn(async () => []),
+  listDependenceAnalysisResultsDb: vi.fn(async () => []),
+  listForwardShadowQualificationReportsDb: vi.fn(async () => [])
 }));
 
 import { ResearchController } from "./research.controller.js";
@@ -103,5 +108,10 @@ describe("ResearchController", () => {
     const specExp = await controller.specializationExperiments();
     expect(specExp.strategiesEnabled).toBe(0);
     expect(specExp.strategiesApproved).toBe(0);
+
+    const robSummary = await controller.robustnessSummary();
+    expect(robSummary.tradingExecution).toBe(false);
+    expect(robSummary.strategiesEnabled).toBe(0);
+    expect(robSummary.strategiesApproved).toBe(0);
   });
 });

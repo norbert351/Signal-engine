@@ -19,7 +19,10 @@ import {
   getMarketEventByIdOrKeyDb,
   getStrategySignalByIdOrKeyDb,
   listAgentEvaluationRunsDb,
+  listDependenceAnalysisResultsDb,
   listDrawdownEventsDb,
+  listForwardShadowQualificationReportsDb,
+  listHistoricalDatasetVersionsDb,
   listHypotheticalPositionsDb,
   listMarketEventClustersDb,
   listMarketEventsDb,
@@ -31,6 +34,8 @@ import {
   listResearchValidationRunsDb,
   listRiskAssessmentsDb,
   listRiskModelVersionsDb,
+  listRobustnessExperimentFoldsDb,
+  listRobustnessExperimentsDb,
   listSpecializationExperimentResultsDb,
   listSpecializationExperimentsDb,
   listStrategyRegimeEvaluationsDb,
@@ -743,5 +748,100 @@ export class ResearchController {
       recentRegimeObservations: observations.length,
       recentSignals: signals.length
     };
+  }
+
+  @Get("robustness-summary")
+  async robustnessSummary() {
+    const [datasets, experiments, dependence, shadowReports] = await Promise.all([
+      listHistoricalDatasetVersionsDb(),
+      listRobustnessExperimentsDb(20),
+      listDependenceAnalysisResultsDb(20),
+      listForwardShadowQualificationReportsDb(10)
+    ]);
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      strategiesEnabled: 0,
+      strategiesApproved: 0,
+      datasetVersions: datasets.length,
+      experimentsCount: experiments.length,
+      dependenceAnalysesCount: dependence.length,
+      shadowQualificationReportsCount: shadowReports.length
+    };
+  }
+
+  @Get("extended-data-coverage")
+  async extendedDataCoverage() {
+    const data = await listHistoricalDatasetVersionsDb();
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("rolling-walk-forward")
+  async rollingWalkForward(@Query("experimentId") experimentId?: string) {
+    const data = await listRobustnessExperimentFoldsDb(experimentId, 100);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("dependence-analysis")
+  async dependenceAnalysis() {
+    const data = await listDependenceAnalysisResultsDb(50);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("ema-short-robustness")
+  async emaShortRobustness() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, candidate: "ema-1h-short", total: data.length, data };
+  }
+
+  @Get("ema-low-volatility-robustness")
+  async emaLowVolatilityRobustness() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, candidate: "ema-1h-low-volatility", total: data.length, data };
+  }
+
+  @Get("ema-short-low-volatility")
+  async emaShortLowVolatility() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, hypothesisId: "HYP-EMA-1H-SHORT-LOWVOL", total: data.length, data };
+  }
+
+  @Get("ema-parameter-stability")
+  async emaParameterStability() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("oos-integrity")
+  async oosIntegrity() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, total: data.length, data };
+  }
+
+  @Get("range-breakout-forward")
+  async rangeBreakoutForward() {
+    const data = await listForwardShadowQualificationReportsDb(20);
+    return { tradingExecution: false, strategyId: "range-breakout-retest", total: data.length, data };
+  }
+
+  @Get("forward-shadow-qualification")
+  async forwardShadowQualification() {
+    const data = await listForwardShadowQualificationReportsDb(30);
+    return { tradingExecution: false, actualUserAccountExposureKnown: false, total: data.length, data };
+  }
+
+  @Get("qualification-evidence")
+  async qualificationEvidence() {
+    const [experiments, shadowReports] = await Promise.all([
+      listRobustnessExperimentsDb(50),
+      listForwardShadowQualificationReportsDb(20)
+    ]);
+    return { tradingExecution: false, strategiesEnabled: 0, strategiesApproved: 0, experiments, shadowReports };
+  }
+
+  @Get("robustness-experiments")
+  async robustnessExperiments() {
+    const data = await listRobustnessExperimentsDb(50);
+    return { tradingExecution: false, total: data.length, data };
   }
 }

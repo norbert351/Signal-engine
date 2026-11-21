@@ -1566,3 +1566,90 @@ export const specializationExperimentResults = pgTable(
   },
   (t) => [index("ser_exp_idx").on(t.experimentId, t.costModelVersion)]
 );
+
+export const historicalDatasetVersions = pgTable("historical_dataset_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  datasetId: varchar("dataset_id", { length: 64 }).notNull().unique(),
+  provider: varchar("provider", { length: 32 }).notNull(),
+  sha256: varchar("sha256", { length: 64 }).notNull(),
+  totalCandles: integer("total_candles").notNull(),
+  symbols: jsonb("symbols").$type<string[]>().notNull().default([]),
+  timeframes: jsonb("timeframes").$type<string[]>().notNull().default([]),
+  startTimestamp: timestamp("start_timestamp", { withTimezone: true }).notNull(),
+  endTimestamp: timestamp("end_timestamp", { withTimezone: true }).notNull(),
+  qualityReport: jsonb("quality_report").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt()
+});
+
+export const robustnessExperiments = pgTable("robustness_experiments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  experimentId: varchar("experiment_id", { length: 96 }).notNull().unique(),
+  datasetId: varchar("dataset_id", { length: 64 }).notNull(),
+  datasetHash: varchar("dataset_hash", { length: 64 }).notNull(),
+  configHash: varchar("config_hash", { length: 64 }).notNull(),
+  strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+  strategyVersion: varchar("strategy_version", { length: 32 }).notNull(),
+  timeframe: varchar("timeframe", { length: 8 }).notNull(),
+  costModelVersion: varchar("cost_model_version", { length: 48 }).notNull(),
+  riskModelVersion: varchar("risk_model_version", { length: 48 }).notNull(),
+  status: varchar("status", { length: 32 }).notNull(),
+  qualificationState: varchar("qualification_state", { length: 32 }).notNull(),
+  metrics: jsonb("metrics").$type<Record<string, unknown>>().notNull().default({}),
+  enabled: boolean("enabled").notNull().default(false),
+  approved: boolean("approved").notNull().default(false),
+  createdAt: createdAt()
+});
+
+export const robustnessExperimentFolds = pgTable(
+  "robustness_experiment_folds",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    foldKey: varchar("fold_key", { length: 128 }).notNull().unique(),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    foldIndex: integer("fold_index").notNull(),
+    trainStart: timestamp("train_start", { withTimezone: true }).notNull(),
+    trainEnd: timestamp("train_end", { withTimezone: true }).notNull(),
+    valEnd: timestamp("val_end", { withTimezone: true }).notNull(),
+    testEnd: timestamp("test_end", { withTimezone: true }).notNull(),
+    trainTrades: integer("train_trades").notNull(),
+    valTrades: integer("val_trades").notNull(),
+    testTrades: integer("test_trades").notNull(),
+    purgedCount: integer("purged_count").notNull().default(0),
+    trainPf: numeric("train_pf", { precision: 12, scale: 4 }).notNull(),
+    testPf: numeric("test_pf", { precision: 12, scale: 4 }).notNull(),
+    testAvgNetR: numeric("test_avg_net_r", { precision: 12, scale: 4 }).notNull(),
+    testMaxDrawdownPct: numeric("test_max_drawdown_pct", { precision: 10, scale: 4 }).notNull(),
+    positiveFold: boolean("positive_fold").notNull(),
+    createdAt: createdAt()
+  },
+  (t) => [index("ref_exp_fold_idx").on(t.experimentId, t.foldIndex)]
+);
+
+export const dependenceAnalysisResults = pgTable("dependence_analysis_results", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  analysisKey: varchar("analysis_key", { length: 128 }).notNull().unique(),
+  experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+  rawTradeCount: integer("raw_trade_count").notNull(),
+  uniqueEventCount: integer("unique_event_count").notNull(),
+  uniqueClusterCount: integer("unique_cluster_count").notNull(),
+  effectiveSampleSize: integer("effective_sample_size").notNull(),
+  clusterMeanNetR: numeric("cluster_mean_net_r", { precision: 12, scale: 4 }).notNull(),
+  ciLow: numeric("ci_low", { precision: 12, scale: 4 }).notNull(),
+  ciHigh: numeric("ci_high", { precision: 12, scale: 4 }).notNull(),
+  details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt()
+});
+
+export const forwardShadowQualificationReports = pgTable("forward_shadow_qualification_reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reportKey: varchar("report_key", { length: 96 }).notNull().unique(),
+  reportType: varchar("report_type", { length: 16 }).notNull(),
+  periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+  periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+  totalCandidates: integer("total_candidates").notNull(),
+  activeEvaluations: integer("active_evaluations").notNull(),
+  completedOutcomes: integer("completed_outcomes").notNull(),
+  ambiguousOutcomes: integer("ambiguous_outcomes").notNull(),
+  summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt()
+});
