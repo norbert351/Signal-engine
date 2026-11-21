@@ -1,0 +1,81 @@
+{
+  "manifestVersion": "exp08-baseline-manifest-v1",
+  "experimentId": "EXP-08-COMBINED",
+  "forwardExperimentId": "EXP-08-FORWARD-SHADOW-V1",
+  "hypothesisId": "MB-VOLATILITY-01",
+  "strategyReference": "MB-VOLATILITY-01:1h_LONG:EXP-08-COMBINED",
+  "frozenAt": "2026-11-21T08:45:00.000Z",
+  "dataset": {
+    "datasetId": "extended-crypto-19-v2",
+    "file": "extended_crypto_19_dataset_v2.json",
+    "sha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+    "totalCandles": 304304,
+    "symbolsCount": 19,
+    "excludedSymbols": ["TONUSDT"]
+  },
+  "signalParameters": {
+    "timeframe": "1h",
+    "direction": "LONG",
+    "trMult": 2.2,
+    "extAtr": 3.0,
+    "volZMin": 2.0,
+    "atrPeriod": 14,
+    "volZWindow": 20,
+    "atrStopBuffer": 0.5,
+    "rrTarget": 1.8,
+    "maxHoldBars": 24
+  },
+  "riskControls": {
+    "initialCapital": 10000,
+    "baseRiskPerTradePct": 1.0,
+    "maxConcurrentPositions": 5,
+    "onePerSymbol": true,
+    "cooldownAfterConsecutiveLosses": 2,
+    "cooldownDurationHours": 12,
+    "maxPerCluster": 2,
+    "clusterRiskBudgetR": 1.5,
+    "volatilitySizing": {
+      "enabled": true,
+      "baselineAtrPct": 1.0816,
+      "minScale": 0.35,
+      "maxScale": 1.0
+    }
+  },
+  "engines": {
+    "eventVersion": "evt-v1",
+    "clusterVersion": "crash-cluster-v1",
+    "regimeVersion": "regime-v2",
+    "outcomeVersion": "outcome-v3",
+    "costModelVersion": "cost-v2-20bps",
+    "configHash": "b62f70677f206c08"
+  },
+  "frozenResults": {
+    "signalsInput": 312,
+    "resolvedTrades": 311,
+    "acceptedTrades": 118,
+    "rejectedSignals": 193,
+    "oos7030Trades": 38,
+    "effectiveSampleSize": 81,
+    "dependenceClusters": 78,
+    "fullNetPf": 1.1701,
+    "avgNetR": 0.0863,
+    "compoundedReturnPct": 8.86,
+    "maxDrawdownPct": 15.9341,
+    "oos7030NetPf": 1.6095,
+    "walkForwardPositiveFolds": "4/7",
+    "trainPf": 0.8666,
+    "validationPf": 2.4193,
+    "untouchedTestPf": 1.0226,
+    "untouchedTestTrades": 29,
+    "clusterBootstrapCi95": [-0.1991, 0.3026],
+    "blockBootstrapCi95": [-0.1864, 0.4498],
+    "statisticallySignificantAfterMultipleTesting": false,
+    "forwardShadowObservations": 0,
+    "researchStatus": "RESEARCH_CANDIDATE"
+  },
+  "safetyInvariants": {
+    "tradingExecution": false,
+    "actualUserAccountExposureKnown": false,
+    "autoApproveAllowed": false
+  }
+}
