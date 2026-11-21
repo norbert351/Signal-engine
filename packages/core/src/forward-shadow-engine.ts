@@ -1,5 +1,11 @@
 import { COST_MODELS } from "./cost-model.js";
 import { assignCausalShockClusters, computeCausalShockFeatures, type CausalShockEventInput } from "./crash-cluster.js";
+import {
+  FOUR_HOUR_MS,
+  ONE_DAY_MS,
+  buildCausalTimeframeCandles,
+  evaluateCanonicalHtfA2Bfg
+} from "./htf-alpha-engine.js";
 import type { Candle } from "./index.js";
 import { atr } from "./indicators.js";
 import { deterministicHexHash } from "./news-intelligence.js";
@@ -211,7 +217,7 @@ export type ForwardSignalEvaluation = {
   eventKey: string;
   symbol: string;
   timeframe: string;
-  direction: "LONG";
+  direction: "LONG" | "SHORT";
   configurationHash: string;
   evaluationTimestamp: number;
   candleOpenTimestamp: number;
@@ -448,6 +454,133 @@ export function resolveForwardOutcomeV3(input: {
     subsequentCandles: input.subsequentCandles,
     ...(input.lowerTimeframeCandles ? { lowerTimeframeCandles: input.lowerTimeframeCandles } : {}),
     costModel: COST_MODELS[input.costModelKey ?? EXP08_FROZEN_SPEC.costModel]!,
+    expectedBarMs: 3_600_000
+  });
+}
+
+export function evaluateFrozenExp09OnLatestBar(input: {
+  symbol: string;
+  candles1h: Candle[];
+  btcCandles1h: Candle[];
+  configurationHash: string;
+  experimentStartedAtMs: number;
+  nowMs: number;
+}): {
+  audit: ForwardDataAudit;
+  signal: ForwardSignalEvaluation | null;
+  skipReason: string | null;
+} {
+  if (input.configurationHash !== EXP09_FROZEN_CONFIG_HASH) {
+    throw new Error(
+      `EXP-09 configuration hash mismatch: expected ${EXP09_FROZEN_CONFIG_HASH}, got ${input.configurationHash}`
+    );
+  }
+
+  const audit = validateForwardCandles({
+    symbol: input.symbol,
+    candles: input.candles1h,
+    nowMs: input.nowMs,
+    experimentStartedAtMs: input.experimentStartedAtMs,
+    expectedBarMs: 3_600_000,
+    maxStaleMs: 4 * 3_600_000
+  });
+  if (audit.state === "UNAVAILABLE" || audit.state === "INVALID" || audit.state === "STALE") {
+    return { audit, signal: null, skipReason: `DATA_${audit.state}` };
+  }
+
+  const valid1h = audit.validCandles;
+  const btcValid1h = input.btcCandles1h
+    .filter((c) => c.complete && c.closeTime <= input.nowMs)
+    .sort((a, b) => a.openTime - b.openTime);
+
+  const candles4h = buildCausalTimeframeCandles(valid1h, input.nowMs, FOUR_HOUR_MS, 4);
+  const candles1d = buildCausalTimeframeCandles(valid1h, input.nowMs, ONE_DAY_MS, 24);
+  const btcCandles4h = buildCausalTimeframeCandles(btcValid1h, input.nowMs, FOUR_HOUR_MS, 4);
+
+  if (candles4h.length < 80 || candles1d.length < 30 || btcCandles4h.length < 60) {
+    return { audit, signal: null, skipReason: "INSUFFICIENT_HTF_BARS" };
+  }
+
+  const curr4h = candles4h[candles4h.length - 1]!;
+  if (curr4h.closeTime <= input.experimentStartedAtMs) {
+    return { audit, signal: null, skipReason: "NO_ELIGIBLE_FORWARD_BAR" };
+  }
+
+  const sigs = evaluateCanonicalHtfA2Bfg({
+    symbol: input.symbol,
+    candles4h: candles4h.slice(-120),
+    candles1d: candles1d.slice(-60),
+    candles1h: valid1h.slice(-120),
+    btcCandles4h: btcCandles4h.slice(-120)
+  });
+
+  if (sigs.length === 0) {
+    return { audit, signal: null, skipReason: "NO_SETUP" };
+  }
+
+  const s = sigs[0]!;
+  const shockFeat = computeCausalShockFeatures({
+    symbol: input.symbol,
+    timeframe: "4h",
+    candles: candles4h.slice(-120),
+    btcCandles: btcCandles4h.slice(-120),
+    evaluationTimestamp: curr4h.closeTime
+  });
+
+  const signalKey = `fwd_${deterministicHexHash(
+    `${EXP09_FORWARD_EXPERIMENT_ID}|${input.configurationHash}|${input.symbol}|4h|${curr4h.closeTime}|SHORT`
+  ).slice(0, 32)}`;
+
+  return {
+    audit,
+    signal: {
+      signalKey,
+      eventKey: s.eventKey,
+      symbol: input.symbol,
+      timeframe: "4h",
+      direction: "SHORT",
+      configurationHash: input.configurationHash,
+      evaluationTimestamp: curr4h.closeTime,
+      candleOpenTimestamp: curr4h.openTime,
+      candleCloseTimestamp: curr4h.closeTime,
+      entryPrice: Number(s.entryPrice.toFixed(8)),
+      stopLossPrice: Number(s.stopLossPrice.toFixed(8)),
+      targetPrice: Number((s.targets[0] ?? s.entryPrice * 0.96).toFixed(8)),
+      entryAtrPct: shockFeat?.atrPct ?? s.entryAtrPct,
+      regimeSnapshotId: s.regime.snapshotKey,
+      transitionId: null,
+      shockFeatures: {
+        eventKey: s.eventKey,
+        symbol: input.symbol,
+        timeframe: "4h",
+        direction: "SHORT",
+        evaluationTimestamp: curr4h.closeTime,
+        atrPct: shockFeat?.atrPct ?? s.entryAtrPct,
+        rangeAtrRatio: shockFeat?.rangeAtrRatio ?? 1.0,
+        threeBarReturnAtr: shockFeat?.threeBarReturnAtr ?? 0,
+        btcCorrelation60: shockFeat?.btcCorrelation60 ?? 0.7,
+        btcLedShock: shockFeat?.btcLedShock ?? false
+      }
+    },
+    skipReason: null
+  };
+}
+
+export function resolveExp09OutcomeV3(input: {
+  signal: ForwardSignalEvaluation;
+  subsequentCandles: Candle[];
+  costModelKey?: string;
+}) {
+  return simulateTradeOutcome({
+    symbol: input.signal.symbol,
+    direction: "SHORT",
+    entry: input.signal.entryPrice,
+    stopLoss: input.signal.stopLossPrice,
+    targets: [input.signal.targetPrice],
+    evaluatedAt: input.signal.evaluationTimestamp,
+    expiresAt: input.signal.evaluationTimestamp + EXP09_FROZEN_SPEC.maxHoldHours * 3_600_000,
+    subsequentCandles: input.subsequentCandles,
+    costModel: COST_MODELS[input.costModelKey ?? EXP09_FROZEN_SPEC.costModel]!,
     expectedBarMs: 3_600_000
   });
 }
