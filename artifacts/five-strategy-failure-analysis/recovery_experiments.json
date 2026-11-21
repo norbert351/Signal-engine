@@ -1,0 +1,1038 @@
+{
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "results": {
+    "REC-A1-MIN-STOP-ATR": {
+      "hypothesis": {
+        "id": "REC-A1-MIN-STOP-ATR",
+        "base": "ALPHA-TREND-PULLBACK-V1",
+        "desc": "Enforce min stop distance >= 1.2 * ATR to reduce cost-to-R drag"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 2151,
+          "overallPf": 0.9104,
+          "avgNetR": -0.0596,
+          "oosTrades": 547,
+          "oosPf": 0.954,
+          "oosAvgNetR": -0.03,
+          "maxDrawdownPct": 81.7337
+        },
+        "cost-v2-20bps": {
+          "accepted": 2150,
+          "overallPf": 0.8217,
+          "avgNetR": -0.1262,
+          "oosTrades": 546,
+          "oosPf": 0.8828,
+          "oosAvgNetR": -0.0805,
+          "maxDrawdownPct": 95.0218
+        },
+        "cost-v3-30bps": {
+          "accepted": 2149,
+          "overallPf": 0.7385,
+          "avgNetR": -0.1969,
+          "oosTrades": 546,
+          "oosPf": 0.8036,
+          "oosAvgNetR": -0.1428,
+          "maxDrawdownPct": 98.7627
+        },
+        "cost-v4-50bps": {
+          "accepted": 2151,
+          "overallPf": 0.6004,
+          "avgNetR": -0.3373,
+          "oosTrades": 546,
+          "oosPf": 0.6668,
+          "oosAvgNetR": -0.269,
+          "maxDrawdownPct": 99.9233
+        },
+        "cost-v2-tiered": {
+          "accepted": 2150,
+          "overallPf": 0.7938,
+          "avgNetR": -0.1489,
+          "oosTrades": 546,
+          "oosPf": 0.8556,
+          "oosAvgNetR": -0.1011,
+          "maxDrawdownPct": 96.772
+        }
+      },
+      "primary20bps": {
+        "accepted": 2150,
+        "overallPf": 0.8217,
+        "oosPf": 0.8828,
+        "oosTrades": 546,
+        "maxDrawdownPct": 95.0218,
+        "nEff": 1326,
+        "clusterCi95": [
+          -0.176,
+          -0.0377
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-A1-MIN-STOP-ATR",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8217 < 1.0)",
+          "oosPf (0.8828 < 1.15)",
+          "oosNetExpectancy (-0.0805 <= 0)",
+          "maxDrawdownPct (95.02% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 2150,
+          "oosTrades": 546,
+          "effectiveSampleSize": 1326,
+          "overallPf": 0.8217,
+          "oosPf": 0.8828,
+          "maxDrawdownPct": 95.0218
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-A2-DEEP-PULLBACK-ATR": {
+      "hypothesis": {
+        "id": "REC-A2-DEEP-PULLBACK-ATR",
+        "base": "ALPHA-TREND-PULLBACK-V1",
+        "desc": "Require deeper pullback (low <= EMA20) + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 2019,
+          "overallPf": 0.9277,
+          "avgNetR": -0.0479,
+          "oosTrades": 525,
+          "oosPf": 0.9304,
+          "oosAvgNetR": -0.0462,
+          "maxDrawdownPct": 74.3011
+        },
+        "cost-v2-20bps": {
+          "accepted": 2019,
+          "overallPf": 0.8348,
+          "avgNetR": -0.1167,
+          "oosTrades": 525,
+          "oosPf": 0.8483,
+          "oosAvgNetR": -0.1065,
+          "maxDrawdownPct": 92.5755
+        },
+        "cost-v3-30bps": {
+          "accepted": 2019,
+          "overallPf": 0.7495,
+          "avgNetR": -0.1884,
+          "oosTrades": 525,
+          "oosPf": 0.7726,
+          "oosAvgNetR": -0.1686,
+          "maxDrawdownPct": 97.9738
+        },
+        "cost-v4-50bps": {
+          "accepted": 2019,
+          "overallPf": 0.6089,
+          "avgNetR": -0.3297,
+          "oosTrades": 525,
+          "oosPf": 0.6415,
+          "oosAvgNetR": -0.2949,
+          "maxDrawdownPct": 99.8477
+        },
+        "cost-v2-tiered": {
+          "accepted": 2019,
+          "overallPf": 0.8067,
+          "avgNetR": -0.1393,
+          "oosTrades": 525,
+          "oosPf": 0.8224,
+          "oosAvgNetR": -0.127,
+          "maxDrawdownPct": 95.0035
+        }
+      },
+      "primary20bps": {
+        "accepted": 2019,
+        "overallPf": 0.8348,
+        "oosPf": 0.8483,
+        "oosTrades": 525,
+        "maxDrawdownPct": 92.5755,
+        "nEff": 1269,
+        "clusterCi95": [
+          -0.1745,
+          -0.0321
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-A2-DEEP-PULLBACK-ATR",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8348 < 1.0)",
+          "oosPf (0.8483 < 1.15)",
+          "oosNetExpectancy (-0.1065 <= 0)",
+          "maxDrawdownPct (92.58% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 2019,
+          "oosTrades": 525,
+          "effectiveSampleSize": 1269,
+          "overallPf": 0.8348,
+          "oosPf": 0.8483,
+          "maxDrawdownPct": 92.5755
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-A3-SHORT-TREND-ONLY": {
+      "hypothesis": {
+        "id": "REC-A3-SHORT-TREND-ONLY",
+        "base": "ALPHA-TREND-PULLBACK-V1",
+        "desc": "SHORT-only aligned with 4h bearish trend + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 1333,
+          "overallPf": 1.0025,
+          "avgNetR": 0.0016,
+          "oosTrades": 317,
+          "oosPf": 1.0839,
+          "oosAvgNetR": 0.0517,
+          "maxDrawdownPct": 61.5161
+        },
+        "cost-v2-20bps": {
+          "accepted": 1333,
+          "overallPf": 0.9176,
+          "avgNetR": -0.0556,
+          "oosTrades": 317,
+          "oosPf": 0.9932,
+          "oosAvgNetR": -0.0045,
+          "maxDrawdownPct": 75.6148
+        },
+        "cost-v3-30bps": {
+          "accepted": 1333,
+          "overallPf": 0.8339,
+          "avgNetR": -0.1191,
+          "oosTrades": 317,
+          "oosPf": 0.9023,
+          "oosAvgNetR": -0.0676,
+          "maxDrawdownPct": 85.8481
+        },
+        "cost-v4-50bps": {
+          "accepted": 1332,
+          "overallPf": 0.6823,
+          "avgNetR": -0.2559,
+          "oosTrades": 316,
+          "oosPf": 0.7347,
+          "oosAvgNetR": -0.2064,
+          "maxDrawdownPct": 97.2062
+        },
+        "cost-v2-tiered": {
+          "accepted": 1333,
+          "overallPf": 0.8864,
+          "avgNetR": -0.0784,
+          "oosTrades": 317,
+          "oosPf": 0.957,
+          "oosAvgNetR": -0.0287,
+          "maxDrawdownPct": 79.6526
+        }
+      },
+      "primary20bps": {
+        "accepted": 1333,
+        "overallPf": 0.9176,
+        "oosPf": 0.9932,
+        "oosTrades": 317,
+        "maxDrawdownPct": 75.6148,
+        "nEff": 853,
+        "clusterCi95": [
+          -0.1624,
+          0.0154
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-A3-SHORT-TREND-ONLY",
+        "status": "FAILED",
+        "failedGates": [
+          "overallPf (0.9176 < 1.0)",
+          "oosPf (0.9932 < 1.15)",
+          "oosNetExpectancy (-0.0045 <= 0)",
+          "maxDrawdownPct (75.61% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 1333,
+          "oosTrades": 317,
+          "effectiveSampleSize": 853,
+          "overallPf": 0.9176,
+          "oosPf": 0.9932,
+          "maxDrawdownPct": 75.6148
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-B1-STRONG-WICK-STOP": {
+      "hypothesis": {
+        "id": "REC-B1-STRONG-WICK-STOP",
+        "base": "ALPHA-LIQUIDITY-SWEEP-V1",
+        "desc": "Require sweep wick >= 0.45 * range + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 261,
+          "overallPf": 0.7189,
+          "avgNetR": -0.2011,
+          "oosTrades": 71,
+          "oosPf": 0.7934,
+          "oosAvgNetR": -0.1372,
+          "maxDrawdownPct": 40.0456
+        },
+        "cost-v2-20bps": {
+          "accepted": 261,
+          "overallPf": 0.643,
+          "avgNetR": -0.2737,
+          "oosTrades": 71,
+          "oosPf": 0.7215,
+          "oosAvgNetR": -0.1969,
+          "maxDrawdownPct": 48.77
+        },
+        "cost-v3-30bps": {
+          "accepted": 261,
+          "overallPf": 0.5762,
+          "avgNetR": -0.347,
+          "oosTrades": 71,
+          "oosPf": 0.6561,
+          "oosAvgNetR": -0.2586,
+          "maxDrawdownPct": 57.1232
+        },
+        "cost-v4-50bps": {
+          "accepted": 261,
+          "overallPf": 0.4647,
+          "avgNetR": -0.4942,
+          "oosTrades": 71,
+          "oosPf": 0.5448,
+          "oosAvgNetR": -0.384,
+          "maxDrawdownPct": 70.0671
+        },
+        "cost-v2-tiered": {
+          "accepted": 261,
+          "overallPf": 0.6213,
+          "avgNetR": -0.2963,
+          "oosTrades": 71,
+          "oosPf": 0.7015,
+          "oosAvgNetR": -0.215,
+          "maxDrawdownPct": 51.4223
+        }
+      },
+      "primary20bps": {
+        "accepted": 261,
+        "overallPf": 0.643,
+        "oosPf": 0.7215,
+        "oosTrades": 71,
+        "maxDrawdownPct": 48.77,
+        "nEff": 205,
+        "clusterCi95": [
+          -0.3707,
+          -0.0131
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-B1-STRONG-WICK-STOP",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.6430 < 1.0)",
+          "oosPf (0.7215 < 1.15)",
+          "oosNetExpectancy (-0.1969 <= 0)",
+          "maxDrawdownPct (48.77% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 261,
+          "oosTrades": 71,
+          "effectiveSampleSize": 205,
+          "overallPf": 0.643,
+          "oosPf": 0.7215,
+          "maxDrawdownPct": 48.77
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-B2-EQHL-POOLS-ONLY": {
+      "hypothesis": {
+        "id": "REC-B2-EQHL-POOLS-ONLY",
+        "base": "ALPHA-LIQUIDITY-SWEEP-V1",
+        "desc": "Restrict to EQH/EQL/PDH/PDL structural pools + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 211,
+          "overallPf": 0.8382,
+          "avgNetR": -0.1117,
+          "oosTrades": 55,
+          "oosPf": 0.9258,
+          "oosAvgNetR": -0.0502,
+          "maxDrawdownPct": 24.6885
+        },
+        "cost-v2-20bps": {
+          "accepted": 211,
+          "overallPf": 0.7363,
+          "avgNetR": -0.1966,
+          "oosTrades": 55,
+          "oosPf": 0.8242,
+          "oosAvgNetR": -0.1276,
+          "maxDrawdownPct": 34.3575
+        },
+        "cost-v3-30bps": {
+          "accepted": 211,
+          "overallPf": 0.6488,
+          "avgNetR": -0.282,
+          "oosTrades": 55,
+          "oosPf": 0.7341,
+          "oosAvgNetR": -0.2066,
+          "maxDrawdownPct": 44.4301
+        },
+        "cost-v4-50bps": {
+          "accepted": 211,
+          "overallPf": 0.5065,
+          "avgNetR": -0.453,
+          "oosTrades": 55,
+          "oosPf": 0.5842,
+          "oosAvgNetR": -0.3662,
+          "maxDrawdownPct": 60.2511
+        },
+        "cost-v2-tiered": {
+          "accepted": 211,
+          "overallPf": 0.7086,
+          "avgNetR": -0.2225,
+          "oosTrades": 55,
+          "oosPf": 0.7996,
+          "oosAvgNetR": -0.1479,
+          "maxDrawdownPct": 37.5125
+        }
+      },
+      "primary20bps": {
+        "accepted": 211,
+        "overallPf": 0.7363,
+        "oosPf": 0.8242,
+        "oosTrades": 55,
+        "maxDrawdownPct": 34.3575,
+        "nEff": 176,
+        "clusterCi95": [
+          -0.3793,
+          0.0133
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-B2-EQHL-POOLS-ONLY",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7363 < 1.0)",
+          "oosPf (0.8242 < 1.15)",
+          "oosNetExpectancy (-0.1276 <= 0)",
+          "maxDrawdownPct (34.36% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 211,
+          "oosTrades": 55,
+          "effectiveSampleSize": 176,
+          "overallPf": 0.7363,
+          "oosPf": 0.8242,
+          "maxDrawdownPct": 34.3575
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-C1-TIGHT-RANGE-STOP": {
+      "hypothesis": {
+        "id": "REC-C1-TIGHT-RANGE-STOP",
+        "base": "ALPHA-BREAKOUT-RETEST-V1",
+        "desc": "Tighter consolidation (boxWidth <= 4.5 * ATR) + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 1439,
+          "overallPf": 0.951,
+          "avgNetR": -0.0333,
+          "oosTrades": 381,
+          "oosPf": 0.9977,
+          "oosAvgNetR": -0.0015,
+          "maxDrawdownPct": 61.3449
+        },
+        "cost-v2-20bps": {
+          "accepted": 1439,
+          "overallPf": 0.8402,
+          "avgNetR": -0.1169,
+          "oosTrades": 381,
+          "oosPf": 0.8899,
+          "oosAvgNetR": -0.0779,
+          "maxDrawdownPct": 83.6907
+        },
+        "cost-v3-30bps": {
+          "accepted": 1439,
+          "overallPf": 0.7438,
+          "avgNetR": -0.201,
+          "oosTrades": 381,
+          "oosPf": 0.7944,
+          "oosAvgNetR": -0.1549,
+          "maxDrawdownPct": 94.0937
+        },
+        "cost-v4-50bps": {
+          "accepted": 1439,
+          "overallPf": 0.5852,
+          "avgNetR": -0.3699,
+          "oosTrades": 381,
+          "oosPf": 0.6335,
+          "oosAvgNetR": -0.3114,
+          "maxDrawdownPct": 99.3626
+        },
+        "cost-v2-tiered": {
+          "accepted": 1439,
+          "overallPf": 0.809,
+          "avgNetR": -0.1429,
+          "oosTrades": 381,
+          "oosPf": 0.8581,
+          "oosAvgNetR": -0.1025,
+          "maxDrawdownPct": 87.89
+        }
+      },
+      "primary20bps": {
+        "accepted": 1439,
+        "overallPf": 0.8402,
+        "oosPf": 0.8899,
+        "oosTrades": 381,
+        "maxDrawdownPct": 83.6907,
+        "nEff": 792,
+        "clusterCi95": [
+          -0.2148,
+          -0.0292
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-C1-TIGHT-RANGE-STOP",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8402 < 1.0)",
+          "oosPf (0.8899 < 1.15)",
+          "oosNetExpectancy (-0.0779 <= 0)",
+          "maxDrawdownPct (83.69% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 1439,
+          "oosTrades": 381,
+          "effectiveSampleSize": 792,
+          "overallPf": 0.8402,
+          "oosPf": 0.8899,
+          "maxDrawdownPct": 83.6907
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-C2-STRONG-RETEST-VOL": {
+      "hypothesis": {
+        "id": "REC-C2-STRONG-RETEST-VOL",
+        "base": "ALPHA-BREAKOUT-RETEST-V1",
+        "desc": "Breakout vol >= 1.5x avg + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 1721,
+          "overallPf": 0.9569,
+          "avgNetR": -0.0293,
+          "oosTrades": 466,
+          "oosPf": 1.0907,
+          "oosAvgNetR": 0.0586,
+          "maxDrawdownPct": 70.2215
+        },
+        "cost-v2-20bps": {
+          "accepted": 1721,
+          "overallPf": 0.8448,
+          "avgNetR": -0.114,
+          "oosTrades": 466,
+          "oosPf": 0.9761,
+          "oosAvgNetR": -0.0166,
+          "maxDrawdownPct": 88.6843
+        },
+        "cost-v3-30bps": {
+          "accepted": 1721,
+          "overallPf": 0.7477,
+          "avgNetR": -0.1991,
+          "oosTrades": 466,
+          "oosPf": 0.8752,
+          "oosAvgNetR": -0.0924,
+          "maxDrawdownPct": 97.0068
+        },
+        "cost-v4-50bps": {
+          "accepted": 1719,
+          "overallPf": 0.5909,
+          "avgNetR": -0.3672,
+          "oosTrades": 465,
+          "oosPf": 0.7116,
+          "oosAvgNetR": -0.24,
+          "maxDrawdownPct": 99.7865
+        },
+        "cost-v2-tiered": {
+          "accepted": 1721,
+          "overallPf": 0.813,
+          "avgNetR": -0.1406,
+          "oosTrades": 466,
+          "oosPf": 0.9427,
+          "oosAvgNetR": -0.0405,
+          "maxDrawdownPct": 92.4373
+        }
+      },
+      "primary20bps": {
+        "accepted": 1721,
+        "overallPf": 0.8448,
+        "oosPf": 0.9761,
+        "oosTrades": 466,
+        "maxDrawdownPct": 88.6843,
+        "nEff": 959,
+        "clusterCi95": [
+          -0.2007,
+          -0.0315
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-C2-STRONG-RETEST-VOL",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8448 < 1.0)",
+          "oosPf (0.9761 < 1.15)",
+          "oosNetExpectancy (-0.0166 <= 0)",
+          "maxDrawdownPct (88.68% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 1721,
+          "oosTrades": 466,
+          "effectiveSampleSize": 959,
+          "overallPf": 0.8448,
+          "oosPf": 0.9761,
+          "maxDrawdownPct": 88.6843
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-D1-MIN-STOP-3TOUCH": {
+      "hypothesis": {
+        "id": "REC-D1-MIN-STOP-3TOUCH",
+        "base": "ALPHA-SR-REJECTION-V1",
+        "desc": "Require >= 3 S/R touches + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 2142,
+          "overallPf": 0.9395,
+          "avgNetR": -0.0416,
+          "oosTrades": 564,
+          "oosPf": 0.9749,
+          "oosAvgNetR": -0.0169,
+          "maxDrawdownPct": 85.6942
+        },
+        "cost-v2-20bps": {
+          "accepted": 2141,
+          "overallPf": 0.8166,
+          "avgNetR": -0.1374,
+          "oosTrades": 564,
+          "oosPf": 0.8569,
+          "oosAvgNetR": -0.105,
+          "maxDrawdownPct": 96.511
+        },
+        "cost-v3-30bps": {
+          "accepted": 2140,
+          "overallPf": 0.7112,
+          "avgNetR": -0.2341,
+          "oosTrades": 564,
+          "oosPf": 0.7552,
+          "oosAvgNetR": -0.194,
+          "maxDrawdownPct": 99.3512
+        },
+        "cost-v4-50bps": {
+          "accepted": 2138,
+          "overallPf": 0.5451,
+          "avgNetR": -0.4247,
+          "oosTrades": 564,
+          "oosPf": 0.5908,
+          "oosAvgNetR": -0.3728,
+          "maxDrawdownPct": 99.9844
+        },
+        "cost-v2-tiered": {
+          "accepted": 2140,
+          "overallPf": 0.7815,
+          "avgNetR": -0.168,
+          "oosTrades": 564,
+          "oosPf": 0.8248,
+          "oosAvgNetR": -0.1317,
+          "maxDrawdownPct": 97.7369
+        }
+      },
+      "primary20bps": {
+        "accepted": 2141,
+        "overallPf": 0.8166,
+        "oosPf": 0.8569,
+        "oosTrades": 564,
+        "maxDrawdownPct": 96.511,
+        "nEff": 1258,
+        "clusterCi95": [
+          -0.1827,
+          -0.035
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-D1-MIN-STOP-3TOUCH",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.8166 < 1.0)",
+          "oosPf (0.8569 < 1.15)",
+          "oosNetExpectancy (-0.1050 <= 0)",
+          "maxDrawdownPct (96.51% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 2141,
+          "oosTrades": 564,
+          "effectiveSampleSize": 1258,
+          "overallPf": 0.8166,
+          "oosPf": 0.8569,
+          "maxDrawdownPct": 96.511
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-D2-TREND-ALIGNED-SR": {
+      "hypothesis": {
+        "id": "REC-D2-TREND-ALIGNED-SR",
+        "base": "ALPHA-SR-REJECTION-V1",
+        "desc": "Require 4h trend alignment with rejection direction + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 1748,
+          "overallPf": 0.9084,
+          "avgNetR": -0.0639,
+          "oosTrades": 448,
+          "oosPf": 1.0081,
+          "oosAvgNetR": 0.0054,
+          "maxDrawdownPct": 83.1129
+        },
+        "cost-v2-20bps": {
+          "accepted": 1748,
+          "overallPf": 0.7899,
+          "avgNetR": -0.1594,
+          "oosTrades": 448,
+          "oosPf": 0.8874,
+          "oosAvgNetR": -0.0809,
+          "maxDrawdownPct": 95.1544
+        },
+        "cost-v3-30bps": {
+          "accepted": 1746,
+          "overallPf": 0.6874,
+          "avgNetR": -0.2565,
+          "oosTrades": 448,
+          "oosPf": 0.7822,
+          "oosAvgNetR": -0.1686,
+          "maxDrawdownPct": 98.8672
+        },
+        "cost-v4-50bps": {
+          "accepted": 1744,
+          "overallPf": 0.5243,
+          "avgNetR": -0.4494,
+          "oosTrades": 448,
+          "oosPf": 0.6108,
+          "oosAvgNetR": -0.3454,
+          "maxDrawdownPct": 99.947
+        },
+        "cost-v2-tiered": {
+          "accepted": 1747,
+          "overallPf": 0.7552,
+          "avgNetR": -0.1905,
+          "oosTrades": 448,
+          "oosPf": 0.8537,
+          "oosAvgNetR": -0.1076,
+          "maxDrawdownPct": 96.9079
+        }
+      },
+      "primary20bps": {
+        "accepted": 1748,
+        "overallPf": 0.7899,
+        "oosPf": 0.8874,
+        "oosTrades": 448,
+        "maxDrawdownPct": 95.1544,
+        "nEff": 1080,
+        "clusterCi95": [
+          -0.2265,
+          -0.0663
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-D2-TREND-ALIGNED-SR",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7899 < 1.0)",
+          "oosPf (0.8874 < 1.15)",
+          "oosNetExpectancy (-0.0809 <= 0)",
+          "maxDrawdownPct (95.15% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 1748,
+          "oosTrades": 448,
+          "effectiveSampleSize": 1080,
+          "overallPf": 0.7899,
+          "oosPf": 0.8874,
+          "maxDrawdownPct": 95.1544
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-E1-STRICT-SQUEEZE-VOL": {
+      "hypothesis": {
+        "id": "REC-E1-STRICT-SQUEEZE-VOL",
+        "base": "ALPHA-VOL-COMPRESSION-V1",
+        "desc": "Stricter squeeze (q15 BB width, ATR < 0.85*mean) + exclude HIGH/EXTREME vol"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 604,
+          "overallPf": 0.8338,
+          "avgNetR": -0.1163,
+          "oosTrades": 167,
+          "oosPf": 1.0851,
+          "oosAvgNetR": 0.0541,
+          "maxDrawdownPct": 59.967
+        },
+        "cost-v2-20bps": {
+          "accepted": 604,
+          "overallPf": 0.7321,
+          "avgNetR": -0.2029,
+          "oosTrades": 167,
+          "oosPf": 0.963,
+          "oosAvgNetR": -0.0255,
+          "maxDrawdownPct": 74.4549
+        },
+        "cost-v3-30bps": {
+          "accepted": 604,
+          "overallPf": 0.6441,
+          "avgNetR": -0.2904,
+          "oosTrades": 167,
+          "oosPf": 0.8567,
+          "oosAvgNetR": -0.1063,
+          "maxDrawdownPct": 83.9595
+        },
+        "cost-v4-50bps": {
+          "accepted": 604,
+          "overallPf": 0.5012,
+          "avgNetR": -0.4661,
+          "oosTrades": 167,
+          "oosPf": 0.6831,
+          "oosAvgNetR": -0.2691,
+          "maxDrawdownPct": 93.9072
+        },
+        "cost-v2-tiered": {
+          "accepted": 604,
+          "overallPf": 0.7035,
+          "avgNetR": -0.23,
+          "oosTrades": 167,
+          "oosPf": 0.9244,
+          "oosAvgNetR": -0.0535,
+          "maxDrawdownPct": 77.6507
+        }
+      },
+      "primary20bps": {
+        "accepted": 604,
+        "overallPf": 0.7321,
+        "oosPf": 0.963,
+        "oosTrades": 167,
+        "maxDrawdownPct": 74.4549,
+        "nEff": 325,
+        "clusterCi95": [
+          -0.3609,
+          -0.0779
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-E1-STRICT-SQUEEZE-VOL",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7321 < 1.0)",
+          "oosPf (0.9630 < 1.15)",
+          "oosNetExpectancy (-0.0255 <= 0)",
+          "maxDrawdownPct (74.45% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 604,
+          "oosTrades": 167,
+          "effectiveSampleSize": 325,
+          "overallPf": 0.7321,
+          "oosPf": 0.963,
+          "maxDrawdownPct": 74.4549
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    },
+    "REC-E2-LONG-NORMAL-VOL": {
+      "hypothesis": {
+        "id": "REC-E2-LONG-NORMAL-VOL",
+        "base": "ALPHA-VOL-COMPRESSION-V1",
+        "desc": "LONG-only in NORMAL/LOW vol + min stop >= 1.2 * ATR"
+      },
+      "costResults": {
+        "cost-v1-10bps": {
+          "accepted": 260,
+          "overallPf": 0.9162,
+          "avgNetR": -0.0572,
+          "oosTrades": 85,
+          "oosPf": 0.7912,
+          "oosAvgNetR": -0.147,
+          "maxDrawdownPct": 19.1657
+        },
+        "cost-v2-20bps": {
+          "accepted": 260,
+          "overallPf": 0.786,
+          "avgNetR": -0.1594,
+          "oosTrades": 85,
+          "oosPf": 0.6994,
+          "oosAvgNetR": -0.228,
+          "maxDrawdownPct": 34.5467
+        },
+        "cost-v3-30bps": {
+          "accepted": 260,
+          "overallPf": 0.6818,
+          "avgNetR": -0.2562,
+          "oosTrades": 85,
+          "oosPf": 0.6243,
+          "oosAvgNetR": -0.3047,
+          "maxDrawdownPct": 48.4033
+        },
+        "cost-v4-50bps": {
+          "accepted": 260,
+          "overallPf": 0.5191,
+          "avgNetR": -0.4445,
+          "oosTrades": 85,
+          "oosPf": 0.503,
+          "oosAvgNetR": -0.4536,
+          "maxDrawdownPct": 67.5483
+        },
+        "cost-v2-tiered": {
+          "accepted": 260,
+          "overallPf": 0.7554,
+          "avgNetR": -0.1863,
+          "oosTrades": 85,
+          "oosPf": 0.6771,
+          "oosAvgNetR": -0.2504,
+          "maxDrawdownPct": 38.6408
+        }
+      },
+      "primary20bps": {
+        "accepted": 260,
+        "overallPf": 0.786,
+        "oosPf": 0.6994,
+        "oosTrades": 85,
+        "maxDrawdownPct": 34.5467,
+        "nEff": 156,
+        "clusterCi95": [
+          -0.408,
+          0.006
+        ],
+        "wfEvaluatedFolds": 0,
+        "wfPositiveFolds": 0,
+        "wfRatio": 0
+      },
+      "qualification": {
+        "candidateId": "REC-E2-LONG-NORMAL-VOL",
+        "status": "DEGRADED",
+        "failedGates": [
+          "overallPf (0.7860 < 1.0)",
+          "oosPf (0.6994 < 1.15)",
+          "oosNetExpectancy (-0.2280 <= 0)",
+          "maxDrawdownPct (34.55% > 20%)",
+          "walkForwardPositiveRatio (0.00 < 0.5)",
+          "crossSymbolConsistent"
+        ],
+        "autoApproveAllowed": false,
+        "historicalSummary": {
+          "totalTrades": 260,
+          "oosTrades": 85,
+          "effectiveSampleSize": 156,
+          "overallPf": 0.786,
+          "oosPf": 0.6994,
+          "maxDrawdownPct": 34.5467
+        },
+        "forwardShadowSummary": {
+          "completedCount": 0,
+          "separatedFromHistorical": true
+        }
+      }
+    }
+  }
+}

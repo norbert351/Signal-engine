@@ -1,0 +1,957 @@
+{
+  "datasetSha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+  "diagnosis": {
+    "ALPHA-TREND-PULLBACK-V1": {
+      "reproduction20bps": {
+        "accepted": 2187,
+        "overallPf": 0.8274,
+        "oosPf": 0.8498,
+        "nEff": 1347,
+        "compoundedReturnPct": -92.14,
+        "finalEquity": 786.32,
+        "maxDrawdownPct": 94.7683,
+        "longestLosingStreak": 22
+      },
+      "lifecycleMetrics": {
+        "winRatePct": 35.57,
+        "grossExpectancyR": 0.0217,
+        "netExpectancyR": -0.1223,
+        "costDragPerTradeR": 0.144,
+        "costShareOfNetLossPct": 117.78,
+        "avgWinnerNetR": 1.6475,
+        "avgLoserNetR": -1.0995,
+        "meanMaeR": 0,
+        "meanMfeR": 0,
+        "meanHoldingHours": 15.6539,
+        "meanTimeToMaeH": 9.8313,
+        "meanTimeToMfeH": 9.3466,
+        "stopLossPct": 0,
+        "targetPct": 0,
+        "expiryPct": 0
+      },
+      "zeroCostBaseline": {
+        "overallPf": 1.0334,
+        "avgGrossR": 0.0207,
+        "compoundedReturnPct": 43.58,
+        "maxDrawdownPct": 51.0572
+      },
+      "slices20bps": {
+        "long": {
+          "trades": 929,
+          "winRatePct": 32.29,
+          "pf": 0.7071,
+          "avgNetR": -0.2196,
+          "avgGrossR": -0.0569,
+          "avgCostR": 0.1628
+        },
+        "short": {
+          "trades": 1258,
+          "winRatePct": 38,
+          "pf": 0.9257,
+          "avgNetR": -0.0503,
+          "avgGrossR": 0.0798,
+          "avgCostR": 0.1301
+        },
+        "btcLed": {
+          "trades": 102,
+          "winRatePct": 43.14,
+          "pf": 1.2384,
+          "avgNetR": 0.131,
+          "avgGrossR": 0.2225,
+          "avgCostR": 0.0916
+        },
+        "nonBtcAlt": {
+          "trades": 2085,
+          "winRatePct": 35.2,
+          "pf": 0.812,
+          "avgNetR": -0.1347,
+          "avgGrossR": 0.0119,
+          "avgCostR": 0.1466
+        },
+        "highOrExtremeVol": {
+          "trades": 445,
+          "winRatePct": 33.26,
+          "pf": 0.7358,
+          "avgNetR": -0.1835,
+          "avgGrossR": -0.0672,
+          "avgCostR": 0.1163
+        },
+        "normalOrLowVol": {
+          "trades": 1618,
+          "winRatePct": 35.66,
+          "pf": 0.8591,
+          "avgNetR": -0.0991,
+          "avgGrossR": 0.0284,
+          "avgCostR": 0.1275
+        },
+        "ranging": {
+          "trades": 95,
+          "winRatePct": 43.16,
+          "pf": 1.2048,
+          "avgNetR": 0.1337,
+          "avgGrossR": 0.2797,
+          "avgCostR": 0.146
+        },
+        "trending": {
+          "trades": 1673,
+          "winRatePct": 35.45,
+          "pf": 0.8207,
+          "avgNetR": -0.126,
+          "avgGrossR": 0.0148,
+          "avgCostR": 0.1408
+        },
+        "highParticipation": {
+          "trades": 0,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": 0,
+          "avgGrossR": 0,
+          "avgCostR": 0
+        },
+        "lowOrNormalParticipation": {
+          "trades": 2187,
+          "winRatePct": 35.57,
+          "pf": 0.8274,
+          "avgNetR": -0.1223,
+          "avgGrossR": 0.0217,
+          "avgCostR": 0.144
+        }
+      },
+      "counterfactualsInSampleVal": {
+        "baseline20bps": {
+          "trades": 1621,
+          "winRatePct": 35.72,
+          "pf": 0.8197,
+          "avgNetR": -0.1283,
+          "avgGrossR": 0.0207,
+          "avgCostR": 0.149
+        },
+        "zeroCost": {
+          "trades": 1621,
+          "winRatePct": 36.03,
+          "pf": 1.0335,
+          "avgNetR": 0.0207,
+          "avgGrossR": 0.0207,
+          "avgCostR": 0
+        },
+        "target15R": {
+          "trades": 1900,
+          "winRatePct": 41.05,
+          "pf": 0.7857,
+          "avgNetR": -0.1416,
+          "avgGrossR": 0.0076,
+          "avgCostR": 0.1491
+        },
+        "target25R": {
+          "trades": 1473,
+          "winRatePct": 32.38,
+          "pf": 0.8281,
+          "avgNetR": -0.1292,
+          "avgGrossR": 0.0233,
+          "avgCostR": 0.1524
+        },
+        "shortOnly": {
+          "trades": 943,
+          "winRatePct": 38.28,
+          "pf": 0.9301,
+          "avgNetR": -0.0473,
+          "avgGrossR": 0.0829,
+          "avgCostR": 0.1301
+        },
+        "longOnly": {
+          "trades": 678,
+          "winRatePct": 32.15,
+          "pf": 0.6833,
+          "avgNetR": -0.241,
+          "avgGrossR": -0.0658,
+          "avgCostR": 0.1753
+        },
+        "nonHighVolOnly": {
+          "trades": 1209,
+          "winRatePct": 35.57,
+          "pf": 0.8393,
+          "avgNetR": -0.1139,
+          "avgGrossR": 0.0182,
+          "avgCostR": 0.1321
+        },
+        "btcLedExcluded": {
+          "trades": 1546,
+          "winRatePct": 35.19,
+          "pf": 0.798,
+          "avgNetR": -0.1455,
+          "avgGrossR": 0.006,
+          "avgCostR": 0.1516
+        }
+      }
+    },
+    "ALPHA-LIQUIDITY-SWEEP-V1": {
+      "reproduction20bps": {
+        "accepted": 499,
+        "overallPf": 0.6743,
+        "oosPf": 0.8387,
+        "nEff": 366,
+        "compoundedReturnPct": -66.92,
+        "finalEquity": 3308.06,
+        "maxDrawdownPct": 66.9928,
+        "longestLosingStreak": 17
+      },
+      "lifecycleMetrics": {
+        "winRatePct": 31.46,
+        "grossExpectancyR": -0.0971,
+        "netExpectancyR": -0.2443,
+        "costDragPerTradeR": 0.1472,
+        "costShareOfNetLossPct": 60.25,
+        "avgWinnerNetR": 1.6076,
+        "avgLoserNetR": -1.0945,
+        "meanMaeR": 0,
+        "meanMfeR": 0,
+        "meanHoldingHours": 14.1122,
+        "meanTimeToMaeH": 8.99,
+        "meanTimeToMfeH": 7.9359,
+        "stopLossPct": 0,
+        "targetPct": 0,
+        "expiryPct": 0
+      },
+      "zeroCostBaseline": {
+        "overallPf": 0.8508,
+        "avgGrossR": -0.0971,
+        "compoundedReturnPct": -34.02,
+        "maxDrawdownPct": 41.43
+      },
+      "slices20bps": {
+        "long": {
+          "trades": 265,
+          "winRatePct": 30.57,
+          "pf": 0.6073,
+          "avgNetR": -0.302,
+          "avgGrossR": -0.149,
+          "avgCostR": 0.153
+        },
+        "short": {
+          "trades": 234,
+          "winRatePct": 32.48,
+          "pf": 0.7543,
+          "avgNetR": -0.1791,
+          "avgGrossR": -0.0384,
+          "avgCostR": 0.1407
+        },
+        "btcLed": {
+          "trades": 13,
+          "winRatePct": 46.15,
+          "pf": 1.0215,
+          "avgNetR": 0.0141,
+          "avgGrossR": 0.1745,
+          "avgCostR": 0.1605
+        },
+        "nonBtcAlt": {
+          "trades": 486,
+          "winRatePct": 31.07,
+          "pf": 0.6662,
+          "avgNetR": -0.2513,
+          "avgGrossR": -0.1044,
+          "avgCostR": 0.1469
+        },
+        "highOrExtremeVol": {
+          "trades": 91,
+          "winRatePct": 29.67,
+          "pf": 0.5866,
+          "avgNetR": -0.3063,
+          "avgGrossR": -0.1754,
+          "avgCostR": 0.1308
+        },
+        "normalOrLowVol": {
+          "trades": 390,
+          "winRatePct": 32.56,
+          "pf": 0.7261,
+          "avgNetR": -0.2018,
+          "avgGrossR": -0.0651,
+          "avgCostR": 0.1367
+        },
+        "ranging": {
+          "trades": 53,
+          "winRatePct": 26.42,
+          "pf": 0.5574,
+          "avgNetR": -0.3588,
+          "avgGrossR": -0.2095,
+          "avgCostR": 0.1492
+        },
+        "trending": {
+          "trades": 293,
+          "winRatePct": 30.38,
+          "pf": 0.6361,
+          "avgNetR": -0.2823,
+          "avgGrossR": -0.1327,
+          "avgCostR": 0.1495
+        },
+        "highParticipation": {
+          "trades": 0,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": 0,
+          "avgGrossR": 0,
+          "avgCostR": 0
+        },
+        "lowOrNormalParticipation": {
+          "trades": 499,
+          "winRatePct": 31.46,
+          "pf": 0.6743,
+          "avgNetR": -0.2443,
+          "avgGrossR": -0.0971,
+          "avgCostR": 0.1472
+        }
+      },
+      "counterfactualsInSampleVal": {
+        "baseline20bps": {
+          "trades": 371,
+          "winRatePct": 30.19,
+          "pf": 0.6238,
+          "avgNetR": -0.2904,
+          "avgGrossR": -0.1371,
+          "avgCostR": 0.1533
+        },
+        "zeroCost": {
+          "trades": 371,
+          "winRatePct": 31.27,
+          "pf": 0.7947,
+          "avgNetR": -0.1371,
+          "avgGrossR": -0.1371,
+          "avgCostR": 0
+        },
+        "target15R": {
+          "trades": 376,
+          "winRatePct": 34.31,
+          "pf": 0.602,
+          "avgNetR": -0.2887,
+          "avgGrossR": -0.1364,
+          "avgCostR": 0.1523
+        },
+        "target25R": {
+          "trades": 369,
+          "winRatePct": 28.73,
+          "pf": 0.6785,
+          "avgNetR": -0.2525,
+          "avgGrossR": -0.0991,
+          "avgCostR": 0.1534
+        },
+        "shortOnly": {
+          "trades": 169,
+          "winRatePct": 32.54,
+          "pf": 0.7609,
+          "avgNetR": -0.1752,
+          "avgGrossR": -0.0321,
+          "avgCostR": 0.1431
+        },
+        "longOnly": {
+          "trades": 202,
+          "winRatePct": 28.22,
+          "pf": 0.5192,
+          "avgNetR": -0.3868,
+          "avgGrossR": -0.225,
+          "avgCostR": 0.1617
+        },
+        "nonHighVolOnly": {
+          "trades": 295,
+          "winRatePct": 30.17,
+          "pf": 0.6371,
+          "avgNetR": -0.2806,
+          "avgGrossR": -0.1365,
+          "avgCostR": 0.1442
+        },
+        "btcLedExcluded": {
+          "trades": 362,
+          "winRatePct": 29.56,
+          "pf": 0.6106,
+          "avgNetR": -0.3028,
+          "avgGrossR": -0.1496,
+          "avgCostR": 0.1532
+        }
+      }
+    },
+    "ALPHA-BREAKOUT-RETEST-V1": {
+      "reproduction20bps": {
+        "accepted": 1924,
+        "overallPf": 0.7708,
+        "oosPf": 0.8732,
+        "nEff": 1082,
+        "compoundedReturnPct": -96.63,
+        "finalEquity": 336.62,
+        "maxDrawdownPct": 97.1047,
+        "longestLosingStreak": 19
+      },
+      "lifecycleMetrics": {
+        "winRatePct": 34.46,
+        "grossExpectancyR": 0.0112,
+        "netExpectancyR": -0.1756,
+        "costDragPerTradeR": 0.1868,
+        "costShareOfNetLossPct": 106.39,
+        "avgWinnerNetR": 1.7139,
+        "avgLoserNetR": -1.1691,
+        "meanMaeR": 0,
+        "meanMfeR": 0,
+        "meanHoldingHours": 11.4257,
+        "meanTimeToMaeH": 7.5956,
+        "meanTimeToMfeH": 6.8763,
+        "stopLossPct": 0,
+        "targetPct": 0,
+        "expiryPct": 0
+      },
+      "zeroCostBaseline": {
+        "overallPf": 1.0166,
+        "avgGrossR": 0.0107,
+        "compoundedReturnPct": -2.83,
+        "maxDrawdownPct": 62.5092
+      },
+      "slices20bps": {
+        "long": {
+          "trades": 905,
+          "winRatePct": 33.59,
+          "pf": 0.7359,
+          "avgNetR": -0.2072,
+          "avgGrossR": -0.003,
+          "avgCostR": 0.2042
+        },
+        "short": {
+          "trades": 1019,
+          "winRatePct": 35.23,
+          "pf": 0.8032,
+          "avgNetR": -0.1476,
+          "avgGrossR": 0.0239,
+          "avgCostR": 0.1715
+        },
+        "btcLed": {
+          "trades": 290,
+          "winRatePct": 34.48,
+          "pf": 0.7976,
+          "avgNetR": -0.1405,
+          "avgGrossR": -0.0285,
+          "avgCostR": 0.112
+        },
+        "nonBtcAlt": {
+          "trades": 1634,
+          "winRatePct": 34.46,
+          "pf": 0.7665,
+          "avgNetR": -0.1819,
+          "avgGrossR": 0.0183,
+          "avgCostR": 0.2002
+        },
+        "highOrExtremeVol": {
+          "trades": 934,
+          "winRatePct": 34.48,
+          "pf": 0.7891,
+          "avgNetR": -0.1576,
+          "avgGrossR": 0.0046,
+          "avgCostR": 0.1622
+        },
+        "normalOrLowVol": {
+          "trades": 915,
+          "winRatePct": 34.21,
+          "pf": 0.7818,
+          "avgNetR": -0.1673,
+          "avgGrossR": 0.0091,
+          "avgCostR": 0.1764
+        },
+        "ranging": {
+          "trades": 31,
+          "winRatePct": 38.71,
+          "pf": 0.878,
+          "avgNetR": -0.0906,
+          "avgGrossR": 0.1613,
+          "avgCostR": 0.2519
+        },
+        "trending": {
+          "trades": 1670,
+          "winRatePct": 34.43,
+          "pf": 0.7779,
+          "avgNetR": -0.1695,
+          "avgGrossR": 0.0136,
+          "avgCostR": 0.1831
+        },
+        "highParticipation": {
+          "trades": 0,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": 0,
+          "avgGrossR": 0,
+          "avgCostR": 0
+        },
+        "lowOrNormalParticipation": {
+          "trades": 1924,
+          "winRatePct": 34.46,
+          "pf": 0.7708,
+          "avgNetR": -0.1756,
+          "avgGrossR": 0.0112,
+          "avgCostR": 0.1869
+        }
+      },
+      "counterfactualsInSampleVal": {
+        "baseline20bps": {
+          "trades": 1411,
+          "winRatePct": 33.59,
+          "pf": 0.736,
+          "avgNetR": -0.2059,
+          "avgGrossR": -0.0114,
+          "avgCostR": 0.1945
+        },
+        "zeroCost": {
+          "trades": 1411,
+          "winRatePct": 33.81,
+          "pf": 0.9825,
+          "avgNetR": -0.0114,
+          "avgGrossR": -0.0114,
+          "avgCostR": 0
+        },
+        "target15R": {
+          "trades": 1588,
+          "winRatePct": 41.12,
+          "pf": 0.7595,
+          "avgNetR": -0.1661,
+          "avgGrossR": 0.0253,
+          "avgCostR": 0.1914
+        },
+        "target25R": {
+          "trades": 1331,
+          "winRatePct": 30.28,
+          "pf": 0.7798,
+          "avgNetR": -0.1804,
+          "avgGrossR": 0.0154,
+          "avgCostR": 0.1957
+        },
+        "shortOnly": {
+          "trades": 750,
+          "winRatePct": 34.13,
+          "pf": 0.7689,
+          "avgNetR": -0.1762,
+          "avgGrossR": -0.0026,
+          "avgCostR": 0.1736
+        },
+        "longOnly": {
+          "trades": 661,
+          "winRatePct": 32.98,
+          "pf": 0.7006,
+          "avgNetR": -0.2397,
+          "avgGrossR": -0.0214,
+          "avgCostR": 0.2183
+        },
+        "nonHighVolOnly": {
+          "trades": 684,
+          "winRatePct": 31.87,
+          "pf": 0.6972,
+          "avgNetR": -0.2413,
+          "avgGrossR": -0.0557,
+          "avgCostR": 0.1856
+        },
+        "btcLedExcluded": {
+          "trades": 1208,
+          "winRatePct": 33.28,
+          "pf": 0.7213,
+          "avgNetR": -0.2218,
+          "avgGrossR": -0.0137,
+          "avgCostR": 0.2082
+        }
+      }
+    },
+    "ALPHA-SR-REJECTION-V1": {
+      "reproduction20bps": {
+        "accepted": 2292,
+        "overallPf": 0.7395,
+        "oosPf": 0.7672,
+        "nEff": 1339,
+        "compoundedReturnPct": -98.98,
+        "finalEquity": 102.48,
+        "maxDrawdownPct": 99.2216,
+        "longestLosingStreak": 23
+      },
+      "lifecycleMetrics": {
+        "winRatePct": 34.34,
+        "grossExpectancyR": 0.0147,
+        "netExpectancyR": -0.2055,
+        "costDragPerTradeR": 0.2202,
+        "costShareOfNetLossPct": 107.16,
+        "avgWinnerNetR": 1.6991,
+        "avgLoserNetR": -1.2015,
+        "meanMaeR": 0,
+        "meanMfeR": 0,
+        "meanHoldingHours": 9.1894,
+        "meanTimeToMaeH": 5.8586,
+        "meanTimeToMfeH": 6.1662,
+        "stopLossPct": 0,
+        "targetPct": 0,
+        "expiryPct": 0
+      },
+      "zeroCostBaseline": {
+        "overallPf": 1.0221,
+        "avgGrossR": 0.0143,
+        "compoundedReturnPct": 17.13,
+        "maxDrawdownPct": 69.318
+      },
+      "slices20bps": {
+        "long": {
+          "trades": 1055,
+          "winRatePct": 31.75,
+          "pf": 0.6507,
+          "avgNetR": -0.2868,
+          "avgGrossR": -0.0555,
+          "avgCostR": 0.2313
+        },
+        "short": {
+          "trades": 1237,
+          "winRatePct": 36.54,
+          "pf": 0.8212,
+          "avgNetR": -0.1361,
+          "avgGrossR": 0.0746,
+          "avgCostR": 0.2107
+        },
+        "btcLed": {
+          "trades": 55,
+          "winRatePct": 23.64,
+          "pf": 0.4327,
+          "avgNetR": -0.496,
+          "avgGrossR": -0.3184,
+          "avgCostR": 0.1777
+        },
+        "nonBtcAlt": {
+          "trades": 2237,
+          "winRatePct": 34.6,
+          "pf": 0.7479,
+          "avgNetR": -0.1984,
+          "avgGrossR": 0.0229,
+          "avgCostR": 0.2213
+        },
+        "highOrExtremeVol": {
+          "trades": 361,
+          "winRatePct": 31.86,
+          "pf": 0.6613,
+          "avgNetR": -0.2741,
+          "avgGrossR": -0.0751,
+          "avgCostR": 0.199
+        },
+        "normalOrLowVol": {
+          "trades": 1821,
+          "winRatePct": 34.93,
+          "pf": 0.789,
+          "avgNetR": -0.1612,
+          "avgGrossR": 0.0345,
+          "avgCostR": 0.1957
+        },
+        "ranging": {
+          "trades": 322,
+          "winRatePct": 35.4,
+          "pf": 0.7768,
+          "avgNetR": -0.1772,
+          "avgGrossR": 0.0547,
+          "avgCostR": 0.2319
+        },
+        "trending": {
+          "trades": 886,
+          "winRatePct": 32.51,
+          "pf": 0.6684,
+          "avgNetR": -0.2706,
+          "avgGrossR": -0.0401,
+          "avgCostR": 0.2305
+        },
+        "highParticipation": {
+          "trades": 0,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": 0,
+          "avgGrossR": 0,
+          "avgCostR": 0
+        },
+        "lowOrNormalParticipation": {
+          "trades": 2292,
+          "winRatePct": 34.34,
+          "pf": 0.7395,
+          "avgNetR": -0.2055,
+          "avgGrossR": 0.0147,
+          "avgCostR": 0.2202
+        }
+      },
+      "counterfactualsInSampleVal": {
+        "baseline20bps": {
+          "trades": 1673,
+          "winRatePct": 34.37,
+          "pf": 0.7294,
+          "avgNetR": -0.2143,
+          "avgGrossR": 0.0117,
+          "avgCostR": 0.226
+        },
+        "zeroCost": {
+          "trades": 1674,
+          "winRatePct": 34.77,
+          "pf": 1.0172,
+          "avgNetR": 0.0111,
+          "avgGrossR": 0.0111,
+          "avgCostR": 0
+        },
+        "target15R": {
+          "trades": 1834,
+          "winRatePct": 40.08,
+          "pf": 0.6884,
+          "avgNetR": -0.2264,
+          "avgGrossR": -0.0007,
+          "avgCostR": 0.2256
+        },
+        "target25R": {
+          "trades": 1573,
+          "winRatePct": 30.45,
+          "pf": 0.7451,
+          "avgNetR": -0.2136,
+          "avgGrossR": 0.0122,
+          "avgCostR": 0.2258
+        },
+        "shortOnly": {
+          "trades": 922,
+          "winRatePct": 36.98,
+          "pf": 0.8374,
+          "avgNetR": -0.1223,
+          "avgGrossR": 0.085,
+          "avgCostR": 0.2073
+        },
+        "longOnly": {
+          "trades": 751,
+          "winRatePct": 31.16,
+          "pf": 0.6107,
+          "avgNetR": -0.3273,
+          "avgGrossR": -0.0783,
+          "avgCostR": 0.249
+        },
+        "nonHighVolOnly": {
+          "trades": 1332,
+          "winRatePct": 34.76,
+          "pf": 0.765,
+          "avgNetR": -0.1815,
+          "avgGrossR": 0.0228,
+          "avgCostR": 0.2043
+        },
+        "btcLedExcluded": {
+          "trades": 1633,
+          "winRatePct": 34.66,
+          "pf": 0.7378,
+          "avgNetR": -0.2071,
+          "avgGrossR": 0.0199,
+          "avgCostR": 0.2271
+        }
+      }
+    },
+    "ALPHA-VOL-COMPRESSION-V1": {
+      "reproduction20bps": {
+        "accepted": 635,
+        "overallPf": 0.7168,
+        "oosPf": 0.9191,
+        "nEff": 335,
+        "compoundedReturnPct": -71.05,
+        "finalEquity": 2894.76,
+        "maxDrawdownPct": 76.9768,
+        "longestLosingStreak": 24
+      },
+      "lifecycleMetrics": {
+        "winRatePct": 32.91,
+        "grossExpectancyR": -0.0442,
+        "netExpectancyR": -0.216,
+        "costDragPerTradeR": 0.1718,
+        "costShareOfNetLossPct": 79.52,
+        "avgWinnerNetR": 1.6612,
+        "avgLoserNetR": -1.137,
+        "meanMaeR": 0,
+        "meanMfeR": 0,
+        "meanHoldingHours": 11.0898,
+        "meanTimeToMaeH": 7.0614,
+        "meanTimeToMfeH": 6.222,
+        "stopLossPct": 0,
+        "targetPct": 0,
+        "expiryPct": 0
+      },
+      "zeroCostBaseline": {
+        "overallPf": 0.9318,
+        "avgGrossR": -0.0442,
+        "compoundedReturnPct": -17.84,
+        "maxDrawdownPct": 52.2479
+      },
+      "slices20bps": {
+        "long": {
+          "trades": 270,
+          "winRatePct": 34.81,
+          "pf": 0.7601,
+          "avgNetR": -0.1798,
+          "avgGrossR": 0.0064,
+          "avgCostR": 0.1862
+        },
+        "short": {
+          "trades": 365,
+          "winRatePct": 31.51,
+          "pf": 0.6857,
+          "avgNetR": -0.2428,
+          "avgGrossR": -0.0817,
+          "avgCostR": 0.1611
+        },
+        "btcLed": {
+          "trades": 118,
+          "winRatePct": 29.66,
+          "pf": 0.673,
+          "avgNetR": -0.2496,
+          "avgGrossR": -0.1201,
+          "avgCostR": 0.1295
+        },
+        "nonBtcAlt": {
+          "trades": 517,
+          "winRatePct": 33.66,
+          "pf": 0.7268,
+          "avgNetR": -0.2084,
+          "avgGrossR": -0.0269,
+          "avgCostR": 0.1814
+        },
+        "highOrExtremeVol": {
+          "trades": 43,
+          "winRatePct": 18.6,
+          "pf": 0.3295,
+          "avgNetR": -0.6047,
+          "avgGrossR": -0.4717,
+          "avgCostR": 0.1331
+        },
+        "normalOrLowVol": {
+          "trades": 541,
+          "winRatePct": 34.2,
+          "pf": 0.787,
+          "avgNetR": -0.1553,
+          "avgGrossR": -0.0114,
+          "avgCostR": 0.1438
+        },
+        "ranging": {
+          "trades": 47,
+          "winRatePct": 27.66,
+          "pf": 0.5933,
+          "avgNetR": -0.3456,
+          "avgGrossR": -0.1561,
+          "avgCostR": 0.1895
+        },
+        "trending": {
+          "trades": 438,
+          "winRatePct": 33.11,
+          "pf": 0.7186,
+          "avgNetR": -0.2135,
+          "avgGrossR": -0.0452,
+          "avgCostR": 0.1683
+        },
+        "highParticipation": {
+          "trades": 0,
+          "winRatePct": 0,
+          "pf": 0,
+          "avgNetR": 0,
+          "avgGrossR": 0,
+          "avgCostR": 0
+        },
+        "lowOrNormalParticipation": {
+          "trades": 635,
+          "winRatePct": 32.91,
+          "pf": 0.7168,
+          "avgNetR": -0.216,
+          "avgGrossR": -0.0442,
+          "avgCostR": 0.1718
+        }
+      },
+      "counterfactualsInSampleVal": {
+        "baseline20bps": {
+          "trades": 465,
+          "winRatePct": 30.97,
+          "pf": 0.6512,
+          "avgNetR": -0.2744,
+          "avgGrossR": -0.097,
+          "avgCostR": 0.1774
+        },
+        "zeroCost": {
+          "trades": 465,
+          "winRatePct": 31.18,
+          "pf": 0.8546,
+          "avgNetR": -0.097,
+          "avgGrossR": -0.097,
+          "avgCostR": 0
+        },
+        "target15R": {
+          "trades": 474,
+          "winRatePct": 36.92,
+          "pf": 0.646,
+          "avgNetR": -0.2565,
+          "avgGrossR": -0.0787,
+          "avgCostR": 0.1777
+        },
+        "target25R": {
+          "trades": 459,
+          "winRatePct": 27.02,
+          "pf": 0.6431,
+          "avgNetR": -0.2955,
+          "avgGrossR": -0.1184,
+          "avgCostR": 0.177
+        },
+        "shortOnly": {
+          "trades": 280,
+          "winRatePct": 27.86,
+          "pf": 0.5606,
+          "avgNetR": -0.3579,
+          "avgGrossR": -0.2007,
+          "avgCostR": 0.1572
+        },
+        "longOnly": {
+          "trades": 185,
+          "winRatePct": 35.68,
+          "pf": 0.8011,
+          "avgNetR": -0.148,
+          "avgGrossR": 0.0599,
+          "avgCostR": 0.2079
+        },
+        "nonHighVolOnly": {
+          "trades": 398,
+          "winRatePct": 31.41,
+          "pf": 0.6843,
+          "avgNetR": -0.2417,
+          "avgGrossR": -0.0879,
+          "avgCostR": 0.1538
+        },
+        "btcLedExcluded": {
+          "trades": 367,
+          "winRatePct": 31.34,
+          "pf": 0.651,
+          "avgNetR": -0.2757,
+          "avgGrossR": -0.0857,
+          "avgCostR": 0.19
+        }
+      }
+    }
+  },
+  "overlapMatrix": {
+    "ALPHA-TREND-PULLBACK-V1": {
+      "ALPHA-TREND-PULLBACK-V1": 2187,
+      "ALPHA-LIQUIDITY-SWEEP-V1": 9,
+      "ALPHA-BREAKOUT-RETEST-V1": 56,
+      "ALPHA-SR-REJECTION-V1": 29,
+      "ALPHA-VOL-COMPRESSION-V1": 20
+    },
+    "ALPHA-LIQUIDITY-SWEEP-V1": {
+      "ALPHA-TREND-PULLBACK-V1": 9,
+      "ALPHA-LIQUIDITY-SWEEP-V1": 499,
+      "ALPHA-BREAKOUT-RETEST-V1": 1,
+      "ALPHA-SR-REJECTION-V1": 38,
+      "ALPHA-VOL-COMPRESSION-V1": 1
+    },
+    "ALPHA-BREAKOUT-RETEST-V1": {
+      "ALPHA-TREND-PULLBACK-V1": 56,
+      "ALPHA-LIQUIDITY-SWEEP-V1": 1,
+      "ALPHA-BREAKOUT-RETEST-V1": 1924,
+      "ALPHA-SR-REJECTION-V1": 0,
+      "ALPHA-VOL-COMPRESSION-V1": 20
+    },
+    "ALPHA-SR-REJECTION-V1": {
+      "ALPHA-TREND-PULLBACK-V1": 29,
+      "ALPHA-LIQUIDITY-SWEEP-V1": 38,
+      "ALPHA-BREAKOUT-RETEST-V1": 0,
+      "ALPHA-SR-REJECTION-V1": 2292,
+      "ALPHA-VOL-COMPRESSION-V1": 0
+    },
+    "ALPHA-VOL-COMPRESSION-V1": {
+      "ALPHA-TREND-PULLBACK-V1": 20,
+      "ALPHA-LIQUIDITY-SWEEP-V1": 1,
+      "ALPHA-BREAKOUT-RETEST-V1": 20,
+      "ALPHA-SR-REJECTION-V1": 0,
+      "ALPHA-VOL-COMPRESSION-V1": 635
+    }
+  }
+}
