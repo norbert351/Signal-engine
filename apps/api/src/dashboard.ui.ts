@@ -176,7 +176,14 @@ export const dashboardHtml = `<!doctype html>
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmtDate = (v) => v ? new Date(v).toISOString().replace("T", " ").slice(0, 19) + "Z" : "—";
     const api = async (path) => {
-      const r = await fetch("/api/v1" + path);
+      const tok = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("signal_dashboard_token") : null;
+      const headers = tok ? { "x-dashboard-token": tok } : {};
+      const r = await fetch("/api/v1" + path, { headers });
+      if (r.status === 401) {
+        const err = new Error("HTTP 401: Dashboard access token required");
+        err.status = 401;
+        throw err;
+      }
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     };
@@ -231,6 +238,7 @@ export const dashboardHtml = `<!doctype html>
         ab.className = "badge " + (d.aiStatus.deepseekConfigured ? "ok" : "warn");
       }
       el("content").innerHTML = \`
+        \${!d.databaseAvailable ? '<div class="banner" style="border-color:#7f1d1d;background:#220b0b;color:#fca5a5;">DATABASE UNAVAILABLE: Core telemetry could not be loaded ('+esc((d.degradedReasons||[]).join(", "))+'). Displayed counts are fallback zeros.</div>' : (d.degraded ? '<div class="banner">DEGRADED TELEMETRY: Partial query failures ('+esc((d.degradedReasons||[]).join(", "))+').</div>' : '')}
         <div class="banner">Dataset Separation Enforced: Historical backtests, EXP-08, EXP-09, and shadow evaluations are never combined into a single performance figure. Actual user account exposure is unknown.</div>
         <div class="grid">
           <div class="card"><h3>Shadow Signals</h3><div class="metric">\${esc(s.totalGenerated)}</div><div class="sub">Active: \${s.active} | Pending: \${s.pending} | Resolved: \${s.resolved}</div></div>
@@ -265,19 +273,24 @@ export const dashboardHtml = `<!doctype html>
     async function renderSignals(filters = {}) {
       el("view-title").textContent = "Signal Explorer";
       el("view-sub").textContent = "Evidence-ranked hypothetical signals (click any row for 15-dimension deterministic reasoning & AI explanation)";
+      const limit = Number(filters.limit || 25);
+      const offset = Number(filters.offset || 0);
       const qs = new URLSearchParams();
-      Object.entries(filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
+      Object.entries({ ...filters, limit, offset }).forEach(([k, v]) => { if (v !== undefined && v !== "") qs.set(k, v); });
       const res = await api("/dashboard/signals?" + qs.toString());
       el("content").innerHTML = \`
         <div class="filters">
           <input id="f-search" placeholder="Search symbol/key/regime..." value="\${esc(filters.search || "")}" />
+          <input id="f-strat" placeholder="Strategy key..." value="\${esc(filters.strategy || "")}" />
           <select id="f-dir"><option value="">All Directions</option><option value="LONG" \${filters.direction==="LONG"?"selected":""}>LONG</option><option value="SHORT" \${filters.direction==="SHORT"?"selected":""}>SHORT</option></select>
-          <select id="f-tf"><option value="">All TF</option><option value="15m">15m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1d</option></select>
+          <select id="f-tf"><option value="">All TF</option><option value="15m" \${filters.timeframe==="15m"?"selected":""}>15m</option><option value="1h" \${filters.timeframe==="1h"?"selected":""}>1h</option><option value="4h" \${filters.timeframe==="4h"?"selected":""}>4h</option><option value="1d" \${filters.timeframe==="1d"?"selected":""}>1d</option></select>
+          <select id="f-out"><option value="">All Outcomes</option><option value="PENDING" \${filters.outcome==="PENDING"?"selected":""}>PENDING</option><option value="PENDING_OUTCOME" \${filters.outcome==="PENDING_OUTCOME"?"selected":""}>PENDING_OUTCOME</option><option value="WIN" \${filters.outcome==="WIN"?"selected":""}>WIN</option><option value="LOSS" \${filters.outcome==="LOSS"?"selected":""}>LOSS</option></select>
           <select id="f-ds"><option value="">All Datasets</option><option value="SHADOW_EVALUATION" \${filters.datasetType==="SHADOW_EVALUATION"?"selected":""}>SHADOW_EVALUATION</option><option value="PROSPECTIVE_SHADOW" \${filters.datasetType==="PROSPECTIVE_SHADOW"?"selected":""}>PROSPECTIVE_SHADOW</option></select>
+          <select id="f-sort"><option value="newest" \${(filters.sortBy||"newest")==="newest"?"selected":""}>Newest</option><option value="oldest" \${filters.sortBy==="oldest"?"selected":""}>Oldest</option><option value="rr_desc" \${filters.sortBy==="rr_desc"?"selected":""}>Highest R:R</option><option value="rank" \${filters.sortBy==="rank"?"selected":""}>Evidence Rank</option></select>
           <button class="action" id="f-apply">Filter</button>
         </div>
         <div class="card">
-          <h3>Signals (\${esc(res.total)})</h3>
+          <h3>Signals (\${esc(res.total)} total | showing \${esc(offset + 1)}–\${esc(Math.min(offset + limit, res.total))})</h3>
           \${res.data.length === 0 ? '<div class="empty">No signals match the current filters.</div>' : \`
             <table>
               <thead><tr><th>Rank</th><th>Signal Key</th><th>Dataset</th><th>Instrument</th><th>Strategy</th><th>Dir</th><th>TF</th><th>Entry</th><th>Stop</th><th>TP1</th><th>R:R</th><th>Lifecycle</th><th>Outcome</th><th>Created</th></tr></thead>
@@ -301,14 +314,26 @@ export const dashboardHtml = `<!doctype html>
               </tbody>
             </table>
           \`}
+          <div class="filters" style="margin-top:10px;margin-bottom:0;">
+            <button class="action" id="p-prev" \${offset<=0?"disabled":""}>← Prev</button>
+            <button class="action" id="p-next" \${offset+limit>=res.total?"disabled":""}>Next →</button>
+          </div>
         </div>
       \`;
-      el("f-apply").onclick = () => renderSignals({
+      const readFilters = (nextOffset = 0) => ({
         search: el("f-search").value,
+        strategy: el("f-strat").value,
         direction: el("f-dir").value,
         timeframe: el("f-tf").value,
-        datasetType: el("f-ds").value
+        outcome: el("f-out").value,
+        datasetType: el("f-ds").value,
+        sortBy: el("f-sort").value,
+        limit,
+        offset: nextOffset
       });
+      el("f-apply").onclick = () => renderSignals(readFilters(0));
+      el("p-prev").onclick = () => { if (offset > 0) renderSignals(readFilters(Math.max(0, offset - limit))); };
+      el("p-next").onclick = () => { if (offset + limit < res.total) renderSignals(readFilters(offset + limit)); };
       document.querySelectorAll("tr.clickable").forEach((tr) => {
         tr.onclick = () => renderSignalDetail(tr.dataset.key);
       });
@@ -460,13 +485,13 @@ export const dashboardHtml = `<!doctype html>
       const [perf, risk, sigs] = await Promise.all([
         api("/analytics/performance"),
         api("/analytics/risk"),
-        api("/dashboard/signals?limit=100").catch(() => ({ data: [] }))
+        api("/dashboard/signals?datasetType=SHADOW_EVALUATION&limit=100").catch(() => ({ data: [] }))
       ]);
       const resolvedPts = [];
       let cumR = 0;
       for (const s of (sigs.data || []).slice().reverse()) {
-        if (s.realizedNetR !== null && s.realizedNetR !== undefined) {
-          cumR += Number(s.realizedNetR);
+        if (s.netR !== null && s.netR !== undefined && s.outcomeStatus !== "PENDING" && s.outcomeStatus !== "AMBIGUOUS") {
+          cumR += Number(s.netR);
           resolvedPts.push({ y: cumR });
         }
       }
@@ -514,11 +539,38 @@ export const dashboardHtml = `<!doctype html>
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/signals").catch(() => ({ data: [] })),
         api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/status").catch(() => null)
       ]);
+      const nextCronUtc = (stepHours) => {
+        const d = new Date();
+        const curH = d.getUTCHours();
+        const curM = d.getUTCMinutes();
+        let nextH = Math.floor(curH / stepHours) * stepHours;
+        if (curH % stepHours !== 0 || curM >= 2) nextH += stepHours;
+        const n = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), nextH, 2, 0));
+        return n.toISOString().replace("T", " ").slice(0, 19) + "Z";
+      };
+      const expCard = (title, st, perf, stepHours, sigs) => {
+        const exp = st?.experiment || {};
+        const rows = [
+          ["Experiment ID", exp.experimentId || "—"],
+          ["State", exp.state || "—"],
+          ["Config Hash", exp.configurationHash || "—"],
+          ["Started At", fmtDate(exp.startedAt)],
+          ["Last Ingestion", fmtDate(exp.lastIngestionAt)],
+          ["Last Evaluation", fmtDate(exp.lastEvaluationAt)],
+          ["Last Reconciliation", fmtDate(exp.lastReconciliationAt)],
+          ["Next Scheduled Cycle", nextCronUtc(stepHours)],
+          ["Prospective Signals", String(perf?.totalSignals ?? (sigs || []).length ?? 0)],
+          ["Pending Outcomes", String(perf?.pendingOutcomes ?? 0)],
+          ["Resolved Outcomes", String(perf?.resolvedTrades ?? 0)],
+          ["Last Error", exp.lastError || "None"]
+        ];
+        return '<div class="card"><h3>'+esc(title)+'</h3><div class="kv">' + rows.map(([k, v]) => '<div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div>').join('') + '</div></div>';
+      };
       el("content").innerHTML = \`
         <div class="banner">PROSPECTIVE SHADOW MONITORING: EXP-09-HTF-A2-BFG-SHADOW-V1 (hash f97254aabcaeb0b8) requires closed candles with openTime &gt;= startedAt and is NOT statistically qualified yet. EXP-08 and EXP-09 are never combined.</div>
         <div class="split">
-          <div class="card"><h3>EXP-09-HTF-A2-BFG-SHADOW-V1 (4h/1d Short)</h3><pre>\${esc(JSON.stringify({ status: e9Status, performance: e9Perf, prospectiveSignals: (e9Sigs.data || e9Sigs) }, null, 2))}</pre></div>
-          <div class="card"><h3>EXP-08-FORWARD-SHADOW-V1 (1h Volatility Long)</h3><pre>\${esc(JSON.stringify(e8Status, null, 2))}</pre></div>
+          \${expCard("EXP-09-HTF-A2-BFG-SHADOW-V1 (4h/1d Short)", e9Status, e9Perf, 4, e9Sigs.data || e9Sigs)}
+          \${expCard("EXP-08-FORWARD-SHADOW-V1 (1h Volatility Long)", e8Status, null, 1, [])}
         </div>
         <div class="card" style="margin-top:12px;"><h3>All Forward Experiments</h3><pre>\${esc(JSON.stringify(exps.data || exps, null, 2))}</pre></div>
       \`;
@@ -561,6 +613,14 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "notifications") await renderNotifications();
         else if (currentView === "settings") await renderSettings();
       } catch (err) {
+        if (err && err.status === 401) {
+          el("content").innerHTML = '<div class="card"><h3>Authentication Required</h3><p class="sub">Enter your Dashboard Access Token (stored only in browser sessionStorage).</p><div class="filters"><input id="tok-in" type="password" placeholder="Dashboard token..." /><button class="action" id="tok-save">Unlock Dashboard</button></div></div>';
+          el("tok-save").onclick = () => {
+            sessionStorage.setItem("signal_dashboard_token", el("tok-in").value.trim());
+            render();
+          };
+          return;
+        }
         el("content").innerHTML = '<div class="empty">Failed to load view: ' + esc(err.message) + '</div>';
       }
     }

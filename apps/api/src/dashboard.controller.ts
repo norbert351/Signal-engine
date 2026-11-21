@@ -1,4 +1,5 @@
-import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
+import { BadRequestException, Controller, Get, NotFoundException, Param, Query, UseGuards } from "@nestjs/common";
+import { DashboardGuard } from "./dashboard.guard.js";
 import {
   analyzeTradeDependence,
   buildMarketIntelligenceSnapshot,
@@ -54,16 +55,18 @@ type DbCandleRow = {
 };
 
 function toCoreCandles(rows: DbCandleRow[]): Candle[] {
-  return rows.map((row) => ({
-    openTime: row.openTime.getTime(),
-    closeTime: row.closeTime.getTime(),
-    open: Number(row.open),
-    high: Number(row.high),
-    low: Number(row.low),
-    close: Number(row.close),
-    ...(row.volume === null ? {} : { volume: Number(row.volume) }),
-    complete: row.isComplete
-  }));
+  return rows
+    .filter((row) => row.isComplete)
+    .map((row) => ({
+      openTime: row.openTime.getTime(),
+      closeTime: row.closeTime.getTime(),
+      open: Number(row.open),
+      high: Number(row.high),
+      low: Number(row.low),
+      close: Number(row.close),
+      ...(row.volume === null ? {} : { volume: Number(row.volume) }),
+      complete: row.isComplete
+    }));
 }
 
 function parseIntBounded(raw: string | undefined, fallback: number, min: number, max: number, name: string): number {
@@ -79,6 +82,7 @@ function summarizeResolvedR(rs: number[]) {
   if (rs.length === 0) {
     return {
       resolvedTrades: 0,
+      totalNetR: null as number | null,
       winRatePct: null as number | null,
       profitFactor: null as number | null,
       netExpectancyR: null as number | null,
@@ -91,6 +95,7 @@ function summarizeResolvedR(rs: number[]) {
   const losses = rs.filter((r) => r <= 0);
   const gp = wins.reduce((a, b) => a + b, 0);
   const gl = losses.reduce((a, b) => a + Math.abs(b), 0);
+  const totalNetR = rs.reduce((a, b) => a + b, 0);
   let eq = 100;
   let peak = 100;
   let maxDd = 0;
@@ -102,9 +107,10 @@ function summarizeResolvedR(rs: number[]) {
   }
   return {
     resolvedTrades: rs.length,
+    totalNetR: Number(totalNetR.toFixed(4)),
     winRatePct: Number(((wins.length / rs.length) * 100).toFixed(2)),
     profitFactor: gl === 0 ? (gp > 0 ? 999 : 0) : Number((gp / gl).toFixed(4)),
-    netExpectancyR: Number((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(4)),
+    netExpectancyR: Number((totalNetR / rs.length).toFixed(4)),
     avgWinR: wins.length ? Number((gp / wins.length).toFixed(4)) : null,
     avgLossR: losses.length ? Number((losses.reduce((a, b) => a + b, 0) / losses.length).toFixed(4)) : null,
     maxDrawdownPct: Number(maxDd.toFixed(2))
@@ -112,9 +118,19 @@ function summarizeResolvedR(rs: number[]) {
 }
 
 @Controller()
+@UseGuards(DashboardGuard)
 export class DashboardController {
   @Get("dashboard/overview")
   async overview() {
+    const dbErrors: string[] = [];
+    const safeDb = async <T>(label: string, p: Promise<T>, fallback: T): Promise<T> => {
+      try {
+        return await p;
+      } catch {
+        dbErrors.push(label);
+        return fallback;
+      }
+    };
     const [
       shadowEvals,
       rejections,
@@ -128,17 +144,17 @@ export class DashboardController {
       alerts,
       healthRows
     ] = await Promise.all([
-      listShadowSignalEvaluations(undefined, 500).catch(() => []),
-      listStrategyRejectionsDb(300).catch(() => []),
-      listMarketIntelligenceSnapshots(undefined, 30).catch(() => []),
-      listMarketRegimeObservations(undefined, 30).catch(() => []),
-      listForwardExperimentsDb(20).catch(() => []),
-      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
-      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
-      listBacktests().catch(() => []),
-      candleFreshness().catch(() => []),
-      listAlerts(100, false).catch(() => []),
-      listHealth().catch(() => [])
+      safeDb("shadowEvals", listShadowSignalEvaluations(undefined, 500), []),
+      safeDb("rejections", listStrategyRejectionsDb(300), []),
+      safeDb("snapshots", listMarketIntelligenceSnapshots(undefined, 30), []),
+      safeDb("regimes", listMarketRegimeObservations(undefined, 30), []),
+      safeDb("experiments", listForwardExperimentsDb(20), []),
+      safeDb("exp08Signals", listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200), []),
+      safeDb("exp09Signals", listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200), []),
+      safeDb("backtests", listBacktests(), []),
+      safeDb("freshness", Promise.resolve(candleFreshness()).then((rows) => [...rows]), []),
+      safeDb("alerts", listAlerts(100, false), []),
+      safeDb("healthRows", listHealth(), [])
     ]);
 
     const byStrategy: Record<string, number> = {};
@@ -188,6 +204,9 @@ export class DashboardController {
         deepseekConfigured: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
         mode: process.env.DEEPSEEK_API_KEY?.trim() ? "DEEPSEEK_LIVE" : "DETERMINISTIC_FALLBACK"
       },
+      degraded: dbErrors.length > 0,
+      databaseAvailable: dbErrors.length < 11,
+      degradedReasons: dbErrors,
       shadowOverview: {
         totalGenerated: shadowEvals.length,
         active: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.lifecycleState === "ACTIVE").length,
@@ -234,12 +253,16 @@ export class DashboardController {
     @Query("to") to?: string,
     @Query("search") search?: string,
     @Query("limit") limitRaw?: string,
-    @Query("offset") offsetRaw?: string
+    @Query("offset") offsetRaw?: string,
+    @Query("sortBy") sortBy?: string
   ) {
     const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
     const offset = parseIntBounded(offsetRaw, 0, 0, 10000, "offset");
     if (direction !== undefined && !["LONG", "SHORT"].includes(direction)) {
       throw new BadRequestException("direction must be LONG or SHORT");
+    }
+    if (sortBy !== undefined && !["newest", "oldest", "rr_desc", "rank"].includes(sortBy)) {
+      throw new BadRequestException("sortBy must be newest, oldest, rr_desc, or rank");
     }
     const fromMs = from ? Date.parse(from) : null;
     const toMs = to ? Date.parse(to) : null;
@@ -342,17 +365,27 @@ export class DashboardController {
       }))
     );
     const rankMap = new Map(ranked.map((r) => [r.id, r]));
+    const enriched = filtered.map((item) => ({
+      ...item,
+      evidenceRank: rankMap.get(item.id)?.rank ?? null,
+      rejectedFromRanking: rankMap.get(item.id)?.rejectedFromRanking ?? true
+    }));
+
+    if (sortBy === "oldest") {
+      enriched.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    } else if (sortBy === "rr_desc") {
+      enriched.sort((a, b) => (b.rewardRisk ?? -1) - (a.rewardRisk ?? -1));
+    } else if (sortBy === "rank") {
+      enriched.sort((a, b) => (a.evidenceRank ?? 999999) - (b.evidenceRank ?? 999999));
+    }
 
     return {
       tradingExecution: false,
-      total: filtered.length,
+      total: enriched.length,
       limit,
       offset,
-      data: filtered.slice(offset, offset + limit).map((item) => ({
-        ...item,
-        evidenceRank: rankMap.get(item.id)?.rank ?? null,
-        rejectedFromRanking: rankMap.get(item.id)?.rejectedFromRanking ?? true
-      }))
+      sortBy: sortBy ?? "newest",
+      data: enriched.slice(offset, offset + limit)
     };
   }
 
@@ -636,6 +669,15 @@ export class DashboardController {
 
     const shadowResolved = shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.resolved && !s.ambiguous && s.netR !== null);
     const shadowRs = shadowResolved.map((s: (typeof shadowResolved)[number]) => Number(s.netR));
+    const groupResolved = (keyFn: (row: (typeof shadowResolved)[number]) => string) => {
+      const grouped = new Map<string, number[]>();
+      for (const row of shadowResolved) {
+        const k = keyFn(row);
+        if (!grouped.has(k)) grouped.set(k, []);
+        grouped.get(k)!.push(Number(row.netR));
+      }
+      return Object.fromEntries([...grouped.entries()].map(([k, rs]) => [k, summarizeResolvedR(rs)]));
+    };
 
     const summarizeForward = (expId: string, rows: Awaited<ReturnType<typeof listForwardSignalsDb>>) => {
       const resolvedClean = rows.filter(
@@ -675,7 +717,12 @@ export class DashboardController {
         totalEvaluations: shadowEvals.length,
         pendingOrUnresolved: shadowEvals.filter((s: (typeof shadowEvals)[number]) => !s.resolved).length,
         ambiguous: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.ambiguous).length,
-        ...summarizeResolvedR(shadowRs)
+        ...summarizeResolvedR(shadowRs),
+        breakdowns: {
+          byStrategy: groupResolved((r) => r.strategyKey),
+          byTimeframe: groupResolved((r) => r.timeframe),
+          byInstrument: groupResolved((r) => r.symbol)
+        }
       },
       prospectiveExperiments: {
         exp08: summarizeForward(EXP08_FORWARD_EXPERIMENT_ID, exp08Signals),
