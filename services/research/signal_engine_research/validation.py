@@ -238,3 +238,78 @@ def validate_hypothesis(
         "baselineComparisons": baseline_comparisons,
         "failureReasons": failure_reasons,
     }
+
+
+def compute_dependence_stats(
+    net_rs: list[float],
+    entry_timestamps: list[int],
+    event_keys: list[str],
+    cluster_window_ms: int = 14_400_000,
+    block_size: int = 5,
+    resamples: int = 500,
+    experiments_tested: int = 1,
+) -> dict[str, Any]:
+    """Mirror TS dependence-analysis.ts (`N_eff`, cluster CI, block bootstrap, Bonferroni)."""
+    import math
+    import random
+
+    n = len(net_rs)
+    if n == 0:
+        return {
+            "rawTradeCount": 0,
+            "uniqueEventCount": 0,
+            "uniqueClusterCount": 0,
+            "effectiveSampleSize": 0,
+            "clusterCi95": [0.0, 0.0],
+            "blockBootstrapCi95": [0.0, 0.0],
+            "bonferroniAlpha": round(0.05 / max(1, experiments_tested), 6),
+        }
+
+    order = sorted(range(n), key=lambda i: entry_timestamps[i])
+    ordered_r = [net_rs[i] for i in order]
+    clusters: dict[int, list[float]] = {}
+    for idx in order:
+        b = entry_timestamps[idx] // cluster_window_ms
+        clusters.setdefault(b, []).append(net_rs[idx])
+
+    c_means = [sum(v) / len(v) for v in clusters.values()]
+    k = len(c_means)
+    avg_size = n / max(1, k)
+    raw_mean = sum(ordered_r) / n
+    c_mean = sum(c_means) / max(1, k)
+    total_var = sum((x - raw_mean) ** 2 for x in ordered_r) / max(1, n - 1)
+    between_var = sum((m - c_mean) ** 2 for m in c_means) / max(1, k - 1)
+    icc = max(0.0, min(1.0, between_var / total_var)) if (total_var > 0 and avg_size > 1) else 0.0
+    deff = 1.0 + max(0.0, avg_size - 1.0) * icc
+    n_eff = max(1, min(n, round(n / deff)))
+    c_se = math.sqrt(between_var / k) if k > 1 else 0.0
+
+    rng = random.Random(42)
+    num_blocks = math.ceil(n / block_size)
+    boot_means: list[float] = []
+    for _ in range(resamples):
+        s = 0.0
+        cnt = 0
+        for _ in range(num_blocks):
+            start = rng.randint(0, max(0, n - block_size))
+            for j in range(block_size):
+                if cnt >= n:
+                    break
+                s += ordered_r[start + j]
+                cnt += 1
+        boot_means.append(s / cnt)
+    boot_means.sort()
+
+    return {
+        "rawTradeCount": n,
+        "uniqueEventCount": len(set(event_keys)),
+        "uniqueClusterCount": k,
+        "effectiveSampleSize": n_eff,
+        "clusterMeanNetR": round(c_mean, 4),
+        "clusterCi95": [round(c_mean - 1.96 * c_se, 4), round(c_mean + 1.96 * c_se, 4)],
+        "blockBootstrapCi95": [
+            round(boot_means[int(0.025 * resamples)], 4),
+            round(boot_means[int(0.975 * resamples)], 4),
+        ],
+        "bonferroniAlpha": round(0.05 / max(1, experiments_tested), 6),
+    }

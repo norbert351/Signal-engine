@@ -26,6 +26,8 @@ export type PortfolioSimulationConfig = {
   onePerSymbol: boolean;
   maxSameDirection?: number | null;
   maxPerCluster?: number | null;
+  cooldownAfterConsecutiveLosses?: number | null;
+  cooldownDurationMs?: number | null;
 };
 
 export type DrawdownEventRecord = {
@@ -120,19 +122,37 @@ export function simulateChronologicalPortfolio(
   const openPositions: PortfolioTradeRecord[] = [];
   const accepted: PortfolioTradeRecord[] = [];
   const rejected: PortfolioTradeRecord[] = [];
+  const lossStreakBySymbol = new Map<string, number>();
+  const cooldownUntilBySymbol = new Map<string, number>();
   let maxConcurrencyObserved = 0;
   let concurrencySum = 0;
 
   for (const candidate of eligible) {
-    // Release positions that exited on or before candidate.entryTimestamp
+    // Release positions that exited on or before candidate.entryTimestamp and update consecutive-loss cooldowns
     for (let i = openPositions.length - 1; i >= 0; i--) {
-      if (openPositions[i]!.exitTimestamp <= candidate.entryTimestamp) {
+      const closedPos = openPositions[i]!;
+      if (closedPos.exitTimestamp <= candidate.entryTimestamp) {
         openPositions.splice(i, 1);
+        if (config.cooldownAfterConsecutiveLosses && config.cooldownAfterConsecutiveLosses > 0 && config.cooldownDurationMs) {
+          if (closedPos.netR <= 0) {
+            const streak = (lossStreakBySymbol.get(closedPos.symbol) ?? 0) + 1;
+            lossStreakBySymbol.set(closedPos.symbol, streak);
+            if (streak >= config.cooldownAfterConsecutiveLosses) {
+              cooldownUntilBySymbol.set(closedPos.symbol, closedPos.exitTimestamp + config.cooldownDurationMs);
+            }
+          } else {
+            lossStreakBySymbol.set(closedPos.symbol, 0);
+          }
+        }
       }
     }
 
     let reject = false;
-    if (config.maxConcurrentPositions !== null && openPositions.length >= config.maxConcurrentPositions) {
+    const cooldownUntil = cooldownUntilBySymbol.get(candidate.symbol);
+    if (cooldownUntil !== undefined && candidate.entryTimestamp < cooldownUntil) {
+      reject = true;
+    }
+    if (!reject && config.maxConcurrentPositions !== null && openPositions.length >= config.maxConcurrentPositions) {
       reject = true;
     }
     if (!reject && config.onePerSymbol && openPositions.some((p) => p.symbol === candidate.symbol)) {

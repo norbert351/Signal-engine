@@ -305,5 +305,23 @@ describe("Stage 1-4 & 6: Trade Outcome, Cost Model, Risk Engine & Chronological 
     expect(cap1.opportunityLossR).toBeCloseTo(-1.05, 2);
     expect(cap1.drawdown.drawdownEvents.length).toBeGreaterThanOrEqual(1);
     expect(cap1.actualUserAccountExposureKnown).toBe(false);
+
+    // Consecutive-loss cooldown (Freqtrade StoplossGuard pattern)
+    const cooldownTrades = [
+      { id: "c1", symbol: "BTCUSDT", strategyKey: "s1", timeframe: "1h", direction: "SHORT" as const, entryTimestamp: t0, exitTimestamp: t0 + h, grossReturnPct: -2, netReturnPct: -2.1, realizedR: -1, netR: -1.05, resolved: true, ambiguous: false },
+      { id: "c2", symbol: "BTCUSDT", strategyKey: "s1", timeframe: "1h", direction: "SHORT" as const, entryTimestamp: t0 + 2 * h, exitTimestamp: t0 + 3 * h, grossReturnPct: -2, netReturnPct: -2.1, realizedR: -1, netR: -1.05, resolved: true, ambiguous: false },
+      { id: "c3", symbol: "BTCUSDT", strategyKey: "s1", timeframe: "1h", direction: "SHORT" as const, entryTimestamp: t0 + 4 * h, exitTimestamp: t0 + 5 * h, grossReturnPct: -2, netReturnPct: -2.1, realizedR: -1, netR: -1.05, resolved: true, ambiguous: false },
+      { id: "c4", symbol: "BTCUSDT", strategyKey: "s1", timeframe: "1h", direction: "SHORT" as const, entryTimestamp: t0 + 20 * h, exitTimestamp: t0 + 22 * h, grossReturnPct: 4, netReturnPct: 3.9, realizedR: 2, netR: 1.95, resolved: true, ambiguous: false }
+    ];
+    const guarded = simulateChronologicalPortfolio(cooldownTrades, {
+      initialCapital: 10000,
+      riskPerTradePct: 1,
+      maxConcurrentPositions: null,
+      onePerSymbol: true,
+      cooldownAfterConsecutiveLosses: 2,
+      cooldownDurationMs: 10 * h
+    });
+    expect(guarded.acceptedPositions).toBe(3); // c1, c2 accepted; c3 rejected during 10h cooldown; c4 accepted after cooldown
+    expect(guarded.rejectedTrades[0]?.id).toBe("c3");
   });
 });
