@@ -7,6 +7,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .vectorized_screening.features import ema as _causal_ema
+
 
 def screen_ema_pullback_vectorized(
     df: pd.DataFrame,
@@ -33,8 +35,8 @@ def screen_ema_pullback_vectorized(
     low = ordered["low"].to_numpy(dtype=np.float64)
     open_px = ordered["open"].to_numpy(dtype=np.float64)
 
-    fast = pd.Series(close).ewm(span=ema_fast, adjust=False).mean().to_numpy()
-    slow = pd.Series(close).ewm(span=ema_slow, adjust=False).mean().to_numpy()
+    fast = _causal_ema(pd.Series(close), span=ema_fast).to_numpy()
+    slow = _causal_ema(pd.Series(close), span=ema_slow).to_numpy()
 
     prev_close = np.roll(close, 1)
     prev_close[0] = close[0]

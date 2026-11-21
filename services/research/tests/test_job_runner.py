@@ -19,12 +19,24 @@ from signal_engine_research.job_runner import (
     ResumableExperiment,
     check_preflight_resources,
     compute_experiment_id,
+    collect_resource_snapshot,
     get_job_status,
     launch_detached_job,
     list_jobs,
     publish_json_result,
     read_job_logs,
 )
+
+
+def _healthy_snapshot() -> dict:
+    return {
+        "mem_available_mb": 4096.0,
+        "swap_total_mb": 4096.0,
+        "swap_free_mb": 1024.0,
+        "disk_free_gb": 50.0,
+        "load_per_cpu": 0.25,
+        "active_jobs": 0,
+    }
 
 
 def _wait_for_terminal_status(exp_id: str, jobs_dir: Path, timeout: float = 10.0) -> dict:
@@ -37,7 +49,11 @@ def _wait_for_terminal_status(exp_id: str, jobs_dir: Path, timeout: float = 10.0
     raise TimeoutError(f"Timed out waiting for {exp_id}")
 
 
-def test_deterministic_experiment_id_and_config_mismatch(tmp_path: Path) -> None:
+def test_deterministic_experiment_id_and_config_mismatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "signal_engine_research.job_runner.collect_resource_snapshot",
+        lambda *args, **kwargs: _healthy_snapshot(),
+    )
     ds = tmp_path / "candles.json"
     ds.write_text("[]", encoding="utf-8")
     id1 = compute_experiment_id("wade-sweep", {"a": 1, "b": 2}, dataset_path=ds)
@@ -103,7 +119,11 @@ def test_preflight_resource_pressure_blocks_launch(tmp_path: Path) -> None:
     assert jobs[0]["status"] == "paused_resource_pressure"
 
 
-def test_detached_execution_logs_validation_and_duplicate_prevention(tmp_path: Path) -> None:
+def test_detached_execution_logs_validation_and_duplicate_prevention(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "signal_engine_research.job_runner.collect_resource_snapshot",
+        lambda *args, **kwargs: _healthy_snapshot(),
+    )
     jobs_dir = tmp_path / "jobs"
     script = tmp_path / "worker.py"
     final_out = tmp_path / "final_result.json"
@@ -175,7 +195,11 @@ def test_detached_execution_logs_validation_and_duplicate_prevention(tmp_path: P
     assert cached["completed_at"] == done["completed_at"]
 
 
-def test_resumable_stage_checkpoints_across_failure(tmp_path: Path) -> None:
+def test_resumable_stage_checkpoints_across_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "signal_engine_research.job_runner.collect_resource_snapshot",
+        lambda *args, **kwargs: _healthy_snapshot(),
+    )
     jobs_dir = tmp_path / "jobs"
     marker_file = tmp_path / "stage1_runs.txt"
     fail_flag = tmp_path / "fail_stage2"
@@ -271,3 +295,67 @@ def test_preflight_swap_pressure_blocks_launch() -> None:
     assert not ok
     assert len(reasons) == 1
     assert "free swap" in reasons[0]
+
+
+def test_preflight_matrix_and_resource_recovery(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    limits = ResourceLimits(
+        min_available_mem_mb=768.0,
+        min_free_swap_mb=128.0,
+        min_free_disk_gb=2.0,
+        max_load_per_cpu=2.0,
+    )
+
+    # 1. Healthy state passes
+    ok, reasons = check_preflight_resources(_healthy_snapshot(), limits, active_jobs=[])
+    assert ok and reasons == []
+
+    # 2. Low RAM, low swap, low disk, high CPU each fail with clear reason
+    for field, bad_val in [
+        ("mem_available_mb", 128.0),
+        ("swap_free_mb", 64.0),
+        ("disk_free_gb", 0.5),
+        ("load_per_cpu", 4.5),
+    ]:
+        snap = dict(_healthy_snapshot())
+        snap[field] = bad_val
+        ok, reasons = check_preflight_resources(snap, limits, active_jobs=[])
+        assert not ok
+        assert len(reasons) >= 1
+
+    # 3. Job refusal under unsafe swap -> recovery succeeds when swap recovers
+    state = {"swap": 64.0}
+    monkeypatch.setattr(
+        "signal_engine_research.job_runner.collect_resource_snapshot",
+        lambda *args, **kwargs: {**_healthy_snapshot(), "swap_free_mb": state["swap"]},
+    )
+    jobs_dir = tmp_path / "jobs"
+    with pytest.raises(ResourcePressureError, match="free swap"):
+        launch_detached_job(
+            name="recovery-test",
+            command=[sys.executable, "-c", "print('ok')"],
+            config={"v": 1},
+            jobs_dir=jobs_dir,
+            limits=limits,
+        )
+    paused = list_jobs(jobs_dir)[0]
+    assert paused["status"] == "paused_resource_pressure"
+
+    state["swap"] = 512.0
+    resumed = launch_detached_job(
+        name="recovery-test",
+        command=[sys.executable, "-c", "print('ok')"],
+        config={"v": 1},
+        jobs_dir=jobs_dir,
+        limits=limits,
+    )
+    done = _wait_for_terminal_status(resumed["experiment_id"], jobs_dir)
+    assert done["status"] == "completed"
+
+
+def test_real_host_resource_snapshot_diagnostic(tmp_path: Path) -> None:
+    """Operational diagnostic: verifies real host snapshot collection without assuming host swap headroom."""
+    snap = collect_resource_snapshot(tmp_path, limits=ResourceLimits())
+    assert "mem_available_mb" in snap
+    assert "swap_free_mb" in snap
+    assert "disk_free_gb" in snap
+    assert "load_per_cpu" in snap
