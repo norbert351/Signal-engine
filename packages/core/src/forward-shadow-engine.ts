@@ -502,7 +502,7 @@ export function evaluateFrozenExp09OnLatestBar(input: {
   }
 
   const curr4h = candles4h[candles4h.length - 1]!;
-  if (curr4h.closeTime <= input.experimentStartedAtMs) {
+  if (!curr4h.complete || curr4h.openTime < input.experimentStartedAtMs || curr4h.closeTime <= input.experimentStartedAtMs) {
     return { audit, signal: null, skipReason: "NO_ELIGIBLE_FORWARD_BAR" };
   }
 

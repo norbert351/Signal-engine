@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   computeSequentialConfidenceSequence,
   evaluateFrozenExp08OnLatestBar,
+  evaluateFrozenExp09OnLatestBar,
   EXP08_FROZEN_CONFIG_HASH,
+  EXP09_FROZEN_CONFIG_HASH,
   resolveForwardOutcomeV3,
   validateForwardCandles
 } from "./forward-shadow-engine.js";
@@ -200,5 +202,81 @@ describe("Isolated Forward Shadow Engine (EXP-08-FORWARD-SHADOW-V1)", () => {
     const res20 = resolveForwardOutcomeV3({ signal: signal!, subsequentCandles: [winBar], costModelKey: "cost-v2-20bps" });
     const res30 = resolveForwardOutcomeV3({ signal: signal!, subsequentCandles: [winBar], costModelKey: "cost-v3-30bps" });
     expect(res20.netR!).toBeGreaterThan(res30.netR!);
+  });
+
+  it("enforces strict openTime >= experimentStartedAtMs prospective 4h candle eligibility for EXP-09", () => {
+    // Build 900 UTC-aligned 1h bars (37.5 days -> 225 4h bars, 37 1d bars)
+    const startUtc = Date.UTC(2026, 9, 1, 0, 0, 0);
+    const bars1h = makeForwardBars(900, startUtc, false);
+    const last1h = bars1h[bars1h.length - 1]!;
+    const last4hOpen = Math.floor(last1h.openTime / (4 * 3_600_000)) * (4 * 3_600_000);
+    const last4hClose = last4hOpen + 4 * 3_600_000 - 1;
+    const nowMs = last4hClose + 120_000;
+
+    // 1. Candle opened BEFORE experiment start and closed AFTERWARD -> REJECT
+    const midBarExpStart = last4hOpen + 3_600_000;
+    const midBarRes = evaluateFrozenExp09OnLatestBar({
+      symbol: "ETHUSDT",
+      candles1h: bars1h,
+      btcCandles1h: bars1h,
+      configurationHash: EXP09_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: midBarExpStart,
+      nowMs
+    });
+    expect(midBarRes.signal).toBeNull();
+    expect(midBarRes.skipReason).toBe("NO_ELIGIBLE_FORWARD_BAR");
+
+    // 2. Candle opened EXACTLY at experiment start -> ACCEPT for evaluation (passes eligibility gate)
+    const exactRes = evaluateFrozenExp09OnLatestBar({
+      symbol: "ETHUSDT",
+      candles1h: bars1h,
+      btcCandles1h: bars1h,
+      configurationHash: EXP09_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: last4hOpen,
+      nowMs
+    });
+    expect(exactRes.skipReason).not.toBe("NO_ELIGIBLE_FORWARD_BAR");
+    expect(exactRes.skipReason).not.toBe("DATA_STALE");
+
+    // 3. Candle opened AFTER experiment start -> ACCEPT for evaluation (passes eligibility gate)
+    const afterRes = evaluateFrozenExp09OnLatestBar({
+      symbol: "ETHUSDT",
+      candles1h: bars1h,
+      btcCandles1h: bars1h,
+      configurationHash: EXP09_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: last4hOpen - 3_600_000,
+      nowMs
+    });
+    expect(afterRes.skipReason).not.toBe("NO_ELIGIBLE_FORWARD_BAR");
+    expect(afterRes.skipReason).not.toBe("DATA_STALE");
+
+    // 4. Incomplete candle -> REJECT incomplete bar
+    const withIncomplete = [
+      ...bars1h.slice(0, -1),
+      { ...last1h, complete: false }
+    ];
+    const incRes = evaluateFrozenExp09OnLatestBar({
+      symbol: "ETHUSDT",
+      candles1h: withIncomplete,
+      btcCandles1h: bars1h,
+      configurationHash: EXP09_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: last4hOpen,
+      nowMs
+    });
+    expect(incRes.audit.incompleteRejected).toBe(1);
+    expect(incRes.signal).toBeNull();
+
+    // 5. Historical candle (closed before experiment start) -> REJECT as DATA_STALE
+    const histRes = evaluateFrozenExp09OnLatestBar({
+      symbol: "ETHUSDT",
+      candles1h: bars1h,
+      btcCandles1h: bars1h,
+      configurationHash: EXP09_FROZEN_CONFIG_HASH,
+      experimentStartedAtMs: last4hClose + 60_000,
+      nowMs
+    });
+    expect(histRes.signal).toBeNull();
+    expect(histRes.skipReason).toBe("DATA_STALE");
+    expect(histRes.audit.reasons).toContain("NO_FORWARD_BARS_AFTER_EXPERIMENT_START");
   });
 });
