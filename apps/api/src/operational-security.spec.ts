@@ -216,16 +216,19 @@ describe("Stage 8 — OpenAPI & 7-Section Market/Event Intelligence Dashboard", 
 
     const html = docs.dashboard();
     expect(html).toContain("1. Overview");
-    expect(html).toContain("2. News Intelligence");
-    expect(html).toContain("3. Events Calendar");
-    expect(html).toContain("4. Event Trading");
-    expect(html).toContain("5. Technical Signals");
-    expect(html).toContain("6. Intelligence Reports");
-    expect(html).toContain("7. Performance & API");
-    expect(html).toContain("fetch('/api/v1/news?limit=25')");
-    expect(html).toContain("fetch('/api/v1/events/calendar?limit=25')");
-    expect(html).toContain("fetch('/api/v1/event-signals?limit=25')");
-    expect(html).toContain("fetch('/api/v1/intelligence/reports?limit=15')");
+    expect(html).toContain("2. Signals");
+    expect(html).toContain("3. Strategies");
+    expect(html).toContain("4. Market Intelligence");
+    expect(html).toContain("5. Analytics");
+    expect(html).toContain("6. Research Lab");
+    expect(html).toContain("7. Experiments");
+    expect(html).toContain("8. Notifications");
+    expect(html).toContain("9. Settings");
+    expect(html).toContain("/dashboard/overview");
+    expect(html).toContain("/dashboard/signals?");
+    expect(html).toContain("/dashboard/strategies");
+    expect(html).toContain("/analytics/performance");
+    expect(html).toContain("/notifications");
 
     process.env.OPENAI_API_KEY = "sk-live-secret-openai-token";
     try {

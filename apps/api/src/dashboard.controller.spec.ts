@@ -124,6 +124,7 @@ vi.mock("@signal-engine/database/system-repository", () => ({
 }));
 
 import { DashboardController } from "./dashboard.controller.js";
+import { DocsController } from "./docs.controller.js";
 
 describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
   const controller = new DashboardController();
@@ -192,5 +193,15 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     const notifs = await controller.listNotifications("20");
     expect(notifs.inAppOnly).toBe(true);
     expect(notifs.productionTelegramAlertsEnabled).toBe(false);
+  });
+
+  it("serves the 9-view institutional intelligence dashboard HTML with safety banners", () => {
+    const docs = new DocsController();
+    const html = docs.dashboard();
+    expect(html).toContain("Signal Engine — Quantitative Intelligence Terminal");
+    expect(html).toContain("tradingExecution=false");
+    expect(html).toContain("autoApproveAllowed=false");
+    expect(html).toContain("EXP-09-HTF-A2-BFG-SHADOW-V1");
+    expect(html).toContain("EXP-08-FORWARD-SHADOW-V1");
   });
 });

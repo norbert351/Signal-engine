@@ -1,4 +1,5 @@
 import { Controller, Get, Header } from "@nestjs/common";
+import { dashboardHtml } from "./dashboard.ui.js";
 
 const spec = {
   openapi: "3.0.3",
@@ -305,6 +306,6 @@ export class DocsController {
   @Get("dashboard")
   @Header("content-type", "text/html; charset=utf-8")
   dashboard() {
-    return html;
+    return dashboardHtml;
   }
 }
