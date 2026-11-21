@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from decimal import Decimal
 from typing import Any
@@ -312,4 +313,201 @@ def compute_dependence_stats(
             round(boot_means[int(0.975 * resamples)], 4),
         ],
         "bonferroniAlpha": round(0.05 / max(1, experiments_tested), 6),
+    }
+
+
+def _eval_portfolio_metrics(trades: list[dict[str, Any]], risk_per_trade_pct: float = 1.0) -> dict[str, Any]:
+    """Mirror simulateChronologicalPortfolio (unconstrained) metrics used by runRollingWalkForward."""
+    if not trades:
+        return {"profitFactor": 0.0, "avgNetR": 0.0, "maxDrawdownPct": 0.0}
+
+    by_exit = sorted(
+        trades,
+        key=lambda t: (int(t["exitTimestamp"]), int(t["entryTimestamp"]), str(t.get("id", ""))),
+    )
+    equity = 10000.0
+    peak_equity = 10000.0
+    max_dd_pct = 0.0
+    gross_win_r = 0.0
+    gross_loss_abs_r = 0.0
+    sum_net_r = 0.0
+
+    for t in by_exit:
+        net_r = float(t["netR"])
+        pnl = equity * (risk_per_trade_pct / 100.0) * net_r
+        equity = max(0.01, equity + pnl)
+        sum_net_r += net_r
+        if net_r > 0:
+            gross_win_r += net_r
+        else:
+            gross_loss_abs_r += abs(net_r)
+
+        if equity >= peak_equity:
+            peak_equity = equity
+        else:
+            dd = ((peak_equity - equity) / peak_equity) * 100.0
+            if dd > max_dd_pct:
+                max_dd_pct = dd
+
+    pf = round(gross_win_r / gross_loss_abs_r, 4) if gross_loss_abs_r > 0 else (999.0 if gross_win_r > 0 else 0.0)
+    avg_net_r = round(sum_net_r / len(by_exit), 4)
+    return {
+        "profitFactor": pf,
+        "avgNetR": avg_net_r,
+        "maxDrawdownPct": round(max_dd_pct, 4),
+    }
+
+
+def _median(vals: list[float]) -> float:
+    if not vals:
+        return 0.0
+    s = sorted(vals)
+    mid = len(s) // 2
+    return s[mid] if len(s) % 2 == 1 else (s[mid - 1] + s[mid]) / 2.0
+
+
+def run_rolling_walk_forward(
+    trades: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Python parity mirror of packages/core/src/rolling-walk-forward.ts:runRollingWalkForward.
+    """
+    from datetime import datetime, timezone
+
+    day_ms = 86_400_000
+    ordered = sorted(
+        [t for t in trades if t.get("resolved", True) and not t.get("ambiguous", False)],
+        key=lambda t: int(t["entryTimestamp"]),
+    )
+    if not ordered:
+        return {
+            "config": config,
+            "totalFolds": 0,
+            "evaluatedFolds": 0,
+            "positiveFolds": 0,
+            "positiveFoldPct": 0.0,
+            "medianTestPf": 0.0,
+            "worstTestPf": 0.0,
+            "meanTestAvgNetR": 0.0,
+            "testExpectancyDispersion": 0.0,
+            "oosDegradationFromTrain": 0.0,
+            "folds": [],
+        }
+
+    first_ts = int(ordered[0]["entryTimestamp"])
+    last_ts = int(ordered[-1]["entryTimestamp"])
+    mode = config.get("mode", "ROLLING")
+    train_ms = int(config["trainDays"]) * day_ms
+    val_ms = int(config["valDays"]) * day_ms
+    test_ms = int(config["testDays"]) * day_ms
+    step_ms = int(config["stepDays"]) * day_ms
+    embargo_ms = int(config["embargoHours"]) * 3_600_000
+    risk_pct = float(config.get("riskPerTradePct", 1.0))
+
+    def _iso(ms: int) -> str:
+        return datetime.fromtimestamp(ms / 1000.0, tz=timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+    folds: list[dict[str, Any]] = []
+    cursor = first_ts
+    fold_index = 0
+
+    while cursor + train_ms + val_ms + test_ms <= last_ts + day_ms:
+        train_start = first_ts if mode == "EXPANDING" else cursor
+        train_end = cursor + train_ms
+        val_start = train_end + embargo_ms
+        val_end = train_end + val_ms
+        test_start = val_end + embargo_ms
+        test_end = val_end + test_ms
+
+        purged_count = 0
+        train_set: list[dict[str, Any]] = []
+        seen_events: set[str] = set()
+        for t in ordered:
+            ent = int(t["entryTimestamp"])
+            ext = int(t["exitTimestamp"])
+            if train_start <= ent < train_end:
+                if ext > val_start:
+                    purged_count += 1
+                    continue
+                train_set.append(t)
+                seen_events.add(str(t["eventKey"]))
+
+        val_set: list[dict[str, Any]] = []
+        for t in ordered:
+            ent = int(t["entryTimestamp"])
+            ext = int(t["exitTimestamp"])
+            if val_start <= ent < val_end:
+                if str(t["eventKey"]) in seen_events or ext > test_start:
+                    purged_count += 1
+                    continue
+                val_set.append(t)
+                seen_events.add(str(t["eventKey"]))
+
+        test_set: list[dict[str, Any]] = []
+        for t in ordered:
+            ent = int(t["entryTimestamp"])
+            if test_start <= ent < test_end:
+                if str(t["eventKey"]) in seen_events:
+                    purged_count += 1
+                    continue
+                test_set.append(t)
+
+        tr_p = _eval_portfolio_metrics(train_set, risk_pct)
+        va_p = _eval_portfolio_metrics(val_set, risk_pct)
+        te_p = _eval_portfolio_metrics(test_set, risk_pct)
+        test_unique_symbols = len({str(t["symbol"]) for t in test_set})
+        positive_fold = len(test_set) > 0 and te_p["avgNetR"] > 0
+        fold_pass = len(test_set) >= 10 and te_p["profitFactor"] >= 1.0
+
+        folds.append(
+            {
+                "foldIndex": fold_index,
+                "trainStartIso": _iso(train_start),
+                "trainEndIso": _iso(train_end),
+                "valEndIso": _iso(val_end),
+                "testEndIso": _iso(test_end),
+                "trainTrades": len(train_set),
+                "valTrades": len(val_set),
+                "testTrades": len(test_set),
+                "purgedCount": purged_count,
+                "trainPf": tr_p["profitFactor"],
+                "valPf": va_p["profitFactor"],
+                "testPf": te_p["profitFactor"],
+                "testAvgNetR": te_p["avgNetR"],
+                "testMaxDrawdownPct": te_p["maxDrawdownPct"],
+                "testUniqueSymbols": test_unique_symbols,
+                "positiveFold": positive_fold,
+                "foldPass": fold_pass,
+            }
+        )
+        cursor += step_ms
+        fold_index += 1
+
+    active_folds = [f for f in folds if f["testTrades"] > 0]
+    test_pfs = [f["testPf"] for f in active_folds]
+    test_rs = [f["testAvgNetR"] for f in active_folds]
+    train_pfs = [f["trainPf"] for f in active_folds]
+    positive_folds = sum(1 for f in active_folds if f["positiveFold"])
+    mean_test_avg_net_r = (sum(test_rs) / len(test_rs)) if test_rs else 0.0
+    std_test_r = (
+        math.sqrt(sum((v - mean_test_avg_net_r) ** 2 for v in test_rs) / len(test_rs))
+        if test_rs
+        else 0.0
+    )
+    mean_train_pf = (sum(train_pfs) / len(train_pfs)) if train_pfs else 0.0
+    med_test_pf = _median(test_pfs)
+
+    return {
+        "config": config,
+        "totalFolds": len(folds),
+        "evaluatedFolds": len(active_folds),
+        "positiveFolds": positive_folds,
+        "positiveFoldPct": round((positive_folds / len(active_folds)) * 100.0, 2) if active_folds else 0.0,
+        "medianTestPf": round(med_test_pf, 4),
+        "worstTestPf": round(min(test_pfs), 4) if test_pfs else 0.0,
+        "meanTestAvgNetR": round(mean_test_avg_net_r, 4),
+        "testExpectancyDispersion": round(std_test_r, 4),
+        "oosDegradationFromTrain": round(mean_train_pf - med_test_pf, 4),
+        "folds": folds,
     }
