@@ -1,0 +1,570 @@
+import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
+import {
+  analyzeTradeDependence,
+  CORE_STRATEGY_REGISTRY,
+  COST_MODELS,
+  EXP08_FORWARD_EXPERIMENT_ID,
+  EXP08_FROZEN_CONFIG_HASH,
+  EXP08_FROZEN_SPEC,
+  EXP09_FORWARD_EXPERIMENT_ID,
+  EXP09_FROZEN_CONFIG_HASH,
+  EXP09_FROZEN_SPEC,
+  HTF_HYPOTHESIS_SPECS
+} from "@signal-engine/core";
+import {
+  db,
+  listCrossMarketRelationships,
+  listForwardAuditLogsDb,
+  listForwardExperimentsDb,
+  listForwardSignalsDb,
+  listMarketIntelligenceSnapshots,
+  listMarketRegimeObservations,
+  listPromotionDecisionsDb,
+  listShadowJobRuns,
+  listShadowSignalEvaluations,
+  listStrategyRejectionsDb,
+  listStrategySignalsDb,
+  researchValidationRuns,
+  shadowSignalTransitions
+} from "@signal-engine/database";
+import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
+import { candleFreshness, listAlerts, listHealth, notificationBacklog } from "@signal-engine/database/system-repository";
+import { desc, eq } from "drizzle-orm";
+
+function parseIntBounded(raw: string | undefined, fallback: number, min: number, max: number, name: string): number {
+  if (raw === undefined) return fallback;
+  const val = Number(raw);
+  if (!Number.isInteger(val) || val < min || val > max) {
+    throw new BadRequestException(`${name} must be an integer between ${min} and ${max}`);
+  }
+  return val;
+}
+
+function summarizeResolvedR(rs: number[]) {
+  if (rs.length === 0) {
+    return {
+      resolvedTrades: 0,
+      winRatePct: null as number | null,
+      profitFactor: null as number | null,
+      netExpectancyR: null as number | null,
+      avgWinR: null as number | null,
+      avgLossR: null as number | null,
+      maxDrawdownPct: null as number | null
+    };
+  }
+  const wins = rs.filter((r) => r > 0);
+  const losses = rs.filter((r) => r <= 0);
+  const gp = wins.reduce((a, b) => a + b, 0);
+  const gl = losses.reduce((a, b) => a + Math.abs(b), 0);
+  let eq = 100;
+  let peak = 100;
+  let maxDd = 0;
+  for (const r of rs) {
+    eq *= 1 + r * 0.01;
+    if (eq > peak) peak = eq;
+    const dd = ((peak - eq) / peak) * 100;
+    if (dd > maxDd) maxDd = dd;
+  }
+  return {
+    resolvedTrades: rs.length,
+    winRatePct: Number(((wins.length / rs.length) * 100).toFixed(2)),
+    profitFactor: gl === 0 ? (gp > 0 ? 999 : 0) : Number((gp / gl).toFixed(4)),
+    netExpectancyR: Number((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(4)),
+    avgWinR: wins.length ? Number((gp / wins.length).toFixed(4)) : null,
+    avgLossR: losses.length ? Number((losses.reduce((a, b) => a + b, 0) / losses.length).toFixed(4)) : null,
+    maxDrawdownPct: Number(maxDd.toFixed(2))
+  };
+}
+
+@Controller()
+export class DashboardController {
+  @Get("dashboard/overview")
+  async overview() {
+    const [
+      shadowEvals,
+      rejections,
+      snapshots,
+      regimes,
+      experiments,
+      exp08Signals,
+      exp09Signals,
+      backtests,
+      freshness,
+      alerts,
+      healthRows
+    ] = await Promise.all([
+      listShadowSignalEvaluations(undefined, 500).catch(() => []),
+      listStrategyRejectionsDb(300).catch(() => []),
+      listMarketIntelligenceSnapshots(undefined, 30).catch(() => []),
+      listMarketRegimeObservations(undefined, 30).catch(() => []),
+      listForwardExperimentsDb(20).catch(() => []),
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listBacktests().catch(() => []),
+      candleFreshness().catch(() => []),
+      listAlerts(100, false).catch(() => []),
+      listHealth().catch(() => [])
+    ]);
+
+    const byStrategy: Record<string, number> = {};
+    const byInstrument: Record<string, number> = {};
+    const byTimeframe: Record<string, number> = {};
+    for (const s of shadowEvals) {
+      byStrategy[s.strategyKey] = (byStrategy[s.strategyKey] ?? 0) + 1;
+      byInstrument[s.symbol] = (byInstrument[s.symbol] ?? 0) + 1;
+      byTimeframe[s.timeframe] = (byTimeframe[s.timeframe] ?? 0) + 1;
+    }
+
+    const latestRegimesBySymbol = new Map<string, { symbol: string; timeframe: string; regime: string; observedAt: Date }>();
+    for (const r of regimes) {
+      if (!latestRegimesBySymbol.has(r.symbol)) {
+        latestRegimesBySymbol.set(r.symbol, {
+          symbol: r.symbol,
+          timeframe: r.timeframe,
+          regime: r.regime,
+          observedAt: r.observedAt
+        });
+      }
+    }
+
+    const summarizeExp = (expId: string, rows: Awaited<ReturnType<typeof listForwardSignalsDb>>) => {
+      const exp = experiments.find((e: (typeof experiments)[number]) => e.experimentId === expId) ?? null;
+      return {
+        experimentId: expId,
+        state: exp?.state ?? "NOT_INITIALIZED",
+        configurationHash: exp?.configurationHash ?? null,
+        startedAt: exp?.startedAt ?? null,
+        lastEvaluationAt: exp?.lastEvaluationAt ?? null,
+        totalSignals: rows.length,
+        acceptedSignals: rows.filter((r: (typeof rows)[number]) => r.decision === "ACCEPTED").length,
+        pendingOutcomes: rows.filter((r: (typeof rows)[number]) => r.outcomeStatus === "PENDING_OUTCOME").length,
+        resolvedOutcomes: rows.filter((r: (typeof rows)[number]) => r.outcomeStatus !== "PENDING_OUTCOME" && r.outcomeStatus !== "NOT_APPLICABLE").length
+      };
+    };
+
+    return {
+      safety: {
+        tradingExecution: false,
+        autoApproveAllowed: false,
+        actualUserAccountExposureKnown: false,
+        tonusdtEnabled: false
+      },
+      shadowOverview: {
+        totalGenerated: shadowEvals.length,
+        active: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.lifecycleState === "ACTIVE").length,
+        pending: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.outcomeStatus === "PENDING").length,
+        resolved: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.resolved).length,
+        cancelled: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.lifecycleState === "CANCELLED").length,
+        expired: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.outcomeStatus === "EXPIRED").length,
+        rejectedSetups: rejections.length,
+        byStrategy,
+        byInstrument,
+        byTimeframe,
+        latestSignalAt: shadowEvals[0]?.evaluatedAt ?? null
+      },
+      prospectiveExperiments: {
+        separationNotice: "Prospective shadow observations are strictly isolated per experiment and never combined with historical backtests.",
+        exp08: summarizeExp(EXP08_FORWARD_EXPERIMENT_ID, exp08Signals),
+        exp09: summarizeExp(EXP09_FORWARD_EXPERIMENT_ID, exp09Signals)
+      },
+      historicalBacktests: {
+        separationNotice: "Historical backtest results are research-only and never mixed with prospective shadow metrics.",
+        totalRuns: backtests.length,
+        completedRuns: backtests.filter((b: (typeof backtests)[number]) => b.status === "COMPLETED").length,
+        latestRunAt: backtests[0]?.createdAt ?? null
+      },
+      marketRegimes: [...latestRegimesBySymbol.values()].slice(0, 20),
+      latestSnapshotsCount: snapshots.length,
+      dataFreshness: freshness.slice(0, 30),
+      openAlertsCount: alerts.length,
+      systemComponents: healthRows.map((h: (typeof healthRows)[number]) => ({ component: h.component, status: h.status, checkedAt: h.checkedAt }))
+    };
+  }
+
+  @Get("dashboard/signals")
+  async listDashboardSignals(
+    @Query("symbol") symbol?: string,
+    @Query("strategy") strategy?: string,
+    @Query("direction") direction?: string,
+    @Query("timeframe") timeframe?: string,
+    @Query("lifecycle") lifecycle?: string,
+    @Query("regime") regime?: string,
+    @Query("outcome") outcome?: string,
+    @Query("datasetType") datasetType?: string,
+    @Query("from") from?: string,
+    @Query("to") to?: string,
+    @Query("search") search?: string,
+    @Query("limit") limitRaw?: string,
+    @Query("offset") offsetRaw?: string
+  ) {
+    const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
+    const offset = parseIntBounded(offsetRaw, 0, 0, 10000, "offset");
+    if (direction !== undefined && !["LONG", "SHORT"].includes(direction)) {
+      throw new BadRequestException("direction must be LONG or SHORT");
+    }
+    const fromMs = from ? Date.parse(from) : null;
+    const toMs = to ? Date.parse(to) : null;
+    if (from && !Number.isFinite(fromMs)) throw new BadRequestException("Invalid from timestamp");
+    if (to && !Number.isFinite(toMs)) throw new BadRequestException("Invalid to timestamp");
+
+    const [shadowRows, exp08Rows, exp09Rows] = await Promise.all([
+      listShadowSignalEvaluations(symbol, 500).catch(() => []),
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => [])
+    ]);
+
+    const normalized = [
+      ...shadowRows.map((r) => {
+        const levels = (r.preservedLevels ?? {}) as { entry?: number; stopLoss?: number; targets?: number[] };
+        const exp = (r.explanation ?? {}) as { regime?: string; costedRewardRisk?: number[] };
+        return {
+          id: r.id,
+          signalKey: r.evaluationKey,
+          datasetType: "SHADOW_EVALUATION" as const,
+          experimentId: null as string | null,
+          instrument: r.symbol,
+          strategy: r.strategyKey,
+          direction: r.direction,
+          timeframe: r.timeframe,
+          entryPrice: levels.entry ?? null,
+          stopLoss: levels.stopLoss ?? null,
+          target1: levels.targets?.[0] ?? null,
+          target2: levels.targets?.[1] ?? null,
+          rewardRisk: exp.costedRewardRisk?.[0] ?? null,
+          regime: exp.regime ?? "UNKNOWN",
+          lifecycle: r.lifecycleState,
+          outcomeStatus: r.outcomeStatus,
+          netR: r.netR ? Number(r.netR) : null,
+          createdAt: r.evaluatedAt,
+          candleTimestamp: r.evaluatedAt
+        };
+      }),
+      ...[...exp08Rows, ...exp09Rows].map((r) => {
+        const entry = Number(r.entryPrice);
+        const stop = Number(r.stopLossPrice);
+        const tp = Number(r.targetPrice);
+        const risk = Math.abs(entry - stop);
+        const rr = risk > 0 ? Number((Math.abs(tp - entry) / risk).toFixed(2)) : null;
+        return {
+          id: r.id,
+          signalKey: r.signalKey,
+          datasetType: "PROSPECTIVE_SHADOW" as const,
+          experimentId: r.researchExperimentId,
+          instrument: r.instrument,
+          strategy: r.researchExperimentId,
+          direction: r.researchExperimentId.includes("HTF-A2") ? "SHORT" : "LONG",
+          timeframe: r.timeframe,
+          entryPrice: entry,
+          stopLoss: stop,
+          target1: tp,
+          target2: null as number | null,
+          rewardRisk: rr,
+          regime: r.regimeSnapshotId,
+          lifecycle: r.decision,
+          outcomeStatus: r.outcomeStatus,
+          netR: r.realizedNetR !== null ? Number(r.realizedNetR) : null,
+          createdAt: r.evaluationTimestamp,
+          candleTimestamp: r.candleCloseTimestamp
+        };
+      })
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    const q = search?.trim().toLowerCase();
+    const filtered = normalized.filter((item) => {
+      if (symbol && item.instrument !== symbol) return false;
+      if (strategy && item.strategy !== strategy) return false;
+      if (direction && item.direction !== direction) return false;
+      if (timeframe && item.timeframe !== timeframe) return false;
+      if (lifecycle && item.lifecycle !== lifecycle) return false;
+      if (regime && !item.regime.toLowerCase().includes(regime.toLowerCase())) return false;
+      if (outcome && item.outcomeStatus !== outcome) return false;
+      if (datasetType && item.datasetType !== datasetType) return false;
+      const ts = new Date(item.createdAt).getTime();
+      if (fromMs !== null && ts < fromMs) return false;
+      if (toMs !== null && ts > toMs) return false;
+      if (q && !`${item.signalKey} ${item.instrument} ${item.strategy} ${item.regime}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+
+    return {
+      tradingExecution: false,
+      total: filtered.length,
+      limit,
+      offset,
+      data: filtered.slice(offset, offset + limit)
+    };
+  }
+
+  @Get("dashboard/signals/:key")
+  async getDashboardSignalDetail(@Param("key") key: string) {
+    const [shadowRows, exp08Rows, exp09Rows, snapshots, strategySignals] = await Promise.all([
+      listShadowSignalEvaluations(undefined, 500).catch(() => []),
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listMarketIntelligenceSnapshots(undefined, 100).catch(() => []),
+      listStrategySignalsDb(undefined, 200).catch(() => [])
+    ]);
+
+    const shadow = shadowRows.find((r) => r.id === key || r.evaluationKey === key);
+    if (shadow) {
+      const transitions = await db
+        .select()
+        .from(shadowSignalTransitions)
+        .where(eq(shadowSignalTransitions.evaluationId, shadow.id))
+        .catch(() => []);
+      const snapshot = snapshots.find((s) => s.snapshotId === shadow.snapshotId) ?? null;
+      const sigRecord = strategySignals.find((s) => `shadow:${s.signalKey}` === shadow.evaluationKey) ?? null;
+      return {
+        tradingExecution: false,
+        datasetType: "SHADOW_EVALUATION",
+        signal: shadow,
+        snapshot: snapshot?.payload ?? null,
+        transitions,
+        strategySignal: sigRecord
+      };
+    }
+
+    const fwd = [...exp08Rows, ...exp09Rows].find((r) => r.id === key || r.signalKey === key);
+    if (fwd) {
+      return {
+        tradingExecution: false,
+        datasetType: "PROSPECTIVE_SHADOW",
+        signal: fwd,
+        snapshot: null,
+        transitions: [],
+        strategySignal: null
+      };
+    }
+
+    throw new NotFoundException(`Signal ${key} not found`);
+  }
+
+  @Get("dashboard/strategies")
+  async listDashboardStrategies() {
+    const [dbStrategies, promotionDecisions, experiments] = await Promise.all([
+      listStrategies().catch(() => []),
+      listPromotionDecisionsDb(50).catch(() => []),
+      listForwardExperimentsDb(20).catch(() => [])
+    ]);
+
+    const coreList = Object.values(CORE_STRATEGY_REGISTRY).map((c) => {
+      const dbMatch = dbStrategies.find((d: (typeof dbStrategies)[number]) => d.key === c.strategyId);
+      const promo = promotionDecisions.find((p: (typeof promotionDecisions)[number]) => p.strategyKey === c.strategyId);
+      return {
+        id: c.strategyId,
+        name: dbMatch?.name ?? c.strategyId,
+        category: c.isResearchOnly ? "RESEARCH_ONLY" : "CORE_DETERMINISTIC",
+        supportedInstruments: c.applicableInstruments,
+        supportedTimeframes: c.applicableTimeframes,
+        direction: "BOTH",
+        version: String(c.strategyVersion),
+        enabled: dbMatch?.enabled ?? false,
+        approved: dbMatch?.approved ?? false,
+        autoApproveAllowed: false,
+        historicalValidationStatus: promo?.decision ?? "FAILED_IN_COST_AWARE_LTF",
+        prospectiveValidationStatus: "NONE",
+        researchMaturity: promo?.promotionState ?? "RESEARCH_ONLY",
+        riskConstraints: c.riskConstraints,
+        conditions: c.requiredEventTypes
+      };
+    });
+
+    const htfList = Object.values(HTF_HYPOTHESIS_SPECS).map((h) => {
+      const isA2 = h.hypothesisId === "HTF-A2-TREND-PULLBACK-SHORT";
+      const exp09 = experiments.find((e) => e.experimentId === EXP09_FORWARD_EXPERIMENT_ID);
+      return {
+        id: h.hypothesisId,
+        name: h.hypothesisId,
+        category: h.family,
+        supportedInstruments: ["19 active crypto perpetuals (TONUSDT excluded)"],
+        supportedTimeframes: [h.timeframe, h.contextTimeframe],
+        direction: h.allowedDirections.join("/"),
+        version: isA2 ? `${h.version} (BFG_SL_MIN15__R6 ${EXP09_FROZEN_CONFIG_HASH})` : h.version,
+        enabled: false,
+        approved: false,
+        autoApproveAllowed: false,
+        historicalValidationStatus: isA2 ? "HISTORICALLY_ROBUST_CI_INCONCLUSIVE" : h.hypothesisId === "HTF-C1-TREND-ALIGNED-SR-REV" ? "SECONDARY_CANDIDATE" : "SCREENED_FAILED_OR_DEGRADED",
+        prospectiveValidationStatus: isA2 ? (exp09?.state ?? "NOT_STARTED") : "NONE",
+        researchMaturity: isA2 ? "FORWARD_SHADOW_OBSERVATION" : "RESEARCH_ONLY",
+        riskConstraints: { rrTarget: h.rrTarget, maxHoldHours: h.maxHoldHours, costModel: h.defaultCostModel },
+        conditions: [h.economicRationale]
+      };
+    });
+
+    return {
+      tradingExecution: false,
+      autoApproveAllowed: false,
+      total: coreList.length + htfList.length,
+      data: [...htfList, ...coreList]
+    };
+  }
+
+  @Get("dashboard/strategies/:id")
+  async getDashboardStrategyDetail(@Param("id") id: string) {
+    const all = await this.listDashboardStrategies();
+    const found = all.data.find((s) => s.id === id);
+    if (!found) throw new NotFoundException(`Strategy ${id} not found`);
+    const [promotionDecisions, validations] = await Promise.all([
+      listPromotionDecisionsDb(50).catch(() => []),
+      db.select().from(researchValidationRuns).orderBy(desc(researchValidationRuns.createdAt)).limit(30).catch(() => [])
+    ]);
+    return {
+      tradingExecution: false,
+      autoApproveAllowed: false,
+      strategy: found,
+      frozenSpec: id === "HTF-A2-TREND-PULLBACK-SHORT" ? EXP09_FROZEN_SPEC : null,
+      frozenConfigHash: id === "HTF-A2-TREND-PULLBACK-SHORT" ? EXP09_FROZEN_CONFIG_HASH : null,
+      costModelsAvailable: Object.keys(COST_MODELS),
+      promotionHistory: promotionDecisions.filter((p) => p.strategyKey === id || p.candidateId.includes(id)),
+      validationRuns: validations.filter((v: (typeof validations)[number]) => v.hypothesisId === id)
+    };
+  }
+
+  @Get("analytics/performance")
+  async analyticsPerformance() {
+    const [backtests, shadowEvals, exp08Signals, exp09Signals] = await Promise.all([
+      listBacktests().catch(() => []),
+      listShadowSignalEvaluations(undefined, 500).catch(() => []),
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 500).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 500).catch(() => [])
+    ]);
+
+    const shadowResolved = shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.resolved && !s.ambiguous && s.netR !== null);
+    const shadowRs = shadowResolved.map((s: (typeof shadowResolved)[number]) => Number(s.netR));
+
+    const summarizeForward = (expId: string, rows: Awaited<ReturnType<typeof listForwardSignalsDb>>) => {
+      const resolvedClean = rows.filter(
+        (r: (typeof rows)[number]) => r.decision === "ACCEPTED" && r.outcomeStatus !== "PENDING_OUTCOME" && r.outcomeStatus !== "AMBIGUOUS" && r.outcomeStatus !== "NOT_APPLICABLE" && r.realizedNetR !== null
+      );
+      const rs = resolvedClean.map((r: (typeof resolvedClean)[number]) => Number(r.realizedNetR));
+      const dep = analyzeTradeDependence({
+        trades: resolvedClean.map((r: (typeof resolvedClean)[number]) => ({
+          signalKey: r.signalKey,
+          eventKey: r.eventId,
+          symbol: r.instrument,
+          entryTimestamp: new Date(r.evaluationTimestamp).getTime(),
+          netR: Number(r.realizedNetR)
+        })),
+        experimentsTested: 1
+      });
+      return {
+        experimentId: expId,
+        totalSignals: rows.length,
+        pendingOutcomes: rows.filter((r: (typeof rows)[number]) => r.outcomeStatus === "PENDING_OUTCOME").length,
+        ambiguousOutcomes: rows.filter((r: (typeof rows)[number]) => r.outcomeStatus === "AMBIGUOUS").length,
+        ...summarizeResolvedR(rs),
+        effectiveSampleSize: dep.effectiveSampleSize,
+        clusterCi95: dep.clusterCi95
+      };
+    };
+
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      separationPolicy: "Historical backtests, shadow evaluations, EXP-08, and EXP-09 are reported strictly separately. Unresolved and ambiguous outcomes are excluded from win-rate/PF/expectancy.",
+      historicalBacktests: {
+        totalRuns: backtests.length,
+        runs: backtests.slice(0, 25)
+      },
+      shadowEvaluations: {
+        totalEvaluations: shadowEvals.length,
+        pendingOrUnresolved: shadowEvals.filter((s: (typeof shadowEvals)[number]) => !s.resolved).length,
+        ambiguous: shadowEvals.filter((s: (typeof shadowEvals)[number]) => s.ambiguous).length,
+        ...summarizeResolvedR(shadowRs)
+      },
+      prospectiveExperiments: {
+        exp08: summarizeForward(EXP08_FORWARD_EXPERIMENT_ID, exp08Signals),
+        exp09: summarizeForward(EXP09_FORWARD_EXPERIMENT_ID, exp09Signals)
+      }
+    };
+  }
+
+  @Get("analytics/risk")
+  async analyticsRisk() {
+    const [exp08Signals, exp09Signals, shadowEvals] = await Promise.all([
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listShadowSignalEvaluations(undefined, 200).catch(() => [])
+    ]);
+
+    const openExp08 = exp08Signals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
+    const openExp09 = exp09Signals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
+    const openShadow = shadowEvals.filter((s) => s.lifecycleState === "ACTIVE" && s.outcomeStatus === "PENDING");
+
+    const instrumentConcentration: Record<string, number> = {};
+    for (const s of [...openExp08, ...openExp09]) {
+      instrumentConcentration[s.instrument] = (instrumentConcentration[s.instrument] ?? 0) + 1;
+    }
+
+    return {
+      tradingExecution: false,
+      actualUserAccountExposureKnown: false,
+      exposureScope: "HYPOTHETICAL_SIGNAL_EXPOSURE_ONLY",
+      exp08RiskSpec: EXP08_FROZEN_SPEC,
+      exp09RiskSpec: EXP09_FROZEN_SPEC,
+      concurrentHypothetical: {
+        exp08Open: openExp08.length,
+        exp09Open: openExp09.length,
+        shadowOpen: openShadow.length
+      },
+      instrumentConcentration
+    };
+  }
+
+  @Get("notifications")
+  async listNotifications(@Query("limit") limitRaw?: string) {
+    const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
+    const [alerts, jobRuns, backlog, exp08Audit, exp09Audit] = await Promise.all([
+      listAlerts(limit, true).catch(() => []),
+      listShadowJobRuns(30).catch(() => []),
+      notificationBacklog().catch(() => ({ pending: 0, failed: 0 })),
+      listForwardAuditLogsDb(EXP08_FORWARD_EXPERIMENT_ID, 20).catch(() => []),
+      listForwardAuditLogsDb(EXP09_FORWARD_EXPERIMENT_ID, 20).catch(() => [])
+    ]);
+
+    const items = [
+      ...alerts.map((a: (typeof alerts)[number]) => ({
+        id: a.id,
+        source: a.component,
+        category: a.dedupeKey,
+        severity: a.severity,
+        message: a.message,
+        timestamp: a.lastSeenAt,
+        resolved: a.resolvedAt !== null
+      })),
+      ...jobRuns
+        .filter((j) => j.status === "FAILED" || j.status === "PARTIAL")
+        .map((j) => ({
+          id: j.id,
+          source: "shadow-worker",
+          category: `SHADOW_JOB_${j.status}`,
+          severity: j.status === "FAILED" ? "high" : "medium",
+          message: j.errorMessage ?? `Shadow job ${j.jobId} finished with status ${j.status}`,
+          timestamp: j.finishedAt ?? j.startedAt,
+          resolved: false
+        })),
+      ...[...exp08Audit, ...exp09Audit].map((a) => ({
+        id: a.id,
+        source: a.researchExperimentId,
+        category: a.eventType,
+        severity: a.eventType.includes("MISMATCH") || a.eventType.includes("DEGRADED") ? "high" : "info",
+        message: a.reason ?? `${a.eventType}: ${a.previousState ?? "NULL"} -> ${a.newState}`,
+        timestamp: a.createdAt,
+        resolved: true
+      }))
+    ]
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, limit);
+
+    return {
+      tradingExecution: false,
+      inAppOnly: true,
+      productionTelegramAlertsEnabled: false,
+      deliveryBacklog: backlog,
+      total: items.length,
+      data: items
+    };
+  }
+}
