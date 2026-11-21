@@ -2,6 +2,8 @@ import { BadRequestException, Body, Controller, Get, NotFoundException, Param, P
 import {
   AgentEvaluationService,
   computeAdvisoryExposure,
+  computeSequentialConfidenceSequence,
+  analyzeTradeDependence,
   CORE_STRATEGY_REGISTRY,
   COST_MODELS,
   DEFAULT_RESEARCH_RISK_LIMITS,
@@ -931,15 +933,94 @@ export class ResearchController {
     const gp = rs.filter((r) => r > 0).reduce((a, b) => a + b, 0);
     const gl = rs.filter((r) => r <= 0).reduce((a, b) => a + Math.abs(b), 0);
     const sampleSufficient = rs.length >= 30;
+    const dep = analyzeTradeDependence({
+      trades: resolvedAccepted.map((s) => ({
+        signalKey: s.signalKey,
+        eventKey: s.eventId,
+        symbol: s.instrument,
+        entryTimestamp: new Date(s.evaluationTimestamp).getTime(),
+        netR: Number(s.realizedNetR)
+      })),
+      experimentsTested: 15
+    });
+    const seq = computeSequentialConfidenceSequence({
+      netRs: rs,
+      effectiveSampleSize: dep.effectiveSampleSize
+    });
     return {
       tradingExecution: false,
       actualUserAccountExposureKnown: false,
       experimentId: id,
       resolvedTrades: rs.length,
       sampleSufficientForPf: sampleSufficient,
+      effectiveSampleSize: dep.effectiveSampleSize,
+      independentClusters: dep.uniqueClusterCount,
+      sequentialConfidence: seq,
       profitFactor: sampleSufficient ? (gl === 0 ? (gp > 0 ? 999 : 0) : Number((gp / gl).toFixed(4))) : null,
       avgNetR: rs.length > 0 ? Number((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(4)) : null,
       winRatePct: rs.length > 0 ? Number(((wins / rs.length) * 100).toFixed(2)) : null
+    };
+  }
+
+  @Get("forward-shadow/experiments/:id/clusters")
+  async getForwardShadowClusters(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const byCluster = new Map<string, { clusterId: string; count: number; symbols: string[] }>();
+    for (const s of signals) {
+      const cur = byCluster.get(s.clusterId) ?? { clusterId: s.clusterId, count: 0, symbols: [] };
+      cur.count += 1;
+      if (!cur.symbols.includes(s.instrument)) cur.symbols.push(s.instrument);
+      byCluster.set(s.clusterId, cur);
+    }
+    const data = [...byCluster.values()];
+    return { tradingExecution: false, experimentId: id, total: data.length, data };
+  }
+
+  @Get("forward-shadow/experiments/:id/regimes")
+  async getForwardShadowRegimes(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    return {
+      tradingExecution: false,
+      experimentId: id,
+      total: signals.length,
+      data: signals.map((s) => ({
+        signalKey: s.signalKey,
+        instrument: s.instrument,
+        regimeSnapshotId: s.regimeSnapshotId,
+        transitionId: s.transitionId,
+        evaluationTimestamp: s.evaluationTimestamp
+      }))
+    };
+  }
+
+  @Get("forward-shadow/experiments/:id/data-quality")
+  async getForwardShadowDataQuality(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const counts: Record<string, number> = {};
+    for (const s of signals) counts[s.dataQualityState] = (counts[s.dataQualityState] ?? 0) + 1;
+    return { tradingExecution: false, experimentId: id, totalSignals: signals.length, stateCounts: counts };
+  }
+
+  @Get("forward-shadow/experiments/:id/reconciliation")
+  async getForwardShadowReconciliation(@Param("id") id: string) {
+    const exp = await getForwardExperimentDb(id);
+    if (!exp) throw new NotFoundException(`Forward shadow experiment ${id} not found`);
+    const signals = await listForwardSignalsDb(id, 500);
+    const discrepancies = signals.filter((s) => s.reconciliationStatus === "DISCREPANCY");
+    return {
+      tradingExecution: false,
+      experimentId: id,
+      lastReconciliationAt: exp.lastReconciliationAt,
+      totalSignals: signals.length,
+      reconciledCount: signals.filter((s) => s.reconciliationStatus === "RECONCILED").length,
+      discrepancyCount: discrepancies.length,
+      discrepancies
     };
   }
 

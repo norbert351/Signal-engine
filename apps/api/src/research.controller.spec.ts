@@ -140,6 +140,14 @@ describe("ResearchController", () => {
     const perf = await controller.getForwardShadowPerformance("EXP-08-FORWARD-SHADOW-V1");
     expect(perf.sampleSufficientForPf).toBe(false);
     expect(perf.profitFactor).toBeNull();
+    expect(perf.effectiveSampleSize).toBe(0);
+
+    const clusters = await controller.getForwardShadowClusters("EXP-08-FORWARD-SHADOW-V1");
+    expect(clusters.tradingExecution).toBe(false);
+    const dq = await controller.getForwardShadowDataQuality("EXP-08-FORWARD-SHADOW-V1");
+    expect(dq.totalSignals).toBe(0);
+    const recon = await controller.getForwardShadowReconciliation("EXP-08-FORWARD-SHADOW-V1");
+    expect(recon.discrepancyCount).toBe(0);
 
     await expect(controller.getForwardShadowExperiment("NON_EXISTENT")).rejects.toBeInstanceOf(NotFoundException);
   });

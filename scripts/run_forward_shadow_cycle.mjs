@@ -6,19 +6,23 @@
  * - Never modifies strategy_configs or the 37 preserved production shadow_signal_evaluations.
  */
 import fs from "node:fs";
-import path from "node:path";
 import {
   EXP08_FORWARD_EXPERIMENT_ID,
   EXP08_FROZEN_CONFIG_HASH,
   EXP08_FROZEN_SPEC,
   EXP08_STRATEGY_REFERENCE,
-  evaluateFrozenExp08OnLatestBar
+  clusterForwardSignals,
+  evaluateFrozenExp08OnLatestBar,
+  resolveForwardOutcomeV3
 } from "../packages/core/dist/forward-shadow-engine.js";
 import {
   appendForwardAuditLogDb,
   getForwardExperimentDb,
   insertForwardSignalIdempotentDb,
+  listForwardSignalsDb,
+  listPendingForwardSignalsDb,
   sql,
+  updateForwardSignalOutcomeDb,
   upsertForwardExperimentDb
 } from "../packages/database/dist/index.js";
 
@@ -97,10 +101,17 @@ async function main() {
     const nowMs = Date.now();
     const expStartedAtMs = exp.startedAt ? new Date(exp.startedAt).getTime() : nowMs;
     const btcCandles = await fetchPublicBinance1h("BTCUSDT", 160);
-
-    let signalsInserted = 0;
+    const candlesBySym = new Map([["BTCUSDT", btcCandles]]);
     for (const sym of ACTIVE_SYMBOLS) {
-      const candles = sym === "BTCUSDT" ? btcCandles : await fetchPublicBinance1h(sym, 160);
+      if (sym !== "BTCUSDT") {
+        candlesBySym.set(sym, await fetchPublicBinance1h(sym, 160));
+      }
+    }
+
+    // 1. Evaluate frozen EXP-08 on latest finalized 1h bar per symbol
+    const generated = [];
+    for (const sym of ACTIVE_SYMBOLS) {
+      const candles = candlesBySym.get(sym) ?? [];
       const { audit, signal, skipReason } = evaluateFrozenExp08OnLatestBar({
         symbol: sym,
         candles,
@@ -109,12 +120,43 @@ async function main() {
         experimentStartedAtMs: expStartedAtMs,
         nowMs
       });
+      if (signal) generated.push({ signal, auditState: audit.state });
+      else if (skipReason && skipReason !== "NO_ELIGIBLE_FORWARD_BAR") {
+        console.log(`[${sym}] skipped: ${skipReason} (${audit.state})`);
+      }
+    }
 
-      if (!signal) {
-        if (skipReason && skipReason !== "NO_ELIGIBLE_FORWARD_BAR") {
-          console.log(`[${sym}] skipped: ${skipReason} (${audit.state})`);
-        }
-        continue;
+    // 2. Causal cluster assignment & EXP-08 cluster-risk gating against currently open forward positions
+    const existingSignals = await listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200);
+    const openSignals = existingSignals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
+    const { eventToClusterId } = clusterForwardSignals(generated.map((g) => g.signal));
+
+    let signalsInserted = 0;
+    for (const { signal, auditState } of generated) {
+      const clusterId = eventToClusterId.get(signal.eventKey) ?? signal.eventKey;
+      const openInSym = openSignals.some((o) => o.instrument === signal.symbol);
+      const openInCluster = openSignals.filter((o) => o.clusterId === clusterId);
+      const usedClusterR = openInCluster.reduce((s, o) => s + Number(o.hypotheticalInitialRiskPct) / EXP08_FROZEN_SPEC.baseRiskPerTradePct, 0);
+      const volScale = Math.max(
+        EXP08_FROZEN_SPEC.minVolScale,
+        Math.min(EXP08_FROZEN_SPEC.maxVolScale, EXP08_FROZEN_SPEC.baselineAtrPct / Math.max(0.01, signal.entryAtrPct))
+      );
+      const riskPct = Number((EXP08_FROZEN_SPEC.baseRiskPerTradePct * volScale).toFixed(4));
+
+      let decision = "ACCEPTED";
+      let rejectionReason = null;
+      if (openSignals.length >= EXP08_FROZEN_SPEC.maxConcurrentPositions) {
+        decision = "REJECTED";
+        rejectionReason = "max_concurrent_positions";
+      } else if (openInSym) {
+        decision = "REJECTED";
+        rejectionReason = "one_per_symbol";
+      } else if (openInCluster.length >= EXP08_FROZEN_SPEC.maxPerCluster) {
+        decision = "REJECTED";
+        rejectionReason = "max_per_cluster";
+      } else if (usedClusterR + riskPct / EXP08_FROZEN_SPEC.baseRiskPerTradePct > EXP08_FROZEN_SPEC.clusterRiskBudgetR) {
+        decision = "REJECTED";
+        rejectionReason = "cluster_risk_budget_exhausted";
       }
 
       const inserted = await insertForwardSignalIdempotentDb({
@@ -125,7 +167,7 @@ async function main() {
         instrument: signal.symbol,
         timeframe: signal.timeframe,
         eventId: signal.eventKey,
-        clusterId: `pending_cluster_${signal.candleCloseTimestamp}`,
+        clusterId,
         regimeSnapshotId: signal.regimeSnapshotId,
         transitionId: signal.transitionId,
         evaluationTimestamp: new Date(signal.evaluationTimestamp),
@@ -133,26 +175,76 @@ async function main() {
         candleCloseTimestamp: new Date(signal.candleCloseTimestamp),
         ingestionTimestamp: new Date(nowMs),
         processingTimestamp: new Date(),
-        dataQualityState: audit.state,
-        decision: "ACCEPTED",
+        dataQualityState: auditState,
+        decision,
+        rejectionReason,
+        hypotheticalInitialRiskPct: String(decision === "ACCEPTED" ? riskPct : 0),
         entryPrice: String(signal.entryPrice),
         stopLossPrice: String(signal.stopLossPrice),
         targetPrice: String(signal.targetPrice),
         costModel: EXP08_FROZEN_SPEC.costModel,
-        outcomeStatus: "PENDING_OUTCOME",
-        reconciliationStatus: "PENDING",
+        outcomeStatus: decision === "ACCEPTED" ? "PENDING_OUTCOME" : "NOT_APPLICABLE",
+        reconciliationStatus: decision === "ACCEPTED" ? "PENDING" : "NOT_APPLICABLE",
         metadata: { shockFeatures: signal.shockFeatures }
       });
-      if (inserted) signalsInserted += 1;
+      if (inserted) {
+        signalsInserted += 1;
+        if (decision === "ACCEPTED") openSignals.push(inserted);
+      }
+    }
+
+    // 3. Resolve pending outcomes via authoritative outcome-v3 & reconcile
+    const pending = await listPendingForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200);
+    let outcomesResolved = 0;
+    for (const p of pending) {
+      const candles = candlesBySym.get(p.instrument) ?? [];
+      const evalMs = new Date(p.evaluationTimestamp).getTime();
+      const subsequent = candles.filter((c) => c.openTime > evalMs && c.complete);
+      if (subsequent.length === 0) continue;
+
+      const outcome = resolveForwardOutcomeV3({
+        signal: {
+          signalKey: p.signalKey,
+          eventKey: p.eventId,
+          symbol: p.instrument,
+          timeframe: p.timeframe,
+          direction: "LONG",
+          configurationHash: p.configurationHash,
+          evaluationTimestamp: evalMs,
+          candleOpenTimestamp: new Date(p.candleOpenTimestamp).getTime(),
+          candleCloseTimestamp: new Date(p.candleCloseTimestamp).getTime(),
+          entryPrice: Number(p.entryPrice),
+          stopLossPrice: Number(p.stopLossPrice),
+          targetPrice: Number(p.targetPrice),
+          entryAtrPct: 1.0,
+          regimeSnapshotId: p.regimeSnapshotId,
+          transitionId: p.transitionId,
+          shockFeatures: p.metadata?.shockFeatures
+        },
+        subsequentCandles: subsequent
+      });
+
+      if (outcome.resolved || outcome.ambiguous) {
+        const status = outcome.ambiguous ? "AMBIGUOUS" : outcome.status;
+        await updateForwardSignalOutcomeDb({
+          signalKey: p.signalKey,
+          outcomeStatus: status,
+          realizedNetR: outcome.netR !== null ? String(outcome.netR) : null,
+          outcomeResolutionTimestamp: outcome.exitTimestamp ? new Date(outcome.exitTimestamp) : new Date(),
+          reconciliationStatus: outcome.ambiguous ? "RECONCILIATION_REQUIRED" : "RECONCILED"
+        });
+        outcomesResolved += 1;
+      }
     }
 
     await upsertForwardExperimentDb({
       ...exp,
       lastIngestionAt: new Date(nowMs),
       lastEvaluationAt: new Date(),
+      ...(outcomesResolved > 0 ? { lastOutcomeAt: new Date(), lastReconciliationAt: new Date() } : { lastReconciliationAt: new Date() }),
       checkpoint: { lastProcessedCloseMs: nowMs }
     });
-    console.log(`Forward cycle complete: ${signalsInserted} new signals recorded.`);
+    console.log(`Forward cycle complete: ${signalsInserted} signals persisted, ${outcomesResolved} outcomes resolved.`);
   } finally {
     if (fs.existsSync(LOCK_FILE)) fs.unlinkSync(LOCK_FILE);
     await sql.end();
