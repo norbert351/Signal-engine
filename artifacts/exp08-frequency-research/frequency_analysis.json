@@ -1,0 +1,581 @@
+{
+  "generatedAtUtc": "2026-11-21T11:00:34.640Z",
+  "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+  "frozenConfigHash": "b62f70677f206c08",
+  "dataset": {
+    "path": "/home/deploy/.gemini/antigravity-cli/brain/9a3de71a-4dbc-400b-92c5-43953cbe9c3a/scratch/extended_crypto_19_dataset_v2.json",
+    "sha256": "b1aaea032388c82baafb9759247f5e42e878f4be77cbdcbd0b6f1127931459c6",
+    "totalRawRows": 304304,
+    "tonusdtExcludedRows": 0,
+    "symbolsCount": 19,
+    "btcSpanHours": 8759,
+    "btcSpanDays": 364.96,
+    "btcSpanWeeks": 52.14
+  },
+  "funnel": {
+    "totalSymbolBarsEvaluated": 166022,
+    "condTrExpansion": 5002,
+    "condVolZ": 12133,
+    "condMove3Atr": 1361,
+    "condBearishShockBar": 82831,
+    "shockDownEvents": 516,
+    "stabilizationUnconditional": 40832,
+    "shockDownFollowedByStabilization": 312,
+    "rejectedAtrOrVolWindow": 0,
+    "rejectedInvalidRisk": 0,
+    "rejectedDataQuality": 0,
+    "rawQualifyingSetups": 312,
+    "unresolvedOrAmbiguousOutcome": 1,
+    "eligibleForClusterRisk": 311,
+    "rejectedByClusterRisk": 193,
+    "clusterRiskBreakdown": {
+      "max_per_cluster": 193
+    },
+    "acceptedCandidates": 118
+  },
+  "frequencySummary": {
+    "rawSignalsPerHour": 0.035621,
+    "rawSignalsPerWeek": 5.9839,
+    "meanHoursBetweenRawSignals": 28.07,
+    "acceptedCandidatesPerHour": 0.013472,
+    "acceptedCandidatesPerWeek": 2.2631,
+    "meanHoursBetweenAcceptedCandidates": 74.23,
+    "previouslyReportedRawPerHour": 0.0195,
+    "reproducible0195": false
+  },
+  "breakdowns": {
+    "byMonth": {
+      "raw": {
+        "2025-12": 33,
+        "2026-01": 36,
+        "2026-02": 33,
+        "2026-03": 24,
+        "2026-05": 19,
+        "2026-06": 39,
+        "2026-08": 22,
+        "2026-10": 36,
+        "2026-11": 36,
+        "2026-04": 19,
+        "2026-09": 6,
+        "2026-07": 9
+      },
+      "accepted": {
+        "2025-12": 12,
+        "2026-01": 13,
+        "2026-02": 6,
+        "2026-03": 4,
+        "2026-04": 7,
+        "2026-05": 12,
+        "2026-06": 14,
+        "2026-07": 8,
+        "2026-08": 15,
+        "2026-09": 6,
+        "2026-10": 12,
+        "2026-11": 9
+      }
+    },
+    "byTrendState": {
+      "raw": {
+        "STRONG_DOWNTREND": 175,
+        "WEAK_DOWNTREND": 103,
+        "TRANSITIONING": 33,
+        "STRONG_UPTREND": 1
+      },
+      "accepted": {
+        "WEAK_DOWNTREND": 43,
+        "STRONG_DOWNTREND": 63,
+        "TRANSITIONING": 11,
+        "STRONG_UPTREND": 1
+      }
+    },
+    "byVolatilityState": {
+      "raw": {
+        "HIGH": 223,
+        "EXTREME": 39,
+        "NORMAL": 47,
+        "LOW": 3
+      },
+      "accepted": {
+        "EXTREME": 12,
+        "HIGH": 88,
+        "NORMAL": 16,
+        "LOW": 2
+      }
+    },
+    "byStructureState": {
+      "raw": {
+        "RANGE_STRUCTURE": 113,
+        "BEARISH_STRUCTURE": 126,
+        "BULLISH_STRUCTURE": 70,
+        "STRUCTURE_TRANSITION": 3
+      },
+      "accepted": {
+        "RANGE_STRUCTURE": 47,
+        "STRUCTURE_TRANSITION": 1,
+        "BEARISH_STRUCTURE": 48,
+        "BULLISH_STRUCTURE": 22
+      }
+    },
+    "byShockOrigin": {
+      "raw": {
+        "BTC_LED": 242,
+        "NON_BTC_ALT": 70
+      },
+      "accepted": {
+        "BTC_LED": 68,
+        "NON_BTC_ALT": 50
+      }
+    },
+    "byDirection": {
+      "raw": {
+        "LONG": 312,
+        "SHORT": "N/A (frozen 1h_LONG only)"
+      },
+      "accepted": {
+        "LONG": 118,
+        "SHORT": "N/A (frozen 1h_LONG only)"
+      }
+    }
+  },
+  "perSymbolStats": {
+    "ADAUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 28,
+      "stabilizationEvents": 1970,
+      "shockThenStab": 16,
+      "rawQualifyingSetups": 16,
+      "rawSetupsPerWeek": 0.3069,
+      "rawSetupsPer1000Bars": 1.8311,
+      "acceptedCandidates": 3,
+      "acceptedPerWeek": 0.0575
+    },
+    "APTUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 18,
+      "stabilizationEvents": 2077,
+      "shockThenStab": 9,
+      "rawQualifyingSetups": 9,
+      "rawSetupsPerWeek": 0.1726,
+      "rawSetupsPer1000Bars": 1.03,
+      "acceptedCandidates": 1,
+      "acceptedPerWeek": 0.0192
+    },
+    "ARBUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 22,
+      "stabilizationEvents": 2008,
+      "shockThenStab": 16,
+      "rawQualifyingSetups": 16,
+      "rawSetupsPerWeek": 0.3069,
+      "rawSetupsPer1000Bars": 1.8311,
+      "acceptedCandidates": 4,
+      "acceptedPerWeek": 0.0767
+    },
+    "AVAXUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 37,
+      "stabilizationEvents": 2175,
+      "shockThenStab": 25,
+      "rawQualifyingSetups": 25,
+      "rawSetupsPerWeek": 0.4795,
+      "rawSetupsPer1000Bars": 2.8611,
+      "acceptedCandidates": 10,
+      "acceptedPerWeek": 0.1918
+    },
+    "BCHUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 34,
+      "stabilizationEvents": 2283,
+      "shockThenStab": 19,
+      "rawQualifyingSetups": 19,
+      "rawSetupsPerWeek": 0.3644,
+      "rawSetupsPer1000Bars": 2.1744,
+      "acceptedCandidates": 11,
+      "acceptedPerWeek": 0.211
+    },
+    "BNBUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 32,
+      "stabilizationEvents": 2259,
+      "shockThenStab": 22,
+      "rawQualifyingSetups": 22,
+      "rawSetupsPerWeek": 0.4219,
+      "rawSetupsPer1000Bars": 2.5177,
+      "acceptedCandidates": 9,
+      "acceptedPerWeek": 0.1726
+    },
+    "BTCUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 29,
+      "stabilizationEvents": 2295,
+      "shockThenStab": 19,
+      "rawQualifyingSetups": 19,
+      "rawSetupsPerWeek": 0.3644,
+      "rawSetupsPer1000Bars": 2.1744,
+      "acceptedCandidates": 8,
+      "acceptedPerWeek": 0.1534
+    },
+    "DOGEUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 35,
+      "stabilizationEvents": 2217,
+      "shockThenStab": 21,
+      "rawQualifyingSetups": 21,
+      "rawSetupsPerWeek": 0.4028,
+      "rawSetupsPer1000Bars": 2.4033,
+      "acceptedCandidates": 8,
+      "acceptedPerWeek": 0.1534
+    },
+    "DOTUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 20,
+      "stabilizationEvents": 1912,
+      "shockThenStab": 12,
+      "rawQualifyingSetups": 12,
+      "rawSetupsPerWeek": 0.2301,
+      "rawSetupsPer1000Bars": 1.3733,
+      "acceptedCandidates": 7,
+      "acceptedPerWeek": 0.1343
+    },
+    "ETHUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 41,
+      "stabilizationEvents": 2316,
+      "shockThenStab": 24,
+      "rawQualifyingSetups": 24,
+      "rawSetupsPerWeek": 0.4603,
+      "rawSetupsPer1000Bars": 2.7466,
+      "acceptedCandidates": 14,
+      "acceptedPerWeek": 0.2685
+    },
+    "LINKUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 28,
+      "stabilizationEvents": 2164,
+      "shockThenStab": 17,
+      "rawQualifyingSetups": 17,
+      "rawSetupsPerWeek": 0.326,
+      "rawSetupsPer1000Bars": 1.9455,
+      "acceptedCandidates": 4,
+      "acceptedPerWeek": 0.0767
+    },
+    "LTCUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 29,
+      "stabilizationEvents": 2216,
+      "shockThenStab": 16,
+      "rawQualifyingSetups": 16,
+      "rawSetupsPerWeek": 0.3069,
+      "rawSetupsPer1000Bars": 1.8311,
+      "acceptedCandidates": 6,
+      "acceptedPerWeek": 0.1151
+    },
+    "NEARUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 14,
+      "stabilizationEvents": 1991,
+      "shockThenStab": 8,
+      "rawQualifyingSetups": 8,
+      "rawSetupsPerWeek": 0.1534,
+      "rawSetupsPer1000Bars": 0.9155,
+      "acceptedCandidates": 4,
+      "acceptedPerWeek": 0.0767
+    },
+    "OPUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 23,
+      "stabilizationEvents": 1956,
+      "shockThenStab": 13,
+      "rawQualifyingSetups": 13,
+      "rawSetupsPerWeek": 0.2493,
+      "rawSetupsPer1000Bars": 1.4878,
+      "acceptedCandidates": 4,
+      "acceptedPerWeek": 0.0767
+    },
+    "SOLUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 34,
+      "stabilizationEvents": 2197,
+      "shockThenStab": 21,
+      "rawQualifyingSetups": 21,
+      "rawSetupsPerWeek": 0.4028,
+      "rawSetupsPer1000Bars": 2.4033,
+      "acceptedCandidates": 5,
+      "acceptedPerWeek": 0.0959
+    },
+    "SUIUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 27,
+      "stabilizationEvents": 2173,
+      "shockThenStab": 14,
+      "rawQualifyingSetups": 14,
+      "rawSetupsPerWeek": 0.2685,
+      "rawSetupsPer1000Bars": 1.6022,
+      "acceptedCandidates": 1,
+      "acceptedPerWeek": 0.0192
+    },
+    "TRXUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 18,
+      "stabilizationEvents": 2345,
+      "shockThenStab": 12,
+      "rawQualifyingSetups": 12,
+      "rawSetupsPerWeek": 0.2301,
+      "rawSetupsPer1000Bars": 1.3733,
+      "acceptedCandidates": 7,
+      "acceptedPerWeek": 0.1343
+    },
+    "UNIUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 24,
+      "stabilizationEvents": 2165,
+      "shockThenStab": 15,
+      "rawQualifyingSetups": 15,
+      "rawSetupsPerWeek": 0.2877,
+      "rawSetupsPer1000Bars": 1.7166,
+      "acceptedCandidates": 6,
+      "acceptedPerWeek": 0.1151
+    },
+    "XRPUSDT": {
+      "evaluatedBars": 8738,
+      "spanWeeks": 52.14,
+      "shockDownEvents": 23,
+      "stabilizationEvents": 2113,
+      "shockThenStab": 13,
+      "rawQualifyingSetups": 13,
+      "rawSetupsPerWeek": 0.2493,
+      "rawSetupsPer1000Bars": 1.4878,
+      "acceptedCandidates": 6,
+      "acceptedPerWeek": 0.1151
+    }
+  },
+  "datasetCoverage": {
+    "ADAUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "APTUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "ARBUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "AVAXUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "BCHUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "BNBUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "BTCUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "DOGEUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "DOTUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "ETHUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "LINKUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "LTCUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "NEARUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "OPUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "SOLUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "SUIUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "TRXUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "UNIUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    },
+    "XRPUSDT": {
+      "candles1h": 8759,
+      "candles15m": 4319,
+      "startUtc": "2025-11-20T23:00:00.000Z",
+      "endUtc": "2026-11-20T21:59:59.999Z",
+      "spanDays": 364.96,
+      "spanWeeks": 52.14,
+      "duplicates": 0,
+      "invalidOhlcv": 0,
+      "missingGaps": 0
+    }
+  }
+}
