@@ -251,7 +251,7 @@ export const dashboardHtml = `<!doctype html>
           <div class="card"><h3>EXP-09 (HTF-A2-BFG)</h3><div class="metric">\${esc(e9.state)}</div><div class="sub">Hash: <code>\${esc(e9.configurationHash || "—")}</code> | Signals: \${e9.totalSignals} (Pending: \${e9.pendingOutcomes})</div></div>
           <div class="card"><h3>EXP-08 (Volatility 1h)</h3><div class="metric">\${esc(e8.state)}</div><div class="sub">Hash: <code>\${esc(e8.configurationHash || "—")}</code> | Signals: \${e8.totalSignals} (Pending: \${e8.pendingOutcomes})</div></div>
           <div class="card"><h3>Live Instruments</h3><div class="metric">\${esc(markets.total)}</div><div class="sub">TONUSDT Disabled | Backtests: \${esc(d.historicalBacktests.totalRuns)}</div></div>
-          <div class="card"><h3>Open System Alerts</h3><div class="metric">\${esc(d.openAlertsCount)}</div><div class="sub">AI Mode: \${esc(d.aiStatus?.mode || "DETERMINISTIC_FALLBACK")}</div></div>
+          <div class="card"><h3>Open System Alerts</h3><div class="metric">\${esc(d.openAlertsCount)}</div><div class="sub">AI Mode: \${esc(d.aiStatus?.mode || "DETERMINISTIC_FALLBACK")}\${d.aiStatus?.auditSummary ? " | Runs: " + esc(d.aiStatus.auditSummary.totalRuns) + " (Fallback: " + esc(d.aiStatus.auditSummary.fallbackRuns) + ", $" + esc(d.aiStatus.auditSummary.totalEstimatedCostUsd) + ")" : ""}</div></div>
           <div class="card"><h3>Host Resources</h3><div class="metric">\${esc(resMon ? resMon.pressureState : "UNKNOWN")}</div><div class="sub">\${resMon ? "Avail RAM: " + resMon.host.availMemMb + " MB | Free Swap: " + resMon.host.freeSwapMb + " MB | Disk: " + resMon.host.diskFreeGb + " GB" : "Resource telemetry unavailable"}</div></div>
         </div>
         <div class="split">

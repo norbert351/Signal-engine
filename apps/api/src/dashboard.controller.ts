@@ -21,6 +21,7 @@ import {
 } from "@signal-engine/core";
 import {
   db,
+  findCachedAiModelRun,
   instruments,
   listCrossMarketRelationships,
   listEconomicEvents,
@@ -35,8 +36,10 @@ import {
   listShadowSignalEvaluations,
   listStrategyRejectionsDb,
   listStrategySignalsDb,
+  persistSignalAiRun,
   researchValidationRuns,
-  shadowSignalTransitions
+  shadowSignalTransitions,
+  summarizeAiModelRuns
 } from "@signal-engine/database";
 import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
 import { findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
@@ -142,7 +145,8 @@ export class DashboardController {
       backtests,
       freshness,
       alerts,
-      healthRows
+      healthRows,
+      aiAuditSummary
     ] = await Promise.all([
       safeDb("shadowEvals", listShadowSignalEvaluations(undefined, 500), []),
       safeDb("rejections", listStrategyRejectionsDb(300), []),
@@ -154,7 +158,8 @@ export class DashboardController {
       safeDb("backtests", listBacktests(), []),
       safeDb("freshness", Promise.resolve(candleFreshness()).then((rows) => [...rows]), []),
       safeDb("alerts", listAlerts(100, false), []),
-      safeDb("healthRows", listHealth(), [])
+      safeDb("healthRows", listHealth(), []),
+      safeDb("aiRuns", summarizeAiModelRuns(), null)
     ]);
 
     const byStrategy: Record<string, number> = {};
@@ -202,7 +207,8 @@ export class DashboardController {
       },
       aiStatus: {
         deepseekConfigured: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
-        mode: process.env.DEEPSEEK_API_KEY?.trim() ? "DEEPSEEK_LIVE" : "DETERMINISTIC_FALLBACK"
+        mode: process.env.DEEPSEEK_API_KEY?.trim() ? "DEEPSEEK_LIVE" : "DETERMINISTIC_FALLBACK",
+        auditSummary: aiAuditSummary
       },
       degraded: dbErrors.length > 0,
       databaseAvailable: dbErrors.length < 11,
@@ -522,35 +528,97 @@ export class DashboardController {
       const sigRecord = strategySignals.find((s) => `shadow:${s.signalKey}` === shadow.evaluationKey) ?? null;
       const levels = (shadow.preservedLevels ?? {}) as { entry?: number; stopLoss?: number; targets?: number[] };
       const exp = (shadow.explanation ?? {}) as { regime?: string; costedRewardRisk?: number[]; mtfBias?: string; contradictorySignals?: string[] };
-      const aiExplanation = await explainSignalWithDeepSeek({
-        signalId: shadow.id,
-        symbol: shadow.symbol,
-        timeframe: shadow.timeframe,
-        direction: shadow.direction as "LONG" | "SHORT",
-        strategyKey: shadow.strategyKey,
+      const baseSnapshotId = snapshot?.snapshotId ?? shadow.evaluationKey;
+      const expectedSnapshotId = `${baseSnapshotId}:${shadow.id}`;
+      const taskKey = `signal_explanation:${shadow.id}`;
+      const preservedLevels = {
         entry: levels.entry ?? 0,
         stopLoss: levels.stopLoss ?? 0,
-        targets: levels.targets ?? [],
-        rewardRisk: exp.costedRewardRisk?.[0] ?? 0,
-        context: {
-          inputSnapshotId: snapshot?.snapshotId ?? shadow.evaluationKey,
+        targets: levels.targets ?? []
+      };
+
+      const cachedRun = await findCachedAiModelRun(taskKey, expectedSnapshotId).catch(() => null);
+      let aiExplanation: Awaited<ReturnType<typeof explainSignalWithDeepSeek>> & { cached?: boolean } | null = null;
+      if (cachedRun && cachedRun.outputPayload && typeof cachedRun.outputPayload === "object") {
+        aiExplanation = {
+          cached: true,
+          preservedLevels,
+          explanation: {
+            output: cachedRun.outputPayload as unknown as Awaited<ReturnType<typeof explainSignalWithDeepSeek>>["explanation"]["output"],
+            providerKey: (cachedRun.providerKey === "deepseek" ? "deepseek" : "deterministic_fallback"),
+            usedFallback: cachedRun.providerKey === "deterministic_fallback",
+            validationPassed: cachedRun.validationStatus !== "rejected",
+            validationErrors: Array.isArray(cachedRun.validationErrors) ? cachedRun.validationErrors.map(String) : [],
+            inputTokens: cachedRun.inputTokens ?? 0,
+            outputTokens: cachedRun.outputTokens ?? 0,
+            estimatedCostUsd: Number(cachedRun.estimatedCostUsd ?? 0),
+            durationMs: cachedRun.durationMs ?? 0,
+            ...(cachedRun.errorMessage ? { errorMessage: cachedRun.errorMessage } : {})
+          }
+        };
+      } else {
+        const fresh = await explainSignalWithDeepSeek({
+          signalId: shadow.id,
           symbol: shadow.symbol,
-          snapshotTimestampIso: new Date(shadow.createdAt ?? Date.now()).toISOString(),
-          dataQualityState: "COMPLETED_CLOSED_CANDLE",
-          candleTimestamps: { [shadow.timeframe]: new Date(shadow.createdAt ?? Date.now()).toISOString() },
-          primaryRegime: exp.regime ?? "UNCERTAIN",
-          directionalBias: shadow.direction,
-          structuralAlignment: exp.mtfBias ?? "ALIGNED",
-          relevantLevels: {
-            supports: levels.stopLoss !== undefined ? [levels.stopLoss] : [],
-            resistances: levels.targets ?? []
-          },
-          crossMarketObservations: [],
-          verifiedEvents: [],
-          knowledgeCitations: sigRecord ? [`Canonical event: ${sigRecord.eventKey}`] : [],
-          contradictoryEvidence: exp.contradictorySignals ?? []
+          timeframe: shadow.timeframe,
+          direction: shadow.direction as "LONG" | "SHORT",
+          strategyKey: shadow.strategyKey,
+          entry: preservedLevels.entry,
+          stopLoss: preservedLevels.stopLoss,
+          targets: preservedLevels.targets,
+          rewardRisk: exp.costedRewardRisk?.[0] ?? 0,
+          context: {
+            inputSnapshotId: baseSnapshotId,
+            symbol: shadow.symbol,
+            snapshotTimestampIso: new Date(shadow.createdAt ?? Date.now()).toISOString(),
+            dataQualityState: "COMPLETED_CLOSED_CANDLE",
+            candleTimestamps: { [shadow.timeframe]: new Date(shadow.createdAt ?? Date.now()).toISOString() },
+            primaryRegime: exp.regime ?? "UNCERTAIN",
+            directionalBias: shadow.direction,
+            structuralAlignment: exp.mtfBias ?? "ALIGNED",
+            relevantLevels: {
+              supports: levels.stopLoss !== undefined ? [levels.stopLoss] : [],
+              resistances: levels.targets ?? []
+            },
+            crossMarketObservations: [],
+            verifiedEvents: [],
+            knowledgeCitations: sigRecord ? [`Canonical event: ${sigRecord.eventKey}`] : [],
+            contradictoryEvidence: exp.contradictorySignals ?? []
+          }
+        }).catch(() => null);
+
+        if (fresh) {
+          aiExplanation = { ...fresh, cached: false };
+          await persistSignalAiRun({
+            providerKey: fresh.explanation.providerKey,
+            modelName: fresh.explanation.output.model,
+            taskLayer: "layer2_reasoning",
+            taskKey,
+            promptVersion: fresh.explanation.output.prompt_version,
+            inputSnapshot: {
+              inputSnapshotId: expectedSnapshotId,
+              signalId: shadow.id,
+              symbol: shadow.symbol,
+              timeframe: shadow.timeframe,
+              strategyKey: shadow.strategyKey
+            },
+            outputPayload: fresh.explanation.output as unknown as Record<string, unknown>,
+            validation: {
+              valid: fresh.explanation.validationPassed,
+              status: fresh.explanation.validationPassed ? "validated" : "rejected",
+              checksPassed: fresh.explanation.validationPassed ? ["schema_version_valid", "levels_preserved"] : [],
+              checksFailed: fresh.explanation.validationErrors,
+              downgraded: fresh.explanation.usedFallback,
+              notes: fresh.explanation.errorMessage ?? "Signal explanation audited"
+            },
+            durationMs: fresh.explanation.durationMs,
+            inputTokens: fresh.explanation.inputTokens,
+            outputTokens: fresh.explanation.outputTokens,
+            estimatedCostUsd: fresh.explanation.estimatedCostUsd,
+            ...(fresh.explanation.errorMessage ? { errorMessage: fresh.explanation.errorMessage } : {})
+          }).catch(() => null);
         }
-      }).catch(() => null);
+      }
       return {
         tradingExecution: false,
         datasetType: "SHADOW_EVALUATION",

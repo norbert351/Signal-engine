@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { db } from "./index.js";
 import {
   aiModelConfigs,
@@ -1022,4 +1022,140 @@ export async function recordMarketEventCorrelation(input: {
     })
     .returning();
   return row!;
+}
+
+/**
+ * Persists an audited AI run (e.g., deterministic or DeepSeek signal explanation)
+ * into ai_model_runs, ai_validation_results, and ai_usage_records without
+ * creating a synthetic news_ai_analyses row.
+ */
+export async function persistSignalAiRun(input: {
+  providerKey: string;
+  modelName: string;
+  taskLayer: string;
+  taskKey: string;
+  promptVersion: string;
+  inputSnapshot: Record<string, unknown>;
+  outputPayload: Record<string, unknown>;
+  validation: {
+    valid: boolean;
+    status: string;
+    checksPassed: string[];
+    checksFailed: string[];
+    downgraded: boolean;
+    notes: string;
+  };
+  durationMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  estimatedCostUsd: number;
+  errorMessage?: string | undefined;
+}) {
+  return db.transaction(async (tx) => {
+    const [run] = await tx
+      .insert(aiModelRuns)
+      .values({
+        providerKey: input.providerKey,
+        modelName: input.modelName,
+        taskLayer: input.taskLayer,
+        taskKey: input.taskKey,
+        promptVersion: input.promptVersion,
+        inputSnapshot: input.inputSnapshot,
+        outputPayload: input.outputPayload,
+        validationStatus: input.validation.status,
+        validationErrors: input.validation.checksFailed,
+        durationMs: input.durationMs,
+        inputTokens: input.inputTokens,
+        outputTokens: input.outputTokens,
+        estimatedCostUsd: String(input.estimatedCostUsd),
+        ...(input.errorMessage ? { errorMessage: input.errorMessage } : {})
+      })
+      .returning();
+
+    await tx.insert(aiValidationResults).values({
+      aiRunId: run!.id,
+      valid: input.validation.valid,
+      checksPassed: input.validation.checksPassed,
+      checksFailed: input.validation.checksFailed,
+      downgraded: input.validation.downgraded,
+      notes: input.validation.notes
+    });
+
+    const windowDate = new Date().toISOString().slice(0, 10);
+    await tx
+      .insert(aiUsageRecords)
+      .values({
+        providerKey: input.providerKey,
+        modelName: input.modelName,
+        windowDate,
+        requestsCount: 1,
+        inputTokens: input.inputTokens,
+        outputTokens: input.outputTokens,
+        estimatedCostUsd: String(input.estimatedCostUsd)
+      })
+      .onConflictDoUpdate({
+        target: [aiUsageRecords.providerKey, aiUsageRecords.modelName, aiUsageRecords.windowDate],
+        set: {
+          requestsCount: sql`${aiUsageRecords.requestsCount} + 1`,
+          inputTokens: sql`${aiUsageRecords.inputTokens} + ${input.inputTokens}`,
+          outputTokens: sql`${aiUsageRecords.outputTokens} + ${input.outputTokens}`,
+          estimatedCostUsd: sql`${aiUsageRecords.estimatedCostUsd} + ${input.estimatedCostUsd}`,
+          updatedAt: new Date()
+        }
+      });
+
+    return run!;
+  });
+}
+
+/**
+ * Looks up the most recent non-rejected AI run for a given taskKey (and optional
+ * inputSnapshotId) so repeated dashboard views reuse audited outputs instead of
+ * issuing duplicate paid API calls.
+ */
+export async function findCachedAiModelRun(taskKey: string, inputSnapshotId?: string) {
+  const rows = await db
+    .select()
+    .from(aiModelRuns)
+    .where(and(eq(aiModelRuns.taskKey, taskKey), ne(aiModelRuns.validationStatus, "rejected")))
+    .orderBy(desc(aiModelRuns.createdAt))
+    .limit(5);
+
+  if (!inputSnapshotId) return rows[0] ?? null;
+  return (
+    rows.find((row) => {
+      const snap = row.inputSnapshot as { inputSnapshotId?: unknown } | null;
+      return snap?.inputSnapshotId === inputSnapshotId;
+    }) ?? null
+  );
+}
+
+/**
+ * Aggregates persisted AI model run counts, fallback frequency, validation rejections,
+ * token usage, and estimated USD cost for operational observability.
+ */
+export async function summarizeAiModelRuns() {
+  const [agg] = await db
+    .select({
+      totalRuns: sql<number>`count(*)::int`,
+      liveRuns: sql<number>`count(*) filter (where ${aiModelRuns.providerKey} <> 'deterministic_fallback')::int`,
+      fallbackRuns: sql<number>`count(*) filter (where ${aiModelRuns.providerKey} = 'deterministic_fallback')::int`,
+      rejectedRuns: sql<number>`count(*) filter (where ${aiModelRuns.validationStatus} = 'rejected')::int`,
+      totalInputTokens: sql<number>`coalesce(sum(${aiModelRuns.inputTokens}), 0)::int`,
+      totalOutputTokens: sql<number>`coalesce(sum(${aiModelRuns.outputTokens}), 0)::int`,
+      totalEstimatedCostUsd: sql<string>`coalesce(sum(${aiModelRuns.estimatedCostUsd}), 0)::text`,
+      latestRunAt: sql<Date | null>`max(${aiModelRuns.createdAt})`
+    })
+    .from(aiModelRuns);
+
+  return {
+    totalRuns: Number(agg?.totalRuns ?? 0),
+    liveRuns: Number(agg?.liveRuns ?? 0),
+    fallbackRuns: Number(agg?.fallbackRuns ?? 0),
+    rejectedRuns: Number(agg?.rejectedRuns ?? 0),
+    totalInputTokens: Number(agg?.totalInputTokens ?? 0),
+    totalOutputTokens: Number(agg?.totalOutputTokens ?? 0),
+    totalEstimatedCostUsd: Number(Number(agg?.totalEstimatedCostUsd ?? 0).toFixed(6)),
+    latestRunAt: agg?.latestRunAt ? new Date(agg.latestRunAt).toISOString() : null
+  };
 }

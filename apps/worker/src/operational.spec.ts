@@ -403,4 +403,17 @@ describe("Stage 8 — Event & News Telegram Formatting and Isolated Intelligence
       "intelligence-reporting"
     ]);
   });
+
+  it("skips forex ingestion safely when TWELVE_DATA_API_KEY is unset", async () => {
+    const prevKey = process.env.TWELVE_DATA_API_KEY;
+    delete process.env.TWELVE_DATA_API_KEY;
+    try {
+      const { ingestForex } = await import("./ingestion.js");
+      const report = await ingestForex();
+      expect(report).toHaveLength(1);
+      expect(report[0]?.error).toMatch(/TWELVE_DATA_API_KEY missing/i);
+    } finally {
+      if (prevKey !== undefined) process.env.TWELVE_DATA_API_KEY = prevKey;
+    }
+  });
 });

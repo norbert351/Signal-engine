@@ -355,6 +355,38 @@ suite("database integration", () => {
     });
     expect(aiSaved.run.validationStatus).toBe("validated");
 
+    const sigAiRun = await intelligence.persistSignalAiRun({
+      providerKey: "deterministic_fallback",
+      modelName: "deterministic-fallback-v1",
+      taskLayer: "layer2_reasoning",
+      taskKey: "signal_explanation:test-sig-1",
+      promptVersion: "mkt-intel-ai-v1",
+      inputSnapshot: { inputSnapshotId: "snap-test:test-sig-1", symbol: "BTCUSDT" },
+      outputPayload: { market_summary: "BTCUSDT range summary", model: "deterministic-fallback-v1" },
+      validation: {
+        valid: true,
+        status: "validated",
+        checksPassed: ["schema_version_valid"],
+        checksFailed: [],
+        downgraded: true,
+        notes: "Signal explanation test"
+      },
+      durationMs: 5,
+      inputTokens: 80,
+      outputTokens: 60,
+      estimatedCostUsd: 0
+    });
+    expect(sigAiRun.taskKey).toBe("signal_explanation:test-sig-1");
+
+    const cachedSigAi = await intelligence.findCachedAiModelRun("signal_explanation:test-sig-1", "snap-test:test-sig-1");
+    expect(cachedSigAi?.id).toBe(sigAiRun.id);
+    const missSigAi = await intelligence.findCachedAiModelRun("signal_explanation:test-sig-1", "different-snap");
+    expect(missSigAi).toBeNull();
+
+    const aiSummary = await intelligence.summarizeAiModelRuns();
+    expect(aiSummary.totalRuns).toBeGreaterThanOrEqual(2);
+    expect(aiSummary.fallbackRuns).toBeGreaterThanOrEqual(2);
+
     const econEvent = await intelligence.persistNormalizedGlobalEvent({
       dedupeKey: "US:USD:us-cpi-yoy:2026-11-16T13:30",
       sourceKey: "official_central_bank_calendar",

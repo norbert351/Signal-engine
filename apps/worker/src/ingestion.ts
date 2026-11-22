@@ -1,4 +1,4 @@
-import { BinanceUsdMProvider, TwelveDataProvider, TwelveDataError } from "@signal-engine/market-data";
+import { BinanceUsdMProvider, forexPricePrecision, TwelveDataProvider, TwelveDataError } from "@signal-engine/market-data";
 import type { CandleInterval, MarketDataProvider } from "@signal-engine/market-data";
 import { ensureInstrument, latestCandleTime, persistNormalizedCandles, updateInstrumentMetadata } from "@signal-engine/database/ingestion-repository";
 import { errorText } from "./format.js";
@@ -109,7 +109,11 @@ export async function ingestForex() {
   const due: Array<{ symbol: string; interval: CandleInterval; instrumentId: string; latest?: Date }> = [];
   for (const symbol of forexSymbols) {
     try {
-      const instrument = await ensureInstrument(twelve.name, "forex", symbol);
+      const instrument = await ensureInstrument(twelve.name, "forex", symbol, {
+        pricePrecision: forexPricePrecision(symbol),
+        quantityPrecision: 0,
+        available: true
+      });
       for (const interval of FOREX_PRIORITY) {
         const latest = await latestCandleTime(instrument.id, interval);
         if (isDue(latest, interval, now)) due.push({ symbol, interval, instrumentId: instrument.id, ...(latest ? { latest } : {}) });

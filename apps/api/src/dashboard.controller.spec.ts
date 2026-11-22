@@ -112,7 +112,19 @@ vi.mock("@signal-engine/database", () => ({
   listShadowJobRuns: vi.fn(async () => []),
   listShadowTransitionsDb: vi.fn(async () => [{ fromState: null, toState: "DETECTED" }]),
   listStrategySignalsDb: vi.fn(async () => []),
-  listForwardAuditLogsDb: vi.fn(async () => [])
+  listForwardAuditLogsDb: vi.fn(async () => []),
+  findCachedAiModelRun: vi.fn(async () => null),
+  persistSignalAiRun: vi.fn(async (input: Record<string, unknown>) => ({ id: "ai-run-1", ...input })),
+  summarizeAiModelRuns: vi.fn(async () => ({
+    totalRuns: 2,
+    liveRuns: 1,
+    fallbackRuns: 1,
+    rejectedRuns: 0,
+    totalInputTokens: 200,
+    totalOutputTokens: 150,
+    totalEstimatedCostUsd: 0.000219,
+    latestRunAt: "2026-11-22T03:00:00.000Z"
+  }))
 }));
 
 vi.mock("@signal-engine/database/admin-repository", () => ({
@@ -171,6 +183,7 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(res.historicalBacktests.totalRuns).toBe(1);
     expect(res.aiStatus).toBeDefined();
     expect(typeof res.aiStatus.deepseekConfigured).toBe("boolean");
+    expect(res.aiStatus.auditSummary).toMatchObject({ totalRuns: 2, liveRuns: 1, fallbackRuns: 1 });
   });
 
   it("filters and paginates signals and validates direction/bounds", async () => {
@@ -197,13 +210,46 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     await expect(controller.listDashboardSignals(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "500")).rejects.toThrow(BadRequestException);
   });
 
-  it("returns grounded signal detail with deterministic AI fallback and throws NotFoundException for missing signal", async () => {
+  it("returns grounded signal detail with deterministic AI fallback, persists audit run, and reuses cached run", async () => {
+    const dbMod = await import("@signal-engine/database");
+    const findCachedMock = vi.mocked(dbMod.findCachedAiModelRun);
+    const persistMock = vi.mocked(dbMod.persistSignalAiRun);
+    findCachedMock.mockResolvedValueOnce(null);
+
     const detail = await controller.getDashboardSignalDetail("sh-1");
     expect(detail.datasetType).toBe("SHADOW_EVALUATION");
     expect(detail.snapshot).toEqual({ primaryStructure: { trend: "down" } });
     expect(detail.aiExplanation).toBeDefined();
     expect(detail.aiExplanation!.explanation.usedFallback).toBe(true);
     expect(detail.aiExplanation!.explanation.providerKey).toBe("deterministic_fallback");
+    expect((detail.aiExplanation as { cached?: boolean }).cached).toBe(false);
+    expect(persistMock).toHaveBeenCalledTimes(1);
+
+    findCachedMock.mockResolvedValueOnce({
+      id: "cached-run-1",
+      providerKey: "deepseek",
+      modelName: "deepseek-chat",
+      taskLayer: "layer2_reasoning",
+      taskKey: "signal_explanation:sh-1",
+      promptVersion: "mkt-intel-ai-v1",
+      inputSnapshot: { inputSnapshotId: "snap-1:sh-1" },
+      outputPayload: detail.aiExplanation!.explanation.output as unknown as Record<string, unknown>,
+      validationStatus: "validated",
+      validationErrors: [],
+      durationMs: 180,
+      inputTokens: 120,
+      outputTokens: 90,
+      estimatedCostUsd: "0.000131",
+      errorMessage: null,
+      createdAt: new Date()
+    } as never);
+
+    const cachedDetail = await controller.getDashboardSignalDetail("sh-1");
+    expect((cachedDetail.aiExplanation as { cached?: boolean }).cached).toBe(true);
+    expect(cachedDetail.aiExplanation!.explanation.providerKey).toBe("deepseek");
+    expect(cachedDetail.aiExplanation!.preservedLevels).toEqual({ entry: 90000, stopLoss: 92000, targets: [86000] });
+    expect(persistMock).toHaveBeenCalledTimes(1);
+
     await expect(controller.getDashboardSignalDetail("missing-id")).rejects.toThrow(NotFoundException);
   });
 

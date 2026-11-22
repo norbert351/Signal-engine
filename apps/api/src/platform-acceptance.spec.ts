@@ -21,6 +21,18 @@ vi.mock("@signal-engine/database", () => ({
   shadowSignalTransitions: { evaluationId: "evaluationId" },
   listEconomicEvents: vi.fn(async () => []),
   listNewsArticles: vi.fn(async () => []),
+  findCachedAiModelRun: vi.fn(async () => null),
+  persistSignalAiRun: vi.fn(async () => ({ id: "ai-run-1" })),
+  summarizeAiModelRuns: vi.fn(async () => ({
+    totalRuns: 0,
+    liveRuns: 0,
+    fallbackRuns: 0,
+    rejectedRuns: 0,
+    totalInputTokens: 0,
+    totalOutputTokens: 0,
+    totalEstimatedCostUsd: 0,
+    latestRunAt: null
+  })),
   listShadowSignalEvaluations: vi.fn(async () => {
     if (dbState.failOverviewQueries) throw new Error("ECONNREFUSED postgresql://user:pass@localhost:5432/db");
     return [
