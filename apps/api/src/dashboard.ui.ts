@@ -29,7 +29,7 @@ export const dashboardHtml = `<!doctype html>
       line-height: 1.45;
     }
     .layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 4px; } .brand { width: 100%; border-bottom: none; padding: 2px 4px 6px; margin-bottom: 2px; } .nav-btn { padding: 6px 8px; font-size: 12px; } }
     aside {
       background: var(--panel);
       border-right: 1px solid var(--border);
@@ -53,7 +53,8 @@ export const dashboardHtml = `<!doctype html>
     }
     .nav-btn:hover { background: var(--panel-2); color: var(--text); }
     .nav-btn.active { background: var(--panel-2); border-color: var(--border); color: var(--accent); }
-    main { padding: 18px 22px; overflow-x: auto; }
+    main { padding: 18px 22px; min-width: 0; overflow-x: hidden; }
+    @media (max-width: 640px) { main { padding: 12px; } }
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -78,12 +79,13 @@ export const dashboardHtml = `<!doctype html>
     .badge.warn { color: var(--amber); border-color: #3f2e12; }
     .badge.danger { color: var(--red); border-color: #451a1a; }
     .badge.info { color: var(--accent); border-color: #163a4f; }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 16px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin-bottom: 16px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px;
+      min-width: 0;
     }
     .card h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
     .metric { font-family: var(--mono); font-size: 22px; font-weight: 700; }
@@ -129,9 +131,11 @@ export const dashboardHtml = `<!doctype html>
       max-height: 360px;
       margin: 8px 0 0;
     }
-    .split { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 14px; }
+    .split { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; width: 100%; }
     .empty { color: var(--muted); padding: 18px; text-align: center; }
     .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 10px; font-size: 12px; }
+    @media (max-width: 640px) { .kv { grid-template-columns: 1fr; gap: 2px 10px; } .filters input, .filters select { max-width: 100%; } }
     .kv .k { color: var(--muted); }
     .kv .v { font-family: var(--mono); word-break: break-word; }
     svg.chart { width: 100%; height: 150px; background: #080b10; border: 1px solid var(--border); border-radius: 6px; }
@@ -253,11 +257,11 @@ export const dashboardHtml = `<!doctype html>
         <div class="split">
           <div class="card">
             <h3>Live Markets &amp; Candle Freshness</h3>
-            \${markets.data.length === 0 ? '<div class="empty">No market instruments loaded.</div>' : '<table><thead><tr><th>Symbol</th><th>Market</th><th>Provider</th><th>Status</th><th>Latest Close</th></tr></thead><tbody>' + markets.data.slice(0, 14).map(m => '<tr class="clickable" data-sym="'+esc(m.symbol)+'"><td><strong>'+esc(m.symbol)+'</strong></td><td>'+esc(m.market)+'</td><td>'+esc(m.provider)+'</td><td>'+(m.enabled && m.available ? '<span class="badge ok">ACTIVE</span>' : '<span class="badge danger">DISABLED</span>')+'</td><td>'+esc(m.freshness && m.freshness[0] ? m.freshness[0].timeframe + " @ " + fmtDate(m.freshness[0].latestCloseTime) : "—")+'</td></tr>').join('') + '</tbody></table>'}
+            \${markets.data.length === 0 ? '<div class="empty">No market instruments loaded.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Market</th><th>Provider</th><th>Status</th><th>Latest Close</th></tr></thead><tbody>' + markets.data.slice(0, 14).map(m => '<tr class="clickable" data-sym="'+esc(m.symbol)+'"><td><strong>'+esc(m.symbol)+'</strong></td><td>'+esc(m.market)+'</td><td>'+esc(m.provider)+'</td><td>'+(m.enabled && m.available ? '<span class="badge ok">ACTIVE</span>' : '<span class="badge danger">DISABLED</span>')+'</td><td>'+esc(m.freshness && m.freshness[0] ? m.freshness[0].timeframe + " @ " + fmtDate(m.freshness[0].latestCloseTime) : "—")+'</td></tr>').join('') + '</tbody></table></div>'}
           </div>
           <div class="card">
             <h3>Data Freshness &amp; Latest Regimes</h3>
-            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 14).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table>'}
+            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 14).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table></div>'}
           </div>
         </div>
       \`;
@@ -294,7 +298,7 @@ export const dashboardHtml = `<!doctype html>
         <div class="card">
           <h3>Signals (\${esc(res.total)} total | showing \${esc(offset + 1)}–\${esc(Math.min(offset + limit, res.total))})</h3>
           \${res.data.length === 0 ? '<div class="empty">No signals match the current filters.</div>' : \`
-            <table>
+            <div class="table-wrap"><table>
               <thead><tr><th>Rank</th><th>Signal Key</th><th>Dataset</th><th>Instrument</th><th>Strategy</th><th>Dir</th><th>TF</th><th>Entry</th><th>Stop</th><th>TP1</th><th>R:R</th><th>Lifecycle</th><th>Outcome</th><th>Created</th></tr></thead>
               <tbody>
                 \${res.data.map(s => \`<tr class="clickable" data-key="\${esc(s.id)}">
@@ -314,7 +318,7 @@ export const dashboardHtml = `<!doctype html>
                   <td>\${fmtDate(s.createdAt)}</td>
                 </tr>\`).join("")}
               </tbody>
-            </table>
+            </table></div>
           \`}
           <div class="filters" style="margin-top:10px;margin-bottom:0;">
             <button class="action" id="p-prev" \${offset<=0?"disabled":""}>← Prev</button>
@@ -398,7 +402,7 @@ export const dashboardHtml = `<!doctype html>
       el("content").innerHTML = \`
         <div class="banner">All strategies remain disabled and unapproved (<code>autoApproveAllowed=false</code>). No automated activation is permitted.</div>
         <div class="card">
-          <table>
+          <div class="table-wrap"><table>
             <thead><tr><th>Strategy ID</th><th>Category</th><th>Timeframes</th><th>Dir</th><th>Enabled</th><th>Approved</th><th>Historical Status</th><th>Prospective</th><th>Maturity</th></tr></thead>
             <tbody>
               \${res.data.map(s => \`<tr class="clickable" data-sid="\${esc(s.id)}">
@@ -413,7 +417,7 @@ export const dashboardHtml = `<!doctype html>
                 <td>\${esc(s.researchMaturity)}</td>
               </tr>\`).join("")}
             </tbody>
-          </table>
+          </table></div>
         </div>
       \`;
       document.querySelectorAll("tr.clickable").forEach((tr) => {
@@ -534,12 +538,14 @@ export const dashboardHtml = `<!doctype html>
     async function renderExperiments() {
       el("view-title").textContent = "Experiments Center";
       el("view-sub").textContent = "Isolated forward-shadow experiments (EXP-08 & EXP-09 strictly separated)";
-      const [exps, e9Status, e9Perf, e9Sigs, e8Status] = await Promise.all([
+      const [exps, e9Status, e9Perf, e9Sigs, e8Status, e8Perf, e8Sigs] = await Promise.all([
         api("/research/forward-shadow/experiments").catch(() => ({ data: [] })),
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/status").catch(() => null),
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/performance").catch(() => null),
         api("/research/forward-shadow/experiments/EXP-09-HTF-A2-BFG-SHADOW-V1/signals").catch(() => ({ data: [] })),
-        api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/status").catch(() => null)
+        api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/status").catch(() => null),
+        api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/performance").catch(() => null),
+        api("/research/forward-shadow/experiments/EXP-08-FORWARD-SHADOW-V1/signals").catch(() => ({ data: [] }))
       ]);
       const nextCronUtc = (stepHours) => {
         const d = new Date();
@@ -572,7 +578,7 @@ export const dashboardHtml = `<!doctype html>
         <div class="banner">PROSPECTIVE SHADOW MONITORING: EXP-09-HTF-A2-BFG-SHADOW-V1 (hash f97254aabcaeb0b8) requires closed candles with openTime &gt;= startedAt and is NOT statistically qualified yet. EXP-08 and EXP-09 are never combined.</div>
         <div class="split">
           \${expCard("EXP-09-HTF-A2-BFG-SHADOW-V1 (4h/1d Short)", e9Status, e9Perf, 4, e9Sigs.data || e9Sigs)}
-          \${expCard("EXP-08-FORWARD-SHADOW-V1 (1h Volatility Long)", e8Status, null, 1, [])}
+          \${expCard("EXP-08-FORWARD-SHADOW-V1 (1h Volatility Long)", e8Status, e8Perf, 1, e8Sigs.data || e8Sigs)}
         </div>
         <div class="card" style="margin-top:12px;"><h3>All Forward Experiments</h3><pre>\${esc(JSON.stringify(exps.data || exps, null, 2))}</pre></div>
       \`;
@@ -585,7 +591,7 @@ export const dashboardHtml = `<!doctype html>
       el("content").innerHTML = \`
         <div class="banner">In-App Notifications Only — Production Telegram Trading Alerts Disabled. Delivery Backlog: Pending=\${res.deliveryBacklog.pending}, Failed=\${res.deliveryBacklog.failed}</div>
         <div class="card">
-          \${res.data.length === 0 ? '<div class="empty">No notifications or alerts recorded.</div>' : '<table><thead><tr><th>Timestamp</th><th>Source</th><th>Category</th><th>Severity</th><th>Message</th><th>Status</th></tr></thead><tbody>' + res.data.map(n => '<tr><td>'+fmtDate(n.timestamp)+'</td><td><code>'+esc(n.source)+'</code></td><td>'+esc(n.category)+'</td><td>'+esc(n.severity)+'</td><td>'+esc(n.message)+'</td><td>'+(n.resolved?'RESOLVED':'OPEN')+'</td></tr>').join('') + '</tbody></table>'}
+          \${res.data.length === 0 ? '<div class="empty">No notifications or alerts recorded.</div>' : '<div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Source</th><th>Category</th><th>Severity</th><th>Message</th><th>Status</th></tr></thead><tbody>' + res.data.map(n => '<tr><td>'+fmtDate(n.timestamp)+'</td><td><code>'+esc(n.source)+'</code></td><td>'+esc(n.category)+'</td><td>'+esc(n.severity)+'</td><td>'+esc(n.message)+'</td><td>'+(n.resolved?'RESOLVED':'OPEN')+'</td></tr>').join('') + '</tbody></table></div>'}
         </div>
       \`;
     }
@@ -616,11 +622,15 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "settings") await renderSettings();
       } catch (err) {
         if (err && err.status === 401) {
-          el("content").innerHTML = '<div class="card"><h3>Authentication Required</h3><p class="sub">Enter your Dashboard Access Token (stored only in browser sessionStorage).</p><div class="filters"><input id="tok-in" type="password" placeholder="Dashboard token..." /><button class="action" id="tok-save">Unlock Dashboard</button></div></div>';
-          el("tok-save").onclick = () => {
+          const hadToken = typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("signal_dashboard_token"));
+          if (hadToken) sessionStorage.removeItem("signal_dashboard_token");
+          el("content").innerHTML = '<div class="card"><h3>Authentication Required</h3>' + (hadToken ? '<div class="banner" style="border-color:#7f1d1d;background:#220b0b;color:#fca5a5;">Invalid or expired dashboard access token.</div>' : '') + '<p class="sub">Enter your Dashboard Access Token (stored only in browser sessionStorage).</p><div class="filters"><input id="tok-in" type="password" placeholder="Dashboard token..." /><button class="action" id="tok-save">Unlock Dashboard</button></div></div>';
+          const submitTok = () => {
             sessionStorage.setItem("signal_dashboard_token", el("tok-in").value.trim());
             render();
           };
+          el("tok-save").onclick = submitTok;
+          el("tok-in").onkeydown = (e) => { if (e.key === "Enter") submitTok(); };
           return;
         }
         el("content").innerHTML = '<div class="empty">Failed to load view: ' + esc(err.message) + '</div>';
