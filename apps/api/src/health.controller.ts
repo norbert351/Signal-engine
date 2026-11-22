@@ -24,6 +24,7 @@ export class HealthController {
       database: "ok",
       databaseLatencyMs: Date.now() - started,
       uptimeSeconds: Math.round(process.uptime()),
+      nodeVersion: process.version,
       tradingExecution: false
     };
   }

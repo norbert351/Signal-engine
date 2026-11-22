@@ -147,6 +147,7 @@ export class SystemController {
         diskTotalGb
       },
       process: {
+        nodeVersion: process.version,
         rssMb: Math.round(procMem.rss / 1048576),
         heapUsedMb: Math.round(procMem.heapUsed / 1048576),
         heapTotalMb: Math.round(procMem.heapTotal / 1048576),

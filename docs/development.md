@@ -2,6 +2,8 @@
 
 ## Start the stack
 
+> **Runtime requirement**: Node.js `24.x` (`>=24.0.0 <25.0.0`, `.nvmrc` / `.node-version`: `24`, Docker base image `node:24-alpine`) and `pnpm@10.20.0`.
+
 1. Copy `.env.example` to `.env`.
 2. Set a long random `ADMIN_API_KEY` (at least 16 characters) and a strong `POSTGRES_PASSWORD`.
 3. Add a Twelve Data API key (`TWELVE_DATA_API_KEY`) for Forex and XAU/USD candles. Binance USD-M public perpetual candles need no API key. No brokerage account or account ID is required.
