@@ -539,13 +539,13 @@ export class DashboardController {
       candleFreshness().catch(() => [])
     ]);
     const freshBySym = new Map<string, Array<{ timeframe: string; latestCloseTime: unknown }>>();
-    for (const f of freshness as Array<{ symbol?: string; timeframe?: string; latestCloseTime?: unknown; latest_close_time?: unknown }>) {
+    for (const f of freshness as Array<{ symbol?: string; timeframe?: string; latest?: unknown; latestCloseTime?: unknown; latest_close_time?: unknown }>) {
       const sym = f.symbol;
       if (!sym) continue;
       if (!freshBySym.has(sym)) freshBySym.set(sym, []);
       freshBySym.get(sym)!.push({
         timeframe: f.timeframe ?? "unknown",
-        latestCloseTime: f.latestCloseTime ?? f.latest_close_time ?? null
+        latestCloseTime: f.latest ?? f.latestCloseTime ?? f.latest_close_time ?? null
       });
     }
     return {

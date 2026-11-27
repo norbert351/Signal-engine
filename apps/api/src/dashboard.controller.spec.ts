@@ -307,6 +307,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     const markets = await controller.liveMarkets();
     expect(markets.tradingExecution).toBe(false);
     expect(Array.isArray(markets.data)).toBe(true);
+    const btcMarket = markets.data.find((d) => d.symbol === "BTCUSDT");
+    expect(btcMarket?.freshness?.[0]?.latestCloseTime).not.toBeNull();
 
     const health = await controller.marketHealth();
     expect(health.tradingExecution).toBe(false);

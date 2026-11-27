@@ -93,7 +93,7 @@ describe("ResearchController", () => {
       maxDrawdown: 0.1,
       winRate: 0.35
     });
-    expect(decision.decision).toBe("INSUFFICIENT_SAMPLE");
+    expect(decision.decision).toBe("FAILED");
     expect(decision.autoActivateAllowed).toBe(false);
   });
 

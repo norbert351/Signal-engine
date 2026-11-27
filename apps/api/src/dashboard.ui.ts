@@ -262,7 +262,7 @@ export const dashboardHtml = `<!doctype html>
           </div>
           <div class="card">
             <h3>Data Freshness &amp; Latest Regimes</h3>
-            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 14).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table></div>'}
+            \${d.dataFreshness.length === 0 ? '<div class="empty">No candle freshness rows available.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>TF</th><th>Latest Close</th></tr></thead><tbody>' + d.dataFreshness.slice(0, 14).map(c => '<tr><td>'+esc(c.symbol)+'</td><td>'+esc(c.timeframe)+'</td><td>'+fmtDate(c.latest || c.latestCloseTime || c.latest_close_time)+'</td></tr>').join('') + '</tbody></table></div>'}
           </div>
         </div>
       \`;
@@ -347,7 +347,7 @@ export const dashboardHtml = `<!doctype html>
           <button class="action" id="f-apply">Filter</button>
         </div>
         <div class="card">
-          <h3>Signals (\${esc(res.total)} total | showing \${esc(offset + 1)}–\${esc(Math.min(offset + limit, res.total))})</h3>
+          <h3>Signals (\${esc(res.total)} total\${res.total > 0 ? " | showing " + esc(offset + 1) + "–" + esc(Math.min(offset + limit, res.total)) : ""})</h3>
           \${res.data.length === 0 ? '<div class="empty">No signals match the current filters.</div>' : \`
             <div class="table-wrap"><table>
               <thead><tr><th>Rank</th><th>Signal Key</th><th>Dataset</th><th>Instrument</th><th>Strategy</th><th>Dir</th><th>TF</th><th>Entry</th><th>Stop</th><th>TP1</th><th>R:R</th><th>Lifecycle</th><th>Outcome</th><th>Created</th></tr></thead>
@@ -435,9 +435,9 @@ export const dashboardHtml = `<!doctype html>
       const dims = [
         ["1. Instrument / TF / Dir", [sig.symbol || sig.instrument, sig.timeframe, sig.direction].filter(Boolean).join(" / ") || "—"],
         ["2. Strategy", sig.strategyKey || sig.strategy || "—"],
-        ["3. Entry / Stop / Targets", JSON.stringify({ entry: levels.entry ?? sig.entryPrice, stop: levels.stopLoss ?? sig.stopLossPrice, targets: levels.targets ?? sig.targetPrice })],
+        ["3. Entry / Stop / Targets", JSON.stringify({ entry: entryVal, stop: stopVal, targets: targetVals })],
         ["4. Costed Reward:Risk", JSON.stringify(exp.costedRewardRisk ?? sig.rewardRisk ?? "—")],
-        ["5. Market Regime v2", exp.regime || snap.regime?.primary || "—"],
+        ["5. Market Regime v2", exp.regime || snap.regimeV2?.primaryRegime || snap.regime?.primary || "—"],
         ["6. MTF Bias (15m/1h/4h/1d)", exp.mtfBias || snap.multiTimeframe?.alignment || "—"],
         ["7. Market Structure", JSON.stringify(snap.primaryStructure || snap.structure || "—")],
         ["8. Liquidity / FVG / Zones", JSON.stringify(snap.liquidity || "—")],
@@ -547,7 +547,7 @@ export const dashboardHtml = `<!doctype html>
           <div class="split">
             <div class="card">
               <h3>Market Regime v2 &amp; Trend Diagnostics</h3>
-              <pre>\${esc(JSON.stringify({ regime: snap?.regime, trendDiagnostics: la.trendDiagnostics, btcRegime4h: la.btcRegime4h }, null, 2))}</pre>
+              <pre>\${esc(JSON.stringify({ regime: snap?.regimeV2 || snap?.regime, trendDiagnostics: la.trendDiagnostics, btcRegime4h: la.btcRegime4h }, null, 2))}</pre>
             </div>
             <div class="card">
               <h3>Market Structure, Support/Resistance &amp; Liquidity</h3>

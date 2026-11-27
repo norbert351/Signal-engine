@@ -19,7 +19,7 @@ async function bootstrap() {
     app.enableCors({
       origin: corsOrigin.split(",").map((origin) => origin.trim()).filter(Boolean),
       methods: ["GET", "POST", "PATCH"],
-      allowedHeaders: ["content-type", "x-admin-api-key"]
+      allowedHeaders: ["content-type", "x-admin-api-key", "x-dashboard-token", "authorization"]
     });
   }
   const port = Number(process.env.API_PORT ?? 4400);
