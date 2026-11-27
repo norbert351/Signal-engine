@@ -257,3 +257,126 @@ export function assessMarketDataQuality(input: {
     reasons
   };
 }
+
+export type TimeframeCoverageHealth = {
+  symbol: string;
+  provider: string;
+  market: "crypto_perpetual" | "forex";
+  timeframe: CandleInterval;
+  enabled: boolean;
+  available: boolean;
+  pricePrecision: number;
+  verifiedAt: string | null;
+  providerStatus: "healthy" | "degraded" | "unavailable";
+  qualityState: DataQualityState;
+  latestCandleTime: string | null;
+  oldestCandleTime: string | null;
+  dataAgeMs: number | null;
+  dataAgeSeconds: number | null;
+  candleCount: number;
+  incompleteCount: number;
+  expectedCandlesEstimate: number;
+  missingCandlesEstimate: number;
+  eligibleForSignalGeneration: boolean;
+  reasons: string[];
+};
+
+export function assessTimeframeCoverageHealth(input: {
+  symbol: string;
+  provider: string;
+  market: "crypto_perpetual" | "forex";
+  timeframe: CandleInterval;
+  enabled: boolean;
+  available: boolean;
+  pricePrecision?: number;
+  verifiedAt?: Date | null;
+  latest?: Date | null;
+  oldest?: Date | null;
+  candleCount: number;
+  incompleteCount?: number;
+  providerStatus?: "healthy" | "degraded" | "unavailable";
+  now?: Date;
+  minHistoryCandles?: number;
+  staleToleranceIntervals?: number;
+}): TimeframeCoverageHealth {
+  const now = input.now ?? new Date();
+  const nowMs = now.getTime();
+  const step = INTERVAL_MS[input.timeframe];
+  const providerStatus = input.providerStatus ?? "healthy";
+  const minHistory = input.minHistoryCandles ?? 60;
+  const staleTol = input.staleToleranceIntervals ?? 3;
+  const isTonDisabled = input.symbol.toUpperCase() === "TONUSDT";
+  const enabled = isTonDisabled ? false : input.enabled;
+  const available = isTonDisabled ? false : input.available;
+  const latestMs = input.latest ? new Date(input.latest).getTime() : null;
+  const oldestMs = input.oldest ? new Date(input.oldest).getTime() : null;
+  const dataAgeMs = latestMs !== null && Number.isFinite(latestMs) ? Math.max(0, nowMs - latestMs) : null;
+  const marketClosed = input.market === "forex" && isForexMarketClosed(now);
+
+  let expectedCandlesEstimate = input.candleCount;
+  let missingCandlesEstimate = 0;
+  if (input.market === "crypto_perpetual" && oldestMs !== null && latestMs !== null && latestMs >= oldestMs) {
+    expectedCandlesEstimate = Math.max(input.candleCount, Math.floor((latestMs - oldestMs) / step) + 1);
+    missingCandlesEstimate = Math.max(0, expectedCandlesEstimate - input.candleCount);
+  }
+
+  const reasons: string[] = [];
+  let qualityState: DataQualityState = "HEALTHY";
+
+  if (isTonDisabled) {
+    qualityState = "UNAVAILABLE";
+    reasons.push("TONUSDT_DISABLED");
+  } else if (!enabled || !available) {
+    qualityState = "UNAVAILABLE";
+    reasons.push("Instrument disabled or unavailable");
+  } else if (providerStatus === "unavailable") {
+    qualityState = "UNAVAILABLE";
+    reasons.push("Provider unavailable");
+  } else if (input.candleCount === 0 || latestMs === null) {
+    qualityState = "UNAVAILABLE";
+    reasons.push("No completed candles stored");
+  } else if (!marketClosed && dataAgeMs !== null && dataAgeMs > step * staleTol) {
+    qualityState = "STALE";
+    reasons.push(`Latest candle age ${Math.round(dataAgeMs / 60_000)}m exceeds stale threshold`);
+  } else if (input.candleCount < minHistory) {
+    qualityState = "INCOMPLETE";
+    reasons.push(`Historical coverage ${input.candleCount} < ${minHistory} minimum candles`);
+  } else if (!marketClosed && dataAgeMs !== null && dataAgeMs > step * 1.5) {
+    qualityState = "DELAYED";
+    reasons.push(`Latest candle age ${Math.round(dataAgeMs / 60_000)}m exceeds delay threshold`);
+  } else if (providerStatus === "degraded") {
+    qualityState = "DELAYED";
+    reasons.push("Provider status degraded");
+  }
+
+  const eligibleForSignalGeneration =
+    enabled &&
+    available &&
+    !isTonDisabled &&
+    providerStatus !== "unavailable" &&
+    (qualityState === "HEALTHY" || qualityState === "DELAYED") &&
+    input.candleCount >= minHistory;
+
+  return {
+    symbol: input.symbol,
+    provider: input.provider,
+    market: input.market,
+    timeframe: input.timeframe,
+    enabled,
+    available,
+    pricePrecision: input.pricePrecision ?? 2,
+    verifiedAt: input.verifiedAt ? new Date(input.verifiedAt).toISOString() : null,
+    providerStatus,
+    qualityState,
+    latestCandleTime: latestMs !== null ? new Date(latestMs).toISOString() : null,
+    oldestCandleTime: oldestMs !== null ? new Date(oldestMs).toISOString() : null,
+    dataAgeMs,
+    dataAgeSeconds: dataAgeMs !== null ? Math.round(dataAgeMs / 1000) : null,
+    candleCount: input.candleCount,
+    incompleteCount: input.incompleteCount ?? 0,
+    expectedCandlesEstimate,
+    missingCandlesEstimate,
+    eligibleForSignalGeneration,
+    reasons
+  };
+}

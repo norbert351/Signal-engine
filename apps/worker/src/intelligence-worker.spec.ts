@@ -182,4 +182,44 @@ describe("Intelligence worker integration (isolated)", () => {
 
     await handle.close();
   });
+
+  it("parses RSS and Atom feeds, rejects future-dated items, and isolates feed errors", async () => {
+    const { fetchPublicNewsFeeds, parseFeedXml } = await import("./news-feeds.js");
+    const now = Date.parse("2026-11-27T12:00:00Z");
+    const rssXml = `<?xml version="1.0"?><rss><channel>
+      <item><title>Fed Holds Rates Steady</title><link>https://www.federalreserve.gov/1</link><description>FOMC statement &amp; outlook</description><pubDate>Thu, 27 Nov 2026 10:00:00 GMT</pubDate><guid>fed-1</guid></item>
+      <item><title>Future Spoof</title><link>https://www.federalreserve.gov/2</link><pubDate>Fri, 28 Nov 2026 10:00:00 GMT</pubDate></item>
+    </channel></rss>`;
+    const parsed = parseFeedXml(rssXml, "federal_reserve", now, 10);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({
+      sourceKey: "federal_reserve",
+      externalId: "fed-1",
+      title: "Fed Holds Rates Steady",
+      summary: "FOMC statement & outlook"
+    });
+
+    const mockFetch = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes("ok-atom")) {
+        return new Response(
+          `<feed><entry><title>SEC Release</title><link href="https://www.sec.gov/1"/><summary>Details</summary><published>2026-11-27T09:00:00Z</published><id>sec-1</id></entry></feed>`,
+          { status: 200 }
+        );
+      }
+      return new Response("down", { status: 503 });
+    }) as unknown as typeof fetch;
+
+    const result = await fetchPublicNewsFeeds({
+      feeds: [
+        { sourceKey: "sec_press", url: "https://example.com/ok-atom", format: "atom" },
+        { sourceKey: "ecb", url: "https://example.com/fail", format: "rss" }
+      ],
+      customFetch: mockFetch,
+      nowMs: now
+    });
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]!.sourceKey).toBe("sec_press");
+    expect(result.errors).toEqual([{ sourceKey: "ecb", error: "HTTP 503" }]);
+  });
 });

@@ -108,6 +108,46 @@ export async function candleFreshness() {
   `;
 }
 
+export async function marketDataCoverageSummary() {
+  return sql<
+    Array<{
+      instrumentId: string;
+      provider: string;
+      symbol: string;
+      market: string;
+      enabled: boolean;
+      available: boolean;
+      pricePrecision: number;
+      verifiedAt: Date | null;
+      timeframe: string;
+      latest: Date | null;
+      oldest: Date | null;
+      candles: number;
+      incompleteCandles: number;
+    }>
+  >`
+    SELECT
+      i.id AS "instrumentId",
+      i.provider,
+      i.symbol,
+      i.market,
+      i.enabled,
+      i.available,
+      i.price_precision AS "pricePrecision",
+      i.verified_at AS "verifiedAt",
+      tf.timeframe,
+      max(c.close_time) FILTER (WHERE c.is_complete = true) AS latest,
+      min(c.open_time) FILTER (WHERE c.is_complete = true) AS oldest,
+      count(c.id) FILTER (WHERE c.is_complete = true)::int AS candles,
+      count(c.id) FILTER (WHERE c.is_complete = false)::int AS "incompleteCandles"
+    FROM instruments i
+    CROSS JOIN (VALUES ('1m'),('5m'),('15m'),('1h'),('4h'),('1d')) AS tf(timeframe)
+    LEFT JOIN market_candles c ON c.instrument_id = i.id AND c.timeframe = tf.timeframe
+    GROUP BY i.id, i.provider, i.symbol, i.market, i.enabled, i.available, i.price_precision, i.verified_at, tf.timeframe
+    ORDER BY i.provider, i.symbol, tf.timeframe
+  `;
+}
+
 export async function notificationBacklog() {
   const rows = await sql<Array<{ status: string; count: number }>>`
     SELECT status, count(*)::int AS count FROM notification_deliveries GROUP BY status

@@ -33,6 +33,7 @@ import {
 } from "@signal-engine/database";
 import { enqueueNotification, findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
 import { ALL_INTELLIGENCE_QUEUES, connection } from "./queues.js";
+import { fetchPublicNewsFeeds } from "./news-feeds.js";
 import {
   errorText,
   formatBreakingNewsMessage,
@@ -537,6 +538,11 @@ export function startIntelligenceQueueWorkers(options: IntelligenceWorkerOptions
     [
       "news-ingestion",
       async (job) => {
+        if (job.name === "poll-feeds" || job.data?.pollFeeds === true) {
+          const fetched = await fetchPublicNewsFeeds();
+          const batch = fetched.items.length ? await processRawNewsBatch(fetched.items) : { ingested: 0, duplicates: 0, updates: 0, aiAnalyzed: 0 };
+          return { ...batch, fetchedCount: fetched.items.length, feedErrors: fetched.errors };
+        }
         const items = Array.isArray(job.data?.items) ? (job.data.items as RawNewsArticleInput[]) : [];
         return processRawNewsBatch(items);
       }

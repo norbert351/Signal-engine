@@ -1,9 +1,10 @@
 import { BinanceUsdMProvider, forexPricePrecision, TwelveDataProvider, TwelveDataError } from "@signal-engine/market-data";
 import type { CandleInterval, MarketDataProvider } from "@signal-engine/market-data";
 import { ensureInstrument, latestCandleTime, persistNormalizedCandles, updateInstrumentMetadata } from "@signal-engine/database/ingestion-repository";
+import { recordHealth } from "@signal-engine/database/system-repository";
 import { errorText } from "./format.js";
 
-const cryptoSymbols = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,TONUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT").split(",").map((value) => value.trim()).filter(Boolean);
+const cryptoSymbols = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT").split(",").map((value) => value.trim()).filter((value) => Boolean(value) && value.toUpperCase() !== "TONUSDT");
 const forexSymbols = (process.env.FOREX_SYMBOLS ?? "EUR_USD,GBP_USD,USD_JPY,EUR_JPY,XAU_USD").split(",").map((value) => value.trim()).filter(Boolean);
 const timeframes = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 const binance = new BinanceUsdMProvider();
@@ -56,6 +57,10 @@ async function ingestSymbol(provider: MarketDataProvider, market: string, symbol
 export async function ingestCrypto() {
   const report: IngestionResult[] = [];
   for (const symbol of cryptoSymbols) {
+    if (symbol.toUpperCase() === "TONUSDT") {
+      report.push({ symbol, interval: "*", inserted: 0, mode: "initial", error: "TONUSDT_DISABLED" });
+      continue;
+    }
     try { await ingestSymbol(binance, "crypto_perpetual", symbol, report); }
     catch (error) { report.push({ symbol, interval: "*", inserted: 0, mode: "initial", error: errorText(error) }); }
   }
@@ -80,6 +85,7 @@ function isDue(latestCloseTime: Date | undefined, interval: CandleInterval, now:
 export async function ingestForex() {
   const report: IngestionResult[] = [];
   if (!process.env.TWELVE_DATA_API_KEY) {
+    await recordHealth("provider:twelve_data", "degraded", { configured: false, state: "unconfigured", reason: "TWELVE_DATA_API_KEY missing; forex ingestion skipped" }).catch(() => undefined);
     report.push({ symbol: "*", interval: "*", inserted: 0, mode: "initial", error: "TWELVE_DATA_API_KEY missing; forex ingestion skipped" });
     return report;
   }
@@ -88,25 +94,32 @@ export async function ingestForex() {
   let usageSummary: Record<string, unknown> | null = null;
   try {
     const usage = await twelve.getApiUsage();
+    const planCap = (usage.planDailyLimit ?? Number.POSITIVE_INFINITY) - FOREX_CREDIT_SAFETY_MARGIN;
+    const used = usage.dailyUsage ?? 0;
+    budget = Math.min(FOREX_DAILY_CREDIT_BUDGET, planCap) - used;
     usageSummary = {
       planCategory: usage.planCategory,
       planLimitPerMinute: usage.planLimit,
       dailyUsage: usage.dailyUsage,
-      planDailyLimit: usage.planDailyLimit
+      planDailyLimit: usage.planDailyLimit,
+      remainingBudget: Math.max(0, Math.floor(budget))
     };
-    const planCap = (usage.planDailyLimit ?? Number.POSITIVE_INFINITY) - FOREX_CREDIT_SAFETY_MARGIN;
-    const used = usage.dailyUsage ?? 0;
-    budget = Math.min(FOREX_DAILY_CREDIT_BUDGET, planCap) - used;
   } catch (error) {
     report.push({ symbol: "*", interval: "*", inserted: 0, mode: "incremental", error: `usage check failed: ${errorText(error)}` });
   }
   if (budget <= 0) {
+    await recordHealth("provider:twelve_data", "degraded", {
+      state: "daily_credit_exhaustion",
+      ...(usageSummary ?? {}),
+      note: "Twelve Data daily credit budget/safety margin reached; forex ingestion paused"
+    }).catch(() => undefined);
     report.push({ symbol: "*", interval: "*", inserted: 0, mode: "incremental", error: "Twelve Data daily credit budget/safety margin reached; forex ingestion paused", ...(usageSummary ? { usage: usageSummary } : {}) });
     return report;
   }
 
   const now = Date.now();
   const due: Array<{ symbol: string; interval: CandleInterval; instrumentId: string; latest?: Date }> = [];
+  let spent = 0;
   for (const symbol of forexSymbols) {
     try {
       const instrument = await ensureInstrument(twelve.name, "forex", symbol, {
@@ -114,6 +127,15 @@ export async function ingestForex() {
         quantityPrecision: 0,
         available: true
       });
+      if (!instrument.verifiedAt && budget - spent > 1) {
+        try {
+          const metadata = await twelve.fetchInstrumentMetadata(symbol);
+          await updateInstrumentMetadata(instrument.id, metadata);
+          spent += 1;
+        } catch {
+          // Best-effort metadata lookup; precision already enforced via forexPricePrecision(symbol)
+        }
+      }
       for (const interval of FOREX_PRIORITY) {
         const latest = await latestCandleTime(instrument.id, interval);
         if (isDue(latest, interval, now)) due.push({ symbol, interval, instrumentId: instrument.id, ...(latest ? { latest } : {}) });
@@ -124,7 +146,7 @@ export async function ingestForex() {
   }
 
   const cap = Math.max(1, Math.min(FOREX_MAX_REQUESTS_PER_RUN, Math.floor(budget)));
-  let spent = 0;
+  let quotaExhausted = false;
   for (const item of due) {
     if (spent >= cap) break;
     try {
@@ -136,6 +158,7 @@ export async function ingestForex() {
       report.push({ symbol: item.symbol, interval: item.interval, inserted, mode: item.latest ? "incremental" : "initial" });
     } catch (error) {
       if (error instanceof TwelveDataError && (error.code === 429 || /quota|limit|credits/i.test(error.message))) {
+        quotaExhausted = true;
         report.push({ symbol: item.symbol, interval: item.interval, inserted: 0, mode: "incremental", error: errorText(error), quotaExhausted: true });
         break;
       }
@@ -143,6 +166,17 @@ export async function ingestForex() {
     }
     await delay(FOREX_REQUEST_DELAY_MS);
   }
+  await recordHealth(
+    "provider:twelve_data",
+    quotaExhausted ? "degraded" : "ok",
+    {
+      state: quotaExhausted ? "rate_limit" : "healthy",
+      ...(usageSummary ?? {}),
+      dueSeries: due.length,
+      spentCreditsThisRun: spent,
+      runCap: cap
+    }
+  ).catch(() => undefined);
   if (usageSummary) report.unshift({ symbol: "*", interval: "*", inserted: 0, mode: "incremental", info: "usage", usage: usageSummary, due: due.length, spent, cap });
   return report;
 }

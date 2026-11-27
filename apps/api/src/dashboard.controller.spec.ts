@@ -162,8 +162,40 @@ vi.mock("@signal-engine/database/scanner-repository", () => ({
 
 vi.mock("@signal-engine/database/system-repository", () => ({
   candleFreshness: vi.fn(async () => [{ symbol: "BTCUSDT", timeframe: "4h", latestCloseTime: new Date("2026-11-21T20:00:00Z") }]),
+  marketDataCoverageSummary: vi.fn(async () => [
+    {
+      instrumentId: "inst-btc",
+      provider: "binance_usdm",
+      symbol: "BTCUSDT",
+      market: "crypto_perpetual",
+      enabled: true,
+      available: true,
+      pricePrecision: 2,
+      verifiedAt: new Date("2026-11-21T00:00:00Z"),
+      timeframe: "1h",
+      latest: new Date(),
+      oldest: new Date(Date.now() - 100 * 3600_000),
+      candles: 101,
+      incompleteCandles: 0
+    },
+    {
+      instrumentId: "inst-ton",
+      provider: "binance_usdm",
+      symbol: "TONUSDT",
+      market: "crypto_perpetual",
+      enabled: false,
+      available: false,
+      pricePrecision: 4,
+      verifiedAt: null,
+      timeframe: "1h",
+      latest: null,
+      oldest: null,
+      candles: 0,
+      incompleteCandles: 0
+    }
+  ]),
   listAlerts: vi.fn(async () => []),
-  listHealth: vi.fn(async () => [{ component: "database", status: "ok", checkedAt: new Date() }]),
+  listHealth: vi.fn(async () => [{ component: "database", status: "ok", checkedAt: new Date() }, { component: "provider:binance_usdm", status: "ok", details: { state: "healthy" }, checkedAt: new Date() }]),
   notificationBacklog: vi.fn(async () => ({ pending: 0, failed: 0 }))
 }));
 
@@ -276,6 +308,14 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(markets.tradingExecution).toBe(false);
     expect(Array.isArray(markets.data)).toBe(true);
 
+    const health = await controller.marketHealth();
+    expect(health.tradingExecution).toBe(false);
+    expect(health.total).toBe(2);
+    expect(health.eligibleCount).toBe(1);
+    const ton = health.data.find((d) => d.symbol === "TONUSDT");
+    expect(ton?.eligibleForSignalGeneration).toBe(false);
+    expect(ton?.enabled).toBe(false);
+
     const intel = await controller.marketIntelligence("BTCUSDT");
     expect(intel.tradingExecution).toBe(false);
     expect(intel.symbol).toBe("BTCUSDT");
@@ -283,6 +323,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect((intel.liveAnalysis as Record<string, unknown>).snapshot).toBeDefined();
     expect((intel.liveAnalysis as Record<string, unknown>).trendDiagnostics).toBeDefined();
     expect((intel.liveAnalysis as Record<string, unknown>).supportResistance).toBeDefined();
+    expect(intel.aiAnalysis).toBeDefined();
+    expect(intel.aiAnalysis?.usedFallback).toBe(true);
 
     await expect(controller.marketIntelligence("TONUSDT")).rejects.toThrow(BadRequestException);
   });

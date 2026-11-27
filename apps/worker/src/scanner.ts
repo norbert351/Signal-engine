@@ -72,8 +72,8 @@ const scanPlans = [
   { timeframe: "4h", confirmationTimeframe: "1d", style: "swing", maxEntryAgeMs: 12 * 60 * 60_000, maxTrendAgeMs: 36 * 60 * 60_000, expiryMs: 48 * 60 * 60_000 }
 ] as const;
 
-const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,TONUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT")
-  .split(",").map((value) => value.trim()).filter(Boolean);
+const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT")
+  .split(",").map((value) => value.trim()).filter((value) => Boolean(value) && value.toUpperCase() !== "TONUSDT");
 const forex = (process.env.FOREX_SYMBOLS ?? "EUR_USD,GBP_USD,USD_JPY,EUR_JPY,XAU_USD")
   .split(",").map((value) => value.trim()).filter(Boolean);
 const forexSet = new Set(forex);
@@ -92,6 +92,7 @@ export async function processScan() {
   let conflicts = 0;
 
   for (const symbol of symbols) {
+    if (symbol.toUpperCase() === "TONUSDT") { unavailable++; continue; }
     const provider = forexSet.has(symbol) ? "twelve_data" : "binance_usdm";
     const instrument = await findInstrument(provider, symbol);
     if (!instrument) { missingInstruments++; continue; }

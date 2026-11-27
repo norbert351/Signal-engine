@@ -157,6 +157,7 @@ export const dashboardHtml = `<!doctype html>
       <button class="nav-btn" data-view="experiments">7. Experiments</button>
       <button class="nav-btn" data-view="notifications">8. Notifications</button>
       <button class="nav-btn" data-view="settings">9. Settings</button>
+      <button class="nav-btn" data-view="scanner">10. Market Scanner</button>
     </aside>
     <main>
       <div class="topbar">
@@ -276,6 +277,56 @@ export const dashboardHtml = `<!doctype html>
       });
     }
 
+    async function renderScanner() {
+      el("view-title").textContent = "Market Scanner & Data Health";
+      el("view-sub").textContent = "Per-instrument data freshness, missing candles, historical coverage, provider status, and signal eligibility";
+      const [mh, regimes] = await Promise.all([
+        api("/dashboard/market-health"),
+        api("/intelligence/regimes?limit=100").catch(() => ({ data: [] }))
+      ]);
+      const regimeBySym = new Map();
+      for (const r of (regimes.data || [])) {
+        if (r.symbol && !regimeBySym.has(r.symbol)) regimeBySym.set(r.symbol, r);
+      }
+      el("content").innerHTML = \`
+        <div class="grid">
+          <div class="card"><h3>Total Instruments</h3><div class="metric">\${esc(mh.total)}</div><div class="sub">Eligible for Signal Gen: \${esc(mh.eligibleCount)}</div></div>
+          <div class="card"><h3>Binance USD-M</h3><div class="metric">\${esc((mh.providers?.binance_usdm?.status || "ok").toUpperCase())}</div><div class="sub">Crypto Perpetuals (TONUSDT disabled)</div></div>
+          <div class="card"><h3>Twelve Data</h3><div class="metric">\${esc((mh.providers?.twelve_data?.status || "unconfigured").toUpperCase())}</div><div class="sub">\${esc(mh.providers?.twelve_data?.details?.state || "unconfigured")}</div></div>
+        </div>
+        <div class="card">
+          <h3>Instrument Coverage &amp; Readiness (Click row to inspect Market Intelligence)</h3>
+          \${(mh.data || []).length === 0 ? '<div class="empty">No market instruments loaded.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Market</th><th>Provider</th><th>Provider Status</th><th>1h Quality</th><th>1h Candles</th><th>Missing Est</th><th>Data Age</th><th>Regime</th><th>Signal Eligible</th><th>Last Update</th></tr></thead><tbody>' + mh.data.map(m => {
+            const tf1h = (m.timeframes || []).find(t => t.timeframe === "1h") || (m.timeframes || [])[0] || {};
+            const reg = regimeBySym.get(m.symbol);
+            const ageTxt = tf1h.dataAgeSeconds !== null && tf1h.dataAgeSeconds !== undefined ? (tf1h.dataAgeSeconds < 60 ? tf1h.dataAgeSeconds + "s" : Math.round(tf1h.dataAgeSeconds / 60) + "m") : "—";
+            return '<tr class="clickable" data-sym="'+esc(m.symbol)+'">' +
+              '<td><strong>'+esc(m.symbol)+'</strong></td>' +
+              '<td>'+esc(m.market)+'</td>' +
+              '<td>'+esc(m.provider)+'</td>' +
+              '<td><span class="badge '+(m.providerStatus==="healthy"?"ok":m.providerStatus==="degraded"?"warn":"danger")+'">'+esc(m.providerStatus)+'</span></td>' +
+              '<td><span class="badge '+(tf1h.qualityState==="HEALTHY"?"ok":tf1h.qualityState==="DELAYED"?"warn":"danger")+'">'+esc(tf1h.qualityState || "UNAVAILABLE")+'</span></td>' +
+              '<td>'+esc(tf1h.candleCount ?? 0)+'</td>' +
+              '<td>'+esc(tf1h.missingCandlesEstimate ?? 0)+'</td>' +
+              '<td>'+esc(ageTxt)+'</td>' +
+              '<td>'+esc(reg?.regime || "—")+'</td>' +
+              '<td>'+(m.eligibleForSignalGeneration ? '<span class="badge ok">ELIGIBLE</span>' : '<span class="badge danger">BLOCKED</span>')+'</td>' +
+              '<td>'+fmtDate(m.lastSuccessfulUpdate)+'</td>' +
+            '</tr>';
+          }).join('') + '</tbody></table></div>'}
+        </div>
+      \`;
+      document.querySelectorAll("tr[data-sym]").forEach((tr) => {
+        tr.onclick = () => {
+          if (tr.dataset.sym === "TONUSDT") return;
+          intelSymbol = tr.dataset.sym;
+          currentView = "intelligence";
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === "intelligence"));
+          render();
+        };
+      });
+    }
+
     async function renderSignals(filters = {}) {
       el("view-title").textContent = "Signal Explorer";
       el("view-sub").textContent = "Evidence-ranked hypothetical signals (click any row for 15-dimension deterministic reasoning & AI explanation)";
@@ -291,7 +342,7 @@ export const dashboardHtml = `<!doctype html>
           <select id="f-dir"><option value="">All Directions</option><option value="LONG" \${filters.direction==="LONG"?"selected":""}>LONG</option><option value="SHORT" \${filters.direction==="SHORT"?"selected":""}>SHORT</option></select>
           <select id="f-tf"><option value="">All TF</option><option value="15m" \${filters.timeframe==="15m"?"selected":""}>15m</option><option value="1h" \${filters.timeframe==="1h"?"selected":""}>1h</option><option value="4h" \${filters.timeframe==="4h"?"selected":""}>4h</option><option value="1d" \${filters.timeframe==="1d"?"selected":""}>1d</option></select>
           <select id="f-out"><option value="">All Outcomes</option><option value="PENDING" \${filters.outcome==="PENDING"?"selected":""}>PENDING</option><option value="PENDING_OUTCOME" \${filters.outcome==="PENDING_OUTCOME"?"selected":""}>PENDING_OUTCOME</option><option value="WIN" \${filters.outcome==="WIN"?"selected":""}>WIN</option><option value="LOSS" \${filters.outcome==="LOSS"?"selected":""}>LOSS</option></select>
-          <select id="f-ds"><option value="">All Datasets</option><option value="SHADOW_EVALUATION" \${filters.datasetType==="SHADOW_EVALUATION"?"selected":""}>SHADOW_EVALUATION</option><option value="PROSPECTIVE_SHADOW" \${filters.datasetType==="PROSPECTIVE_SHADOW"?"selected":""}>PROSPECTIVE_SHADOW</option></select>
+          <select id="f-ds"><option value="">All Datasets</option><option value="SHADOW_EVALUATION" \${filters.datasetType==="SHADOW_EVALUATION"?"selected":""}>SHADOW_EVALUATION</option><option value="PROSPECTIVE_SHADOW" \${filters.datasetType==="PROSPECTIVE_SHADOW"?"selected":""}>PROSPECTIVE_SHADOW</option><option value="REJECTED_CANDIDATE" \${filters.datasetType==="REJECTED_CANDIDATE"?"selected":""}>REJECTED_CANDIDATE</option></select>
           <select id="f-sort"><option value="newest" \${(filters.sortBy||"newest")==="newest"?"selected":""}>Newest</option><option value="oldest" \${filters.sortBy==="oldest"?"selected":""}>Oldest</option><option value="rr_desc" \${filters.sortBy==="rr_desc"?"selected":""}>Highest R:R</option><option value="rank" \${filters.sortBy==="rank"?"selected":""}>Evidence Rank</option></select>
           <button class="action" id="f-apply">Filter</button>
         </div>
@@ -345,15 +396,42 @@ export const dashboardHtml = `<!doctype html>
       });
     }
 
+    function svgPriceLevelChart(candles, entry, stopLoss, targets) {
+      if (!candles || candles.length < 2) {
+        return '<div class="empty">Price history unavailable for chart.</div>';
+      }
+      const w = 560, h = 160, pad = 16;
+      const closes = candles.map((c) => Number(c.close));
+      const allVals = [...closes, ...(entry ? [Number(entry)] : []), ...(stopLoss ? [Number(stopLoss)] : []), ...(targets || []).map(Number)].filter(Number.isFinite);
+      const minY = Math.min(...allVals), maxY = Math.max(...allVals);
+      const spanY = maxY - minY || 1;
+      const yOf = (v) => (h - pad - ((Number(v) - minY) / spanY) * (h - pad * 2)).toFixed(1);
+      const coords = closes.map((c, i) => (pad + (i / Math.max(1, closes.length - 1)) * (w - pad * 2)).toFixed(1) + "," + yOf(c)).join(" ");
+      const hline = (val, color, label) => val ? \`<line x1="\${pad}" y1="\${yOf(val)}" x2="\${w - pad}" y2="\${yOf(val)}" stroke="\${color}" stroke-dasharray="4 3" /><text x="\${pad + 4}" y="\${Number(yOf(val)) - 3}" fill="\${color}" font-size="10">\${esc(label)}: \${esc(val)}</text>\` : "";
+      return \`<svg class="chart" viewBox="0 0 \${w} \${h}" preserveAspectRatio="none">
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="\${coords}" />
+        \${hline(entry, "#e2e8f0", "Entry")}
+        \${hline(stopLoss, "#ef4444", "SL")}
+        \${hline((targets || [])[0], "#22c55e", "TP1")}
+      </svg>\`;
+    }
+
     async function renderSignalDetail(key) {
       el("view-title").textContent = "Signal Detail";
-      el("view-sub").textContent = "15-dimension deterministic evidence, preserved levels & AI explanation";
+      el("view-sub").textContent = "15-dimension deterministic evidence, price history, preserved levels & AI explanation";
       const d = await api("/dashboard/signals/" + encodeURIComponent(key));
       const sig = d.signal || {};
       const exp = sig.explanation || {};
       const snap = d.snapshot || {};
       const ai = d.aiExplanation?.explanation || null;
       const levels = sig.preservedLevels || {};
+      const sym = sig.symbol || sig.instrument;
+      const tf = sig.timeframe || "1h";
+      const prov = sym && String(sym).includes("_") ? "twelve_data" : "binance_usdm";
+      const candleRes = sym ? await api("/instruments/" + encodeURIComponent(prov) + "/" + encodeURIComponent(sym) + "/candles?timeframe=" + encodeURIComponent(tf) + "&limit=60").catch(() => ({ data: [] })) : { data: [] };
+      const entryVal = levels.entry ?? sig.entryPrice;
+      const stopVal = levels.stopLoss ?? sig.stopLossPrice;
+      const targetVals = levels.targets ?? (sig.targetPrice ? [sig.targetPrice] : []);
       const dims = [
         ["1. Instrument / TF / Dir", [sig.symbol || sig.instrument, sig.timeframe, sig.direction].filter(Boolean).join(" / ") || "—"],
         ["2. Strategy", sig.strategyKey || sig.strategy || "—"],
@@ -373,6 +451,10 @@ export const dashboardHtml = `<!doctype html>
       ];
       el("content").innerHTML = \`
         <button class="action" id="back-signals" style="margin-bottom:12px;">← Back to Signals</button>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>Price History &amp; Hypothetical Risk Levels (\${esc(sym || "—")} / \${esc(tf)})</h3>
+          \${svgPriceLevelChart(candleRes.data || [], entryVal, stopVal, targetVals)}
+        </div>
         <div class="split">
           <div class="card">
             <h3>AI Explanation \${ai ? (ai.usedFallback ? '<span class="badge warn">DETERMINISTIC FALLBACK</span>' : '<span class="badge ok">DEEPSEEK LIVE</span>') : ''}</h3>
@@ -446,6 +528,8 @@ export const dashboardHtml = `<!doctype html>
       ]);
       const la = liveIntel.liveAnalysis;
       const snap = la ? la.snapshot : null;
+      const aiRes = liveIntel.aiAnalysis || null;
+      const aiOut = aiRes?.output || null;
       el("content").innerHTML = \`
         <div class="filters">
           <select id="intel-sym">\${syms.map(s => '<option value="'+s+'" '+(s===intelSymbol?"selected":"")+'>'+s+'</option>').join("")}</select>
@@ -456,6 +540,10 @@ export const dashboardHtml = `<!doctype html>
           \${la ? '<span class="badge ok">Evaluated @ '+fmtDate(la.evaluatedAt)+' ('+esc(la.primaryTimeframe)+')</span>' : '<span class="badge warn">Insufficient closed candles</span>'}
         </div>
         \${la ? \`
+          <div class="card" style="margin-bottom:12px;">
+            <h3>AI Market Commentary \${aiRes ? (aiRes.usedFallback ? '<span class="badge warn">DETERMINISTIC FALLBACK</span>' : '<span class="badge ok">DEEPSEEK LIVE</span>') + (aiRes.cached ? ' <span class="badge info">CACHED</span>' : '') : ''}</h3>
+            \${aiOut ? '<div class="kv"><div class="k">Summary</div><div class="v">'+esc(aiOut.market_summary)+'</div><div class="k">Directional Context</div><div class="v">'+esc(aiOut.directional_context)+'</div><div class="k">MTF Alignment</div><div class="v">'+esc(aiOut.timeframe_alignment)+'</div><div class="k">Supporting Evidence</div><div class="v">'+esc((aiOut.supporting_evidence || []).join("; ") || "—")+'</div><div class="k">Conflicting Evidence</div><div class="v">'+esc((aiOut.conflicting_evidence || []).join("; ") || "None")+'</div><div class="k">Risks / Invalidation</div><div class="v">'+esc([...(aiOut.risks || []), ...(aiOut.invalidation_conditions || [])].join("; ") || "—")+'</div></div>' : '<div class="empty">AI market commentary unavailable.</div>'}
+          </div>
           <div class="split">
             <div class="card">
               <h3>Market Regime v2 &amp; Trend Diagnostics</h3>
@@ -597,13 +685,27 @@ export const dashboardHtml = `<!doctype html>
     }
 
     async function renderSettings() {
-      el("view-title").textContent = "Platform Safety & Settings";
-      el("view-sub").textContent = "Read-only safety invariants, AI provider mode & system health";
-      const [health, ov] = await Promise.all([api("/system/health"), api("/dashboard/overview").catch(() => null)]);
+      el("view-title").textContent = "System Monitoring & Safety Settings";
+      el("view-sub").textContent = "Worker heartbeats, provider status, AI audit usage, host resources & safety invariants";
+      const [health, ov, resMon] = await Promise.all([
+        api("/system/health"),
+        api("/dashboard/overview").catch(() => null),
+        api("/system/resources").catch(() => null)
+      ]);
+      const comps = health.components || [];
       el("content").innerHTML = \`
+        <div class="grid">
+          <div class="card"><h3>System Status</h3><div class="metric">\${esc((health.healthState || health.status || "unknown").toUpperCase())}</div><div class="sub">API: \${esc(health.api)} | tradingExecution=\${esc(health.tradingExecution)}</div></div>
+          <div class="card"><h3>AI Audit &amp; Cost</h3><div class="metric">\${esc(ov?.aiStatus?.mode || "UNKNOWN")}</div><div class="sub">\${ov?.aiStatus?.auditSummary ? "Runs: " + ov.aiStatus.auditSummary.totalRuns + " | Live: " + ov.aiStatus.auditSummary.liveRuns + " | Fallback: " + ov.aiStatus.auditSummary.fallbackRuns + " | Cost: $" + ov.aiStatus.auditSummary.totalEstimatedCostUsd : "No AI audit summary"}</div></div>
+          <div class="card"><h3>Host Resources</h3><div class="metric">\${esc(resMon?.pressureState || "UNKNOWN")}</div><div class="sub">\${resMon ? "Avail RAM: " + resMon.host.availMemMb + " MB | Free Swap: " + resMon.host.freeSwapMb + " MB | Load: " + (resMon.host.loadAvg || []).join(", ") : "Unavailable"}</div></div>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <h3>Component &amp; Worker Heartbeats</h3>
+          \${comps.length === 0 ? '<div class="empty">No component health rows recorded.</div>' : '<div class="table-wrap"><table><thead><tr><th>Component</th><th>Status</th><th>Effective</th><th>Age (s)</th><th>Details</th></tr></thead><tbody>' + comps.map(c => '<tr><td><code>'+esc(c.component)+'</code></td><td>'+esc(c.status)+'</td><td><span class="badge '+(c.effectiveStatus==="ok"?"ok":c.effectiveStatus==="degraded"?"warn":"danger")+'">'+esc(c.effectiveStatus)+'</span></td><td>'+esc(c.ageSeconds)+'</td><td><code>'+esc(JSON.stringify(c.details || {}).slice(0, 140))+'</code></td></tr>').join('') + '</tbody></table></div>'}
+        </div>
         <div class="split">
-          <div class="card"><h3>Safety Invariants &amp; AI Mode</h3><pre>\${esc(JSON.stringify({ tradingExecution: false, autoApproveAllowed: false, tonusdtDisabled: true, aiStatus: ov?.aiStatus || null }, null, 2))}</pre></div>
-          <div class="card"><h3>System Health</h3><pre>\${esc(JSON.stringify(health, null, 2))}</pre></div>
+          <div class="card"><h3>AI Providers (5-State Registry)</h3><pre>\${esc(JSON.stringify(ov?.aiStatus?.providers || [], null, 2))}</pre></div>
+          <div class="card"><h3>Safety Invariants</h3><pre>\${esc(JSON.stringify({ tradingExecution: false, autoApproveAllowed: false, tonusdtDisabled: true }, null, 2))}</pre></div>
         </div>
       \`;
     }
@@ -612,6 +714,7 @@ export const dashboardHtml = `<!doctype html>
       try {
         el("content").innerHTML = '<div class="empty">Loading...</div>';
         if (currentView === "overview") await renderOverview();
+        else if (currentView === "scanner") await renderScanner();
         else if (currentView === "signals") await renderSignals({});
         else if (currentView === "strategies") await renderStrategies();
         else if (currentView === "intelligence") await renderIntelligence();

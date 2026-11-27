@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { returnAfterCosts } from "./paper-math.js";
+import { resolvePaperBarOrder, returnAfterCosts } from "./paper-math.js";
 import { formatSignalMessage } from "./format.js";
 
 const entry = new Date("2026-01-01T00:00:00Z");
@@ -48,5 +48,48 @@ describe("signal message", () => {
     expect(message).toContain("Entry: 100.00");
     expect(message).toContain("TP1: 110.00");
     expect(message).toContain("Signal only. No trade has been placed.");
+  });
+});
+
+describe("intrabar paper collision resolution", () => {
+  it("records AMBIGUOUS when both stop and target are hit without LTF candles", () => {
+    const res = resolvePaperBarOrder({
+      direction: "LONG",
+      barHigh: 112,
+      barLow: 94,
+      stopLoss: 95,
+      targetPrice: 110
+    });
+    expect(res).toEqual({ outcome: "AMBIGUOUS" });
+  });
+
+  it("uses chronological LTF candles to resolve target-first or stop-first", () => {
+    const t1 = new Date("2026-01-01T00:01:00Z");
+    const t2 = new Date("2026-01-01T00:02:00Z");
+    const targetFirst = resolvePaperBarOrder({
+      direction: "LONG",
+      barHigh: 112,
+      barLow: 94,
+      stopLoss: 95,
+      targetPrice: 110,
+      ltfBars: [
+        { high: 111, low: 100, closeTime: t1 },
+        { high: 102, low: 94, closeTime: t2 }
+      ]
+    });
+    expect(targetFirst).toEqual({ outcome: "TARGET_FIRST", resolvedByLtf: true });
+
+    const stopFirst = resolvePaperBarOrder({
+      direction: "SHORT",
+      barHigh: 106,
+      barLow: 88,
+      stopLoss: 105,
+      targetPrice: 90,
+      ltfBars: [
+        { high: 106, low: 99, closeTime: t1 },
+        { high: 95, low: 89, closeTime: t2 }
+      ]
+    });
+    expect(stopFirst).toEqual({ outcome: "STOP_FIRST", resolvedByLtf: true });
   });
 });

@@ -19,9 +19,12 @@ import {
   HTF_HYPOTHESIS_SPECS,
   MARKET_RESEARCH_PROMPT_VERSION,
   rankSignals,
+  runMarketResearchAiAnalysis,
   supportResistance,
-  type Candle
+  type Candle,
+  type MarketResearchAiResult
 } from "@signal-engine/core";
+import { assessTimeframeCoverageHealth, type CandleInterval } from "@signal-engine/market-data";
 import {
   db,
   findCachedAiModelRun,
@@ -47,7 +50,7 @@ import {
 } from "@signal-engine/database";
 import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
 import { findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
-import { candleFreshness, listAlerts, listHealth, notificationBacklog } from "@signal-engine/database/system-repository";
+import { candleFreshness, listAlerts, listHealth, marketDataCoverageSummary, notificationBacklog } from "@signal-engine/database/system-repository";
 import { desc, eq } from "drizzle-orm";
 
 type DbCandleRow = {
@@ -128,6 +131,7 @@ function summarizeResolvedR(rs: number[]) {
 @UseGuards(DashboardGuard)
 export class DashboardController {
   private readonly inFlightExplanations = new Map<string, Promise<Awaited<ReturnType<typeof explainSignalWithDeepSeek>> & { cached?: boolean } | null>>();
+  private readonly inFlightMarketResearch = new Map<string, Promise<(MarketResearchAiResult & { cached?: boolean }) | null>>();
 
   @Get("dashboard/overview")
   async overview() {
@@ -269,7 +273,8 @@ export class DashboardController {
     @Query("search") search?: string,
     @Query("limit") limitRaw?: string,
     @Query("offset") offsetRaw?: string,
-    @Query("sortBy") sortBy?: string
+    @Query("sortBy") sortBy?: string,
+    @Query("includeRejected") includeRejected?: string
   ) {
     const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
     const offset = parseIntBounded(offsetRaw, 0, 0, 10000, "offset");
@@ -284,10 +289,12 @@ export class DashboardController {
     if (from && !Number.isFinite(fromMs)) throw new BadRequestException("Invalid from timestamp");
     if (to && !Number.isFinite(toMs)) throw new BadRequestException("Invalid to timestamp");
 
-    const [shadowRows, exp08Rows, exp09Rows] = await Promise.all([
+    const wantRejected = includeRejected === "true" || datasetType === "REJECTED_CANDIDATE";
+    const [shadowRows, exp08Rows, exp09Rows, rejectionRows] = await Promise.all([
       listShadowSignalEvaluations(symbol, 500).catch(() => []),
       listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
-      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => [])
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      wantRejected ? listStrategyRejectionsDb(200).catch(() => []) : Promise.resolve([])
     ]);
 
     const normalized = [
@@ -312,6 +319,7 @@ export class DashboardController {
           lifecycle: r.lifecycleState,
           outcomeStatus: r.outcomeStatus,
           netR: r.netR ? Number(r.netR) : null,
+          rejectionReason: null as string | null,
           createdAt: r.evaluatedAt,
           candleTimestamp: r.evaluatedAt
         };
@@ -340,10 +348,33 @@ export class DashboardController {
           lifecycle: r.decision,
           outcomeStatus: r.outcomeStatus,
           netR: r.realizedNetR !== null ? Number(r.realizedNetR) : null,
+          rejectionReason: null as string | null,
           createdAt: r.evaluationTimestamp,
           candleTimestamp: r.candleCloseTimestamp
         };
-      })
+      }),
+      ...rejectionRows.map((r) => ({
+        id: r.id,
+        signalKey: r.rejectionKey,
+        datasetType: "REJECTED_CANDIDATE" as const,
+        experimentId: null as string | null,
+        instrument: r.instrument,
+        strategy: r.strategyId,
+        direction: r.direction ?? "NEUTRAL",
+        timeframe: r.timeframe,
+        entryPrice: null as number | null,
+        stopLoss: null as number | null,
+        target1: null as number | null,
+        target2: null as number | null,
+        rewardRisk: null as number | null,
+        regime: r.stage,
+        lifecycle: "REJECTED",
+        outcomeStatus: r.rejectionCode,
+        netR: null as number | null,
+        rejectionReason: r.reason,
+        createdAt: r.evaluatedAt,
+        candleTimestamp: r.evaluatedAt
+      }))
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     const q = search?.trim().toLowerCase();
@@ -401,6 +432,98 @@ export class DashboardController {
       offset,
       sortBy: sortBy ?? "newest",
       data: enriched.slice(offset, offset + limit)
+    };
+  }
+
+  @Get("dashboard/market-health")
+  async marketHealth() {
+    const [coverageRows, healthRows] = await Promise.all([
+      marketDataCoverageSummary().catch(() => []),
+      listHealth().catch(() => [])
+    ]);
+    const now = new Date();
+    const providerHealth = new Map<string, { status: string; details: Record<string, unknown> }>();
+    for (const row of healthRows) {
+      if (row.component.startsWith("provider:")) {
+        providerHealth.set(row.component.replace("provider:", ""), {
+          status: row.status,
+          details: (row.details ?? {}) as Record<string, unknown>
+        });
+      }
+    }
+
+    const byInstrument = new Map<
+      string,
+      {
+        symbol: string;
+        market: string;
+        provider: string;
+        enabled: boolean;
+        available: boolean;
+        pricePrecision: number;
+        providerStatus: "healthy" | "degraded" | "unavailable";
+        providerDetails: Record<string, unknown>;
+        lastSuccessfulUpdate: string | null;
+        eligibleForSignalGeneration: boolean;
+        timeframes: ReturnType<typeof assessTimeframeCoverageHealth>[];
+      }
+    >();
+
+    for (const row of coverageRows) {
+      const pHealth = providerHealth.get(row.provider);
+      const pStatus: "healthy" | "degraded" | "unavailable" =
+        pHealth?.status === "error" ? "unavailable" : pHealth?.status === "degraded" ? "degraded" : "healthy";
+      const tfHealth = assessTimeframeCoverageHealth({
+        symbol: row.symbol,
+        provider: row.provider,
+        market: row.market === "forex" ? "forex" : "crypto_perpetual",
+        timeframe: row.timeframe as CandleInterval,
+        enabled: row.enabled,
+        available: row.available,
+        pricePrecision: row.pricePrecision,
+        verifiedAt: row.verifiedAt,
+        latest: row.latest,
+        oldest: row.oldest,
+        candleCount: row.candles,
+        incompleteCount: row.incompleteCandles,
+        providerStatus: pStatus,
+        now
+      });
+      const key = `${row.provider}:${row.symbol}`;
+      const existing = byInstrument.get(key) ?? {
+        symbol: row.symbol,
+        market: row.market,
+        provider: row.provider,
+        enabled: row.symbol === "TONUSDT" ? false : row.enabled,
+        available: row.symbol === "TONUSDT" ? false : row.available,
+        pricePrecision: row.pricePrecision,
+        providerStatus: pStatus,
+        providerDetails: pHealth?.details ?? {},
+        lastSuccessfulUpdate: null,
+        eligibleForSignalGeneration: false,
+        timeframes: []
+      };
+      existing.timeframes.push(tfHealth);
+      if (
+        tfHealth.latestCandleTime &&
+        (!existing.lastSuccessfulUpdate || tfHealth.latestCandleTime > existing.lastSuccessfulUpdate)
+      ) {
+        existing.lastSuccessfulUpdate = tfHealth.latestCandleTime;
+      }
+      if (["15m", "1h", "4h", "1d"].includes(tfHealth.timeframe) && tfHealth.eligibleForSignalGeneration) {
+        existing.eligibleForSignalGeneration = true;
+      }
+      byInstrument.set(key, existing);
+    }
+
+    const instrumentsList = [...byInstrument.values()];
+    return {
+      tradingExecution: false,
+      checkedAt: now.toISOString(),
+      total: instrumentsList.length,
+      eligibleCount: instrumentsList.filter((i) => i.eligibleForSignalGeneration).length,
+      providers: Object.fromEntries(providerHealth.entries()),
+      data: instrumentsList
     };
   }
 
@@ -500,18 +623,141 @@ export class DashboardController {
       }
     }
 
+    const relevantNews = news
+      .filter((n: { affectedMarkets?: string[] | null; title?: string }) =>
+        !n.affectedMarkets?.length || n.affectedMarkets.includes(symbol) || (n.title ?? "").toUpperCase().includes(symbol.replace("USDT", ""))
+      )
+      .slice(0, 10);
+
+    let aiAnalysis: (MarketResearchAiResult & { cached?: boolean }) | null = null;
+    if (liveAnalysis) {
+      const snap = liveAnalysis.snapshot as ReturnType<typeof buildMarketIntelligenceSnapshot>;
+      const sr = liveAnalysis.supportResistance as ReturnType<typeof supportResistance>;
+      const primaryRegime = snap.regimeV2?.trendState ?? snap.multiTimeframe.primaryTimeframeRegime;
+      const directionalBias = snap.multiTimeframe.overallDirectionalContext;
+      const structuralAlignment = snap.multiTimeframe.structuralAlignment;
+      const candleTimestamps = Object.fromEntries(
+        Object.entries(snap.multiTimeframe.candleTimestamps).map(([k, v]) => [k, v ? new Date(v).toISOString() : null])
+      );
+      const fingerprint = createHash("sha256")
+        .update(
+          JSON.stringify({
+            symbol,
+            snapshotId: snap.snapshotId,
+            primaryRegime,
+            directionalBias,
+            structuralAlignment,
+            newsCount: relevantNews.length,
+            promptVersion: MARKET_RESEARCH_PROMPT_VERSION
+          })
+        )
+        .digest("hex")
+        .slice(0, 12);
+      const expectedSnapshotId = `${snap.snapshotId}:${MARKET_RESEARCH_PROMPT_VERSION}:${fingerprint}`;
+      const taskKey = `market_research:${symbol}`;
+      const flightKey = `${taskKey}:${expectedSnapshotId}`;
+
+      const cachedRun = await findCachedAiModelRun(taskKey, expectedSnapshotId, MARKET_RESEARCH_PROMPT_VERSION).catch(() => null);
+      if (cachedRun && cachedRun.outputPayload && typeof cachedRun.outputPayload === "object") {
+        const rawOut = cachedRun.outputPayload as unknown as MarketResearchAiResult["output"];
+        aiAnalysis = {
+          cached: true,
+          output: {
+            ...rawOut,
+            model: cachedRun.modelName || rawOut.model,
+            prompt_version: cachedRun.promptVersion || rawOut.prompt_version
+          },
+          providerKey: cachedRun.providerKey === "deepseek" ? "deepseek" : "deterministic_fallback",
+          usedFallback: cachedRun.providerKey === "deterministic_fallback",
+          validationPassed: cachedRun.validationStatus !== "rejected",
+          validationErrors: Array.isArray(cachedRun.validationErrors) ? cachedRun.validationErrors.map(String) : [],
+          inputTokens: cachedRun.inputTokens ?? 0,
+          outputTokens: cachedRun.outputTokens ?? 0,
+          estimatedCostUsd: Number(cachedRun.estimatedCostUsd ?? 0),
+          durationMs: cachedRun.durationMs ?? 0,
+          ...(cachedRun.errorMessage ? { errorMessage: cachedRun.errorMessage } : {})
+        };
+      } else {
+        let pending = this.inFlightMarketResearch.get(flightKey);
+        if (!pending) {
+          pending = (async () => {
+            const fresh = await runMarketResearchAiAnalysis({
+              inputSnapshotId: expectedSnapshotId,
+              symbol,
+              snapshotTimestampIso: String(liveAnalysis!.evaluatedAt),
+              dataQualityState: snap.overallDataQualityState,
+              candleTimestamps,
+              primaryRegime,
+              directionalBias,
+              structuralAlignment,
+              relevantLevels: {
+                supports: sr.supports.slice(0, 4).map((s) => s.price),
+                resistances: sr.resistances.slice(0, 4).map((r) => r.price)
+              },
+              crossMarketObservations: snap.crossMarket.map((c) => `${c.symbolA}/${c.symbolB} corr=${c.rollingCorrelationRecent ?? "n/a"}`),
+              verifiedEvents: relevantNews.slice(0, 5).map((n: { title?: string; publishedAt?: Date | string; importance?: string }) => ({
+                title: n.title ?? "Market item",
+                publishedAtIso: n.publishedAt ? new Date(n.publishedAt).toISOString() : new Date().toISOString(),
+                importance: n.importance ?? "medium"
+              })),
+              knowledgeCitations: [],
+              contradictoryEvidence: snap.multiTimeframe.conflictingEvidence
+            }).catch(() => null);
+            if (!fresh) return null;
+
+            const validationStatus = !fresh.validationPassed
+              ? "rejected"
+              : fresh.usedFallback
+                ? "downgraded"
+                : "validated";
+
+            await persistSignalAiRun({
+              providerKey: fresh.providerKey,
+              modelName: fresh.output.model,
+              taskLayer: "layer2_reasoning",
+              taskKey,
+              promptVersion: fresh.output.prompt_version,
+              inputSnapshot: {
+                inputSnapshotId: expectedSnapshotId,
+                snapshotId: snap.snapshotId,
+                fingerprint,
+                symbol
+              },
+              outputPayload: fresh.output as unknown as Record<string, unknown>,
+              validation: {
+                valid: fresh.validationPassed,
+                status: validationStatus,
+                checksPassed: fresh.validationPassed ? ["schema_version_valid"] : [],
+                checksFailed: fresh.validationErrors,
+                downgraded: fresh.usedFallback,
+                notes: fresh.errorMessage ?? "Market research analysis audited"
+              },
+              durationMs: fresh.durationMs,
+              inputTokens: fresh.inputTokens,
+              outputTokens: fresh.outputTokens,
+              estimatedCostUsd: fresh.estimatedCostUsd,
+              ...(fresh.errorMessage ? { errorMessage: fresh.errorMessage } : {})
+            }).catch(() => null);
+
+            return { ...fresh, cached: false };
+          })().finally(() => {
+            this.inFlightMarketResearch.delete(flightKey);
+          });
+          this.inFlightMarketResearch.set(flightKey, pending);
+        }
+        aiAnalysis = await pending;
+      }
+    }
+
     return {
       tradingExecution: false,
       symbol,
       provider,
       market,
       liveAnalysis,
+      aiAnalysis,
       persistedSnapshots: snapshots,
-      news: news
-        .filter((n: { affectedMarkets?: string[] | null; title?: string }) =>
-          !n.affectedMarkets?.length || n.affectedMarkets.includes(symbol) || (n.title ?? "").toUpperCase().includes(symbol.replace("USDT", ""))
-        )
-        .slice(0, 10),
+      news: relevantNews,
       economicEvents: econ
     };
   }

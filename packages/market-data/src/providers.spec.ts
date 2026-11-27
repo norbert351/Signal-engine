@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BinanceUsdMProvider } from "./index.js";
 import {
   assessMarketDataQuality,
+  assessTimeframeCoverageHealth,
   findMissingCandles,
   isCandleStale,
   isForexMarketClosed,
@@ -195,5 +196,41 @@ describe("candle validation and gap detection", () => {
         instrumentAvailable: false
       }).qualityState
     ).toBe("UNAVAILABLE");
+  });
+
+  it("evaluates aggregate timeframe coverage health, missing candle estimates, and TONUSDT block", () => {
+    const tNow = Date.UTC(2026, 10, 27, 12, 0, 0);
+    const healthy = assessTimeframeCoverageHealth({
+      symbol: "BTCUSDT",
+      provider: "binance_usdm",
+      market: "crypto_perpetual",
+      timeframe: "1h",
+      enabled: true,
+      available: true,
+      latest: new Date(tNow - 60_000),
+      oldest: new Date(tNow - 100 * 3_600_000 - 60_000),
+      candleCount: 99,
+      providerStatus: "healthy",
+      now: new Date(tNow)
+    });
+    expect(healthy.qualityState).toBe("HEALTHY");
+    expect(healthy.eligibleForSignalGeneration).toBe(true);
+    expect(healthy.missingCandlesEstimate).toBe(2);
+
+    const ton = assessTimeframeCoverageHealth({
+      symbol: "TONUSDT",
+      provider: "binance_usdm",
+      market: "crypto_perpetual",
+      timeframe: "1h",
+      enabled: true,
+      available: true,
+      latest: new Date(tNow - 60_000),
+      oldest: new Date(tNow - 100 * 3_600_000),
+      candleCount: 100,
+      now: new Date(tNow)
+    });
+    expect(ton.qualityState).toBe("UNAVAILABLE");
+    expect(ton.eligibleForSignalGeneration).toBe(false);
+    expect(ton.reasons).toContain("TONUSDT_DISABLED");
   });
 });

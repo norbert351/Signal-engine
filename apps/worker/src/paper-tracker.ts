@@ -3,7 +3,7 @@ import { db } from "@signal-engine/database";
 import { candles, paperTrades, signalEvents, signals } from "@signal-engine/database";
 import { enqueueNotification } from "@signal-engine/database/scanner-repository";
 import { formatLifecycleMessage } from "./format.js";
-import { returnAfterCosts } from "./paper-math.js";
+import { resolvePaperBarOrder, returnAfterCosts } from "./paper-math.js";
 
 const OPEN_SIGNAL_STATUSES = ["PENDING", "ACTIVE", "PARTIALLY_FILLED", "TARGET_1_HIT"];
 const COST_BPS = Number(process.env.PAPER_ROUND_TRIP_COST_BPS ?? "12");
@@ -101,8 +101,40 @@ export async function processPaperTrades() {
         const barOpen = Number(bar.open);
         const barHigh = Number(bar.high);
         const barLow = Number(bar.low);
-        const stopHit = long ? barLow <= stop : barHigh >= stop;
-        if (stopHit) {
+        const nextTargetPrice = targetIndex < targets.length ? Number(targets[targetIndex]!.price) : undefined;
+        let order = resolvePaperBarOrder({
+          direction: lockedSignal.direction,
+          barHigh,
+          barLow,
+          stopLoss: stop,
+          ...(nextTargetPrice !== undefined ? { targetPrice: nextTargetPrice } : {})
+        });
+        if (order.outcome === "AMBIGUOUS" && lockedSignal.timeframe !== "1m") {
+          const ltfRows = await tx
+            .select({ high: candles.high, low: candles.low, closeTime: candles.closeTime })
+            .from(candles)
+            .where(and(eq(candles.instrumentId, lockedSignal.instrumentId), eq(candles.timeframe, "1m"), eq(candles.isComplete, true), gte(candles.openTime, bar.openTime), lte(candles.closeTime, bar.closeTime)))
+            .orderBy(asc(candles.openTime))
+            .limit(1500);
+          order = resolvePaperBarOrder({
+            direction: lockedSignal.direction,
+            barHigh,
+            barLow,
+            stopLoss: stop,
+            ...(nextTargetPrice !== undefined ? { targetPrice: nextTargetPrice } : {}),
+            ltfBars: ltfRows.map((r) => ({ high: Number(r.high), low: Number(r.low), closeTime: r.closeTime }))
+          });
+        }
+        if (order.outcome === "AMBIGUOUS") {
+          exitPrice = Number(bar.close);
+          exitTime = bar.closeTime;
+          closedReason = "ambiguous_intrabar";
+          status = "CLOSED";
+          await tx.update(signals).set({ status: "AMBIGUOUS" }).where(eq(signals.id, lockedSignal.id));
+          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "AMBIGUOUS_INTRABAR", eventKey: `signal:${lockedSignal.id}:AMBIGUOUS_INTRABAR`, payload: { barOpenTime: bar.openTime.toISOString(), barCloseTime: bar.closeTime.toISOString(), stopLoss: stop, targetPrice: nextTargetPrice ?? null, reason: "Both stop and target touched in same bar without LTF resolution" } }).onConflictDoNothing();
+          break;
+        }
+        if (order.outcome === "STOP_FIRST") {
           exitPrice = long ? Math.min(stop, barOpen) : Math.max(stop, barOpen);
           exitTime = bar.closeTime;
           realized += (remaining / 100) * returnAfterCosts(lockedSignal.direction, entry, exitPrice, Number(lockedTrade.costBps), lockedTrade.entryTime, exitTime, Number(lockedTrade.fundingBpsPer8h), lockedSignal.market);
@@ -110,7 +142,7 @@ export async function processPaperTrades() {
           closedReason = "stop";
           status = "CLOSED";
           await tx.update(signals).set({ status: "STOP_LOSS_HIT" }).where(eq(signals.id, lockedSignal.id));
-          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "STOP_LOSS_HIT", eventKey: `signal:${lockedSignal.id}:STOP_LOSS_HIT`, payload: { exitPrice, exitTime: exitTime.toISOString(), netReturn: realized } }).onConflictDoNothing();
+          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "STOP_LOSS_HIT", eventKey: `signal:${lockedSignal.id}:STOP_LOSS_HIT`, payload: { exitPrice, exitTime: exitTime.toISOString(), netReturn: realized, resolvedByLtf: order.resolvedByLtf } }).onConflictDoNothing();
           await enqueueNotification({ signalId: lockedSignal.id, eventType: "STOP_LOSS_HIT", eventKey: `signal:${lockedSignal.id}:STOP_LOSS_HIT`, message: formatLifecycleMessage(lockedSignal, "STOP_LOSS_HIT", { price: exitPrice, netReturn: realized }) });
           break;
         }

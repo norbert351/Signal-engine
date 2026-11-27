@@ -10,7 +10,7 @@ import {
 } from "@signal-engine/database/ingestion-repository";
 import type { backfillProgress } from "@signal-engine/database";
 
-const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,TONUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT").split(",").map((value) => value.trim()).filter(Boolean);
+const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT").split(",").map((value) => value.trim()).filter((value) => Boolean(value) && value.toUpperCase() !== "TONUSDT");
 const forex = (process.env.FOREX_SYMBOLS ?? "EUR_USD,GBP_USD,USD_JPY,EUR_JPY,XAU_USD").split(",").map((value) => value.trim()).filter(Boolean);
 const timeframes = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 const CHUNK_MS = Number(process.env.BACKFILL_CHUNK_DAYS ?? "30") * 86_400_000;
@@ -27,6 +27,10 @@ function providerFor(row: BackfillRow): { provider: MarketDataProvider; market: 
 }
 
 async function runBackfillJob(row: BackfillRow) {
+  if (row.symbol.toUpperCase() === "TONUSDT") {
+    await updateBackfill(row.id, { status: "failed", lastError: "TONUSDT_DISABLED" });
+    return { id: row.id, provider: row.provider, symbol: row.symbol, interval: row.timeframe, inserted: 0, status: "failed" as const, error: "TONUSDT_DISABLED" };
+  }
   const { provider, market } = providerFor(row);
   const instrument = await ensureInstrument(row.provider, market, row.symbol);
   let cursor = row.cursorTime.getTime();
