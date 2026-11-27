@@ -24,7 +24,7 @@ export function validateRisk(
     try {
       const rr = rewardRisk(direction, entry, stop, t);
       ratios.push(rr);
-      if (rr < policy.minimumRewardRisk) reasons.push("Target below minimum reward/risk");
+      if (rr < policy.minimumRewardRisk - 1e-9) reasons.push("Target below minimum reward/risk");
     } catch {
       reasons.push("Target is on the invalid side of entry");
     }
@@ -53,6 +53,8 @@ export function assessSignalRisk(input: {
   stopLoss: number;
   targets: number[];
   policy: RiskPolicy;
+  timeframe?: string;
+  market?: "crypto_perpetual" | "forex";
   dataQualityState?: string;
   feeBpsPerSide?: number;
   spreadBps?: number;
@@ -74,11 +76,19 @@ export function assessSignalRisk(input: {
     reasons.push(`Data quality is ${input.dataQualityState}`);
   }
 
-  const feeBps = input.feeBpsPerSide ?? 5;
+  const DEFAULT_HOLD_HOURS: Record<string, number> = {
+    "1m": 0.5,
+    "5m": 1.5,
+    "15m": 4,
+    "1h": 12,
+    "4h": 36,
+    "1d": 96
+  };
+  const feeBps = input.feeBpsPerSide ?? (input.market === "forex" ? 1 : 5);
   const spreadBps = input.spreadBps ?? 2;
-  const slippageBps = input.slippageBps ?? 3;
-  const fundingBps = input.fundingBpsPer8h ?? 1;
-  const holdHours = input.expectedHoldHours ?? 16;
+  const slippageBps = input.slippageBps ?? (input.market === "forex" ? 1 : 3);
+  const fundingBps = input.fundingBpsPer8h ?? (input.market === "forex" ? 0 : 1);
+  const holdHours = input.expectedHoldHours ?? (input.timeframe ? (DEFAULT_HOLD_HOURS[input.timeframe] ?? 16) : 16);
   const roundTripBps = feeBps * 2 + spreadBps + slippageBps * 2 + fundingBps * (holdHours / 8);
   const costFrac = roundTripBps / 10_000;
 
@@ -96,7 +106,7 @@ export function assessSignalRisk(input: {
     return Number((netReward / netRisk).toFixed(4));
   });
 
-  if (costedRewardRisk.length > 0 && costedRewardRisk[0]! < input.policy.minimumRewardRisk * 0.85) {
+  if (costedRewardRisk.length > 0 && costedRewardRisk[0]! < input.policy.minimumRewardRisk * 0.85 - 1e-9) {
     reasons.push(`Costed R:R (${costedRewardRisk[0]}) eroded below minimum realistic threshold`);
   }
 

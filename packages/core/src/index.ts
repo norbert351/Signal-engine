@@ -89,7 +89,7 @@ export function validateSignalLevels(
     try {
       const ratio = rewardRisk(direction, entry, stopLoss, target);
       ratios.push(ratio);
-      if (ratio < minimumRewardRisk) reasons.push("Target below minimum reward/risk");
+      if (ratio < minimumRewardRisk - 1e-9) reasons.push("Target below minimum reward/risk");
     } catch {
       reasons.push("Target is on the invalid side of entry");
     }
@@ -101,7 +101,7 @@ export function validateSignalLevels(
 export function pricePrecisionFor(symbol: string): number {
   if (symbol.includes("_")) {
     if (symbol.endsWith("_JPY")) return 3;
-    if (symbol.startsWith("XAU")) return 2;
+    if (symbol.startsWith("XAU") || symbol.startsWith("XAG")) return 2;
     return 5;
   }
   if (/^(BTC|ETH|BNB|LTC|BCH)/.test(symbol)) return 2;

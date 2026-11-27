@@ -56,14 +56,35 @@ async function ingestSymbol(provider: MarketDataProvider, market: string, symbol
 /** Binance USD-M perpetual ingestion. Unchanged public market-data behaviour. */
 export async function ingestCrypto() {
   const report: IngestionResult[] = [];
+  let symbolFailures = 0;
+  let totalSymbols = 0;
   for (const symbol of cryptoSymbols) {
     if (symbol.toUpperCase() === "TONUSDT") {
       report.push({ symbol, interval: "*", inserted: 0, mode: "initial", error: "TONUSDT_DISABLED" });
       continue;
     }
-    try { await ingestSymbol(binance, "crypto_perpetual", symbol, report); }
-    catch (error) { report.push({ symbol, interval: "*", inserted: 0, mode: "initial", error: errorText(error) }); }
+    totalSymbols += 1;
+    const beforeLen = report.length;
+    try {
+      await ingestSymbol(binance, "crypto_perpetual", symbol, report);
+      const symbolErrors = report.slice(beforeLen).filter((r) => Boolean(r.error)).length;
+      if (symbolErrors === timeframes.length) symbolFailures += 1;
+    } catch (error) {
+      symbolFailures += 1;
+      report.push({ symbol, interval: "*", inserted: 0, mode: "initial", error: errorText(error) });
+    }
   }
+  const errorCount = report.filter((r) => Boolean(r.error) && r.error !== "TONUSDT_DISABLED").length;
+  const insertedCount = report.reduce((acc, r) => acc + r.inserted, 0);
+  const status = totalSymbols > 0 && symbolFailures === totalSymbols ? "error" : errorCount > 0 ? "degraded" : "ok";
+  await recordHealth("provider:binance_usdm", status, {
+    configured: true,
+    state: status === "ok" ? "healthy" : status,
+    symbols: totalSymbols,
+    symbolFailures,
+    errorCount,
+    insertedCount
+  }).catch(() => undefined);
   return report;
 }
 

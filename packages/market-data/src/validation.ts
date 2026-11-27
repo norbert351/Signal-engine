@@ -315,9 +315,17 @@ export function assessTimeframeCoverageHealth(input: {
 
   let expectedCandlesEstimate = input.candleCount;
   let missingCandlesEstimate = 0;
-  if (input.market === "crypto_perpetual" && oldestMs !== null && latestMs !== null && latestMs >= oldestMs) {
-    expectedCandlesEstimate = Math.max(input.candleCount, Math.floor((latestMs - oldestMs) / step) + 1);
-    missingCandlesEstimate = Math.max(0, expectedCandlesEstimate - input.candleCount);
+  if (oldestMs !== null && latestMs !== null && latestMs >= oldestMs) {
+    if (input.market === "crypto_perpetual") {
+      expectedCandlesEstimate = Math.max(input.candleCount, Math.floor((latestMs - oldestMs) / step) + 1);
+      missingCandlesEstimate = Math.max(0, expectedCandlesEstimate - input.candleCount);
+    } else if (input.market === "forex") {
+      // Approximate 5/7 trading-day duty cycle for forex/metals to avoid counting weekend closures as gaps.
+      const totalSteps = Math.floor((latestMs - oldestMs) / step) + 1;
+      const openSteps = totalSteps <= 2 ? totalSteps : Math.max(input.candleCount, Math.floor(totalSteps * (5 / 7)));
+      expectedCandlesEstimate = openSteps;
+      missingCandlesEstimate = Math.max(0, openSteps - input.candleCount);
+    }
   }
 
   const reasons: string[] = [];

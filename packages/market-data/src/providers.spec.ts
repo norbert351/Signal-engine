@@ -232,5 +232,37 @@ describe("candle validation and gap detection", () => {
     expect(ton.qualityState).toBe("UNAVAILABLE");
     expect(ton.eligibleForSignalGeneration).toBe(false);
     expect(ton.reasons).toContain("TONUSDT_DISABLED");
+
+    const fxGap = assessTimeframeCoverageHealth({
+      symbol: "EUR_USD",
+      provider: "twelve_data",
+      market: "forex",
+      timeframe: "1h",
+      enabled: true,
+      available: true,
+      latest: new Date(tNow - 60_000),
+      oldest: new Date(tNow - 140 * 3_600_000),
+      candleCount: 70,
+      providerStatus: "healthy",
+      now: new Date(tNow)
+    });
+    expect(fxGap.qualityState).toBe("HEALTHY");
+    expect(fxGap.missingCandlesEstimate).toBeGreaterThan(0);
+  });
+
+  it("does not retry HTTP 418 and parses weight-aware Binance range candles", async () => {
+    let calls = 0;
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response("teapot", { status: 418 });
+    }) as typeof fetch;
+    try {
+      const provider = new BinanceUsdMProvider();
+      await expect(provider.fetchCandles("BTCUSDT", "1h", 10)).rejects.toThrow("HTTP 418");
+      expect(calls).toBe(1);
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
   });
 });

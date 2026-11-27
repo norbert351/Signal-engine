@@ -69,7 +69,8 @@ const scanPlans = [
   { timeframe: "5m", confirmationTimeframe: "15m", style: "scalping", maxEntryAgeMs: 15 * 60_000, maxTrendAgeMs: 45 * 60_000, expiryMs: 30 * 60_000 },
   { timeframe: "15m", confirmationTimeframe: "1h", style: "intraday", maxEntryAgeMs: 45 * 60_000, maxTrendAgeMs: 3 * 60 * 60_000, expiryMs: 3 * 60 * 60_000 },
   { timeframe: "1h", confirmationTimeframe: "4h", style: "intraday", maxEntryAgeMs: 3 * 60 * 60_000, maxTrendAgeMs: 12 * 60 * 60_000, expiryMs: 12 * 60 * 60_000 },
-  { timeframe: "4h", confirmationTimeframe: "1d", style: "swing", maxEntryAgeMs: 12 * 60 * 60_000, maxTrendAgeMs: 36 * 60 * 60_000, expiryMs: 48 * 60 * 60_000 }
+  { timeframe: "4h", confirmationTimeframe: "1d", style: "swing", maxEntryAgeMs: 12 * 60 * 60_000, maxTrendAgeMs: 36 * 60 * 60_000, expiryMs: 48 * 60 * 60_000 },
+  { timeframe: "1d", confirmationTimeframe: "1d", style: "swing", maxEntryAgeMs: 48 * 60 * 60_000, maxTrendAgeMs: 48 * 60 * 60_000, expiryMs: 7 * 24 * 60 * 60_000 }
 ] as const;
 
 const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT")
@@ -122,24 +123,29 @@ export async function processScan() {
         if (!result) continue;
         evaluated++;
 
+        const marketType: "crypto_perpetual" | "forex" = instrument.market === "forex" ? "forex" : "crypto_perpetual";
         const risk = (strategy.riskConfig ?? {}) as { minimumRewardRisk?: number; maximumStopDistancePct?: number; maxTargets?: number };
         const policy = assessSignalRisk({
           direction: result.direction,
           entry: result.candidate.entry,
           stopLoss: result.candidate.stopLoss,
           targets: result.candidate.targets,
+          timeframe: plan.timeframe,
+          market: marketType,
           policy: {
             minimumRewardRisk: risk.minimumRewardRisk ?? config.minRewardRisk,
             maximumStopDistancePct: risk.maximumStopDistancePct ?? 5,
             maxTargets: risk.maxTargets ?? 2
           },
-          dataQualityState: "HEALTHY"
+          dataQualityState: latestEntry.complete && latestTrend.complete ? "HEALTHY" : "INCOMPLETE"
         });
         if (!policy.valid || policy.grossRewardRisk.length === 0) { rejected++; continue; }
-        const conflicting = await openSignalConflicts(symbol, plan.timeframe, result.direction, new Date(Date.now() - plan.expiryMs));
-        if (conflicting.length) { conflicts++; continue; }
-
-        const marketType: "crypto_perpetual" | "forex" = instrument.market === "forex" ? "forex" : "crypto_perpetual";
+        const conflicting = await openSignalConflicts(symbol, plan.timeframe, result.direction, new Date(Date.now() - plan.expiryMs), {
+          crossTimeframe: true,
+          checkSameDirection: true
+        });
+        const hasConflict = conflicting.some((c) => c.direction !== result.direction || c.timeframe === plan.timeframe);
+        if (hasConflict) { conflicts++; continue; }
         const snapshot = buildMarketIntelligenceSnapshot({
           symbol,
           market: marketType,
@@ -464,7 +470,9 @@ export async function runShadowEvaluationCycle(
               entry: result.candidate.entry,
               stopLoss: result.candidate.stopLoss,
               targets: result.candidate.targets,
-              policy: { minimumRewardRisk: 2, maximumStopDistancePct: 5, maxTargets: 2 },
+              timeframe: plan.timeframe,
+              market: marketType,
+              policy: { minimumRewardRisk: resolveStrategyConfig().minRewardRisk, maximumStopDistancePct: 5, maxTargets: 2 },
               dataQualityState: snapshot.overallDataQualityState
             });
             const intelEval = evaluateSignalWithIntelligence({

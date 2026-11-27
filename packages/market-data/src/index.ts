@@ -146,6 +146,7 @@ export class BinanceUsdMProvider implements MarketDataProvider {
         if (row.length < 7) continue;
         const openMs = Number(row[0]);
         const closeMs = Number(row[6]);
+        if (!Number.isFinite(openMs) || !Number.isFinite(closeMs) || closeMs <= openMs) continue;
         if (openMs < startTime || openMs >= endTime) continue;
         const candle: NormalizedCandle = {
           provider: this.name,
@@ -169,6 +170,11 @@ export class BinanceUsdMProvider implements MarketDataProvider {
       if (!Number.isFinite(next) || next <= cursor) throw new Error("Binance pagination did not advance");
       cursor = next;
       pages += 1;
+      if (cursor < endTime) {
+        const usedWeight = Number(response.headers?.get?.("x-mbx-used-weight-1m") ?? 0);
+        const pageDelayMs = usedWeight >= 1800 ? 1000 : usedWeight >= 1200 ? 250 : 50;
+        await new Promise((resolve) => setTimeout(resolve, pageDelayMs));
+      }
     }
     if (pages >= 1000 && cursor < endTime) throw new Error("Historical range exceeded the 1000-page safety limit");
     return normalizeCandles(output);

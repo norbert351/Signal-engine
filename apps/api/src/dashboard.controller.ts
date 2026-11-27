@@ -465,6 +465,7 @@ export class DashboardController {
         providerDetails: Record<string, unknown>;
         lastSuccessfulUpdate: string | null;
         eligibleForSignalGeneration: boolean;
+        mtfContextReady: boolean;
         timeframes: ReturnType<typeof assessTimeframeCoverageHealth>[];
       }
     >();
@@ -501,6 +502,7 @@ export class DashboardController {
         providerDetails: pHealth?.details ?? {},
         lastSuccessfulUpdate: null,
         eligibleForSignalGeneration: false,
+        mtfContextReady: false,
         timeframes: []
       };
       existing.timeframes.push(tfHealth);
@@ -513,6 +515,9 @@ export class DashboardController {
       if (["15m", "1h", "4h", "1d"].includes(tfHealth.timeframe) && tfHealth.eligibleForSignalGeneration) {
         existing.eligibleForSignalGeneration = true;
       }
+      const hasEntryTf = existing.timeframes.some((t) => ["15m", "1h"].includes(t.timeframe) && t.eligibleForSignalGeneration);
+      const hasHtf = existing.timeframes.some((t) => ["4h", "1d"].includes(t.timeframe) && t.eligibleForSignalGeneration);
+      existing.mtfContextReady = hasEntryTf && hasHtf;
       byInstrument.set(key, existing);
     }
 

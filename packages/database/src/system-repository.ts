@@ -243,18 +243,27 @@ export async function applyRetention(options: { deliveredNotificationDays?: numb
   return { deletedNotifications: deletedNotifications.length, deletedAlerts: deletedAlerts.length };
 }
 
-export async function openSignalConflicts(symbol: string, timeframe: string, direction: string, since: Date) {
+export async function openSignalConflicts(
+  symbol: string,
+  timeframe: string,
+  direction: string,
+  since: Date,
+  options: { crossTimeframe?: boolean; checkSameDirection?: boolean } = {}
+) {
+  const conditions = [
+    eq(signals.symbol, symbol),
+    gte(signals.publishedAt, since),
+    inArray(signals.status, ["PENDING", "ACTIVE", "PARTIALLY_FILLED", "TARGET_1_HIT"])
+  ];
+  if (!options.crossTimeframe) {
+    conditions.push(eq(signals.timeframe, timeframe));
+  }
+  if (!options.checkSameDirection) {
+    conditions.push(ne(signals.direction, direction));
+  }
   return db
-    .select({ id: signals.id, direction: signals.direction, publishedAt: signals.publishedAt })
+    .select({ id: signals.id, direction: signals.direction, timeframe: signals.timeframe, publishedAt: signals.publishedAt })
     .from(signals)
-    .where(
-      and(
-        eq(signals.symbol, symbol),
-        eq(signals.timeframe, timeframe),
-        ne(signals.direction, direction),
-        gte(signals.publishedAt, since),
-        inArray(signals.status, ["PENDING", "ACTIVE", "PARTIALLY_FILLED", "TARGET_1_HIT"])
-      )
-    )
-    .limit(1);
+    .where(and(...conditions))
+    .limit(5);
 }
