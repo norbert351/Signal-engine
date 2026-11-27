@@ -82,7 +82,28 @@ export async function processPaperTrades() {
         .where(and(eq(candles.instrumentId, lockedSignal.instrumentId), eq(candles.timeframe, lockedSignal.timeframe), eq(candles.isComplete, true), gte(candles.openTime, start), lte(candles.closeTime, lockedSignal.expiresAt), lte(candles.closeTime, new Date())))
         .orderBy(asc(candles.openTime))
         .limit(500);
-      if (!bars.length) return { closed: 0, partial: 0 };
+      if (!bars.length) {
+        const now = new Date();
+        if (lockedSignal.expiresAt <= now) {
+          const [lastBar] = await tx
+            .select()
+            .from(candles)
+            .where(and(eq(candles.instrumentId, lockedSignal.instrumentId), eq(candles.timeframe, lockedSignal.timeframe), eq(candles.isComplete, true), lte(candles.closeTime, lockedSignal.expiresAt)))
+            .orderBy(asc(candles.openTime))
+            .limit(1);
+          const fallbackPrice = lastBar ? Number(lastBar.close) : Number(lockedTrade.entryPrice);
+          const fallbackTime = lastBar ? lastBar.closeTime : now;
+          const remaining = Number(lockedTrade.remainingPct);
+          const realized = Number(lockedTrade.realizedReturn) + (remaining / 100) * returnAfterCosts(lockedSignal.direction, Number(lockedTrade.entryPrice), fallbackPrice, Number(lockedTrade.costBps), lockedTrade.entryTime, fallbackTime, Number(lockedTrade.fundingBpsPer8h), lockedSignal.market);
+          await tx.update(signals).set({ status: "EXPIRED" }).where(eq(signals.id, lockedSignal.id));
+          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "EXPIRED", eventKey: `signal:${lockedSignal.id}:EXPIRED`, payload: { exitPrice: fallbackPrice, exitTime: fallbackTime.toISOString(), netReturn: realized } }).onConflictDoNothing();
+          await enqueueNotification({ signalId: lockedSignal.id, eventType: "EXPIRED", eventKey: `signal:${lockedSignal.id}:EXPIRED`, message: formatLifecycleMessage(lockedSignal, "EXPIRED", { price: fallbackPrice, netReturn: realized, reason: "Signal expiry" }) });
+          await tx.update(paperTrades).set({ status: "CLOSED", remainingPct: "0", realizedReturn: String(realized), exitPrice: String(fallbackPrice), exitTime: fallbackTime, outcome: "expired", netReturn: String(realized), closedReason: "expired" }).where(eq(paperTrades.id, lockedTrade.id));
+          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "CLOSED", eventKey: `signal:${lockedSignal.id}:CLOSED`, payload: { reason: "expired", netReturn: realized } }).onConflictDoNothing();
+          return { closed: 1, partial: 0 };
+        }
+        return { closed: 0, partial: 0 };
+      }
 
       const targets = lockedSignal.targets as Array<{ price: string; allocationPct?: number }>;
       const entry = Number(lockedTrade.entryPrice);
@@ -126,7 +147,7 @@ export async function processPaperTrades() {
           });
         }
         if (order.outcome === "AMBIGUOUS") {
-          exitPrice = Number(bar.close);
+          exitPrice = undefined;
           exitTime = bar.closeTime;
           closedReason = "ambiguous_intrabar";
           status = "CLOSED";
@@ -151,7 +172,7 @@ export async function processPaperTrades() {
           const hit = long ? barHigh >= target : barLow <= target;
           if (!hit) break;
           const allocation = Math.min(remaining, targets[targetIndex]!.allocationPct ?? 100 / targets.length);
-          const fill = target;
+          const fill = long ? Math.max(target, barOpen) : Math.min(target, barOpen);
           realized += (allocation / 100) * returnAfterCosts(lockedSignal.direction, entry, fill, Number(lockedTrade.costBps), lockedTrade.entryTime, bar.closeTime, Number(lockedTrade.fundingBpsPer8h), lockedSignal.market);
           remaining -= allocation;
           targetIndex += 1;
@@ -170,6 +191,20 @@ export async function processPaperTrades() {
           }
         }
         if (closedReason) break;
+        // If LTF resolved TARGET_FIRST on this bar (meaning both target and stop were hit on this bar,
+        // target first), and partial position remains, resolve the stop-loss on the remaining allocation.
+        if (order.outcome === "TARGET_FIRST" && order.resolvedByLtf && remaining > 0.0001) {
+          exitPrice = long ? Math.min(stop, barOpen) : Math.max(stop, barOpen);
+          exitTime = bar.closeTime;
+          realized += (remaining / 100) * returnAfterCosts(lockedSignal.direction, entry, exitPrice, Number(lockedTrade.costBps), lockedTrade.entryTime, exitTime, Number(lockedTrade.fundingBpsPer8h), lockedSignal.market);
+          remaining = 0;
+          closedReason = "stop";
+          status = "CLOSED";
+          await tx.update(signals).set({ status: "STOP_LOSS_HIT" }).where(eq(signals.id, lockedSignal.id));
+          await tx.insert(signalEvents).values({ signalId: lockedSignal.id, eventType: "STOP_LOSS_HIT", eventKey: `signal:${lockedSignal.id}:STOP_LOSS_HIT`, payload: { exitPrice, exitTime: exitTime.toISOString(), netReturn: realized, resolvedByLtf: true, afterTarget1: true } }).onConflictDoNothing();
+          await enqueueNotification({ signalId: lockedSignal.id, eventType: "STOP_LOSS_HIT", eventKey: `signal:${lockedSignal.id}:STOP_LOSS_HIT`, message: formatLifecycleMessage(lockedSignal, "STOP_LOSS_HIT", { price: exitPrice, netReturn: realized }) });
+          break;
+        }
       }
 
       if (!closedReason && lockedSignal.expiresAt <= new Date() && bars.length) {
@@ -192,7 +227,7 @@ export async function processPaperTrades() {
         remainingPct: String(remaining),
         realizedReturn: String(realized),
         processedThrough: lastProcessed,
-        ...(status === "CLOSED" ? { exitPrice: String(exitPrice), exitTime, outcome: closedReason, netReturn: String(realized), closedReason } : {})
+        ...(status === "CLOSED" ? { exitPrice: exitPrice !== undefined ? String(exitPrice) : null, exitTime, outcome: closedReason, netReturn: closedReason === "ambiguous_intrabar" ? null : String(realized), closedReason } : {})
       }).where(eq(paperTrades.id, lockedTrade.id));
 
       if (status === "CLOSED") {

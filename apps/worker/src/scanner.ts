@@ -601,6 +601,8 @@ export async function runShadowEvaluationCycle(
       const subsequentRows = await readRecentCandles(instrument.id, row.timeframe, 200);
       const subsequentCandles = toCore(subsequentRows);
       if (!subsequentCandles.length) continue;
+      const ltfRows = row.timeframe !== "1m" ? await readRecentCandles(instrument.id, "1m", 500) : [];
+      const lowerTimeframeCandles = toCore(ltfRows);
 
       const levels = row.preservedLevels as { entry?: number; stopLoss?: number; targets?: number[] };
       if (typeof levels.entry !== "number" || typeof levels.stopLoss !== "number" || !Array.isArray(levels.targets)) continue;
@@ -613,6 +615,7 @@ export async function runShadowEvaluationCycle(
         targets: levels.targets,
         evaluatedAt: new Date(row.evaluatedAt).getTime(),
         expiresAt: expiresAtMs,
+        ...(lowerTimeframeCandles.length ? { lowerTimeframeCandles } : {}),
         subsequentCandles
       });
 

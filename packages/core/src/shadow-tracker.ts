@@ -169,9 +169,15 @@ export function evaluateShadowLifecycle(input: {
     .filter((c) => c.complete && c.closeTime > input.evaluatedAt)
     .sort((a, b) => a.openTime - b.openTime);
 
+  const seenLtf = new Set<number>();
   const ltf = (input.lowerTimeframeCandles ?? [])
     .filter((c) => c.complete && c.closeTime > input.evaluatedAt)
-    .sort((a, b) => a.openTime - b.openTime);
+    .sort((a, b) => a.openTime - b.openTime)
+    .filter((c) => {
+      if (seenLtf.has(c.openTime)) return false;
+      seenLtf.add(c.openTime);
+      return true;
+    });
 
   const costPct = (input.roundTripCostBps ?? 10) / 100;
   const tp1 = input.targets[0];
@@ -316,10 +322,16 @@ export function evaluateShadowLifecycle(input: {
       if (allowLtf) {
         const subBars = ltf.filter((c) => c.openTime >= bar.openTime && c.closeTime <= bar.closeTime);
         if (subBars.length >= 2) {
+          const snapTp1HitTime = tp1HitTime;
+          const snapTp1FillPrice = tp1FillPrice;
+          const snapTransitionsLen = transitions.length;
           for (const sb of subBars) {
             const subRes = processBar(sb, false);
             if (subRes) return subRes;
           }
+          tp1HitTime = snapTp1HitTime;
+          tp1FillPrice = snapTp1FillPrice;
+          transitions.length = snapTransitionsLen;
         }
       }
       pushState("AMBIGUOUS_INTRABAR", bar, "stop_and_target_touched_same_candle", bar.close);

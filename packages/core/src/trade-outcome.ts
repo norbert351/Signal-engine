@@ -259,9 +259,15 @@ export function simulateTradeOutcome(input: {
     closed.push(c);
   }
 
+  const seenLtfOpenTimes = new Set<number>();
   const ltf = (input.lowerTimeframeCandles ?? [])
     .filter((c) => c.closeTime > input.evaluatedAt && isValidCandle(c))
-    .sort((a, b) => a.openTime - b.openTime);
+    .sort((a, b) => a.openTime - b.openTime)
+    .filter((c) => {
+      if (seenLtfOpenTimes.has(c.openTime)) return false;
+      seenLtfOpenTimes.add(c.openTime);
+      return true;
+    });
 
   let active = !input.requireEntryTouch;
   let actualEntryTime = input.evaluatedAt;
@@ -495,12 +501,25 @@ export function simulateTradeOutcome(input: {
       if (allowLtf) {
         const subBars = ltf.filter((c) => c.openTime >= bar.openTime && c.closeTime <= bar.closeTime);
         if (subBars.length >= 2) {
+          const snapTp1Hit = tp1Hit;
+          const snapActiveStop = activeStop;
+          const snapRemainingPct = remainingPct;
+          const snapExitLegsLen = exitLegs.length;
+          const snapMae = maePrice;
+          const snapMfe = mfePrice;
           for (const sb of subBars) {
             const subRes = processBar(sb, false);
             if (subRes) {
               return { ...subRes, ltfResolvedCollisions: subRes.ltfResolvedCollisions + 1 };
             }
           }
+          // Restore state if LTF subBars hit TP1 but failed to resolve the remaining position
+          tp1Hit = snapTp1Hit;
+          activeStop = snapActiveStop;
+          remainingPct = snapRemainingPct;
+          exitLegs.length = snapExitLegsLen;
+          maePrice = snapMae;
+          mfePrice = snapMfe;
         }
       }
       if (intrabarPolicy === "AMBIGUOUS") {
@@ -521,17 +540,17 @@ export function simulateTradeOutcome(input: {
     if (tp2Hit && tp2 !== undefined) {
       if (!tp1Hit) {
         const tp1Fill = resolveTargetFill(input.direction, tp1, bar.open, gapPolicy);
-        addExitLeg("TARGET_1", tp1AllocPct, tp1, tp1Fill.fillPrice, tp1Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, false);
+        addExitLeg("TARGET_1", tp1AllocPct, tp1, tp1Fill.fillPrice, tp1Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, tp1Fill.isGap);
         tp1Hit = true;
       }
       const tp2Fill = resolveTargetFill(input.direction, tp2, bar.open, gapPolicy);
-      addExitLeg("TARGET_2", remainingPct, tp2, tp2Fill.fillPrice, tp2Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, false);
+      addExitLeg("TARGET_2", remainingPct, tp2, tp2Fill.fillPrice, tp2Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, tp2Fill.isGap);
       return finalize("TARGET_2_HIT", true, false, bar.closeTime, tp2Fill.fillPrice);
     }
 
     if (tp1HitBar) {
       const tp1Fill = resolveTargetFill(input.direction, tp1, bar.open, gapPolicy);
-      addExitLeg("TARGET_1", tp1AllocPct, tp1, tp1Fill.fillPrice, tp1Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, false);
+      addExitLeg("TARGET_1", tp1AllocPct, tp1, tp1Fill.fillPrice, tp1Fill.isGap ? "GAP_TARGET" : "TARGET_TOUCH", bar.closeTime, tp1Fill.isGap);
       tp1Hit = true;
       if (moveToBe) {
         activeStop = input.entry;
