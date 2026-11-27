@@ -1,4 +1,5 @@
 import type { Candle } from "./index.js";
+import { redactSensitiveText } from "./deepseek-research.js";
 import { atr, emaSeries, relativeVolume } from "./indicators.js";
 import {
   ALL_UNIVERSE_SYMBOLS,
@@ -704,7 +705,7 @@ export class AiProviderRegistry {
         output = AdvancedReasoningLayer.synthesize(articles, relatedEvent);
       }
     } catch (error) {
-      errorMessage = error instanceof Error ? error.message.slice(0, 200) : "AI invocation failed";
+      errorMessage = redactSensitiveText(error instanceof Error ? error.message.slice(0, 200) : "AI invocation failed");
       finalProviderKey = "deterministic_fallback";
       finalModelName = "deterministic-reasoning-v1";
       usedFallback = true;
@@ -741,7 +742,7 @@ export class AiProviderRegistry {
         outputPayload: output as unknown as Record<string, unknown>,
         validation,
         durationMs: Math.max(1, Date.now() - started),
-        inputTokens,
+        inputTokens: effectiveInputTokens,
         outputTokens,
         estimatedCostUsd,
         usedFallback: usedFallback || Boolean(errorMessage),

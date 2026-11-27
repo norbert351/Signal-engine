@@ -827,7 +827,7 @@ export async function persistAiAnalysisRun(input: {
         inputTokens: input.inputTokens,
         outputTokens: input.outputTokens,
         estimatedCostUsd: String(input.estimatedCostUsd),
-        ...(input.errorMessage ? { errorMessage: input.errorMessage } : {})
+        ...(input.errorMessage ? { errorMessage: redactAuditText(input.errorMessage) } : {})
       })
       .returning();
 
@@ -837,7 +837,7 @@ export async function persistAiAnalysisRun(input: {
       checksPassed: input.validation.checksPassed,
       checksFailed: input.validation.checksFailed,
       downgraded: input.validation.downgraded,
-      notes: input.validation.notes
+      notes: redactAuditText(input.validation.notes)
     });
 
     const windowDate = new Date().toISOString().slice(0, 10);

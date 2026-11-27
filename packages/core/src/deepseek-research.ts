@@ -1,6 +1,6 @@
 import { deterministicHexHash, sanitizeUntrustedArticleText } from "./news-intelligence.js";
 
-function redactSensitiveText(text: string): string {
+export function redactSensitiveText(text: string): string {
   return text
     .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
     .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, "sk-[redacted]")

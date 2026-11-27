@@ -165,4 +165,19 @@ describe("TradingKnowledgeService & Multi-Agent Grounding", () => {
     expect(aiRes.runRecord.validation.valid).toBe(true);
     expect(aiRes.runRecord.inputSnapshot).toHaveProperty("knowledgeContext");
   });
+
+  it("tokenizes hyphenated strategyKey in assessTechnicalSignal", () => {
+    const service = new TradingKnowledgeService(loadPack());
+    const ctx = service.assessTechnicalSignal({
+      symbol: "BTCUSDT",
+      timeframe: "1h",
+      strategyKey: "market-structure-continuation",
+      direction: "LONG",
+      entry: 100,
+      stopLoss: 95,
+      targets: [110]
+    });
+    expect(ctx.status).not.toBe("NOT_FOUND_IN_SOURCE");
+    expect(ctx.citations.length).toBeGreaterThan(0);
+  });
 });

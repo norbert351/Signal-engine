@@ -222,4 +222,17 @@ describe("Intelligence worker integration (isolated)", () => {
     expect(result.items[0]!.sourceKey).toBe("sec_press");
     expect(result.errors).toEqual([{ sourceKey: "ecb", error: "HTTP 503" }]);
   });
+
+  it("aligns all DEFAULT_PUBLIC_NEWS_FEEDS sourceKeys with DEFAULT_NEWS_SOURCES", async () => {
+    const { DEFAULT_NEWS_SOURCES } = await import("@signal-engine/core");
+    const { DEFAULT_PUBLIC_NEWS_FEEDS } = await import("./news-feeds.js");
+    const sourceMap = new Map(DEFAULT_NEWS_SOURCES.map((s) => [s.key, s]));
+    expect(DEFAULT_PUBLIC_NEWS_FEEDS.length).toBeGreaterThanOrEqual(11);
+    for (const feed of DEFAULT_PUBLIC_NEWS_FEEDS) {
+      expect(sourceMap.has(feed.sourceKey)).toBe(true);
+    }
+    expect(sourceMap.get("federal_reserve_rss")?.credibilityScore).toBeGreaterThanOrEqual(97);
+    expect(sourceMap.get("ecb_press_rss")?.credibilityScore).toBeGreaterThanOrEqual(97);
+    expect(sourceMap.get("sec_press_rss")?.credibilityScore).toBeGreaterThanOrEqual(97);
+  });
 });

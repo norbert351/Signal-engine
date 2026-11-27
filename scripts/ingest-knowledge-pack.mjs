@@ -3,10 +3,8 @@ import { fileURLToPath } from "node:url";
 import { computeTextEmbedding } from "../packages/core/dist/index.js";
 import { upsertKnowledgePack, sql } from "../packages/database/dist/index.js";
 
-const RAW_PATH =
-  process.argv[2] ??
-  "/home/deploy/.gemini/antigravity-cli/brain/6b1e733a-7f75-4dc5-82c6-e74b83c200c4/scratch/pdf_audit/knowledge_pack_raw.json";
 const OUT_PACK_PATH = fileURLToPath(new URL("../research/source-materials/knowledge-pack.json", import.meta.url));
+const RAW_PATH = process.argv[2] ?? OUT_PACK_PATH;
 
 const raw = JSON.parse(readFileSync(RAW_PATH, "utf8"));
 

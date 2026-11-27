@@ -898,7 +898,7 @@ export class DashboardController {
               taskKey,
               promptVersion: fresh.explanation.output.prompt_version,
               inputSnapshot: {
-                inputSnapshotId: expectedSnapshotId,
+                inputSnapshotId: fresh.explanation.output.input_snapshot_id,
                 baseSnapshotId,
                 snapshotFingerprint,
                 signalId: shadow.id,

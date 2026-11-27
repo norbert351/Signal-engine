@@ -451,7 +451,7 @@ export class TradingKnowledgeService {
     retrievedCitations: KnowledgeCitation[]
   ): { valid: boolean; citedTags: string[]; ungroundedTags: string[] } {
     const allowedTags = new Set(retrievedCitations.map((c) => c.citationTag));
-    const matches = responseText.match(/\[[a-z0-9-]+(?:\s+p\.\d+)?\]/g) ?? [];
+    const matches = responseText.match(/\[[A-Za-z0-9-]+(?:\s+p\.\d+(?:-\d+)?)?\]/g) ?? [];
     const citedTags = [...new Set(matches)];
     const ungroundedTags = citedTags.filter((tag) => !allowedTags.has(tag));
     return {
@@ -473,7 +473,7 @@ export class TradingKnowledgeService {
       : "crypto";
 
     const query = [
-      signal.strategyKey.replace(/_/g, " "),
+      signal.strategyKey.replace(/[_-]+/g, " "),
       signal.direction === "LONG" ? "bullish" : "bearish",
       signal.timeframe,
       "stop loss invalidation"

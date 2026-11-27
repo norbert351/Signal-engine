@@ -8,23 +8,58 @@ export type PublicFeedDefinition = {
 
 export const DEFAULT_PUBLIC_NEWS_FEEDS: PublicFeedDefinition[] = [
   {
-    sourceKey: "federal_reserve",
+    sourceKey: "federal_reserve_rss",
     url: "https://www.federalreserve.gov/feeds/press_all.xml",
     format: "rss"
   },
   {
-    sourceKey: "ecb",
+    sourceKey: "ecb_press_rss",
     url: "https://www.ecb.europa.eu/rss/press.html",
     format: "rss"
   },
   {
-    sourceKey: "sec_press",
+    sourceKey: "boe_press_rss",
+    url: "https://www.bankofengland.co.uk/rss/news",
+    format: "rss"
+  },
+  {
+    sourceKey: "boj_press_rss",
+    url: "https://www.boj.or.jp/en/rss/whatsnew.xml",
+    format: "rss"
+  },
+  {
+    sourceKey: "sec_press_rss",
     url: "https://www.sec.gov/news/pressreleases.rss",
     format: "rss"
   },
   {
     sourceKey: "binance_announcements",
     url: "https://www.binance.com/en/support/announcement/rss",
+    format: "rss"
+  },
+  {
+    sourceKey: "gdelt_doc_api",
+    url: "https://api.gdeltproject.org/api/v2/doc/doc?query=(bitcoin%20OR%20forex%20OR%20federal%20reserve)&mode=ArtList&format=rss",
+    format: "rss"
+  },
+  {
+    sourceKey: "google_news_rss",
+    url: "https://news.google.com/rss/search?q=crypto+OR+forex+OR+central+bank&hl=en-US&gl=US&ceid=US:en",
+    format: "rss"
+  },
+  {
+    sourceKey: "yahoo_finance_rss",
+    url: "https://finance.yahoo.com/news/rssindex",
+    format: "rss"
+  },
+  {
+    sourceKey: "coindesk_rss",
+    url: "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    format: "rss"
+  },
+  {
+    sourceKey: "cointelegraph_rss",
+    url: "https://cointelegraph.com/rss",
     format: "rss"
   }
 ];

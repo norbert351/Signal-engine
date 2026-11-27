@@ -227,6 +227,28 @@ export const DEFAULT_NEWS_SOURCES: NewsSourceConfig[] = [
     providerStatus: "ready"
   },
   {
+    key: "boe_press_rss",
+    name: "Bank of England Official News",
+    sourceType: "official_rss",
+    url: "https://www.bankofengland.co.uk/rss/news",
+    credibilityTier: "official_primary",
+    credibilityScore: 97,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "boj_press_rss",
+    name: "Bank of Japan Official Releases",
+    sourceType: "official_rss",
+    url: "https://www.boj.or.jp/en/rss/whatsnew.xml",
+    credibilityTier: "official_primary",
+    credibilityScore: 97,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
     key: "sec_press_rss",
     name: "US SEC Official Press Releases",
     sourceType: "regulatory_feed",
@@ -244,6 +266,61 @@ export const DEFAULT_NEWS_SOURCES: NewsSourceConfig[] = [
     url: "https://www.binance.com/en/support/announcement",
     credibilityTier: "official_primary",
     credibilityScore: 92,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "gdelt_doc_api",
+    name: "GDELT Global Event & News Stream",
+    sourceType: "rest_api",
+    url: "https://api.gdeltproject.org/api/v2/doc/doc",
+    credibilityTier: "tier2_financial",
+    credibilityScore: 76,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "google_news_rss",
+    name: "Google News Financial RSS",
+    sourceType: "official_rss",
+    url: "https://news.google.com/rss",
+    credibilityTier: "tier2_financial",
+    credibilityScore: 74,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "yahoo_finance_rss",
+    name: "Yahoo Finance RSS",
+    sourceType: "official_rss",
+    url: "https://finance.yahoo.com/news/rssindex",
+    credibilityTier: "tier2_financial",
+    credibilityScore: 80,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "coindesk_rss",
+    name: "CoinDesk RSS",
+    sourceType: "official_rss",
+    url: "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    credibilityTier: "tier2_financial",
+    credibilityScore: 80,
+    enabled: true,
+    requiresCredentials: false,
+    providerStatus: "ready"
+  },
+  {
+    key: "cointelegraph_rss",
+    name: "Cointelegraph RSS",
+    sourceType: "official_rss",
+    url: "https://cointelegraph.com/rss",
+    credibilityTier: "tier2_financial",
+    credibilityScore: 75,
     enabled: true,
     requiresCredentials: false,
     providerStatus: "ready"
