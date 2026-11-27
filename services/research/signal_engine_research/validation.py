@@ -223,6 +223,21 @@ def validate_hypothesis(
             f"CROSS_SYMBOL_INCONSISTENCY: only {profitable_symbols}/{total_symbols} symbols have positive net expectancy"
         )
 
+    # Walk-forward consistency gate
+    if wf_folds_all:
+        wf_positive = sum(1 for f in wf_folds_all if _to_float(f.get("net_expectancy", 0)) > 0)
+        wf_ratio = wf_positive / len(wf_folds_all)
+        if wf_ratio < 0.5:
+            failure_reasons.append(
+                f"LOW_WALK_FORWARD_RATIO: {wf_positive}/{len(wf_folds_all)} ({wf_ratio:.2f} < 0.50)"
+            )
+
+    dependence_stats = compute_dependence_stats(
+        [_to_float(t.net_r) for t in all_net_trades],
+        [t.entry_time for t in all_net_trades],
+        [f"{t.symbol}:{t.timeframe}:{t.signal_time}" for t in all_net_trades],
+    )
+
     return {
         "hypothesis": spec.to_dict(),
         "datasetReports": dataset_reports,
@@ -236,6 +251,7 @@ def validate_hypothesis(
         "costSensitivity": cost_sensitivity,
         "parameterSensitivity": param_sensitivity,
         "purgedWalkForward": wf_folds_all,
+        "dependence": dependence_stats,
         "baselineComparisons": baseline_comparisons,
         "failureReasons": failure_reasons,
     }

@@ -73,13 +73,11 @@ def compute_dataset_version(
         raw = f"{symbol}|{timeframe}|empty"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
     ordered = sorted(bars, key=lambda b: b.timestamp)
-    first = ordered[0]
-    last = ordered[-1]
-    raw = (
-        f"{symbol}|{timeframe}|{len(ordered)}|"
-        f"{first.timestamp}:{first.close}|{last.timestamp}:{last.close}"
-    )
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+    h = hashlib.sha256()
+    h.update(f"{symbol}|{timeframe}|{len(ordered)}|".encode("utf-8"))
+    for bar in ordered:
+        h.update(f"{bar.timestamp}:{bar.close};".encode("utf-8"))
+    return h.hexdigest()[:16]
 
 
 def validate_dataset(
@@ -164,18 +162,22 @@ def validate_dataset(
     for idx in range(1, len(ordered)):
         prev_bar = ordered[idx - 1]
         cur_bar = ordered[idx]
-        if step and market == "crypto_perpetual" and cur_bar.timestamp - prev_bar.timestamp > step:
-            gap_bars = int((cur_bar.timestamp - prev_bar.timestamp) // step) - 1
-            if gap_bars > 0:
-                missing_count += gap_bars
-                if len(gap_windows) < 50:
-                    gap_windows.append(
-                        {
-                            "from": prev_bar.timestamp + step,
-                            "to": cur_bar.timestamp - step,
-                            "missing": gap_bars,
-                        }
-                    )
+        if step and cur_bar.timestamp - prev_bar.timestamp > step:
+            delta = cur_bar.timestamp - prev_bar.timestamp
+            # Skip forex weekend closures (~48h)
+            is_forex_weekend = market == "forex" and delta >= 36 * 3_600_000 and delta <= 60 * 3_600_000
+            if not is_forex_weekend and (market == "crypto_perpetual" or market == "forex"):
+                gap_bars = int(delta // step) - 1
+                if gap_bars > 0:
+                    missing_count += gap_bars
+                    if len(gap_windows) < 50:
+                        gap_windows.append(
+                            {
+                                "from": prev_bar.timestamp + step,
+                                "to": cur_bar.timestamp - step,
+                                "missing": gap_bars,
+                            }
+                        )
         prev_close = float(prev_bar.close)
         cur_close = float(cur_bar.close)
         if prev_close > 0 and abs(cur_close - prev_close) / prev_close > outlier_jump_pct:

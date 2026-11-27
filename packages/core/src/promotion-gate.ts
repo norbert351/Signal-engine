@@ -243,9 +243,13 @@ export class ResearchPromotionGateService {
       evidence.totalTrades < thresholds.minTotalTrades ||
       evidence.oosTrades < thresholds.minOosTrades;
 
+    const nonSampleFailed = checks.some(
+      (c) => c.checkName !== "total_sample_size" && c.checkName !== "oos_sample_size" && !c.passed
+    );
+
     let decision: PromotionDecisionOutcome;
     let promotionState: PromotionState;
-    if (invalidDataOrRepro) {
+    if (invalidDataOrRepro || nonSampleFailed) {
       decision = "FAILED";
       promotionState = "FAILED";
     } else if (sampleInsufficient) {
