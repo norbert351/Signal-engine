@@ -18,6 +18,7 @@ import {
   getShadowEvaluationSummary,
   getShadowLifecycleDetail,
   listAiAnalyses,
+  listAiProviderStatuses,
   listCrossMarketRelationships,
   listEconomicEvents,
   listEventSignals,
@@ -70,17 +71,18 @@ export class IntelligenceController {
     if (symbol !== undefined && !/^[A-Z0-9_]{5,20}$/.test(symbol)) {
       throw new BadRequestException("Invalid symbol");
     }
-    const [newsEvs, econEvs, evSignals, contexts, reports] = await Promise.all([
+    const [newsEvs, econEvs, evSignals, contexts, reports, dbProviders] = await Promise.all([
       listNewsEvents({ symbol, limit: 20 }),
       listEconomicEvents({ limit: 20 }),
       listEventSignals({ symbol, limit: 20 }),
       listSignalContextRecords(symbol, 20),
-      listIntelligenceReports(10)
+      listIntelligenceReports(10),
+      listAiProviderStatuses().catch(() => null)
     ]);
 
     return {
       evidenceFormulaSpec: EVIDENCE_FORMULA_SPEC,
-      aiProviders: AiProviderRegistry.listProviders(),
+      aiProviders: dbProviders ?? AiProviderRegistry.listProviders(),
       newsEvents: newsEvs,
       economicEvents: econEvs,
       eventSignals: evSignals,

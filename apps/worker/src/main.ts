@@ -1,7 +1,18 @@
 import { Worker } from "bullmq";
 import { sql } from "@signal-engine/database";
-import { connection, ingestionQueue, scanQueue, paperQueue, backtestQueue, notificationQueue, monitorQueue, shadowQueue } from "./queues.js";
+import {
+  ALL_INTELLIGENCE_QUEUES,
+  backtestQueue,
+  connection,
+  ingestionQueue,
+  monitorQueue,
+  notificationQueue,
+  paperQueue,
+  scanQueue,
+  shadowQueue
+} from "./queues.js";
 import { ingestCrypto, ingestForex } from "./ingestion.js";
+import { resolveIntelligenceWorkerConfig, startIntelligenceWorkersIfEnabled } from "./intelligence-worker.js";
 import { processScan, runShadowEvaluationCycle } from "./scanner.js";
 import { deliverPending } from "./telegram.js";
 import { processPaperTrades } from "./paper-tracker.js";
@@ -11,10 +22,18 @@ import { backfillHistory, processBackfillRequests } from "./backfill.js";
 import { runMonitoring } from "./monitoring.js";
 import { errorText } from "./format.js";
 
-export type Role = "ingestion" | "scanner" | "paper" | "notifications" | "backtests" | "monitor";
+export type Role = "ingestion" | "scanner" | "paper" | "notifications" | "backtests" | "monitor" | "intelligence";
 const allRoles: Role[] = ["ingestion", "scanner", "paper", "notifications", "backtests", "monitor"];
 const requested = (process.env.WORKER_ROLE ?? "all") as Role | "all";
-const roles: Role[] = requested === "all" ? allRoles : allRoles.includes(requested) ? [requested] : [];
+const intelConfig = resolveIntelligenceWorkerConfig(process.env);
+const roles: Role[] =
+  requested === "all"
+    ? [...allRoles, ...(intelConfig.enabled ? (["intelligence"] as Role[]) : [])]
+    : requested === "intelligence"
+      ? ["intelligence"]
+      : allRoles.includes(requested)
+        ? [requested]
+        : [];
 if (!roles.length) throw new Error(`Invalid WORKER_ROLE: ${requested}`);
 
 type RoleRuntimeState = {
@@ -94,7 +113,8 @@ async function start() {
     paper: interval("PAPER_INTERVAL_MS", 60_000),
     notifications: interval("NOTIFICATION_INTERVAL_MS", 10_000),
     backtests: interval("BACKTEST_INTERVAL_MS", 30_000),
-    monitor: interval("MONITOR_INTERVAL_MS", 60_000)
+    monitor: interval("MONITOR_INTERVAL_MS", 60_000),
+    intelligence: interval("INTELLIGENCE_INTERVAL_MS", 300_000)
   };
 
   for (const role of roles) {
@@ -244,6 +264,37 @@ async function start() {
     await monitorQueue.add("monitor", {}, { jobId: "repeat-monitoring", repeat: { every: interval("MONITOR_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
   }
 
+  let intelligenceClose: (() => Promise<void>) | null = null;
+  if (roles.includes("intelligence")) {
+    const startedIntel = startIntelligenceWorkersIfEnabled({
+      env: process.env,
+      onJobCompleted: (queueName, job) => {
+        const state = roleStates.get("intelligence");
+        if (!state) return;
+        const completed = Date.now();
+        state.lastJob = `${queueName}:${job.name ?? "job"}`;
+        state.lastCompletedAtMs = completed;
+        state.lastCompletedAt = new Date(completed).toISOString();
+        state.consecutiveFailures = 0;
+        state.lastError = undefined;
+      },
+      onJobFailed: (queueName, _job, error) => {
+        const state = roleStates.get("intelligence");
+        if (!state) return;
+        state.consecutiveFailures += 1;
+        state.lastError = errorText(error, `intelligence ${queueName} job failed`);
+      }
+    });
+    if (startedIntel.enabled) {
+      const state = roleStates.get("intelligence");
+      if (state && startedIntel.workers[0]) state.worker = startedIntel.workers[0];
+      workers.push(...startedIntel.workers);
+      intelligenceClose = startedIntel.close;
+    } else {
+      roleStates.delete("intelligence");
+    }
+  }
+
   await emitHeartbeats();
   const heartbeatIntervalMs = interval("WORKER_HEARTBEAT_INTERVAL_MS", 30_000);
   const heartbeatTimer = setInterval(() => {
@@ -259,7 +310,10 @@ async function start() {
     shuttingDown = true;
     clearInterval(heartbeatTimer);
     console.log(`Received ${signalName}; shutting down worker role(s): ${roles.join(",")}...`);
-    await Promise.allSettled(workers.map((worker) => worker.close()));
+    await Promise.allSettled([
+      ...(intelligenceClose ? [intelligenceClose()] : []),
+      ...workers.map((worker) => worker.close())
+    ]);
     await Promise.allSettled([
       ingestionQueue.close(),
       scanQueue.close(),
@@ -267,7 +321,8 @@ async function start() {
       backtestQueue.close(),
       notificationQueue.close(),
       monitorQueue.close(),
-      shadowQueue.close()
+      shadowQueue.close(),
+      ...ALL_INTELLIGENCE_QUEUES.map(([, q]) => q.close())
     ]);
     await Promise.allSettled([connection.quit(), sql.end({ timeout: 5 })]);
     process.exit(0);

@@ -558,4 +558,89 @@ suite("database integration", () => {
       .where(eq(schema.intelligenceEvidence.reportId, report.id));
     expect(evRows).toHaveLength(1);
   });
+
+  it("deduplicates concurrent signal AI runs, prevents stale cache hits, redacts secrets, and tracks 5-state provider status", async () => {
+    const snapshotV1 = "snap-sig-1:v1";
+    const snapshotV2 = "snap-sig-1:v2";
+    const taskKey = "signal_explanation:test-sig-1";
+
+    const [runA, runB] = await Promise.all([
+      intelligence.persistSignalAiRun({
+        providerKey: "deepseek",
+        modelName: "deepseek-chat",
+        taskLayer: "layer2_reasoning",
+        taskKey,
+        promptVersion: "mkt-intel-ai-v1",
+        inputSnapshot: { inputSnapshotId: snapshotV1, entry: 100 },
+        outputPayload: { market_summary: "v1", model: "deepseek-chat", prompt_version: "mkt-intel-ai-v1" },
+        validation: {
+          valid: true,
+          status: "validated",
+          checksPassed: ["schema_version_valid"],
+          checksFailed: [],
+          downgraded: false,
+          notes: "Bearer sk-secret-token-99999"
+        },
+        durationMs: 120,
+        inputTokens: 100,
+        outputTokens: 50,
+        estimatedCostUsd: 0.0001,
+        errorMessage: "https://api.example.com?apikey=topsecret123"
+      }),
+      intelligence.persistSignalAiRun({
+        providerKey: "deepseek",
+        modelName: "deepseek-chat",
+        taskLayer: "layer2_reasoning",
+        taskKey,
+        promptVersion: "mkt-intel-ai-v1",
+        inputSnapshot: { inputSnapshotId: snapshotV1, entry: 100 },
+        outputPayload: { market_summary: "v1", model: "deepseek-chat", prompt_version: "mkt-intel-ai-v1" },
+        validation: {
+          valid: true,
+          status: "validated",
+          checksPassed: ["schema_version_valid"],
+          checksFailed: [],
+          downgraded: false,
+          notes: "Bearer sk-secret-token-99999"
+        },
+        durationMs: 120,
+        inputTokens: 100,
+        outputTokens: 50,
+        estimatedCostUsd: 0.0001
+      })
+    ]);
+
+    expect(runA.id).toBe(runB.id);
+    expect(runA.errorMessage ?? "").not.toContain("topsecret123");
+
+    const cachedV1 = await intelligence.findCachedAiModelRun(taskKey, snapshotV1, "mkt-intel-ai-v1");
+    expect(cachedV1?.id).toBe(runA.id);
+    const staleV2 = await intelligence.findCachedAiModelRun(taskKey, snapshotV2, "mkt-intel-ai-v1");
+    expect(staleV2).toBeNull();
+
+    const summary = await intelligence.summarizeAiModelRuns();
+    expect(summary.liveRuns).toBeGreaterThanOrEqual(1);
+
+    const providers = await intelligence.listAiProviderStatuses();
+    const deepseek = providers.find((p) => p.key === "deepseek");
+    expect(deepseek).toBeDefined();
+    expect(["verified", "awaiting_credentials"]).toContain(deepseek!.effectiveStatus);
+
+    expect(
+      intelligence.resolveDbAiProviderStatus({
+        enabled: false,
+        requiresCredentials: true,
+        credentialEnvVar: "DEEPSEEK_API_KEY",
+        dbHealthStatus: "verified"
+      }).effectiveStatus
+    ).toBe("disabled");
+    expect(
+      intelligence.resolveDbAiProviderStatus({
+        enabled: true,
+        requiresCredentials: true,
+        credentialEnvVar: "NON_EXISTENT_ENV_VAR_XYZ",
+        dbHealthStatus: "awaiting_credentials"
+      }).effectiveStatus
+    ).toBe("awaiting_credentials");
+  });
 });

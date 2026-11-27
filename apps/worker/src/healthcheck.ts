@@ -3,11 +3,20 @@ import { listHealth } from "@signal-engine/database/system-repository";
 import { connection } from "./queues.js";
 
 const VALID_ROLES = ["ingestion", "scanner", "paper", "notifications", "backtests", "monitor"] as const;
-type Role = (typeof VALID_ROLES)[number];
+const OPTIONAL_ROLES = ["intelligence"] as const;
+type Role = (typeof VALID_ROLES)[number] | (typeof OPTIONAL_ROLES)[number];
 
-export function resolveExpectedWorkerComponents(workerRole = process.env.WORKER_ROLE ?? "all"): string[] {
-  if (workerRole === "all") return VALID_ROLES.map((role) => `worker:${role}`);
-  if ((VALID_ROLES as readonly string[]).includes(workerRole)) return [`worker:${workerRole as Role}`];
+export function resolveExpectedWorkerComponents(
+  workerRole = process.env.WORKER_ROLE ?? "all",
+  enableIntelligence = process.env.ENABLE_INTELLIGENCE_WORKER === "true"
+): string[] {
+  if (workerRole === "all") {
+    const base = VALID_ROLES.map((role) => `worker:${role}`);
+    return enableIntelligence ? [...base, "worker:intelligence"] : base;
+  }
+  if ((VALID_ROLES as readonly string[]).includes(workerRole) || (OPTIONAL_ROLES as readonly string[]).includes(workerRole)) {
+    return [`worker:${workerRole as Role}`];
+  }
   throw new Error(`Invalid WORKER_ROLE: ${workerRole}`);
 }
 

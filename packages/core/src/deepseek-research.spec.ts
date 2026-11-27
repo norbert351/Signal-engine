@@ -105,4 +105,38 @@ describe("DeepSeek Market Research AI", () => {
       else process.env.DEEPSEEK_API_KEY = prev;
     }
   });
+
+  it("distinguishes all 5 AI provider states and redacts secrets from error messages", async () => {
+    const prev = process.env.DEEPSEEK_API_KEY;
+    try {
+      delete process.env.DEEPSEEK_API_KEY;
+      const missing = AiProviderRegistry.listProviders();
+      expect(missing.find((p) => p.key === "deepseek")?.healthStatus).toBe("awaiting_credentials");
+      expect(missing.find((p) => p.key === "deterministic_fallback")?.healthStatus).toBe("verified");
+
+      process.env.DEEPSEEK_API_KEY = "sk-secret-value-1234567890";
+      const unverified = AiProviderRegistry.listProviders();
+      expect(unverified.find((p) => p.key === "deepseek")?.healthStatus).toBe("configured_unverified");
+
+      const verified = AiProviderRegistry.listProviders({ verifiedProviders: ["deepseek"] });
+      expect(verified.find((p) => p.key === "deepseek")?.healthStatus).toBe("verified");
+
+      const unavailable = AiProviderRegistry.listProviders({ unavailableProviders: ["deepseek"] });
+      expect(unavailable.find((p) => p.key === "deepseek")?.healthStatus).toBe("unavailable");
+
+      const disabled = AiProviderRegistry.listProviders({ disabledProviders: ["deepseek"] });
+      expect(disabled.find((p) => p.key === "deepseek")?.healthStatus).toBe("disabled");
+
+      const leakyFetch = async () => {
+        throw new Error("Failed with Bearer sk-verysecretkey12345 and ?apikey=mysecretkey123");
+      };
+      const errRes = await runMarketResearchAiAnalysis(sampleCtx, { customFetch: leakyFetch as unknown as typeof fetch });
+      expect(errRes.usedFallback).toBe(true);
+      expect(errRes.errorMessage).not.toContain("sk-verysecretkey12345");
+      expect(errRes.errorMessage).not.toContain("mysecretkey123");
+    } finally {
+      if (prev === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = prev;
+    }
+  });
 });

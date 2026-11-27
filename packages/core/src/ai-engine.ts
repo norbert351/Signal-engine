@@ -18,6 +18,13 @@ function envVar(name: string): string | undefined {
 
 export type AiTaskLayer = "layer1_fast" | "layer2_reasoning";
 
+export type AiProviderHealthStatus =
+  | "awaiting_credentials"
+  | "configured_unverified"
+  | "verified"
+  | "unavailable"
+  | "disabled";
+
 export type AiProviderStatus = {
   key: string;
   name: string;
@@ -25,8 +32,23 @@ export type AiProviderStatus = {
   requiresCredentials: boolean;
   credentialEnvVar?: string;
   configured: boolean;
-  healthStatus: "ok" | "awaiting_credentials" | "degraded" | "error";
+  verified: boolean;
+  healthStatus: AiProviderHealthStatus;
 };
+
+export function resolveAiProviderStatus(input: {
+  enabled: boolean;
+  requiresCredentials: boolean;
+  configured: boolean;
+  verified?: boolean;
+  unavailable?: boolean;
+}): AiProviderHealthStatus {
+  if (!input.enabled) return "disabled";
+  if (input.requiresCredentials && !input.configured) return "awaiting_credentials";
+  if (input.unavailable) return "unavailable";
+  if (!input.requiresCredentials || input.verified) return "verified";
+  return "configured_unverified";
+}
 
 export type AiLayer1Output = {
   schemaVersion: "news-l1-v1";
@@ -442,7 +464,14 @@ export class MarketCorrelationLayer {
 }
 
 export class AiProviderRegistry {
-  static listProviders(): AiProviderStatus[] {
+  static listProviders(options?: {
+    verifiedProviders?: string[];
+    unavailableProviders?: string[];
+    disabledProviders?: string[];
+  }): AiProviderStatus[] {
+    const verifiedSet = new Set(options?.verifiedProviders ?? []);
+    const unavailableSet = new Set(options?.unavailableProviders ?? []);
+    const disabledSet = new Set(options?.disabledProviders ?? []);
     const defs: Array<{ key: string; name: string; requiresCredentials: boolean; credentialEnvVar?: string }> = [
       { key: "deterministic_fallback", name: "Deterministic Rule & Schema Fallback Engine", requiresCredentials: false },
       { key: "deepseek", name: "DeepSeek Structured Reasoning Provider (Primary)", requiresCredentials: true, credentialEnvVar: "DEEPSEEK_API_KEY" },
@@ -451,12 +480,16 @@ export class AiProviderRegistry {
       { key: "anthropic", name: "Anthropic Claude Reasoning Provider", requiresCredentials: true, credentialEnvVar: "ANTHROPIC_API_KEY" }
     ];
     return defs.map((d) => {
+      const enabled = !disabledSet.has(d.key);
       const configured = !d.requiresCredentials || Boolean(d.credentialEnvVar && envVar(d.credentialEnvVar)?.trim());
+      const verified = !d.requiresCredentials || (configured && verifiedSet.has(d.key));
+      const unavailable = unavailableSet.has(d.key);
       return {
         ...d,
-        enabled: true,
+        enabled,
         configured,
-        healthStatus: configured ? "ok" : "awaiting_credentials"
+        verified,
+        healthStatus: resolveAiProviderStatus({ enabled, requiresCredentials: d.requiresCredentials, configured, verified, unavailable })
       };
     });
   }

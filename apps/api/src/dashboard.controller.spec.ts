@@ -115,6 +115,10 @@ vi.mock("@signal-engine/database", () => ({
   listForwardAuditLogsDb: vi.fn(async () => []),
   findCachedAiModelRun: vi.fn(async () => null),
   persistSignalAiRun: vi.fn(async (input: Record<string, unknown>) => ({ id: "ai-run-1", ...input })),
+  listAiProviderStatuses: vi.fn(async () => [
+    { key: "deterministic_fallback", configured: true, verified: true, effectiveStatus: "verified" },
+    { key: "deepseek", configured: false, verified: false, effectiveStatus: "awaiting_credentials" }
+  ]),
   summarizeAiModelRuns: vi.fn(async () => ({
     totalRuns: 2,
     liveRuns: 1,
@@ -247,8 +251,22 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     const cachedDetail = await controller.getDashboardSignalDetail("sh-1");
     expect((cachedDetail.aiExplanation as { cached?: boolean }).cached).toBe(true);
     expect(cachedDetail.aiExplanation!.explanation.providerKey).toBe("deepseek");
+    expect(cachedDetail.aiExplanation!.explanation.output.model).toBe("deepseek-chat");
+    expect(cachedDetail.aiExplanation!.explanation.output.prompt_version).toBe("mkt-intel-ai-v1");
+    expect(cachedDetail.aiExplanation!.explanation.estimatedCostUsd).toBe(0.000131);
     expect(cachedDetail.aiExplanation!.preservedLevels).toEqual({ entry: 90000, stopLoss: 92000, targets: [86000] });
     expect(persistMock).toHaveBeenCalledTimes(1);
+
+    // Concurrent requests for a different signal coalesce via singleflight and do not duplicate audit writes
+    findCachedMock.mockResolvedValue(null);
+    const persistBefore = persistMock.mock.calls.length;
+    const [c1, c2] = await Promise.all([
+      controller.getDashboardSignalDetail("sh-2"),
+      controller.getDashboardSignalDetail("sh-2")
+    ]);
+    expect(c1.aiExplanation!.preservedLevels).toEqual({ entry: 3000, stopLoss: 2950, targets: [3100] });
+    expect(c2.aiExplanation!.preservedLevels).toEqual({ entry: 3000, stopLoss: 2950, targets: [3100] });
+    expect(persistMock.mock.calls.length - persistBefore).toBe(1);
 
     await expect(controller.getDashboardSignalDetail("missing-id")).rejects.toThrow(NotFoundException);
   });

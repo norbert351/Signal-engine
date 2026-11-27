@@ -32,7 +32,7 @@ import {
   updateEventSignalOutcome
 } from "@signal-engine/database";
 import { enqueueNotification, findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
-import { connection } from "./queues.js";
+import { ALL_INTELLIGENCE_QUEUES, connection } from "./queues.js";
 import {
   errorText,
   formatBreakingNewsMessage,
@@ -489,7 +489,44 @@ export async function enqueueGuardedIntelligenceNotification(
   return { queued: true, messageHtml };
 }
 
-export function startIntelligenceQueueWorkers(): Worker[] {
+export const INTELLIGENCE_QUEUE_NAMES = ALL_INTELLIGENCE_QUEUES.map(([name]) => name);
+
+export function resolveIntelligenceWorkerConfig(env: Record<string, string | undefined> = process.env): {
+  enabled: boolean;
+  reason: string;
+} {
+  const requestedRole = env.WORKER_ROLE ?? "all";
+  const explicit = env.ENABLE_INTELLIGENCE_WORKER;
+  if (explicit === "false") {
+    return { enabled: false, reason: "ENABLE_INTELLIGENCE_WORKER=false" };
+  }
+  if (explicit === "true") {
+    return { enabled: true, reason: "ENABLE_INTELLIGENCE_WORKER=true" };
+  }
+  if (requestedRole === "intelligence") {
+    return { enabled: true, reason: "WORKER_ROLE=intelligence" };
+  }
+  return { enabled: false, reason: "disabled_by_default" };
+}
+
+export function buildIntelligenceJobId(queueName: string, dedupeKey: string): string {
+  const safeQueue = queueName.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const safeKey = dedupeKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
+  return `intel:${safeQueue}:${safeKey}`;
+}
+
+export type IntelligenceWorkerOptions = {
+  env?: Record<string, string | undefined>;
+  createWorker?: (
+    queueName: string,
+    processor: (job: { id?: string; name?: string; data?: Record<string, unknown> }) => Promise<unknown>,
+    opts: { connection: typeof connection; concurrency: number; limiter: { max: number; duration: number } }
+  ) => Worker;
+  onJobCompleted?: (queueName: string, job: { id?: string; name?: string }) => void;
+  onJobFailed?: (queueName: string, job: { id?: string; name?: string } | undefined, error: unknown) => void;
+};
+
+export function startIntelligenceQueueWorkers(options: IntelligenceWorkerOptions = {}): Worker[] {
   const workerOpts = {
     connection,
     concurrency: 1,
@@ -563,8 +600,12 @@ export function startIntelligenceQueueWorkers(): Worker[] {
     ]
   ];
 
+  const factory =
+    options.createWorker ??
+    ((queueName, processor, opts) => new Worker(queueName, processor as never, opts));
+
   return definitions.map(([queueName, handler]) => {
-    const w = new Worker(
+    const w = factory(
       queueName,
       async (job) => {
         try {
@@ -576,9 +617,38 @@ export function startIntelligenceQueueWorkers(): Worker[] {
       },
       workerOpts
     );
+    w.on("completed", (job) => {
+      options.onJobCompleted?.(queueName, job as { id?: string; name?: string });
+    });
+    w.on("failed", (job, err) => {
+      options.onJobFailed?.(queueName, job as { id?: string; name?: string } | undefined, err);
+    });
     w.on("error", (err) => {
       console.error(`Intelligence worker ${queueName} error:`, errorText(err));
     });
     return w;
   });
+}
+
+export function startIntelligenceWorkersIfEnabled(options: IntelligenceWorkerOptions = {}) {
+  const config = resolveIntelligenceWorkerConfig(options.env);
+  if (!config.enabled) {
+    return {
+      enabled: false as const,
+      reason: config.reason,
+      workers: [] as Worker[],
+      queues: [] as string[],
+      close: async () => undefined
+    };
+  }
+  const workers = startIntelligenceQueueWorkers(options);
+  return {
+    enabled: true as const,
+    reason: config.reason,
+    workers,
+    queues: INTELLIGENCE_QUEUE_NAMES,
+    close: async () => {
+      await Promise.allSettled(workers.map((w) => w.close()));
+    }
+  };
 }

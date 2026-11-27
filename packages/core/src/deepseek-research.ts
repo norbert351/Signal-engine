@@ -1,5 +1,13 @@
 import { deterministicHexHash, sanitizeUntrustedArticleText } from "./news-intelligence.js";
 
+function redactSensitiveText(text: string): string {
+  return text
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, "sk-[redacted]")
+    .replace(/([?&](?:api_?key|token|secret|password)=)[^&\s"']+/gi, "$1[redacted]")
+    .replace(/([a-zA-Z0-9+.-]+:\/\/[^:\s/@]+:)[^@\s/]+@/g, "$1[redacted]@");
+}
+
 function envVar(name: string): string | undefined {
   const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
   return g.process?.env?.[name];
@@ -263,7 +271,7 @@ export async function runMarketResearchAiAnalysis(
       outputTokens: Math.ceil(JSON.stringify(fallback).length / 4),
       estimatedCostUsd: 0,
       durationMs: Math.max(1, Date.now() - started),
-      errorMessage: err instanceof Error ? err.message.slice(0, 200) : "DeepSeek error"
+      errorMessage: redactSensitiveText(err instanceof Error ? err.message : "DeepSeek error").slice(0, 200)
     };
   }
 }

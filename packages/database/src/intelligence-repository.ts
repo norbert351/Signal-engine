@@ -888,7 +888,7 @@ export async function listAiAnalyses(limit = 50) {
   const analyses = await db.select().from(newsAiAnalyses).orderBy(desc(newsAiAnalyses.createdAt)).limit(bounded);
   const runs = await db.select().from(aiModelRuns).orderBy(desc(aiModelRuns.createdAt)).limit(bounded);
   const usage = await db.select().from(aiUsageRecords).orderBy(desc(aiUsageRecords.windowDate)).limit(30);
-  const providers = await db.select().from(aiProviders).orderBy(asc(aiProviders.key));
+  const providers = await listAiProviderStatuses();
   const models = await db.select().from(aiModelConfigs).orderBy(asc(aiModelConfigs.providerKey));
   return { analyses, runs, usage, providers, models };
 }
@@ -1025,9 +1025,170 @@ export async function recordMarketEventCorrelation(input: {
 }
 
 /**
+ * Redacts credentials, bearer tokens, API keys, and connection-string passwords
+ * from persisted AI audit text fields.
+ */
+function redactAuditText(value: string): string {
+  return value
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, "sk-[redacted]")
+    .replace(/([?&](?:api_?key|token|secret|password)=)[^&\s"']+/gi, "$1[redacted]")
+    .replace(/([a-zA-Z0-9+.-]+:\/\/[^:\s/@]+:)[^@\s/]+@/g, "$1[redacted]@");
+}
+
+export type EffectiveAiProviderStatus =
+  | "awaiting_credentials"
+  | "configured_unverified"
+  | "verified"
+  | "unavailable"
+  | "disabled";
+
+export function resolveDbAiProviderStatus(input: {
+  enabled: boolean;
+  requiresCredentials: boolean;
+  credentialEnvVar?: string | null;
+  dbHealthStatus?: string | null;
+  hasVerifiedRun?: boolean;
+}): {
+  configured: boolean;
+  verified: boolean;
+  effectiveStatus: EffectiveAiProviderStatus;
+} {
+  const configured =
+    !input.requiresCredentials ||
+    Boolean(input.credentialEnvVar && process.env[input.credentialEnvVar]?.trim());
+  const verified =
+    !input.requiresCredentials ||
+    (configured && (input.dbHealthStatus === "verified" || input.dbHealthStatus === "ok" || Boolean(input.hasVerifiedRun)));
+
+  if (!input.enabled) {
+    return { configured, verified, effectiveStatus: "disabled" };
+  }
+  if (input.requiresCredentials && !configured) {
+    return { configured: false, verified: false, effectiveStatus: "awaiting_credentials" };
+  }
+  if (input.dbHealthStatus === "unavailable" || input.dbHealthStatus === "error") {
+    return { configured, verified: false, effectiveStatus: "unavailable" };
+  }
+  if (verified) {
+    return { configured, verified: true, effectiveStatus: "verified" };
+  }
+  return { configured, verified: false, effectiveStatus: "configured_unverified" };
+}
+
+export async function listAiProviderStatuses() {
+  const [providers, liveRuns] = await Promise.all([
+    db.select().from(aiProviders).orderBy(asc(aiProviders.key)),
+    db
+      .select({
+        providerKey: aiModelRuns.providerKey,
+        validationStatus: aiModelRuns.validationStatus,
+        createdAt: aiModelRuns.createdAt
+      })
+      .from(aiModelRuns)
+      .where(ne(aiModelRuns.validationStatus, "rejected"))
+      .orderBy(desc(aiModelRuns.createdAt))
+      .limit(100)
+  ]);
+
+  const verifiedByRuns = new Set<string>();
+  for (const r of liveRuns) {
+    if (r.providerKey !== "deterministic_fallback") {
+      verifiedByRuns.add(r.providerKey);
+    }
+  }
+
+  const defaultProviders: Array<{
+    key: string;
+    name: string;
+    enabled: boolean;
+    requiresCredentials: boolean;
+    credentialEnvVar: string | null;
+  }> = [
+    { key: "deterministic_fallback", name: "Deterministic Rule & Schema Fallback Engine", enabled: true, requiresCredentials: false, credentialEnvVar: null },
+    { key: "deepseek", name: "DeepSeek Structured Reasoning Provider (Primary)", enabled: true, requiresCredentials: true, credentialEnvVar: "DEEPSEEK_API_KEY" },
+    { key: "openai", name: "OpenAI Structured Reasoning Provider", enabled: true, requiresCredentials: true, credentialEnvVar: "OPENAI_API_KEY" },
+    { key: "gemini", name: "Google Gemini Structured Intelligence Provider", enabled: true, requiresCredentials: true, credentialEnvVar: "GEMINI_API_KEY" },
+    { key: "anthropic", name: "Anthropic Claude Reasoning Provider", enabled: true, requiresCredentials: true, credentialEnvVar: "ANTHROPIC_API_KEY" }
+  ];
+
+  const byKey = new Map(providers.map((p) => [p.key, p]));
+  const merged = defaultProviders.map((def) => {
+    const dbRow = byKey.get(def.key);
+    return {
+      key: def.key,
+      name: dbRow?.name ?? def.name,
+      enabled: dbRow?.enabled ?? def.enabled,
+      requiresCredentials: dbRow?.requiresCredentials ?? def.requiresCredentials,
+      credentialEnvVar: dbRow?.credentialEnvVar ?? def.credentialEnvVar,
+      healthStatus: dbRow?.healthStatus ?? (def.requiresCredentials ? "awaiting_credentials" : "ok"),
+      lastCheckedAt: dbRow?.lastCheckedAt ?? null
+    };
+  });
+  for (const p of providers) {
+    if (!defaultProviders.some((d) => d.key === p.key)) {
+      merged.push({
+        key: p.key,
+        name: p.name,
+        enabled: p.enabled,
+        requiresCredentials: p.requiresCredentials,
+        credentialEnvVar: p.credentialEnvVar,
+        healthStatus: p.healthStatus,
+        lastCheckedAt: p.lastCheckedAt
+      });
+    }
+  }
+
+  return merged.map((p) => {
+    const resolved = resolveDbAiProviderStatus({
+      enabled: p.enabled,
+      requiresCredentials: p.requiresCredentials,
+      credentialEnvVar: p.credentialEnvVar,
+      dbHealthStatus: p.healthStatus,
+      hasVerifiedRun: verifiedByRuns.has(p.key)
+    });
+    return {
+      key: p.key,
+      name: p.name,
+      enabled: p.enabled,
+      requiresCredentials: p.requiresCredentials,
+      credentialEnvVar: p.credentialEnvVar,
+      dbHealthStatus: p.healthStatus,
+      lastCheckedAt: p.lastCheckedAt,
+      configured: resolved.configured,
+      verified: resolved.verified,
+      effectiveStatus: resolved.effectiveStatus
+    };
+  });
+}
+
+export async function updateAiProviderHealthStatus(
+  providerKey: string,
+  status: EffectiveAiProviderStatus,
+  metadataPatch?: Record<string, unknown>
+) {
+  const [updated] = await db
+    .update(aiProviders)
+    .set({
+      healthStatus: status,
+      lastCheckedAt: new Date(),
+      ...(metadataPatch
+        ? { metadata: sql`coalesce(${aiProviders.metadata}, '{}'::jsonb) || ${JSON.stringify(metadataPatch)}::jsonb` }
+        : {})
+    })
+    .where(eq(aiProviders.key, providerKey))
+    .returning();
+  return updated ?? null;
+}
+
+/**
  * Persists an audited AI run (e.g., deterministic or DeepSeek signal explanation)
  * into ai_model_runs, ai_validation_results, and ai_usage_records without
  * creating a synthetic news_ai_analyses row.
+ *
+ * Uses a transaction-scoped advisory lock on (taskKey, inputSnapshotId) when
+ * inputSnapshotId is provided so concurrent requests cannot create duplicate
+ * audit records or double-count usage/cost.
  */
 export async function persistSignalAiRun(input: {
   providerKey: string;
@@ -1051,7 +1212,35 @@ export async function persistSignalAiRun(input: {
   estimatedCostUsd: number;
   errorMessage?: string | undefined;
 }) {
+  const snapshotId =
+    typeof input.inputSnapshot?.inputSnapshotId === "string" && input.inputSnapshot.inputSnapshotId.trim().length > 0
+      ? input.inputSnapshot.inputSnapshotId.trim()
+      : null;
+
   return db.transaction(async (tx) => {
+    if (snapshotId && input.validation.status !== "rejected") {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`${input.taskKey}:${snapshotId}`}))`);
+      const [existing] = await tx
+        .select()
+        .from(aiModelRuns)
+        .where(
+          and(
+            eq(aiModelRuns.taskKey, input.taskKey),
+            eq(aiModelRuns.promptVersion, input.promptVersion),
+            ne(aiModelRuns.validationStatus, "rejected"),
+            sql`${aiModelRuns.inputSnapshot}->>'inputSnapshotId' = ${snapshotId}`
+          )
+        )
+        .orderBy(desc(aiModelRuns.createdAt))
+        .limit(1);
+      if (existing) {
+        return existing;
+      }
+    }
+
+    const safeError = input.errorMessage ? redactAuditText(input.errorMessage).slice(0, 500) : undefined;
+    const safeNotes = redactAuditText(input.validation.notes).slice(0, 500);
+
     const [run] = await tx
       .insert(aiModelRuns)
       .values({
@@ -1068,7 +1257,7 @@ export async function persistSignalAiRun(input: {
         inputTokens: input.inputTokens,
         outputTokens: input.outputTokens,
         estimatedCostUsd: String(input.estimatedCostUsd),
-        ...(input.errorMessage ? { errorMessage: input.errorMessage } : {})
+        ...(safeError ? { errorMessage: safeError } : {})
       })
       .returning();
 
@@ -1078,7 +1267,7 @@ export async function persistSignalAiRun(input: {
       checksPassed: input.validation.checksPassed,
       checksFailed: input.validation.checksFailed,
       downgraded: input.validation.downgraded,
-      notes: input.validation.notes
+      notes: safeNotes
     });
 
     const windowDate = new Date().toISOString().slice(0, 10);
@@ -1104,30 +1293,38 @@ export async function persistSignalAiRun(input: {
         }
       });
 
+    if (input.providerKey !== "deterministic_fallback" && input.validation.status !== "rejected") {
+      await tx
+        .update(aiProviders)
+        .set({ healthStatus: "verified", lastCheckedAt: new Date() })
+        .where(eq(aiProviders.key, input.providerKey));
+    }
+
     return run!;
   });
 }
 
 /**
  * Looks up the most recent non-rejected AI run for a given taskKey (and optional
- * inputSnapshotId) so repeated dashboard views reuse audited outputs instead of
- * issuing duplicate paid API calls.
+ * inputSnapshotId / promptVersion) so repeated dashboard views reuse audited outputs
+ * instead of issuing duplicate paid API calls.
  */
-export async function findCachedAiModelRun(taskKey: string, inputSnapshotId?: string) {
-  const rows = await db
+export async function findCachedAiModelRun(taskKey: string, inputSnapshotId?: string, promptVersion?: string) {
+  const conditions = [eq(aiModelRuns.taskKey, taskKey), ne(aiModelRuns.validationStatus, "rejected")];
+  if (promptVersion) {
+    conditions.push(eq(aiModelRuns.promptVersion, promptVersion));
+  }
+  if (inputSnapshotId) {
+    conditions.push(sql`${aiModelRuns.inputSnapshot}->>'inputSnapshotId' = ${inputSnapshotId}`);
+  }
+  const [row] = await db
     .select()
     .from(aiModelRuns)
-    .where(and(eq(aiModelRuns.taskKey, taskKey), ne(aiModelRuns.validationStatus, "rejected")))
+    .where(and(...conditions))
     .orderBy(desc(aiModelRuns.createdAt))
-    .limit(5);
+    .limit(1);
 
-  if (!inputSnapshotId) return rows[0] ?? null;
-  return (
-    rows.find((row) => {
-      const snap = row.inputSnapshot as { inputSnapshotId?: unknown } | null;
-      return snap?.inputSnapshotId === inputSnapshotId;
-    }) ?? null
-  );
+  return row ?? null;
 }
 
 /**

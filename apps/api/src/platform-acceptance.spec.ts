@@ -23,6 +23,9 @@ vi.mock("@signal-engine/database", () => ({
   listNewsArticles: vi.fn(async () => []),
   findCachedAiModelRun: vi.fn(async () => null),
   persistSignalAiRun: vi.fn(async () => ({ id: "ai-run-1" })),
+  listAiProviderStatuses: vi.fn(async () => [
+    { key: "deterministic_fallback", configured: true, verified: true, effectiveStatus: "verified" }
+  ]),
   summarizeAiModelRuns: vi.fn(async () => ({
     totalRuns: 0,
     liveRuns: 0,
