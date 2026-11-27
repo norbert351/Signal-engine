@@ -73,7 +73,8 @@ export async function enqueuePrivateTestNotification(options: {
     throw new Error("Refusing to send test notification to a configured main Telegram chat ID");
   }
   const eventKey = options.eventKey ?? `test:phase5:${Date.now()}:telegram:${destination}`;
-  const text = `<b>[TEST ONLY — NOT A TRADING SIGNAL]</b>\nSignal Engine Phase 5 operational readiness test.\nLabel: ${options.label ?? "private-chat-verification"}\nTimestamp: ${new Date().toISOString()}`;
+  const safeLabel = (options.label ?? "private-chat-verification").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const text = `<b>[TEST ONLY — NOT A TRADING SIGNAL]</b>\nSignal Engine Phase 5 operational readiness test.\nLabel: ${safeLabel}\nTimestamp: ${new Date().toISOString()}`;
   const [inserted] = await db
     .insert(notificationOutbox)
     .values({

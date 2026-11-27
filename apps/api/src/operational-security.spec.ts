@@ -237,4 +237,27 @@ describe("Stage 8 — OpenAPI & 7-Section Market/Event Intelligence Dashboard", 
       delete process.env.OPENAI_API_KEY;
     }
   });
+
+  it("ignores spoofed x-forwarded-for in RateLimitGuard when TRUST_PROXY is not enabled", async () => {
+    const { RateLimitGuard } = await import("./rate-limit.guard.js");
+    const guard = new RateLimitGuard();
+    const prev = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      const mkCtx = (fwd: string) =>
+        ({
+          switchToHttp: () => ({
+            getRequest: () => ({
+              ip: "127.0.0.1",
+              url: "/api/v1/signals",
+              headers: { "x-forwarded-for": fwd }
+            })
+          })
+        }) as unknown as Parameters<typeof guard.canActivate>[0];
+      expect(guard.canActivate(mkCtx("1.1.1.1"))).toBe(true);
+      expect(guard.canActivate(mkCtx("2.2.2.2"))).toBe(true);
+    } finally {
+      if (prev !== undefined) process.env.TRUST_PROXY = prev;
+    }
+  });
 });

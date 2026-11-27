@@ -49,7 +49,7 @@ type RoleRuntimeState = {
   lastError?: string | undefined;
   consecutiveFailures: number;
   activeJobs: number;
-  worker?: Worker;
+  workers?: Worker[];
 };
 
 const workers: Worker[] = [];
@@ -57,7 +57,7 @@ const roleStates = new Map<Role, RoleRuntimeState>();
 const interval = (name: string, fallback: number) => Number(process.env[name] ?? String(fallback));
 
 export function evaluateRoleRuntimeHealth(
-  state: Omit<RoleRuntimeState, "worker">,
+  state: Omit<RoleRuntimeState, "workers">,
   options: { workerRunning: boolean; redisReady: boolean; nowMs?: number }
 ): { status: "ok" | "degraded" | "error"; stalled: boolean; details: Record<string, unknown> } {
   const nowMs = options.nowMs ?? Date.now();
@@ -99,7 +99,7 @@ export function evaluateRoleRuntimeHealth(
 async function emitHeartbeats() {
   const redisReady = connection.status === "ready" || connection.status === "connect";
   for (const [role, state] of roleStates) {
-    const workerRunning = state.worker ? state.worker.isRunning() : true;
+    const workerRunning = state.workers?.length ? state.workers.every((w) => w.isRunning()) : true;
     const evaluated = evaluateRoleRuntimeHealth(state, { workerRunning, redisReady });
     await reportWorkerHealth(`worker:${role}`, evaluated.status, evaluated.details);
   }
@@ -156,7 +156,7 @@ async function start() {
 
   const attachListeners = (role: Role, worker: Worker) => {
     const state = roleStates.get(role)!;
-    state.worker = worker;
+    state.workers = [...(state.workers ?? []), worker];
     worker.on("failed", (job, error) => {
       const safeMsg = errorText(error, `${role} job failed`);
       console.error(`${role} job failed`, job?.id, safeMsg);
@@ -287,7 +287,7 @@ async function start() {
     });
     if (startedIntel.enabled) {
       const state = roleStates.get("intelligence");
-      if (state && startedIntel.workers[0]) state.worker = startedIntel.workers[0];
+      if (state) state.workers = [...(state.workers ?? []), ...startedIntel.workers];
       workers.push(...startedIntel.workers);
       intelligenceClose = startedIntel.close;
     } else {

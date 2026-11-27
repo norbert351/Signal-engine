@@ -7,9 +7,12 @@ const LIMIT = Number(process.env.RATE_LIMIT_PER_MINUTE ?? "120");
 const buckets = new Map<string, Bucket>();
 
 function clientKey(request: { ip?: string; socket?: { remoteAddress?: string }; headers?: Record<string, string | string[] | undefined> }): string {
-  const forwarded = request.headers?.["x-forwarded-for"];
-  const first = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0];
-  return (first?.trim() || request.ip || request.socket?.remoteAddress || "unknown").slice(0, 64);
+  if (process.env.TRUST_PROXY === "true") {
+    const forwarded = request.headers?.["x-forwarded-for"];
+    const first = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0];
+    if (first?.trim()) return first.trim().slice(0, 64);
+  }
+  return (request.ip || request.socket?.remoteAddress || "unknown").slice(0, 64);
 }
 
 @Injectable()
