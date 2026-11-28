@@ -30,6 +30,15 @@ const FOREX_DAILY_CREDIT_BUDGET = Number(process.env.FOREX_DAILY_CREDIT_BUDGET ?
 const FOREX_CREDIT_SAFETY_MARGIN = Number(process.env.FOREX_CREDIT_SAFETY_MARGIN ?? "80");
 const FOREX_REQUEST_DELAY_MS = Number(process.env.FOREX_REQUEST_DELAY_MS ?? "8000");
 
+const CRYPTO_PERIOD_MS: Record<CandleInterval, number> = {
+  "1m": 60_000,
+  "5m": 300_000,
+  "15m": 900_000,
+  "1h": 3_600_000,
+  "4h": 14_400_000,
+  "1d": 86_400_000
+};
+
 async function ingestSymbol(provider: MarketDataProvider, market: string, symbol: string, report: IngestionResult[]) {
   const metadata = await provider.fetchInstrumentMetadata(symbol);
   const instrument = await ensureInstrument(provider.name, market, symbol, {
@@ -39,18 +48,27 @@ async function ingestSymbol(provider: MarketDataProvider, market: string, symbol
   });
   await updateInstrumentMetadata(instrument.id, metadata);
 
+  const now = Date.now();
   for (const interval of timeframes) {
+    let fetched = false;
     try {
       const latest = await latestCandleTime(instrument.id, interval);
+      const periodMs = CRYPTO_PERIOD_MS[interval];
+      if (latest && now - latest.getTime() < periodMs) {
+        continue;
+      }
+      fetched = true;
       const rows = latest
-        ? await provider.fetchCandlesRange(symbol, interval, latest.getTime() + 1, Date.now())
+        ? await provider.fetchCandlesRange(symbol, interval, latest.getTime() + 1, now)
         : await provider.fetchCandles(symbol, interval, 300);
       const inserted = await persistNormalizedCandles(instrument.id, provider.name, rows);
       report.push({ symbol, interval, inserted, mode: latest ? "incremental" : "initial" });
     } catch (error) {
       report.push({ symbol, interval, inserted: 0, mode: "incremental", error: errorText(error) });
     }
-    await delay(Number(process.env.INGESTION_REQUEST_DELAY_MS ?? "50"));
+    if (fetched) {
+      await delay(Number(process.env.INGESTION_REQUEST_DELAY_MS ?? "50"));
+    }
   }
 }
 
