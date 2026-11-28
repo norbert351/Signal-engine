@@ -231,6 +231,18 @@ async function main() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "09-settings-1440x900.png"), fullPage: true });
     results.views.settings = { passed: true };
 
+    // View 10: Market Scanner
+    await page.click('.nav-btn[data-view="scanner"]');
+    await page.waitForFunction(() => {
+      const txt = document.querySelector("#content")?.textContent || "";
+      return txt.includes("Instrument Coverage") && txt.includes("Total Instruments");
+    });
+    const scannerText = (await page.textContent("#content")) || "";
+    assert.match(scannerText, /Binance USD-M/);
+    assertNoSecrets(scannerText, "scanner");
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "10-scanner-1440x900.png"), fullPage: true });
+    results.views.scanner = { passed: true };
+
     // 3. Viewport testing (4 viewports)
     const viewports = [
       { name: "desktop-1440x900", width: 1440, height: 900 },
@@ -246,15 +258,20 @@ async function main() {
       await page.click('.nav-btn[data-view="signals"]');
       await page.waitForSelector("#f-apply");
       const overflowSignals = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      await page.click('.nav-btn[data-view="scanner"]');
+      await page.waitForSelector(".card");
+      const overflowScanner = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `viewport-${vp.name}-signals.png`), fullPage: false });
       results.viewports[vp.name] = {
         width: vp.width,
         height: vp.height,
         horizontalOverflowOverview: overflowOverview,
-        horizontalOverflowSignals: overflowSignals
+        horizontalOverflowSignals: overflowSignals,
+        horizontalOverflowScanner: overflowScanner
       };
       assert.equal(overflowOverview, false, `Horizontal overflow on overview at ${vp.name}`);
       assert.equal(overflowSignals, false, `Horizontal overflow on signals at ${vp.name}`);
+      assert.equal(overflowScanner, false, `Horizontal overflow on scanner at ${vp.name}`);
     }
 
     const unexpectedConsoleErrors = results.consoleErrors.filter((e) => !e.includes("status of 404"));

@@ -1,34 +1,25 @@
-# 03 — Staging Deployment Readiness & Authorization Checkpoint (Phase D)
+# 03 — Staging Deployment and Container Validation (Phase D — Checkpoint A Executed)
 
-**Date (UTC):** `2026-11-27T23:37Z`  
-**Status:** **STOPPED AT OWNER AUTHORIZATION CHECKPOINT A**
+**Date (UTC):** `2026-11-28T00:54Z`  
+**Status:** **COMPLETED (Checkpoint A Authorized)**
 
 ---
 
-## 1. Staging Rebuild Authorization Report (Checkpoint A)
+## 1. Pre-Deployment Backup & Rollback Preparation
+- Tagged rollback images:
+  - `signal-engine-staging-api:pre-stage8`
+  - `signal-engine-staging-worker:pre-stage8`
+  - `signal-engine-staging-research:pre-stage8`
+- Created pre-deployment staging DB backup: `backups/staging_pre_stage8_20261127T234134Z.sql.gz` (`9.7 MiB`, `gzip -t` verified).
 
-Live staging containers (`signal-engine-staging-*`) were created on `2026-11-19` and do not run `839db01` (or `3966ba6`). Per Stage 8 Section 7 & Section 16 (Checkpoint A), staging rebuild/restart is **halted pending explicit owner authorization**.
+## 2. Rebuilt Images & Recreated Containers (from `e77f0cf`, Node.js 24)
+- Built `signal-engine-staging-research:local` (`python:3.12-slim`), `signal-engine-staging-api:local` (`node:24-alpine`), and `signal-engine-staging-worker:local` (`node:24-alpine`).
+- Executed idempotent `migrate` (`0001`–`0020` verified against `signal_engine_staging`; existing staging data preserved).
+- Recreated the 8 staging app/worker/research services (`signal-engine-staging-postgres` and `signal-engine-staging-redis` kept running without recreation).
+- **Verified Untouched:** Production (`signal-engine-*`, `:4400`, `uptimeSeconds: 1113788`), `se-pg-test` (`0.0.0.0:15532`), `EXP-08` (`b62f70677f206c08`), `EXP-09` (`f97254aabcaeb0b8`), and `0/6` strategies enabled/approved.
 
-1. **Exact Containers Affected:**
-   - `signal-engine-staging-api`
-   - `signal-engine-staging-worker-ingestion`
-   - `signal-engine-staging-worker-scanner`
-   - `signal-engine-staging-worker-paper`
-   - `signal-engine-staging-worker-notifications`
-   - `signal-engine-staging-worker-backtests`
-   - `signal-engine-staging-worker-monitor`
-   - `signal-engine-staging-research`
-   - `signal-engine-staging-migrate` (one-shot)
-2. **Exact Images to Be Built (Node.js 24):**
-   - `signal-engine-staging-api:local` (`Dockerfile.api`)
-   - `signal-engine-staging-worker:local` (`Dockerfile.worker`)
-   - `signal-engine-staging-research:local` (`services/research/Dockerfile`)
-3. **Exact Services to Be Restarted:** The 8 staging app/worker/research services above (`signal-engine-staging-postgres` and `signal-engine-staging-redis` remain up with `--no-recreate`).
-4. **Ports Affected:** `127.0.0.1:4401->4400/tcp` (`signal-engine-staging-api`). **`se-pg-test` on `0.0.0.0:15532` is untouched.**
-5. **Databases Affected:** `signal_engine_staging` inside `signal-engine-staging-postgres` (existing staging data preserved).
-6. **Volumes Affected:** Existing staging Postgres & Redis volumes preserved (no `-v` removal).
-7. **Environment Files Referenced:** `.env.staging` (contents never printed or modified).
-8. **Migration Impact:** `packages/database/dist/migrate.js` runs idempotent SQL migrations (`0001`–`0020`); `EXP-08` and `EXP-09` rows preserved.
-9. **Backup / Rollback Plan:** Run `scripts/backup-db.sh` against staging Postgres prior to `migrate`, and tag previous `:local` images (`:pre-stage8`) before `docker compose build` so rollback is a `docker tag` + `up -d` without touching production.
-10. **Expected Downtime:** ~15–30 seconds on `127.0.0.1:4401` during container recreation.
-11. **Production Exclusion:** Production (`signal-engine-*`, `:4400`, `.env`, `signal_engine` DB) is **100% excluded**.
+## 3. Post-Deploy Health & Endpoint Verification
+- `GET http://127.0.0.1:4401/api/v1/health`: `200 OK` (`nodeVersion: "v24.22.3"`, `database: "ok"`, `tradingExecution: false`)
+- `GET http://127.0.0.1:4401/api/v1/dashboard/market-health`: `200 OK` (`total: 36`, `eligibleCount: 4`, `providers: ["binance_usdm", "twelve_data"]`, `TONUSDT` blocked)
+- `GET http://127.0.0.1:4401/api/v1/dashboard/live-markets`: `200 OK` (returns non-null `latestCloseTime` timestamps)
+- `system_health`: `provider:binance_usdm` (`ok`), `provider:twelve_data` (`degraded`, no key), and all 6 `worker:*` roles (`ok`).
