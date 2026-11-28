@@ -1,6 +1,6 @@
 --- a/scripts/run_forward_shadow_cron.sh
 +++ b/scripts/run_forward_shadow_cron.sh
-@@ -4,11 +4,42 @@ set -euo pipefail
+@@ -4,11 +4,32 @@ set -euo pipefail
  ROOT="/home/deploy/Signal-engine"
  cd "$ROOT"
  
