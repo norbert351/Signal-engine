@@ -174,6 +174,7 @@ vi.mock("@signal-engine/database/system-repository", () => ({
     if (dbState.failOverviewQueries) throw new Error("DB down");
     return [];
   }),
+  listEnabledAvailableCryptoSymbols: vi.fn(async () => []),
   notificationBacklog: vi.fn(async () => ({ pending: 0, failed: 0 }))
 }));
 

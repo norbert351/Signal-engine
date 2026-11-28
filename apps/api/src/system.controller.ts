@@ -7,6 +7,7 @@ import {
   backfillSummary,
   candleFreshness,
   listAlerts,
+  listEnabledAvailableCryptoSymbols,
   listHealth,
   notificationBacklog
 } from "@signal-engine/database/system-repository";
@@ -79,9 +80,47 @@ export function computeOverallSystemHealth(
 export class SystemController {
   @Get("health")
   async health() {
-    const rows = await listHealth();
+    const [rows, dbCryptoSymbols] = await Promise.all([
+      listHealth(),
+      typeof listEnabledAvailableCryptoSymbols === "function" ? listEnabledAvailableCryptoSymbols().catch(() => []) : Promise.resolve([])
+    ]);
     const now = Date.now();
     const summary = computeOverallSystemHealth(rows, now, STALE_MS);
+
+    const symbolHealthRows = rows.filter((r) => r.component === "config:crypto_symbols" || r.component.startsWith("config:crypto_symbols:"));
+    let symbolDrift: Record<string, unknown> | null = null;
+    if (symbolHealthRows.some((r) => r.status === "error")) {
+      symbolDrift = { reason: "worker_symbol_sync_error", components: symbolHealthRows.filter((r) => r.status === "error").map((r) => r.component) };
+    } else if (dbCryptoSymbols.length > 0 && symbolHealthRows.length > 0) {
+      const dbSet = new Set(dbCryptoSymbols.map((s) => s.toUpperCase()));
+      for (const row of symbolHealthRows) {
+        const runtimeList = Array.isArray((row.details as { symbols?: unknown })?.symbols)
+          ? ((row.details as { symbols: unknown[] }).symbols.filter((s): s is string => typeof s === "string").map((s) => s.toUpperCase()))
+          : [];
+        const runtimeSet = new Set(runtimeList);
+        const missingInRuntime = [...dbSet].filter((s) => !runtimeSet.has(s)).sort();
+        const extraInRuntime = [...runtimeSet].filter((s) => !dbSet.has(s)).sort();
+        if (runtimeSet.has("TONUSDT") || missingInRuntime.length > 0 || extraInRuntime.length > 0) {
+          symbolDrift = { component: row.component, dbCount: dbSet.size, runtimeCount: runtimeSet.size, missingInRuntime, extraInRuntime };
+          break;
+        }
+      }
+    }
+
+    if (symbolDrift) {
+      return {
+        ...summary,
+        status: "error" as const,
+        healthState: "unhealthy" as const,
+        reason: "crypto_symbol_drift",
+        symbolDrift,
+        api: "ok",
+        tradingExecution: false,
+        staleAfterSeconds: STALE_MS / 1000,
+        checkedAt: new Date(now).toISOString()
+      };
+    }
+
     return {
       ...summary,
       api: "ok",

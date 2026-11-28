@@ -21,6 +21,7 @@ import { reportWorkerHealth } from "./health.js";
 import { backfillHistory, processBackfillRequests } from "./backfill.js";
 import { runMonitoring } from "./monitoring.js";
 import { errorText } from "./format.js";
+import { assertCryptoSymbolSync, resolveRuntimeCryptoSymbols } from "./symbol-sync.js";
 
 export type Role = "ingestion" | "scanner" | "paper" | "notifications" | "backtests" | "monitor" | "intelligence";
 const allRoles: Role[] = ["ingestion", "scanner", "paper", "notifications", "backtests", "monitor"];
@@ -55,6 +56,43 @@ type RoleRuntimeState = {
 const workers: Worker[] = [];
 const roleStates = new Map<Role, RoleRuntimeState>();
 const interval = (name: string, fallback: number) => Number(process.env[name] ?? String(fallback));
+
+const DEFAULT_STAGGER_OFFSETS_MS: Record<string, number> = {
+  ingestion: 3_000,
+  "ingestion-forex": 17_000,
+  "backfill-requests": 27_000,
+  scanner: 13_000,
+  shadow: 49_000,
+  paper: 23_000,
+  notifications: 5_000,
+  backtests: 41_000,
+  monitor: 33_000
+};
+
+async function scheduleRepeatable(
+  queue: { getRepeatableJobs: () => Promise<Array<{ key: string; id?: string | null; name: string }>>; removeRepeatableByKey: (key: string) => Promise<boolean>; add: (name: string, data: Record<string, never>, opts: Record<string, unknown>) => Promise<unknown> },
+  name: string,
+  jobId: string,
+  everyMs: number,
+  staggerKey: string
+) {
+  const staggerEnabled = process.env.STAGGER_TICKS === "true";
+  const offset = staggerEnabled ? Number(process.env.TICK_OFFSET_MS ?? String(DEFAULT_STAGGER_OFFSETS_MS[staggerKey] ?? 0)) : 0;
+  if (staggerEnabled) {
+    const existing = await queue.getRepeatableJobs().catch(() => []);
+    for (const rep of existing) {
+      if (rep.id === jobId || rep.name === name) {
+        await queue.removeRepeatableByKey(rep.key).catch(() => undefined);
+      }
+    }
+  }
+  await queue.add(name, {}, {
+    jobId,
+    repeat: { every: everyMs, ...(offset > 0 ? { offset } : {}) },
+    removeOnComplete: 100,
+    removeOnFail: 500
+  });
+}
 
 export function evaluateRoleRuntimeHealth(
   state: Omit<RoleRuntimeState, "workers">,
@@ -186,6 +224,7 @@ async function start() {
   };
 
   if (roles.includes("ingestion")) {
+    await assertCryptoSymbolSync("ingestion", resolveRuntimeCryptoSymbols());
     const worker = new Worker(
       "market-ingestion",
       wrapProcessor("ingestion", async (job) => {
@@ -212,17 +251,18 @@ async function start() {
       await ingestionQueue.add("backfill", {}, { jobId: `historical-backfill-${startValue}-${endValue}`.replace(/[^a-zA-Z0-9_-]/g, "_"), removeOnComplete: 100, removeOnFail: 500 });
     }
     await ingestionQueue.add("ingest", {}, { jobId: "initial-market-ingestion", removeOnComplete: true, removeOnFail: 500 });
-    await ingestionQueue.add("ingest", {}, { jobId: "repeat-crypto-ingestion", repeat: { every: interval("INGEST_INTERVAL_MS", 300_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(ingestionQueue, "ingest", "repeat-crypto-ingestion", interval("INGEST_INTERVAL_MS", 300_000), "ingestion");
     await ingestionQueue.add("ingest-forex", {}, { jobId: "initial-forex-ingestion", removeOnComplete: true, removeOnFail: 500 });
-    await ingestionQueue.add("ingest-forex", {}, { jobId: "repeat-forex-ingestion", repeat: { every: interval("FOREX_INGEST_INTERVAL_MS", 300_000) }, removeOnComplete: 100, removeOnFail: 500 });
-    await ingestionQueue.add("backfill-requests", {}, { jobId: "repeat-backfill-requests", repeat: { every: interval("BACKFILL_REQUEST_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(ingestionQueue, "ingest-forex", "repeat-forex-ingestion", interval("FOREX_INGEST_INTERVAL_MS", 300_000), "ingestion-forex");
+    await scheduleRepeatable(ingestionQueue, "backfill-requests", "repeat-backfill-requests", interval("BACKFILL_REQUEST_INTERVAL_MS", 60_000), "backfill-requests");
   }
 
   if (roles.includes("scanner")) {
+    await assertCryptoSymbolSync("scanner", resolveRuntimeCryptoSymbols());
     const worker = new Worker("market-scan", wrapProcessor("scanner", async () => processScan()), { connection, concurrency: 1 });
     attachListeners("scanner", worker);
     workers.push(worker);
-    await scanQueue.add("evaluate", {}, { jobId: "repeat-market-scan", repeat: { every: interval("SCAN_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(scanQueue, "evaluate", "repeat-market-scan", interval("SCAN_INTERVAL_MS", 60_000), "scanner");
 
     const shadowWorker = new Worker(
       "shadow-evaluation",
@@ -232,28 +272,28 @@ async function start() {
     attachListeners("scanner", shadowWorker);
     workers.push(shadowWorker);
     await shadowQueue.add("shadow-cycle", {}, { jobId: "initial-shadow-evaluation", removeOnComplete: 100, removeOnFail: 500 });
-    await shadowQueue.add("shadow-cycle", {}, { jobId: "repeat-shadow-evaluation", repeat: { every: interval("SHADOW_EVAL_INTERVAL_MS", 300_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(shadowQueue, "shadow-cycle", "repeat-shadow-evaluation", interval("SHADOW_EVAL_INTERVAL_MS", 300_000), "shadow");
   }
 
   if (roles.includes("paper")) {
     const worker = new Worker("paper-tracking", wrapProcessor("paper", async () => processPaperTrades()), { connection, concurrency: 1 });
     attachListeners("paper", worker);
     workers.push(worker);
-    await paperQueue.add("paper", {}, { jobId: "repeat-paper-tracking", repeat: { every: interval("PAPER_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(paperQueue, "paper", "repeat-paper-tracking", interval("PAPER_INTERVAL_MS", 60_000), "paper");
   }
 
   if (roles.includes("notifications")) {
     const worker = new Worker("notification-delivery", wrapProcessor("notifications", async () => deliverPending()), { connection, concurrency: 2 });
     attachListeners("notifications", worker);
     workers.push(worker);
-    await notificationQueue.add("deliver", {}, { jobId: "repeat-notification-delivery", repeat: { every: interval("NOTIFICATION_INTERVAL_MS", 10_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(notificationQueue, "deliver", "repeat-notification-delivery", interval("NOTIFICATION_INTERVAL_MS", 10_000), "notifications");
   }
 
   if (roles.includes("backtests")) {
     const worker = new Worker("backtests", wrapProcessor("backtests", async () => processBacktests()), { connection, concurrency: 1 });
     attachListeners("backtests", worker);
     workers.push(worker);
-    await backtestQueue.add("backtests", {}, { jobId: "repeat-backtests", repeat: { every: interval("BACKTEST_INTERVAL_MS", 30_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(backtestQueue, "backtests", "repeat-backtests", interval("BACKTEST_INTERVAL_MS", 30_000), "backtests");
   }
 
   if (roles.includes("monitor")) {
@@ -261,7 +301,7 @@ async function start() {
     attachListeners("monitor", worker);
     workers.push(worker);
     await monitorQueue.add("monitor", {}, { jobId: "initial-monitoring", removeOnComplete: true, removeOnFail: 500 });
-    await monitorQueue.add("monitor", {}, { jobId: "repeat-monitoring", repeat: { every: interval("MONITOR_INTERVAL_MS", 60_000) }, removeOnComplete: 100, removeOnFail: 500 });
+    await scheduleRepeatable(monitorQueue, "monitor", "repeat-monitoring", interval("MONITOR_INTERVAL_MS", 60_000), "monitor");
   }
 
   let intelligenceClose: (() => Promise<void>) | null = null;

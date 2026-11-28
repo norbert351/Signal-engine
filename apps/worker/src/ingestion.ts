@@ -3,8 +3,9 @@ import type { CandleInterval, MarketDataProvider } from "@signal-engine/market-d
 import { ensureInstrument, latestCandleTime, persistNormalizedCandles, updateInstrumentMetadata } from "@signal-engine/database/ingestion-repository";
 import { recordHealth } from "@signal-engine/database/system-repository";
 import { errorText } from "./format.js";
+import { resolveRuntimeCryptoSymbols } from "./symbol-sync.js";
 
-const cryptoSymbols = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT").split(",").map((value) => value.trim()).filter((value) => Boolean(value) && value.toUpperCase() !== "TONUSDT");
+const cryptoSymbols = resolveRuntimeCryptoSymbols();
 const forexSymbols = (process.env.FOREX_SYMBOLS ?? "EUR_USD,GBP_USD,USD_JPY,EUR_JPY,XAU_USD").split(",").map((value) => value.trim()).filter(Boolean);
 const timeframes = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 const binance = new BinanceUsdMProvider();

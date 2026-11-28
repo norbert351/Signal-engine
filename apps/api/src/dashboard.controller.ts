@@ -522,11 +522,37 @@ export class DashboardController {
     }
 
     const instrumentsList = [...byInstrument.values()];
+    const periodSeconds: Record<string, number> = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 };
+    const sloViolations: Array<{ symbol: string; timeframe: string; ageSeconds: number | null; maxAllowedSeconds: number }> = [];
+    let sloTotal = 0;
+    let sloFresh = 0;
+    for (const inst of instrumentsList) {
+      if (inst.provider !== "binance_usdm" || !inst.enabled || !inst.available) continue;
+      for (const tf of ["1m", "5m", "15m", "1h", "4h", "1d"]) {
+        sloTotal += 1;
+        const maxAllowedSeconds = (periodSeconds[tf] ?? 3600) * 2;
+        const tfRow = inst.timeframes.find((t) => t.timeframe === tf);
+        const age = tfRow?.dataAgeSeconds ?? null;
+        if (age !== null && age <= maxAllowedSeconds) {
+          sloFresh += 1;
+        } else {
+          sloViolations.push({ symbol: inst.symbol, timeframe: tf, ageSeconds: age, maxAllowedSeconds });
+        }
+      }
+    }
     return {
       tradingExecution: false,
       checkedAt: now.toISOString(),
       total: instrumentsList.length,
       eligibleCount: instrumentsList.filter((i) => i.eligibleForSignalGeneration).length,
+      freshnessSlo: {
+        maxAgeMultiplier: 2,
+        totalChecks: sloTotal,
+        freshChecks: sloFresh,
+        staleChecks: sloViolations.length,
+        sloMet: sloTotal > 0 && sloViolations.length === 0,
+        violations: sloViolations.slice(0, 50)
+      },
       providers: Object.fromEntries(providerHealth.entries()),
       data: instrumentsList
     };

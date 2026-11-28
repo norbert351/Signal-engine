@@ -20,6 +20,16 @@ export async function listHealth() {
   return db.select().from(systemHealth).orderBy(systemHealth.component);
 }
 
+export async function listEnabledAvailableCryptoSymbols(): Promise<string[]> {
+  const rows = await sql<Array<{ symbol: string }>>`
+    SELECT symbol
+    FROM instruments
+    WHERE provider = 'binance_usdm' AND enabled = true AND available = true
+    ORDER BY symbol ASC
+  `;
+  return rows.map((row) => row.symbol);
+}
+
 export async function upsertAlert(input: {
   component: string;
   severity?: "info" | "warning" | "critical";

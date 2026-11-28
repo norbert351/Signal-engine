@@ -50,6 +50,7 @@ import {
 import { findEnabledStrategies, findInstrument, publishSignal, readRecentCandles } from "@signal-engine/database/scanner-repository";
 import { openSignalConflicts } from "@signal-engine/database/system-repository";
 import { formatSignalMessage } from "./format.js";
+import { resolveRuntimeCryptoSymbols } from "./symbol-sync.js";
 
 type CandleRow = { openTime: Date; closeTime: Date; open: string; high: string; low: string; close: string; volume: string | null; isComplete: boolean };
 const toCore = (rows: CandleRow[]): Candle[] =>
@@ -73,8 +74,7 @@ const scanPlans = [
   { timeframe: "1d", confirmationTimeframe: "1d", style: "swing", maxEntryAgeMs: 48 * 60 * 60_000, maxTrendAgeMs: 48 * 60 * 60_000, expiryMs: 7 * 24 * 60 * 60_000 }
 ] as const;
 
-const crypto = (process.env.CRYPTO_SYMBOLS ?? "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,LINKUSDT,AVAXUSDT,LTCUSDT,DOTUSDT,TRXUSDT,SUIUSDT,NEARUSDT,APTUSDT,ARBUSDT,OPUSDT,UNIUSDT,BCHUSDT")
-  .split(",").map((value) => value.trim()).filter((value) => Boolean(value) && value.toUpperCase() !== "TONUSDT");
+const crypto = resolveRuntimeCryptoSymbols();
 const forex = (process.env.FOREX_SYMBOLS ?? "EUR_USD,GBP_USD,USD_JPY,EUR_JPY,XAU_USD")
   .split(",").map((value) => value.trim()).filter(Boolean);
 const forexSet = new Set(forex);

@@ -291,8 +291,23 @@ export const dashboardHtml = `<!doctype html>
       el("content").innerHTML = \`
         <div class="grid">
           <div class="card"><h3>Total Instruments</h3><div class="metric">\${esc(mh.total)}</div><div class="sub">Eligible for Signal Gen: \${esc(mh.eligibleCount)}</div></div>
+          <div class="card"><h3>Crypto Freshness SLO</h3><div class="metric">\${mh.freshnessSlo?.sloMet ? "PASS" : "FAIL"}</div><div class="sub">\${esc(mh.freshnessSlo?.freshChecks ?? 0)} / \${esc(mh.freshnessSlo?.totalChecks ?? 0)} checks (&lt;= 2 periods)</div></div>
           <div class="card"><h3>Binance USD-M</h3><div class="metric">\${esc((mh.providers?.binance_usdm?.status || "ok").toUpperCase())}</div><div class="sub">Crypto Perpetuals (TONUSDT disabled)</div></div>
           <div class="card"><h3>Twelve Data</h3><div class="metric">\${esc((mh.providers?.twelve_data?.status || "unconfigured").toUpperCase())}</div><div class="sub">\${esc(mh.providers?.twelve_data?.details?.state || "unconfigured")}</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Per-Symbol Per-Timeframe Crypto Freshness Matrix (SLO: &lt;= 2 candle periods)</h3>
+          \${(mh.data || []).filter(m => m.provider === "binance_usdm" && m.enabled && m.available).length === 0 ? '<div class="empty">No active crypto instruments.</div>' : '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>1m</th><th>5m</th><th>15m</th><th>1h</th><th>4h</th><th>1d</th></tr></thead><tbody>' + mh.data.filter(m => m.provider === "binance_usdm" && m.enabled && m.available).map(m => {
+            const limits = { "1m": 120, "5m": 600, "15m": 1800, "1h": 7200, "4h": 28800, "1d": 172800 };
+            const cell = (tf) => {
+              const t = (m.timeframes || []).find(x => x.timeframe === tf);
+              if (!t || t.dataAgeSeconds === null || t.dataAgeSeconds === undefined) return '<td><span class="badge danger">MISS</span></td>';
+              const ok = t.dataAgeSeconds <= limits[tf];
+              const ageTxt = t.dataAgeSeconds < 60 ? t.dataAgeSeconds + 's' : t.dataAgeSeconds < 3600 ? Math.round(t.dataAgeSeconds / 60) + 'm' : Math.round(t.dataAgeSeconds / 3600) + 'h';
+              return '<td><span class="badge ' + (ok ? 'ok' : 'danger') + '">' + esc(ageTxt) + '</span></td>';
+            };
+            return '<tr><td><strong>' + esc(m.symbol) + '</strong></td>' + ["1m","5m","15m","1h","4h","1d"].map(cell).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>'}
         </div>
         <div class="card">
           <h3>Instrument Coverage &amp; Readiness (Click row to inspect Market Intelligence)</h3>
