@@ -236,6 +236,7 @@ async function start() {
           if (forexErrors.length) console.error("forex ingestion errors", JSON.stringify(forexErrors).slice(0, 4000));
           return { symbols: forexReport.length, inserted: forexReport.reduce((total, item) => total + item.inserted, 0), errors: forexErrors.length };
         }
+        await assertCryptoSymbolSync("ingestion", resolveRuntimeCryptoSymbols());
         const report = await ingestCrypto();
         const errors = report.filter((item) => item.error);
         if (errors.length) console.error("ingestion errors", JSON.stringify(errors).slice(0, 4000));
@@ -259,7 +260,14 @@ async function start() {
 
   if (roles.includes("scanner")) {
     await assertCryptoSymbolSync("scanner", resolveRuntimeCryptoSymbols());
-    const worker = new Worker("market-scan", wrapProcessor("scanner", async () => processScan()), { connection, concurrency: 1 });
+    const worker = new Worker(
+      "market-scan",
+      wrapProcessor("scanner", async () => {
+        await assertCryptoSymbolSync("scanner", resolveRuntimeCryptoSymbols());
+        return processScan();
+      }),
+      { connection, concurrency: 1 }
+    );
     attachListeners("scanner", worker);
     workers.push(worker);
     await scheduleRepeatable(scanQueue, "evaluate", "repeat-market-scan", interval("SCAN_INTERVAL_MS", 60_000), "scanner");
