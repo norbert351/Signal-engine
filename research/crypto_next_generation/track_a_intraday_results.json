@@ -1,0 +1,465 @@
+{
+  "track": "TRACK_A_INTRADAY",
+  "evaluatedAt": "2026-11-29T22:57:45.315592+00:00",
+  "tradingExecution": false,
+  "strategiesEvaluated": 6,
+  "qualifiedCount": 0,
+  "results": [
+    {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "configHash": "0dec86bdd8f86d90",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 181,
+      "cappedTrades": 167,
+      "oosTrades": 36,
+      "ambiguousTrades": 0,
+      "clusters": 143,
+      "nEff": 165.0,
+      "trainValExp20bps": -0.1102,
+      "oosExp20bps": -0.1709,
+      "overallExp20bps": -0.1233,
+      "overallExp30bps": -0.1718,
+      "overallPf20bps": 0.8196,
+      "overallPf30bps": 0.7599,
+      "oosPf20bps": 0.7401,
+      "maxDrawdownPct20bps": 29.62,
+      "clusterCi95": [
+        -0.3196,
+        0.0571
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.25,
+      "positiveSymbols": "4/19",
+      "sensitivityExp20bps": -0.1193,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 88,
+          "expectancy_r": 0.0443,
+          "pf": 1.069
+        },
+        "RANGE": {
+          "trades": 23,
+          "expectancy_r": -0.3476,
+          "pf": 0.539
+        },
+        "TREND_DOWN": {
+          "trades": 56,
+          "expectancy_r": -0.2945,
+          "pf": 0.589
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "configHash": "3ad673d7ccd587e7",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 5969,
+      "cappedTrades": 2104,
+      "oosTrades": 496,
+      "ambiguousTrades": 0,
+      "clusters": 1664,
+      "nEff": 2058.4,
+      "trainValExp20bps": -0.091,
+      "oosExp20bps": -0.1457,
+      "overallExp20bps": -0.1039,
+      "overallExp30bps": -0.1491,
+      "overallPf20bps": 0.8461,
+      "overallPf30bps": 0.7884,
+      "oosPf20bps": 0.7838,
+      "maxDrawdownPct20bps": 92.69,
+      "clusterCi95": [
+        -0.1827,
+        -0.0385
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "3/19",
+      "sensitivityExp20bps": -0.101,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 838,
+          "expectancy_r": -0.1226,
+          "pf": 0.818
+        },
+        "RANGE": {
+          "trades": 395,
+          "expectancy_r": -0.1481,
+          "pf": 0.795
+        },
+        "TREND_DOWN": {
+          "trades": 871,
+          "expectancy_r": -0.0657,
+          "pf": 0.899
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "configHash": "8b663030ed9fc875",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 4349,
+      "cappedTrades": 1779,
+      "oosTrades": 434,
+      "ambiguousTrades": 0,
+      "clusters": 1369,
+      "nEff": 1743.1,
+      "trainValExp20bps": -0.0519,
+      "oosExp20bps": -0.1497,
+      "overallExp20bps": -0.0758,
+      "overallExp30bps": -0.1257,
+      "overallPf20bps": 0.8899,
+      "overallPf30bps": 0.8257,
+      "oosPf20bps": 0.7867,
+      "maxDrawdownPct20bps": 81.29,
+      "clusterCi95": [
+        -0.1423,
+        -0.0015
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "6/19",
+      "sensitivityExp20bps": -0.103,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 752,
+          "expectancy_r": -0.1381,
+          "pf": 0.807
+        },
+        "RANGE": {
+          "trades": 261,
+          "expectancy_r": -0.143,
+          "pf": 0.799
+        },
+        "TREND_DOWN": {
+          "trades": 766,
+          "expectancy_r": 0.0084,
+          "pf": 1.013
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "configHash": "24edbb61f59439ed",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 8164,
+      "cappedTrades": 2740,
+      "oosTrades": 684,
+      "ambiguousTrades": 1,
+      "clusters": 2114,
+      "nEff": 2691.7,
+      "trainValExp20bps": -0.0667,
+      "oosExp20bps": -0.0982,
+      "overallExp20bps": -0.0746,
+      "overallExp30bps": -0.1178,
+      "overallPf20bps": 0.8745,
+      "overallPf30bps": 0.8104,
+      "oosPf20bps": 0.8392,
+      "maxDrawdownPct20bps": 91.3,
+      "clusterCi95": [
+        -0.1297,
+        -0.0298
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "5/19",
+      "sensitivityExp20bps": -0.0806,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 1114,
+          "expectancy_r": -0.1182,
+          "pf": 0.809
+        },
+        "RANGE": {
+          "trades": 506,
+          "expectancy_r": -0.1543,
+          "pf": 0.762
+        },
+        "TREND_DOWN": {
+          "trades": 1120,
+          "expectancy_r": 0.0048,
+          "pf": 1.009
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-INTRA-15M-SWEEP-BMS-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "15m",
+      "configHash": "046a0fac798b0ed1",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 499,
+      "cappedTrades": 414,
+      "oosTrades": 115,
+      "ambiguousTrades": 0,
+      "clusters": 343,
+      "nEff": 408.6,
+      "trainValExp20bps": -0.1078,
+      "oosExp20bps": -0.1989,
+      "overallExp20bps": -0.1331,
+      "overallExp30bps": -0.2182,
+      "overallPf20bps": 0.8237,
+      "overallPf30bps": 0.7314,
+      "oosPf20bps": 0.741,
+      "maxDrawdownPct20bps": 51.22,
+      "clusterCi95": [
+        -0.2766,
+        0.01
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "8/19",
+      "sensitivityExp20bps": -0.1191,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 163,
+          "expectancy_r": -0.2089,
+          "pf": 0.736
+        },
+        "RANGE": {
+          "trades": 63,
+          "expectancy_r": -0.021,
+          "pf": 0.97
+        },
+        "TREND_DOWN": {
+          "trades": 188,
+          "expectancy_r": -0.105,
+          "pf": 0.859
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "15m",
+      "configHash": "d59dc233b39b9f46",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 12327,
+      "cappedTrades": 4369,
+      "oosTrades": 1123,
+      "ambiguousTrades": 2,
+      "clusters": 2530,
+      "nEff": 4091.7,
+      "trainValExp20bps": -0.1169,
+      "oosExp20bps": -0.081,
+      "overallExp20bps": -0.1077,
+      "overallExp30bps": -0.1993,
+      "overallPf20bps": 0.8639,
+      "overallPf30bps": 0.7664,
+      "oosPf20bps": 0.8956,
+      "maxDrawdownPct20bps": 99.71,
+      "clusterCi95": [
+        -0.2547,
+        -0.1555
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "3/19",
+      "sensitivityExp20bps": -0.1042,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 1557,
+          "expectancy_r": -0.1346,
+          "pf": 0.831
+        },
+        "RANGE": {
+          "trades": 1210,
+          "expectancy_r": -0.2784,
+          "pf": 0.675
+        },
+        "TREND_DOWN": {
+          "trades": 1602,
+          "expectancy_r": 0.0474,
+          "pf": 1.065
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": false,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    }
+  ]
+}

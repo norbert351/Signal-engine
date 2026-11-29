@@ -1,0 +1,437 @@
+{
+  "track": "TRACK_B_SWING",
+  "evaluatedAt": "2026-11-29T22:58:21.973988+00:00",
+  "tradingExecution": false,
+  "strategiesEvaluated": 6,
+  "qualifiedCount": 0,
+  "results": [
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "0a75ef8f0840eeb1",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 120,
+      "cappedTrades": 91,
+      "oosTrades": 22,
+      "ambiguousTrades": 0,
+      "clusters": 79,
+      "nEff": 89.4,
+      "trainValExp20bps": 0.0242,
+      "oosExp20bps": -0.1742,
+      "overallExp20bps": -0.0237,
+      "overallExp30bps": -0.053,
+      "overallPf20bps": 0.9676,
+      "overallPf30bps": 0.9298,
+      "oosPf20bps": 0.7661,
+      "maxDrawdownPct20bps": 12.34,
+      "clusterCi95": [
+        -0.3358,
+        0.3587
+      ],
+      "pValue": 0.824792,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/19",
+      "sensitivityExp20bps": -0.0134,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 39,
+          "expectancy_r": 0.0439,
+          "pf": 1.062
+        },
+        "RANGE": {
+          "trades": 16,
+          "expectancy_r": -0.0669,
+          "pf": 0.91
+        },
+        "TREND_DOWN": {
+          "trades": 36,
+          "expectancy_r": -0.0779,
+          "pf": 0.896
+        }
+      },
+      "gates": {
+        "totalTrades>=100": false,
+        "oosTrades>=30": false,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": true,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": true,
+        "walkForward>=0.5": true,
+        "crossSymbolConsistent": true,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "fd650b25aa52fccf",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 1844,
+      "cappedTrades": 507,
+      "oosTrades": 123,
+      "ambiguousTrades": 0,
+      "clusters": 447,
+      "nEff": 503.0,
+      "trainValExp20bps": 0.0473,
+      "oosExp20bps": -0.0562,
+      "overallExp20bps": 0.0222,
+      "overallExp30bps": -0.0021,
+      "overallPf20bps": 1.0323,
+      "overallPf30bps": 0.997,
+      "oosPf20bps": 0.9203,
+      "maxDrawdownPct20bps": 20.41,
+      "clusterCi95": [
+        -0.0753,
+        0.1989
+      ],
+      "pValue": 0.404424,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/19",
+      "sensitivityExp20bps": 0.0331,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 234,
+          "expectancy_r": 0.0691,
+          "pf": 1.101
+        },
+        "RANGE": {
+          "trades": 51,
+          "expectancy_r": -0.0095,
+          "pf": 0.987
+        },
+        "TREND_DOWN": {
+          "trades": 222,
+          "expectancy_r": -0.02,
+          "pf": 0.971
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": true,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": true,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": true,
+        "crossSymbolConsistent": true,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": true
+      },
+      "failedGates": [
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "4fa0a2d38c933565",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 1257,
+      "cappedTrades": 372,
+      "oosTrades": 84,
+      "ambiguousTrades": 0,
+      "clusters": 332,
+      "nEff": 369.9,
+      "trainValExp20bps": -0.043,
+      "oosExp20bps": 0.1417,
+      "overallExp20bps": -0.0013,
+      "overallExp30bps": -0.0235,
+      "overallPf20bps": 0.998,
+      "overallPf30bps": 0.9658,
+      "oosPf20bps": 1.2377,
+      "maxDrawdownPct20bps": 30.39,
+      "clusterCi95": [
+        -0.1615,
+        0.1808
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.25,
+      "positiveSymbols": "10/19",
+      "sensitivityExp20bps": -0.0184,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 164,
+          "expectancy_r": 0.1229,
+          "pf": 1.195
+        },
+        "RANGE": {
+          "trades": 56,
+          "expectancy_r": -0.1578,
+          "pf": 0.795
+        },
+        "TREND_DOWN": {
+          "trades": 152,
+          "expectancy_r": -0.0777,
+          "pf": 0.886
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": true,
+        "trainValExp>0": false,
+        "oosNetExp>0": true,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": false,
+        "crossSymbolConsistent": true,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "trainValExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "34419c2d5d52649a",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 2346,
+      "cappedTrades": 639,
+      "oosTrades": 178,
+      "ambiguousTrades": 1,
+      "clusters": 543,
+      "nEff": 630.0,
+      "trainValExp20bps": 0.0034,
+      "oosExp20bps": -0.1301,
+      "overallExp20bps": -0.0338,
+      "overallExp30bps": -0.0574,
+      "overallPf20bps": 0.9533,
+      "overallPf30bps": 0.9223,
+      "oosPf20bps": 0.8256,
+      "maxDrawdownPct20bps": 32.46,
+      "clusterCi95": [
+        -0.1628,
+        0.0839
+      ],
+      "pValue": 1.0,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "8/19",
+      "sensitivityExp20bps": -0.0017,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 287,
+          "expectancy_r": 0.0993,
+          "pf": 1.144
+        },
+        "RANGE": {
+          "trades": 126,
+          "expectancy_r": -0.1154,
+          "pf": 0.847
+        },
+        "TREND_DOWN": {
+          "trades": 226,
+          "expectancy_r": -0.1574,
+          "pf": 0.791
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": false,
+        "overallPf30>=1.0": false,
+        "oosPf>=1.15": false,
+        "trainValExp>0": true,
+        "oosNetExp>0": false,
+        "maxDrawdown<=20%": false,
+        "walkForward>=0.5": true,
+        "crossSymbolConsistent": false,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": false
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "configHash": "6c454019d7daddf2",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 403,
+      "cappedTrades": 108,
+      "oosTrades": 33,
+      "ambiguousTrades": 0,
+      "clusters": 97,
+      "nEff": 107.2,
+      "trainValExp20bps": 0.1767,
+      "oosExp20bps": 0.5238,
+      "overallExp20bps": 0.2828,
+      "overallExp30bps": 0.2724,
+      "overallPf20bps": 1.4694,
+      "overallPf30bps": 1.4477,
+      "oosPf20bps": 1.9648,
+      "maxDrawdownPct20bps": 9.03,
+      "clusterCi95": [
+        0.0041,
+        0.6449
+      ],
+      "pValue": 0.06002,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/19",
+      "sensitivityExp20bps": 0.3228,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 50,
+          "expectancy_r": 0.1521,
+          "pf": 1.233
+        },
+        "RANGE": {
+          "trades": 28,
+          "expectancy_r": 0.4653,
+          "pf": 1.81
+        },
+        "TREND_DOWN": {
+          "trades": 30,
+          "expectancy_r": 0.3301,
+          "pf": 1.607
+        }
+      },
+      "gates": {
+        "totalTrades>=100": true,
+        "oosTrades>=30": true,
+        "nEff>=30": true,
+        "overallPf20>=1.0": true,
+        "overallPf30>=1.0": true,
+        "oosPf>=1.15": true,
+        "trainValExp>0": true,
+        "oosNetExp>0": true,
+        "maxDrawdown<=20%": true,
+        "walkForward>=0.5": true,
+        "crossSymbolConsistent": true,
+        "clusterCi95Lower>0": true,
+        "bonferroniSignificant": false,
+        "parameterStable": true
+      },
+      "failedGates": [
+        "bonferroniSignificant"
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "configHash": "c41a6ddad4a03483",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 311,
+      "cappedTrades": 99,
+      "oosTrades": 28,
+      "ambiguousTrades": 0,
+      "clusters": 93,
+      "nEff": 98.8,
+      "trainValExp20bps": 0.2221,
+      "oosExp20bps": 0.0451,
+      "overallExp20bps": 0.172,
+      "overallExp30bps": 0.1641,
+      "overallPf20bps": 1.3405,
+      "overallPf30bps": 1.3219,
+      "oosPf20bps": 1.0742,
+      "maxDrawdownPct20bps": 8.27,
+      "clusterCi95": [
+        -0.0922,
+        0.4536
+      ],
+      "pValue": 0.231199,
+      "walkForwardPositiveRatio": 1.0,
+      "positiveSymbols": "14/19",
+      "sensitivityExp20bps": 0.1535,
+      "btcRegimes": {
+        "TREND_UP": {
+          "trades": 50,
+          "expectancy_r": 0.1355,
+          "pf": 1.252
+        },
+        "RANGE": {
+          "trades": 18,
+          "expectancy_r": 0.196,
+          "pf": 1.335
+        },
+        "TREND_DOWN": {
+          "trades": 31,
+          "expectancy_r": 0.217,
+          "pf": 1.535
+        }
+      },
+      "gates": {
+        "totalTrades>=100": false,
+        "oosTrades>=30": false,
+        "nEff>=30": true,
+        "overallPf20>=1.0": true,
+        "overallPf30>=1.0": true,
+        "oosPf>=1.15": false,
+        "trainValExp>0": true,
+        "oosNetExp>0": true,
+        "maxDrawdown<=20%": true,
+        "walkForward>=0.5": true,
+        "crossSymbolConsistent": true,
+        "clusterCi95Lower>0": false,
+        "bonferroniSignificant": false,
+        "parameterStable": true
+      },
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ]
+    }
+  ]
+}
