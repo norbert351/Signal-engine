@@ -1,0 +1,1236 @@
+{
+  "generatedAt": "2026-11-29T19:12:21Z",
+  "symbolCount": 19,
+  "costModels": {
+    "cost-v2-20bps": {
+      "fee_per_side_bps": 5.0,
+      "spread_bps": 4.0,
+      "slippage_bps": 3.0,
+      "funding_bps_8h": 1.0,
+      "gap_bps": 2.0
+    },
+    "cost-v3-30bps": {
+      "fee_per_side_bps": 7.5,
+      "spread_bps": 5.0,
+      "slippage_bps": 5.0,
+      "funding_bps_8h": 1.5,
+      "gap_bps": 5.0
+    }
+  },
+  "variants": [
+    {
+      "strategyId": "KB-MS-BOS-RETEST-1H",
+      "specHash": "068e5134cf68ba45",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 1031,
+        "winRatePct": 48.11,
+        "netExpectancyR": 0.0718,
+        "profitFactor": 1.1361,
+        "maxDrawdownPct": 34.57,
+        "totalNetR": 74.0097
+      },
+      "conservative30bps": {
+        "trades": 1031,
+        "winRatePct": 46.94,
+        "netExpectancyR": 0.0099,
+        "profitFactor": 1.0177,
+        "maxDrawdownPct": 46.45,
+        "totalNetR": 10.206
+      },
+      "trainVal": {
+        "trades": 659,
+        "winRatePct": 43.4,
+        "netExpectancyR": -0.0534,
+        "profitFactor": 0.9062,
+        "maxDrawdownPct": 43.96,
+        "totalNetR": -35.2166
+      },
+      "oos": {
+        "trades": 372,
+        "winRatePct": 56.45,
+        "netExpectancyR": 0.2936,
+        "profitFactor": 1.6484,
+        "maxDrawdownPct": 16.6,
+        "totalNetR": 109.2263
+      },
+      "dependence": {
+        "effectiveSampleSize": 429,
+        "uniqueClusters": 354,
+        "clusterCi95": [
+          -0.126,
+          0.0928
+        ],
+        "bootCi95": [
+          -0.0616,
+          0.1978
+        ],
+        "pfBootCi95": [
+          0.8957,
+          1.4068
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.75,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 867,
+        "capped": {
+          "trades": 164,
+          "winRatePct": 43.29,
+          "netExpectancyR": -0.0629,
+          "profitFactor": 0.8893,
+          "maxDrawdownPct": 28.11,
+          "totalNetR": -10.3232
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 659,
+          "winRatePct": 43.1,
+          "netExpectancyR": -0.0612,
+          "profitFactor": 0.8932,
+          "maxDrawdownPct": 46.74,
+          "totalNetR": -40.302
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 0.277,
+        "maxEventShare": 0.248
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.0534<=0",
+        "max_dd=34.57%>20%",
+        "param_sensitivity_fail"
+      ],
+      "elapsedSec": 17.39
+    },
+    {
+      "strategyId": "KB-MS-BOS-RETEST-4H",
+      "specHash": "b0231eab157afd52",
+      "timeframe": "4h",
+      "htfTimeframe": "1d",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 507,
+        "winRatePct": 42.21,
+        "netExpectancyR": -0.0699,
+        "profitFactor": 0.8695,
+        "maxDrawdownPct": 39.14,
+        "totalNetR": -35.4541
+      },
+      "conservative30bps": {
+        "trades": 507,
+        "winRatePct": 41.22,
+        "netExpectancyR": -0.1161,
+        "profitFactor": 0.7933,
+        "maxDrawdownPct": 50.83,
+        "totalNetR": -58.8436
+      },
+      "trainVal": {
+        "trades": 323,
+        "winRatePct": 40.56,
+        "netExpectancyR": -0.1266,
+        "profitFactor": 0.7605,
+        "maxDrawdownPct": 39.42,
+        "totalNetR": -40.8967
+      },
+      "oos": {
+        "trades": 184,
+        "winRatePct": 45.11,
+        "netExpectancyR": 0.0296,
+        "profitFactor": 1.054,
+        "maxDrawdownPct": 14.77,
+        "totalNetR": 5.4426
+      },
+      "dependence": {
+        "effectiveSampleSize": 335,
+        "uniqueClusters": 321,
+        "clusterCi95": [
+          -0.2355,
+          -0.0052
+        ],
+        "bootCi95": [
+          -0.2331,
+          0.1298
+        ],
+        "pfBootCi95": [
+          0.6081,
+          1.276
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 1,
+      "correlatedExposure": {
+        "blocked": 398,
+        "capped": {
+          "trades": 109,
+          "winRatePct": 45.87,
+          "netExpectancyR": -0.0514,
+          "profitFactor": 0.9009,
+          "maxDrawdownPct": 18.66,
+          "totalNetR": -5.6078
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 320,
+          "winRatePct": 40.0,
+          "netExpectancyR": -0.1298,
+          "profitFactor": 0.7565,
+          "maxDrawdownPct": 40.43,
+          "totalNetR": -41.54
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.1266<=0",
+        "oos_pf=1.054<1.10",
+        "overall_pf=0.8695<1.0",
+        "max_dd=39.14%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 9.58
+    },
+    {
+      "strategyId": "KB-SWEEP-BMS-15M",
+      "specHash": "6f623820efdebddf",
+      "timeframe": "15m",
+      "htfTimeframe": "1h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 1367,
+        "winRatePct": 38.77,
+        "netExpectancyR": -0.2178,
+        "profitFactor": 0.6719,
+        "maxDrawdownPct": 95.59,
+        "totalNetR": -297.6805
+      },
+      "conservative30bps": {
+        "trades": 1367,
+        "winRatePct": 37.02,
+        "netExpectancyR": -0.3245,
+        "profitFactor": 0.5561,
+        "maxDrawdownPct": 98.97,
+        "totalNetR": -443.6361
+      },
+      "trainVal": {
+        "trades": 971,
+        "winRatePct": 38.41,
+        "netExpectancyR": -0.23,
+        "profitFactor": 0.6523,
+        "maxDrawdownPct": 90.24,
+        "totalNetR": -223.3479
+      },
+      "oos": {
+        "trades": 396,
+        "winRatePct": 39.65,
+        "netExpectancyR": -0.1877,
+        "profitFactor": 0.7193,
+        "maxDrawdownPct": 55.8,
+        "totalNetR": -74.3326
+      },
+      "dependence": {
+        "effectiveSampleSize": 364,
+        "uniqueClusters": 217,
+        "clusterCi95": [
+          -0.3272,
+          -0.101
+        ],
+        "bootCi95": [
+          -0.3078,
+          -0.1282
+        ],
+        "pfBootCi95": [
+          0.5651,
+          0.794
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.0,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 1008,
+        "capped": {
+          "trades": 359,
+          "winRatePct": 37.88,
+          "netExpectancyR": -0.2627,
+          "profitFactor": 0.6196,
+          "maxDrawdownPct": 62.94,
+          "totalNetR": -94.3187
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 970,
+          "winRatePct": 38.56,
+          "netExpectancyR": -0.227,
+          "profitFactor": 0.6543,
+          "maxDrawdownPct": 89.93,
+          "totalNetR": -220.2339
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.23<=0",
+        "oos_pf=0.7193<1.10",
+        "overall_pf=0.6719<1.0",
+        "max_dd=95.59%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 20.9
+    },
+    {
+      "strategyId": "KB-SWEEP-BMS-1H-ATR",
+      "specHash": "0fabcf82ae4f1c57",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "ATR_MULTIPLE",
+      "overall": {
+        "trades": 1171,
+        "winRatePct": 42.19,
+        "netExpectancyR": -0.0804,
+        "profitFactor": 0.8777,
+        "maxDrawdownPct": 68.81,
+        "totalNetR": -94.1353
+      },
+      "conservative30bps": {
+        "trades": 1171,
+        "winRatePct": 41.08,
+        "netExpectancyR": -0.1613,
+        "profitFactor": 0.7706,
+        "maxDrawdownPct": 87.21,
+        "totalNetR": -188.8359
+      },
+      "trainVal": {
+        "trades": 803,
+        "winRatePct": 40.35,
+        "netExpectancyR": -0.1384,
+        "profitFactor": 0.796,
+        "maxDrawdownPct": 70.16,
+        "totalNetR": -111.1563
+      },
+      "oos": {
+        "trades": 368,
+        "winRatePct": 46.2,
+        "netExpectancyR": 0.0463,
+        "profitFactor": 1.0758,
+        "maxDrawdownPct": 18.61,
+        "totalNetR": 17.021
+      },
+      "dependence": {
+        "effectiveSampleSize": 466,
+        "uniqueClusters": 385,
+        "clusterCi95": [
+          -0.2369,
+          -0.0138
+        ],
+        "bootCi95": [
+          -0.1802,
+          0.0361
+        ],
+        "pfBootCi95": [
+          0.7439,
+          1.0598
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 842,
+        "capped": {
+          "trades": 329,
+          "winRatePct": 42.86,
+          "netExpectancyR": -0.1061,
+          "profitFactor": 0.837,
+          "maxDrawdownPct": 32.75,
+          "totalNetR": -34.9227
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 802,
+          "winRatePct": 40.77,
+          "netExpectancyR": -0.129,
+          "profitFactor": 0.804,
+          "maxDrawdownPct": 67.37,
+          "totalNetR": -103.4384
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.1384<=0",
+        "oos_pf=1.0758<1.10",
+        "overall_pf=0.8777<1.0",
+        "max_dd=68.81%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 14.77
+    },
+    {
+      "strategyId": "KB-OB-RTO-DIRECT-1H",
+      "specHash": "a7ffa558ce9a85fe",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 602,
+        "winRatePct": 42.86,
+        "netExpectancyR": -0.0718,
+        "profitFactor": 0.8905,
+        "maxDrawdownPct": 43.85,
+        "totalNetR": -43.2246
+      },
+      "conservative30bps": {
+        "trades": 602,
+        "winRatePct": 41.36,
+        "netExpectancyR": -0.1703,
+        "profitFactor": 0.7603,
+        "maxDrawdownPct": 67.82,
+        "totalNetR": -102.5412
+      },
+      "trainVal": {
+        "trades": 397,
+        "winRatePct": 40.3,
+        "netExpectancyR": -0.137,
+        "profitFactor": 0.7997,
+        "maxDrawdownPct": 46.64,
+        "totalNetR": -54.4009
+      },
+      "oos": {
+        "trades": 205,
+        "winRatePct": 47.8,
+        "netExpectancyR": 0.0545,
+        "profitFactor": 1.0908,
+        "maxDrawdownPct": 13.97,
+        "totalNetR": 11.1763
+      },
+      "dependence": {
+        "effectiveSampleSize": 310,
+        "uniqueClusters": 275,
+        "clusterCi95": [
+          -0.2457,
+          0.0291
+        ],
+        "bootCi95": [
+          -0.2082,
+          0.0934
+        ],
+        "pfBootCi95": [
+          0.7051,
+          1.159
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.5,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 406,
+        "capped": {
+          "trades": 196,
+          "winRatePct": 38.27,
+          "netExpectancyR": -0.2076,
+          "profitFactor": 0.7121,
+          "maxDrawdownPct": 40.25,
+          "totalNetR": -40.6875
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 402,
+          "winRatePct": 41.04,
+          "netExpectancyR": -0.1368,
+          "profitFactor": 0.8005,
+          "maxDrawdownPct": 50.5,
+          "totalNetR": -54.9899
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.137<=0",
+        "oos_pf=1.0908<1.10",
+        "overall_pf=0.8905<1.0",
+        "max_dd=43.85%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 15.26
+    },
+    {
+      "strategyId": "KB-OB-FVG-CHOCH-1H",
+      "specHash": "dc1d174c5b21b90d",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 573,
+        "winRatePct": 44.68,
+        "netExpectancyR": -0.0672,
+        "profitFactor": 0.8912,
+        "maxDrawdownPct": 45.43,
+        "totalNetR": -38.5115
+      },
+      "conservative30bps": {
+        "trades": 573,
+        "winRatePct": 43.28,
+        "netExpectancyR": -0.1455,
+        "profitFactor": 0.7798,
+        "maxDrawdownPct": 58.49,
+        "totalNetR": -83.3974
+      },
+      "trainVal": {
+        "trades": 386,
+        "winRatePct": 41.45,
+        "netExpectancyR": -0.1735,
+        "profitFactor": 0.7336,
+        "maxDrawdownPct": 50.24,
+        "totalNetR": -66.9531
+      },
+      "oos": {
+        "trades": 187,
+        "winRatePct": 51.34,
+        "netExpectancyR": 0.1521,
+        "profitFactor": 1.2772,
+        "maxDrawdownPct": 11.37,
+        "totalNetR": 28.4416
+      },
+      "dependence": {
+        "effectiveSampleSize": 280,
+        "uniqueClusters": 253,
+        "clusterCi95": [
+          -0.1977,
+          0.0832
+        ],
+        "bootCi95": [
+          -0.2229,
+          0.0732
+        ],
+        "pfBootCi95": [
+          0.6718,
+          1.1303
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.5,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 407,
+        "capped": {
+          "trades": 166,
+          "winRatePct": 40.96,
+          "netExpectancyR": -0.1599,
+          "profitFactor": 0.7638,
+          "maxDrawdownPct": 32.57,
+          "totalNetR": -26.5426
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 386,
+          "winRatePct": 41.45,
+          "netExpectancyR": -0.1594,
+          "profitFactor": 0.7534,
+          "maxDrawdownPct": 47.48,
+          "totalNetR": -61.5347
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.1735<=0",
+        "overall_pf=0.8912<1.0",
+        "max_dd=45.43%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 14.05
+    },
+    {
+      "strategyId": "KB-CTB-SR-PIN-1H",
+      "specHash": "393317f76d085357",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 217,
+        "winRatePct": 38.71,
+        "netExpectancyR": -0.168,
+        "profitFactor": 0.761,
+        "maxDrawdownPct": 38.84,
+        "totalNetR": -36.4513
+      },
+      "conservative30bps": {
+        "trades": 217,
+        "winRatePct": 36.87,
+        "netExpectancyR": -0.2926,
+        "profitFactor": 0.6234,
+        "maxDrawdownPct": 51.5,
+        "totalNetR": -63.4846
+      },
+      "trainVal": {
+        "trades": 150,
+        "winRatePct": 37.33,
+        "netExpectancyR": -0.2199,
+        "profitFactor": 0.7024,
+        "maxDrawdownPct": 35.3,
+        "totalNetR": -32.9888
+      },
+      "oos": {
+        "trades": 67,
+        "winRatePct": 41.79,
+        "netExpectancyR": -0.0517,
+        "profitFactor": 0.9169,
+        "maxDrawdownPct": 13.03,
+        "totalNetR": -3.4625
+      },
+      "dependence": {
+        "effectiveSampleSize": 140,
+        "uniqueClusters": 129,
+        "clusterCi95": [
+          -0.411,
+          -0.0105
+        ],
+        "bootCi95": [
+          -0.354,
+          0.0651
+        ],
+        "pfBootCi95": [
+          0.5462,
+          1.1099
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 69,
+        "capped": {
+          "trades": 148,
+          "winRatePct": 40.54,
+          "netExpectancyR": -0.1734,
+          "profitFactor": 0.7507,
+          "maxDrawdownPct": 27.6,
+          "totalNetR": -25.669
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 152,
+          "winRatePct": 38.16,
+          "netExpectancyR": -0.2121,
+          "profitFactor": 0.7112,
+          "maxDrawdownPct": 35.57,
+          "totalNetR": -32.2339
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.2199<=0",
+        "oos_pf=0.9169<1.10",
+        "overall_pf=0.761<1.0",
+        "max_dd=38.84%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 19.03
+    },
+    {
+      "strategyId": "KB-CTB-SR-ENGULF-15M",
+      "specHash": "56c7cfea00bcb21a",
+      "timeframe": "15m",
+      "htfTimeframe": "1h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 1025,
+        "winRatePct": 41.56,
+        "netExpectancyR": -0.2031,
+        "profitFactor": 0.7275,
+        "maxDrawdownPct": 89.65,
+        "totalNetR": -208.2081
+      },
+      "conservative30bps": {
+        "trades": 1025,
+        "winRatePct": 40.39,
+        "netExpectancyR": -0.3932,
+        "profitFactor": 0.5413,
+        "maxDrawdownPct": 98.39,
+        "totalNetR": -402.9892
+      },
+      "trainVal": {
+        "trades": 726,
+        "winRatePct": 43.39,
+        "netExpectancyR": -0.1594,
+        "profitFactor": 0.7781,
+        "maxDrawdownPct": 75.54,
+        "totalNetR": -115.7462
+      },
+      "oos": {
+        "trades": 299,
+        "winRatePct": 37.12,
+        "netExpectancyR": -0.3092,
+        "profitFactor": 0.6186,
+        "maxDrawdownPct": 64.87,
+        "totalNetR": -92.4619
+      },
+      "dependence": {
+        "effectiveSampleSize": 303,
+        "uniqueClusters": 204,
+        "clusterCi95": [
+          -0.3902,
+          -0.1087
+        ],
+        "bootCi95": [
+          -0.3146,
+          -0.0807
+        ],
+        "pfBootCi95": [
+          0.6076,
+          0.8821
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 661,
+        "capped": {
+          "trades": 364,
+          "winRatePct": 39.29,
+          "netExpectancyR": -0.2728,
+          "profitFactor": 0.6416,
+          "maxDrawdownPct": 65.22,
+          "totalNetR": -99.2859
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 727,
+          "winRatePct": 43.05,
+          "netExpectancyR": -0.1647,
+          "profitFactor": 0.7722,
+          "maxDrawdownPct": 76.38,
+          "totalNetR": -119.7115
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.1594<=0",
+        "oos_pf=0.6186<1.10",
+        "overall_pf=0.7275<1.0",
+        "max_dd=89.65%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 26.48
+    },
+    {
+      "strategyId": "KB-RAYNER-STAGE-REV-1H",
+      "specHash": "b32586739c6a4f4c",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 1338,
+        "winRatePct": 36.55,
+        "netExpectancyR": -0.204,
+        "profitFactor": 0.6944,
+        "maxDrawdownPct": 94.08,
+        "totalNetR": -272.8951
+      },
+      "conservative30bps": {
+        "trades": 1338,
+        "winRatePct": 35.65,
+        "netExpectancyR": -0.2635,
+        "profitFactor": 0.6253,
+        "maxDrawdownPct": 97.34,
+        "totalNetR": -352.5852
+      },
+      "trainVal": {
+        "trades": 952,
+        "winRatePct": 36.13,
+        "netExpectancyR": -0.2257,
+        "profitFactor": 0.6666,
+        "maxDrawdownPct": 89.3,
+        "totalNetR": -214.9069
+      },
+      "oos": {
+        "trades": 386,
+        "winRatePct": 37.56,
+        "netExpectancyR": -0.1502,
+        "profitFactor": 0.7666,
+        "maxDrawdownPct": 45.65,
+        "totalNetR": -57.9882
+      },
+      "dependence": {
+        "effectiveSampleSize": 456,
+        "uniqueClusters": 367,
+        "clusterCi95": [
+          -0.2823,
+          -0.0739
+        ],
+        "bootCi95": [
+          -0.3028,
+          -0.1097
+        ],
+        "pfBootCi95": [
+          0.574,
+          0.8273
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.0,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 1140,
+        "capped": {
+          "trades": 198,
+          "winRatePct": 35.86,
+          "netExpectancyR": -0.1595,
+          "profitFactor": 0.7549,
+          "maxDrawdownPct": 28.88,
+          "totalNetR": -31.5781
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 949,
+          "winRatePct": 36.14,
+          "netExpectancyR": -0.2262,
+          "profitFactor": 0.6656,
+          "maxDrawdownPct": 89.27,
+          "totalNetR": -214.6495
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.2257<=0",
+        "oos_pf=0.7666<1.10",
+        "overall_pf=0.6944<1.0",
+        "max_dd=94.08%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 20.89
+    },
+    {
+      "strategyId": "KB-RAYNER-STAGE-REV-4H",
+      "specHash": "115fe4c9ec577902",
+      "timeframe": "4h",
+      "htfTimeframe": "1d",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 860,
+        "winRatePct": 38.72,
+        "netExpectancyR": -0.1903,
+        "profitFactor": 0.6794,
+        "maxDrawdownPct": 86.77,
+        "totalNetR": -163.6275
+      },
+      "conservative30bps": {
+        "trades": 860,
+        "winRatePct": 37.21,
+        "netExpectancyR": -0.2383,
+        "profitFactor": 0.617,
+        "maxDrawdownPct": 90.87,
+        "totalNetR": -204.9193
+      },
+      "trainVal": {
+        "trades": 642,
+        "winRatePct": 42.52,
+        "netExpectancyR": -0.1042,
+        "profitFactor": 0.8127,
+        "maxDrawdownPct": 66.08,
+        "totalNetR": -66.8791
+      },
+      "oos": {
+        "trades": 218,
+        "winRatePct": 27.52,
+        "netExpectancyR": -0.4438,
+        "profitFactor": 0.3687,
+        "maxDrawdownPct": 63.33,
+        "totalNetR": -96.7484
+      },
+      "dependence": {
+        "effectiveSampleSize": 418,
+        "uniqueClusters": 394,
+        "clusterCi95": [
+          -0.2816,
+          -0.0794
+        ],
+        "bootCi95": [
+          -0.3037,
+          -0.0829
+        ],
+        "pfBootCi95": [
+          0.5249,
+          0.8507
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 0,
+      "correlatedExposure": {
+        "blocked": 727,
+        "capped": {
+          "trades": 133,
+          "winRatePct": 44.36,
+          "netExpectancyR": -0.0837,
+          "profitFactor": 0.8402,
+          "maxDrawdownPct": 18.57,
+          "totalNetR": -11.1285
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 642,
+          "winRatePct": 42.99,
+          "netExpectancyR": -0.097,
+          "profitFactor": 0.823,
+          "maxDrawdownPct": 64.41,
+          "totalNetR": -62.2687
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.1042<=0",
+        "oos_pf=0.3687<1.10",
+        "overall_pf=0.6794<1.0",
+        "max_dd=86.77%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 13.4
+    },
+    {
+      "strategyId": "KB-EMP-EMA-PULLBACK-1H",
+      "specHash": "eb2d263e2c4e586d",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 1882,
+        "winRatePct": 43.2,
+        "netExpectancyR": -0.0582,
+        "profitFactor": 0.9099,
+        "maxDrawdownPct": 77.81,
+        "totalNetR": -109.4608
+      },
+      "conservative30bps": {
+        "trades": 1882,
+        "winRatePct": 41.71,
+        "netExpectancyR": -0.1521,
+        "profitFactor": 0.7827,
+        "maxDrawdownPct": 95.49,
+        "totalNetR": -286.1945
+      },
+      "trainVal": {
+        "trades": 1213,
+        "winRatePct": 37.43,
+        "netExpectancyR": -0.2265,
+        "profitFactor": 0.6806,
+        "maxDrawdownPct": 94.51,
+        "totalNetR": -274.7772
+      },
+      "oos": {
+        "trades": 669,
+        "winRatePct": 53.66,
+        "netExpectancyR": 0.2471,
+        "profitFactor": 1.4659,
+        "maxDrawdownPct": 17.66,
+        "totalNetR": 165.3164
+      },
+      "dependence": {
+        "effectiveSampleSize": 586,
+        "uniqueClusters": 437,
+        "clusterCi95": [
+          -0.2596,
+          -0.0591
+        ],
+        "bootCi95": [
+          -0.1504,
+          0.0316
+        ],
+        "pfBootCi95": [
+          0.7799,
+          1.0523
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "ambiguousCount": 2,
+      "correlatedExposure": {
+        "blocked": 1603,
+        "capped": {
+          "trades": 279,
+          "winRatePct": 36.2,
+          "netExpectancyR": -0.268,
+          "profitFactor": 0.6261,
+          "maxDrawdownPct": 58.02,
+          "totalNetR": -74.7797
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 1214,
+          "winRatePct": 37.89,
+          "netExpectancyR": -0.2166,
+          "profitFactor": 0.6915,
+          "maxDrawdownPct": 93.88,
+          "totalNetR": -262.9063
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.2265<=0",
+        "overall_pf=0.9099<1.0",
+        "max_dd=77.81%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 12.56
+    },
+    {
+      "strategyId": "KB-EMP-DAY1-15M",
+      "specHash": "717f96e28fc2fc01",
+      "timeframe": "15m",
+      "htfTimeframe": null,
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "overall": {
+        "trades": 3001,
+        "winRatePct": 40.45,
+        "netExpectancyR": -0.1884,
+        "profitFactor": 0.7089,
+        "maxDrawdownPct": 99.74,
+        "totalNetR": -565.3234
+      },
+      "conservative30bps": {
+        "trades": 3001,
+        "winRatePct": 38.85,
+        "netExpectancyR": -0.315,
+        "profitFactor": 0.5647,
+        "maxDrawdownPct": 99.99,
+        "totalNetR": -945.375
+      },
+      "trainVal": {
+        "trades": 2050,
+        "winRatePct": 38.39,
+        "netExpectancyR": -0.2307,
+        "profitFactor": 0.659,
+        "maxDrawdownPct": 99.31,
+        "totalNetR": -472.8872
+      },
+      "oos": {
+        "trades": 951,
+        "winRatePct": 44.9,
+        "netExpectancyR": -0.0972,
+        "profitFactor": 0.8335,
+        "maxDrawdownPct": 63.33,
+        "totalNetR": -92.4362
+      },
+      "dependence": {
+        "effectiveSampleSize": 557,
+        "uniqueClusters": 226,
+        "clusterCi95": [
+          -0.3693,
+          -0.184
+        ],
+        "bootCi95": [
+          -0.2517,
+          -0.1247
+        ],
+        "pfBootCi95": [
+          0.6223,
+          0.7996
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.0,
+      "ambiguousCount": 5,
+      "correlatedExposure": {
+        "blocked": 2483,
+        "capped": {
+          "trades": 518,
+          "winRatePct": 37.45,
+          "netExpectancyR": -0.2888,
+          "profitFactor": 0.5861,
+          "maxDrawdownPct": 78.8,
+          "totalNetR": -149.5774
+        }
+      },
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 2050,
+          "winRatePct": 38.34,
+          "netExpectancyR": -0.2253,
+          "profitFactor": 0.6631,
+          "maxDrawdownPct": 99.23,
+          "totalNetR": -461.8352
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_expectancy=-0.2307<=0",
+        "oos_pf=0.8335<1.10",
+        "overall_pf=0.7089<1.0",
+        "max_dd=99.74%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 118.13
+    }
+  ],
+  "coreComparison": [
+    {
+      "strategyKey": "ema-trend-pullback",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 2402,
+        "winRatePct": 39.01,
+        "netExpectancyR": -0.1584,
+        "profitFactor": 0.7698,
+        "maxDrawdownPct": 98.31,
+        "totalNetR": -380.4245
+      }
+    },
+    {
+      "strategyKey": "range-breakout-retest",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 1626,
+        "winRatePct": 42.31,
+        "netExpectancyR": -0.0955,
+        "profitFactor": 0.855,
+        "maxDrawdownPct": 84.28,
+        "totalNetR": -155.2712
+      }
+    },
+    {
+      "strategyKey": "support-resistance-rejection",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 2359,
+        "winRatePct": 34.97,
+        "netExpectancyR": -0.2999,
+        "profitFactor": 0.612,
+        "maxDrawdownPct": 99.93,
+        "totalNetR": -707.5104
+      }
+    },
+    {
+      "strategyKey": "market-structure-continuation",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 3174,
+        "winRatePct": 41.43,
+        "netExpectancyR": -0.1135,
+        "profitFactor": 0.8299,
+        "maxDrawdownPct": 98.21,
+        "totalNetR": -360.3991
+      }
+    },
+    {
+      "strategyKey": "trend-reversal-momentum",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 803,
+        "winRatePct": 43.96,
+        "netExpectancyR": -0.0325,
+        "profitFactor": 0.9484,
+        "maxDrawdownPct": 38.39,
+        "totalNetR": -26.0586
+      }
+    },
+    {
+      "strategyKey": "volatility-expansion-breakout",
+      "timeframe": "1h",
+      "status": "DISABLED_REPORT_ONLY",
+      "metrics": {
+        "trades": 2148,
+        "winRatePct": 42.18,
+        "netExpectancyR": -0.0986,
+        "profitFactor": 0.8454,
+        "maxDrawdownPct": 92.43,
+        "totalNetR": -211.7451
+      }
+    }
+  ]
+}
