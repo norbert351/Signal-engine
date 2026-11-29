@@ -1,14 +1,13 @@
 # 04 — Staging Telegram Readiness & Configuration Procedure
 
-**Status:** Dry-run & mock-transport verified (`7/7` worker integration assertions + `3/3` core unit tests). Live staging send is **awaiting staging credentials**.
+**Status:** **READY** — Dry-run & mock-transport verified (`7/7` worker integration assertions + `3/3` core unit tests), AND live staging delivery confirmed (`@signalengineOS_bot`, `chatId: 5447596221`, `messageId: 4`, owner receipt confirmed).
 
 ---
 
 ## 1. Current Environment State (Values Never Printed)
 - `/home/deploy/Signal-engine-staging/.env.staging`:
-  - `TELEGRAM_BOT_TOKEN`: `set=False, len=0`
-  - `TELEGRAM_CHAT_ID`: `set=False, len=0`
-  - `TELEGRAM_CHAT_IDS`: `set=False, len=0`
+  - `TELEGRAM_BOT_TOKEN`: `set=True` (`@signalengineOS_bot`, value redacted)
+  - `TELEGRAM_CHAT_ID`: `set=True` (`5447596221`)
 - `/home/deploy/Signal-engine/.env` (production env, untouched): `TELEGRAM_BOT_TOKEN` is set (`len=46`); `TELEGRAM_CHAT_ID` is unset. **Never reuse the production bot token in staging.**
 
 ---

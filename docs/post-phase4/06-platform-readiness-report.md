@@ -23,6 +23,6 @@
 | Dependency Security (`pnpm audit --prod`) | **READY** | `0` vulnerabilities after `drizzle-orm >=0.45.2` upgrade |
 | Staging App, DB, Tests & Dashboard | **READY** | `138/138` core, `56/56` worker, `38/38` API, `11/11` Playwright views |
 | Crypto Strategy Edge / Qualification | **NOT READY** | `0/12` `v1` and `0/4` `v2` passed `SHADOW` or `EXPERIMENTAL` |
-| Live Staging Telegram Delivery | **NOT READY** | `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` unset in `.env.staging` |
+| Live Staging Telegram Delivery | **READY** | `@signalengineOS_bot` live `[TEST / SYNTHETIC]` delivery confirmed (`messageId: 4`, `chatId: 5447596221`) |
 | 6h / 24h Extended Soaks | **NOT READY** | Host `CPU PSI avg60` (`~50%`) exceeds `<20%` preflight threshold |
 | Production Deployment | **NOT AUTHORIZED** | Go/No-Go checklist is **NO-GO** |
