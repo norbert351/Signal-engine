@@ -170,6 +170,9 @@ export const notificationOutbox = pgTable(
     lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     providerMessageId: varchar("provider_message_id", { length: 128 }),
+    replyToMessageId: varchar("reply_to_message_id", { length: 128 }),
+    deadLetteredAt: timestamp("dead_lettered_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
     lastError: text("last_error"),
     createdAt: createdAt()
   },
@@ -1729,3 +1732,96 @@ export const researchForwardAuditLogs = pgTable(
   },
   (t) => [index("rfal_exp_created_idx").on(t.researchExperimentId, t.createdAt)]
 );
+
+export const signalOutputRecords = pgTable(
+  "signal_output_records",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalId: varchar("signal_id", { length: 64 }).notNull().unique(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    candleCloseTime: timestamp("candle_close_time", { withTimezone: true }).notNull(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    strategyVersion: varchar("strategy_version", { length: 32 }).notNull(),
+    strategyTier: varchar("strategy_tier", { length: 32 }).notNull(),
+    specHash: varchar("spec_hash", { length: 64 }).notNull(),
+    isSynthetic: boolean("is_synthetic").notNull().default(false),
+    regime: varchar("regime", { length: 48 }).notNull(),
+    entryPrice: numeric("entry_price", { precision: 28, scale: 12 }).notNull(),
+    stopLoss: numeric("stop_loss", { precision: 28, scale: 12 }).notNull(),
+    targets: jsonb("targets").$type<Array<{ label: string; price: number; rewardRisk: number; allocationPct: number }>>().notNull().default([]),
+    rewardRisk: numeric("reward_risk", { precision: 12, scale: 4 }).notNull(),
+    riskPctOfPrice: numeric("risk_pct_of_price", { precision: 10, scale: 4 }).notNull(),
+    status: varchar("status", { length: 32 }).notNull().default("OPEN"),
+    realizedNetR: numeric("realized_net_r", { precision: 12, scale: 4 }),
+    telegramMessageId: varchar("telegram_message_id", { length: 128 }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    dataFreshnessSeconds: integer("data_freshness_seconds").notNull().default(0),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [
+    index("sor_strategy_created_idx").on(t.strategyId, t.createdAt),
+    index("sor_status_synth_idx").on(t.status, t.isSynthetic, t.createdAt)
+  ]
+);
+
+export const signalGateRejections = pgTable(
+  "signal_gate_rejections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalId: varchar("signal_id", { length: 64 }).notNull(),
+    strategyId: varchar("strategy_id", { length: 64 }).notNull(),
+    symbol: varchar("symbol", { length: 32 }).notNull(),
+    timeframe: varchar("timeframe", { length: 8 }).notNull(),
+    direction: varchar("direction", { length: 8 }).notNull(),
+    primaryReason: varchar("primary_reason", { length: 64 }).notNull(),
+    reasonCodes: jsonb("reason_codes").$type<string[]>().notNull().default([]),
+    isSynthetic: boolean("is_synthetic").notNull().default(false),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("sgr_created_idx").on(t.createdAt)]
+);
+
+export const signalLifecycleEvents = pgTable(
+  "signal_lifecycle_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signalId: varchar("signal_id", { length: 64 }).notNull().references(() => signalOutputRecords.signalId, { onDelete: "cascade" }),
+    eventType: varchar("event_type", { length: 32 }).notNull(),
+    price: numeric("price", { precision: 28, scale: 12 }),
+    realizedNetR: numeric("realized_net_r", { precision: 12, scale: 4 }),
+    note: text("note"),
+    telegramReplyMessageId: varchar("telegram_reply_message_id", { length: 128 }),
+    createdAt: createdAt()
+  },
+  (t) => [index("sle_signal_created_idx").on(t.signalId, t.createdAt)]
+);
+
+export const notificationDeadLetters = pgTable(
+  "notification_dead_letters",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    outboxId: uuid("outbox_id").notNull(),
+    signalId: uuid("signal_id"),
+    channel: varchar("channel", { length: 20 }).notNull().default("telegram"),
+    destination: varchar("destination", { length: 128 }).notNull(),
+    eventType: varchar("event_type", { length: 32 }).notNull(),
+    eventKey: varchar("event_key", { length: 240 }),
+    message: text("message"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("ndl_created_idx").on(t.createdAt)]
+);
+
+export const botRuntimeState = pgTable("bot_runtime_state", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  paused: boolean("paused").notNull().default(false),
+  updatedBy: varchar("updated_by", { length: 64 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});

@@ -46,6 +46,8 @@ import {
   persistSignalAiRun,
   researchValidationRuns,
   shadowSignalTransitions,
+  signalGateRejections,
+  signalOutputRecords,
   summarizeAiModelRuns
 } from "@signal-engine/database";
 import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
@@ -1221,6 +1223,95 @@ export class DashboardController {
       deliveryBacklog: backlog,
       total: items.length,
       data: items
+    };
+  }
+
+  @Get("dashboard/track-record")
+  async trackRecord() {
+    const [realSignals, exp08Signals, exp09Signals, rejections] = await Promise.all([
+      db.select().from(signalOutputRecords).where(eq(signalOutputRecords.isSynthetic, false)).orderBy(signalOutputRecords.createdAt).catch(() => []),
+      listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 250).catch(() => []),
+      listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 250).catch(() => []),
+      db.select().from(signalGateRejections).orderBy(desc(signalGateRejections.createdAt)).limit(25).catch(() => [])
+    ]);
+    const forwardSignals = [...exp08Signals, ...exp09Signals];
+
+    type TierBucket = "SHADOW" | "EXPERIMENTAL" | "QUALIFIED";
+    const byStrategy = new Map<
+      string,
+      { strategyId: string; tier: TierBucket; totalSignals: number; resolvedRs: number[]; equityCurveR: Array<{ ts: string; cumR: number }> }
+    >();
+
+    for (const s of realSignals) {
+      const tier: TierBucket =
+        s.strategyTier === "QUALIFIED" ? "QUALIFIED" : s.strategyTier === "EXPERIMENTAL" ? "EXPERIMENTAL" : "SHADOW";
+      const key = `${tier}:${s.strategyId}`;
+      const bucket = byStrategy.get(key) ?? { strategyId: s.strategyId, tier, totalSignals: 0, resolvedRs: [], equityCurveR: [] };
+      bucket.totalSignals += 1;
+      if (s.realizedNetR !== null) {
+        const r = Number(s.realizedNetR);
+        bucket.resolvedRs.push(r);
+        const prev = bucket.equityCurveR.length ? bucket.equityCurveR[bucket.equityCurveR.length - 1]!.cumR : 0;
+        bucket.equityCurveR.push({ ts: new Date(s.createdAt).toISOString(), cumR: Number((prev + r).toFixed(4)) });
+      }
+      byStrategy.set(key, bucket);
+    }
+
+    for (const f of forwardSignals) {
+      if (f.decision !== "ACCEPTED") continue;
+      const key = `SHADOW:${f.researchExperimentId}`;
+      const bucket = byStrategy.get(key) ?? {
+        strategyId: f.researchExperimentId,
+        tier: "SHADOW" as const,
+        totalSignals: 0,
+        resolvedRs: [],
+        equityCurveR: []
+      };
+      bucket.totalSignals += 1;
+      if (f.realizedNetR !== null && f.outcomeStatus !== "PENDING_OUTCOME") {
+        const r = Number(f.realizedNetR);
+        bucket.resolvedRs.push(r);
+        const prev = bucket.equityCurveR.length ? bucket.equityCurveR[bucket.equityCurveR.length - 1]!.cumR : 0;
+        bucket.equityCurveR.push({
+          ts: new Date(f.outcomeResolutionTimestamp ?? f.evaluationTimestamp).toISOString(),
+          cumR: Number((prev + r).toFixed(4))
+        });
+      }
+      byStrategy.set(key, bucket);
+    }
+
+    const entries = [...byStrategy.values()].map((b) => {
+      const stats = summarizeResolvedR(b.resolvedRs);
+      return {
+        strategyId: b.strategyId,
+        tier: b.tier,
+        totalSignals: b.totalSignals,
+        ...stats,
+        sampleSizeWarning: stats.resolvedTrades < 30,
+        equityCurveR: b.equityCurveR
+      };
+    });
+
+    return {
+      tradingExecution: false,
+      syntheticExcluded: true,
+      tiers: {
+        SHADOW: entries.filter((e) => e.tier === "SHADOW"),
+        EXPERIMENTAL: entries.filter((e) => e.tier === "EXPERIMENTAL"),
+        QUALIFIED: entries.filter((e) => e.tier === "QUALIFIED")
+      },
+      gateRejections: rejections.map((r) => ({
+        id: r.id,
+        signalId: r.signalId,
+        strategyId: r.strategyId,
+        symbol: r.symbol,
+        timeframe: r.timeframe,
+        direction: r.direction,
+        primaryReason: r.primaryReason,
+        reasonCodes: r.reasonCodes,
+        isSynthetic: r.isSynthetic,
+        createdAt: r.createdAt
+      }))
     };
   }
 }

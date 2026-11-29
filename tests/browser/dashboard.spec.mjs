@@ -243,6 +243,19 @@ async function main() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "10-scanner-1440x900.png"), fullPage: true });
     results.views.scanner = { passed: true };
 
+    // View 11: Track Record
+    await page.click('.nav-btn[data-view="track-record"]');
+    await page.waitForFunction(() => {
+      const txt = document.querySelector("#content")?.textContent || "";
+      return txt.includes("Live Hypothetical Track Record") && txt.includes("SHADOW Tier");
+    });
+    const trText = (await page.textContent("#content")) || "";
+    assert.match(trText, /EXPERIMENTAL Tier/);
+    assert.match(trText, /QUALIFIED Tier/);
+    assertNoSecrets(trText, "track-record");
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "11-track-record-1440x900.png"), fullPage: true });
+    results.views.trackRecord = { passed: true };
+
     // 3. Viewport testing (4 viewports)
     const viewports = [
       { name: "desktop-1440x900", width: 1440, height: 900 },

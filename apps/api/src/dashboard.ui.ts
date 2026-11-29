@@ -158,6 +158,7 @@ export const dashboardHtml = `<!doctype html>
       <button class="nav-btn" data-view="notifications">8. Notifications</button>
       <button class="nav-btn" data-view="settings">9. Settings</button>
       <button class="nav-btn" data-view="scanner">10. Market Scanner</button>
+      <button class="nav-btn" data-view="track-record">11. Track Record</button>
     </aside>
     <main>
       <div class="topbar">
@@ -725,6 +726,29 @@ export const dashboardHtml = `<!doctype html>
       \`;
     }
 
+    async function renderTrackRecord() {
+      const d = await api("/dashboard/track-record");
+      const tierNames = ["SHADOW", "EXPERIMENTAL", "QUALIFIED"];
+      const tierSections = tierNames.map((t) => {
+        const list = (d.tiers && d.tiers[t]) || [];
+        if (!list.length) {
+          return '<div class="card"><h3>' + t + ' Tier</h3><div class="empty">No ' + t + ' signals recorded yet (synthetic/test signals excluded).</div></div>';
+        }
+        return '<div class="card"><h3>' + t + ' Tier</h3><table class="table"><thead><tr><th>Strategy</th><th>Signals</th><th>Resolved</th><th>Win Rate</th><th>Net R</th><th>Expectancy</th><th>PF</th><th>Max DD</th><th>Warning</th></tr></thead><tbody>' +
+          list.map((row) => '<tr><td><strong>' + esc(row.strategyId) + '</strong></td><td>' + row.totalSignals + '</td><td>' + row.resolvedTrades + '</td><td>' + (row.winRatePct === null ? '-' : row.winRatePct + '%') + '</td><td>' + (row.totalNetR === null ? '-' : row.totalNetR + 'R') + '</td><td>' + (row.netExpectancyR === null ? '-' : row.netExpectancyR + 'R') + '</td><td>' + (row.profitFactor === null ? '-' : row.profitFactor) + '</td><td>' + (row.maxDrawdownPct === null ? '-' : row.maxDrawdownPct + '%') + '</td><td>' + (row.sampleSizeWarning ? '<span class="badge warn">LOW SAMPLE n&lt;30</span>' : '<span class="badge ok">OK</span>') + '</td></tr>').join('') +
+          '</tbody></table></div>';
+      }).join('');
+      const rejRows = (d.gateRejections || []).map((r) =>
+        '<tr><td>' + fmtDate(r.createdAt) + '</td><td>' + esc(r.strategyId) + '</td><td>' + esc(r.symbol) + '</td><td>' + esc(r.timeframe) + '</td><td>' + esc(r.primaryReason) + '</td><td>' + (r.isSynthetic ? '<span class="badge warn">SYNTHETIC</span>' : 'REAL') + '</td></tr>'
+      ).join('');
+      el("content").innerHTML =
+        '<div class="banner"><strong>Live Hypothetical Track Record (After Costs)</strong> — Synthetic/test signals are strictly excluded from all tier metrics.</div>' +
+        tierSections +
+        '<div class="card"><h3>Pre-Send Gate Rejections (' + (d.gateRejections || []).length + ')</h3>' +
+        (rejRows ? '<table class="table"><thead><tr><th>Time</th><th>Strategy</th><th>Symbol</th><th>TF</th><th>Reason</th><th>Type</th></tr></thead><tbody>' + rejRows + '</tbody></table>' : '<div class="empty">No pre-send gate rejections recorded.</div>') +
+        '</div>';
+    }
+
     async function render() {
       try {
         el("content").innerHTML = '<div class="empty">Loading...</div>';
@@ -738,6 +762,7 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "experiments") await renderExperiments();
         else if (currentView === "notifications") await renderNotifications();
         else if (currentView === "settings") await renderSettings();
+        else if (currentView === "track-record") await renderTrackRecord();
       } catch (err) {
         if (err && err.status === 401) {
           const hadToken = typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("signal_dashboard_token"));
