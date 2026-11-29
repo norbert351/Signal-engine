@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-11-30T00:48:30Z",
+  "proposedExperimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+  "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "strategyVersion": "1.0.0",
+  "frozenConfigurationHash": "6c454019d7daddf2",
+  "currentStrategyQualificationStatus": "INCONCLUSIVE",
+  "currentStrategyEnabled": false,
+  "tradingExecution": false,
+  "protectedExperiments": [
+    {
+      "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+      "configurationHash": "b62f70677f206c08",
+      "state": "RUNNING"
+    },
+    {
+      "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1",
+      "configurationHash": "f97254aabcaeb0b8",
+      "state": "RUNNING"
+    }
+  ],
+  "reusableComponents": [
+    "packages/core/src/donchian-swing.ts (TS/Python parity verified: 0 mismatches on 403 raw / 108 capped trades)",
+    "packages/core/src/forward-shadow-engine.ts (validateForwardCandles, ForwardExperimentState)",
+    "packages/core/src/cost-model.ts (cost-v2-20bps, cost-v3-30bps)",
+    "packages/core/src/dependence-analysis.ts & qualification-engine.ts",
+    "packages/database/drizzle/0020_isolated_forward_shadow.sql (research_forward_experiments, research_forward_signals, research_forward_audit_logs)",
+    "packages/database/src/forward-shadow-repository.ts",
+    "apps/worker/src/monitoring.ts (upsertAlert)"
+  ],
+  "missingComponents": [
+    "packages/core/src/exp10-shadow.ts (prospective single-bar adapter, cross-day portfolio cap state, dual 20/30bps + funding outcome resolver)",
+    "packages/core/src/exp10-analytics.ts (prospective-only metrics & TRXUSDT concentration breakdown)",
+    "Lifecycle transition guards (OWNER_APPROVED, TERMINATED, downtime tracking on resume)",
+    "scripts/run_exp10_forward_shadow_cycle.mjs & scripts/run_exp10_forward_shadow_cron.sh",
+    "apps/worker/src/monitoring.ts (checkForwardExperimentsHealth)",
+    "apps/api/src/dashboard.controller.ts (EXP-10 dashboard summary, equity curve, concentration)"
+  ],
+  "requiredMigrations": [
+    "packages/database/drizzle/0022_exp10_forward_portfolio_snapshots.sql (additive research_forward_daily_snapshots table with UNIQUE(research_experiment_id, snapshot_date_utc))"
+  ],
+  "requiredTests": [
+    "Lifecycle transition guard unit & se-pg-test integration tests",
+    "Daily eligibility, 36h freshness, partial symbol outage, and next-bar-open unit tests",
+    "Cross-day portfolio cap (maxOpen=5, maxSameDir=2, onePerSymbol=true) & idempotency tests",
+    "Dual 20bps/30bps + 1bps/8h funding & AMBIGUOUS_SL outcome tests",
+    "TRXUSDT concentration & regime breakdown analytics tests",
+    "Crash/restart catch-up & fail-closed env/hash mismatch tests",
+    "Dashboard controller & monitoring alert tests"
+  ],
+  "proposedSchedulingBehavior": {
+    "mechanism": "Standalone host cron wrapper (matching EXP-08/EXP-09 isolation pattern)",
+    "cronExpressionUtc": "8 0 * * *",
+    "preflightMemoryMinMb": 512,
+    "concurrency": 1,
+    "lockFile": "/tmp/exp10-swing-1d-donchian-shadow-v1.lock",
+    "catchUpMaxDays": 7
+  },
+  "proposedLifecycle": [
+    "PREPARED",
+    "OWNER_APPROVED",
+    "REGISTERED",
+    "RUNNING",
+    "PAUSED",
+    "RESUMED",
+    "COMPLETED",
+    "TERMINATED",
+    "FAILED"
+  ],
+  "requiredOwnerApprovals": [
+    "1. Approval to implement EXP-10 code, migration 0022, monitoring, and dashboard changes (WS-01 through WS-14)",
+    "2. Explicit approval to register EXP-10-SWING-1D-DONCHIAN-SHADOW-V1 in READY/OWNER_APPROVED state",
+    "3. Explicit approval to start EXP-10 (state=RUNNING) and enable daily 00:08 UTC cron schedule"
+  ],
+  "readinessVerdict": "READY_WITH_BLOCKERS"
+}
