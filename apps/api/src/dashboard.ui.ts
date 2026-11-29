@@ -741,9 +741,18 @@ export const dashboardHtml = `<!doctype html>
       const rejRows = (d.gateRejections || []).map((r) =>
         '<tr><td>' + fmtDate(r.createdAt) + '</td><td>' + esc(r.strategyId) + '</td><td>' + esc(r.symbol) + '</td><td>' + esc(r.timeframe) + '</td><td>' + esc(r.primaryReason) + '</td><td>' + (r.isSynthetic ? '<span class="badge warn">SYNTHETIC</span>' : 'REAL') + '</td></tr>'
       ).join('');
+      const obs = d.observability || {};
+      const qualRows = (d.qualificationRegistry || []).map((q) =>
+        '<tr><td><strong>' + esc(q.strategyId) + '</strong></td><td><code>' + esc(q.specHash) + '</code></td><td><span class="badge danger">' + esc(q.tierOutcome) + '</span></td><td>' + q.trades + ' (' + q.oosTrades + ')</td><td>' + q.oosPf + '</td><td>' + q.overallPf + '</td><td>' + q.maxDrawdownPct + '%</td><td>[' + (q.clusterCi95 || []).join(', ') + ']</td><td>' + esc((q.failReasons || []).slice(0, 2).join('; ')) + '</td></tr>'
+      ).join('');
       el("content").innerHTML =
         '<div class="banner"><strong>Live Hypothetical Track Record (After Costs)</strong> — Synthetic/test signals are strictly excluded from all tier metrics.</div>' +
+        '<div class="grid"><div class="card"><h3>Telegram Staging</h3><div class="metric">' + (obs.telegramConfigured ? 'CONFIGURED' : 'DRY-RUN') + '</div><div class="sub">Paused: ' + Boolean(obs.deliveryPaused) + ' | Pending: ' + (obs.outboxPending ?? 0) + ' | Dead-Letter: ' + (obs.outboxDeadLetters ?? 0) + '</div></div>' +
+        '<div class="card"><h3>AI Daily Budget</h3><div class="metric">$' + (obs.aiDailySpendUsd ?? 0) + ' / $' + (obs.aiDailyCapUsd ?? 1) + '</div><div class="sub">Deterministic engine authoritative</div></div></div>' +
         tierSections +
+        '<div class="card"><h3>DISABLED Tier — Pre-Registered Research Qualification (' + (d.qualificationRegistry || []).length + ')</h3>' +
+        (qualRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Hash</th><th>Tier</th><th>Trades (OOS)</th><th>OOS PF</th><th>Overall PF</th><th>Max DD</th><th>Cluster 95% CI</th><th>Fail Reasons</th></tr></thead><tbody>' + qualRows + '</tbody></table></div>' : '<div class="empty">No research qualification artifacts loaded.</div>') +
+        '</div>' +
         '<div class="card"><h3>Pre-Send Gate Rejections (' + (d.gateRejections || []).length + ')</h3>' +
         (rejRows ? '<table class="table"><thead><tr><th>Time</th><th>Strategy</th><th>Symbol</th><th>TF</th><th>Reason</th><th>Type</th></tr></thead><tbody>' + rejRows + '</tbody></table>' : '<div class="empty">No pre-send gate rejections recorded.</div>') +
         '</div>';

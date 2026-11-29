@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { BadRequestException, Controller, Get, NotFoundException, Param, Query, UseGuards } from "@nestjs/common";
 import { DashboardGuard } from "./dashboard.guard.js";
 import {
@@ -26,6 +28,8 @@ import {
 } from "@signal-engine/core";
 import { assessTimeframeCoverageHealth, type CandleInterval } from "@signal-engine/market-data";
 import {
+  aiUsageRecords,
+  botRuntimeState,
   db,
   findCachedAiModelRun,
   instruments,
@@ -43,12 +47,15 @@ import {
   listShadowSignalEvaluations,
   listStrategyRejectionsDb,
   listStrategySignalsDb,
+  notificationDeadLetters,
+  notificationOutbox,
   persistSignalAiRun,
   researchValidationRuns,
   shadowSignalTransitions,
   signalGateRejections,
   signalOutputRecords,
-  summarizeAiModelRuns
+  summarizeAiModelRuns,
+  systemAlerts
 } from "@signal-engine/database";
 import { listBacktests, listStrategies } from "@signal-engine/database/admin-repository";
 import { findInstrument, readRecentCandles } from "@signal-engine/database/scanner-repository";
@@ -437,8 +444,13 @@ export class DashboardController {
     };
   }
 
+  private marketHealthCache: { expiresAt: number; value: unknown } | null = null;
+
   @Get("dashboard/market-health")
   async marketHealth() {
+    if (this.marketHealthCache && Date.now() < this.marketHealthCache.expiresAt) {
+      return this.marketHealthCache.value;
+    }
     const [coverageRows, healthRows] = await Promise.all([
       marketDataCoverageSummary().catch(() => []),
       listHealth().catch(() => [])
@@ -542,7 +554,7 @@ export class DashboardController {
         }
       }
     }
-    return {
+    const result = {
       tradingExecution: false,
       checkedAt: now.toISOString(),
       total: instrumentsList.length,
@@ -558,6 +570,8 @@ export class DashboardController {
       providers: Object.fromEntries(providerHealth.entries()),
       data: instrumentsList
     };
+    this.marketHealthCache = { expiresAt: Date.now() + 15_000, value: result };
+    return result;
   }
 
   @Get("dashboard/live-markets")
@@ -1292,6 +1306,44 @@ export class DashboardController {
       };
     });
 
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const [outboxRows, deadLetters, botStates, aiUsage] = await Promise.all([
+      db.select({ status: notificationOutbox.status }).from(notificationOutbox).catch(() => []),
+      db.select({ id: notificationDeadLetters.id }).from(notificationDeadLetters).catch(() => []),
+      db.select().from(botRuntimeState).where(eq(botRuntimeState.key, "telegram_signal_delivery")).limit(1).catch(() => []),
+      db.select({ cost: aiUsageRecords.estimatedCostUsd }).from(aiUsageRecords).where(eq(aiUsageRecords.windowDate, todayUtc)).catch(() => [])
+    ]);
+
+    const loadQualFile = (relPath: string) => {
+      for (const base of [process.cwd(), resolve(process.cwd(), "../..")]) {
+        const p = resolve(base, relPath);
+        if (existsSync(p)) {
+          try {
+            const parsed = JSON.parse(readFileSync(p, "utf-8")) as { variants?: Array<Record<string, unknown>> };
+            return parsed.variants ?? [];
+          } catch {
+            return [];
+          }
+        }
+      }
+      return [];
+    };
+    const qualificationRegistry = [
+      ...loadQualFile("research/crypto_kb_qualification_results.json"),
+      ...loadQualFile("research/crypto_kb_v2_qualification_results.json")
+    ].map((v) => ({
+      strategyId: v.strategyId,
+      specHash: v.specHash,
+      tierOutcome: v.tierOutcome ?? "DISABLED",
+      trades: (v.overall as { trades?: number } | undefined)?.trades ?? 0,
+      oosTrades: (v.oos as { trades?: number } | undefined)?.trades ?? 0,
+      oosPf: (v.oos as { profitFactor?: number } | undefined)?.profitFactor ?? 0,
+      overallPf: (v.overall as { profitFactor?: number } | undefined)?.profitFactor ?? 0,
+      maxDrawdownPct: (v.overall as { maxDrawdownPct?: number } | undefined)?.maxDrawdownPct ?? 0,
+      clusterCi95: (v.dependence as { clusterCi95?: [number, number] } | undefined)?.clusterCi95 ?? [0, 0],
+      failReasons: (v.tierFailReasons as string[] | undefined) ?? []
+    }));
+
     return {
       tradingExecution: false,
       syntheticExcluded: true,
@@ -1299,6 +1351,15 @@ export class DashboardController {
         SHADOW: entries.filter((e) => e.tier === "SHADOW"),
         EXPERIMENTAL: entries.filter((e) => e.tier === "EXPERIMENTAL"),
         QUALIFIED: entries.filter((e) => e.tier === "QUALIFIED")
+      },
+      qualificationRegistry,
+      observability: {
+        telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim() && (process.env.TELEGRAM_CHAT_ID?.trim() || process.env.TELEGRAM_CHAT_IDS?.trim())),
+        deliveryPaused: botStates[0]?.paused ?? false,
+        outboxPending: outboxRows.filter((r) => r.status === "pending").length,
+        outboxDeadLetters: deadLetters.length,
+        aiDailySpendUsd: Number(aiUsage.reduce((s, r) => s + Number(r.cost ?? 0), 0).toFixed(4)),
+        aiDailyCapUsd: Number(process.env.AI_DAILY_COST_CAP_USD ?? "1.0")
       },
       gateRejections: rejections.map((r) => ({
         id: r.id,
