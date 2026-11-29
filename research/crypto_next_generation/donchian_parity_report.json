@@ -1,0 +1,154 @@
+{
+  "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "strategyVersion": "1.0.0",
+  "configHash": "6c454019d7daddf2",
+  "fixtureVersion": "1.0.0",
+  "verifiedAt": "2026-11-29T23:35:23.371316+00:00",
+  "tolerances": {
+    "abs": 1e-10,
+    "rel": 1e-10
+  },
+  "fixtureParity": {
+    "cases": 14,
+    "mismatchCount": 0,
+    "summaries": [
+      {
+        "fixtureId": "FIX-01-TREND-CONTINUATION",
+        "symbol": "BTCUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-02-CHANNEL-BREAKOUT",
+        "symbol": "ETHUSDT",
+        "pyTrades": 3,
+        "tsTrades": 3,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-03-FAILED-BREAKOUT",
+        "symbol": "SOLUSDT",
+        "pyTrades": 3,
+        "tsTrades": 3,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-04-TREND-REVERSAL",
+        "symbol": "BNBUSDT",
+        "pyTrades": 6,
+        "tsTrades": 6,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-05-SIDEWAYS-MARKET",
+        "symbol": "XRPUSDT",
+        "pyTrades": 0,
+        "tsTrades": 0,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-06-INSUFFICIENT-CANDLES",
+        "symbol": "ADAUSDT",
+        "pyTrades": 0,
+        "tsTrades": 0,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-07-MISSING-CANDLES",
+        "symbol": "LINKUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-08-DUPLICATE-CANDLES",
+        "symbol": "AVAXUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-09-INCOMPLETE-CANDLE",
+        "symbol": "LTCUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-10-INVALID-OHLC",
+        "symbol": "DOTUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-11-CHANNEL-BOUNDARY",
+        "symbol": "TRXUSDT",
+        "pyTrades": 5,
+        "tsTrades": 5,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-12-SL-TP-COLLISION",
+        "symbol": "SUIUSDT",
+        "pyTrades": 3,
+        "tsTrades": 3,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-16-CLOSURE-AND-REENTRY",
+        "symbol": "NEARUSDT",
+        "pyTrades": 7,
+        "tsTrades": 7,
+        "mismatches": 0
+      },
+      {
+        "fixtureId": "FIX-13-14-15-PORTFOLIO-CAPS",
+        "symbol": "PORTFOLIO_9_SYMBOLS",
+        "pyTrades": 21,
+        "tsTrades": 21,
+        "mismatches": 0
+      }
+    ],
+    "mismatches": []
+  },
+  "historicalParity": {
+    "symbols": 19,
+    "barsPerSymbol": 1095,
+    "pythonSummary": {
+      "rawCount": 403,
+      "cappedCount": 108,
+      "trainCount": 49,
+      "valCount": 26,
+      "oosCount": 33,
+      "clusters": 97,
+      "effectiveSampleSize": 107.2,
+      "netPf20bps": 1.46941,
+      "netPf30bps": 1.447738,
+      "maxDrawdown20bpsPct": 9.0318
+    },
+    "typescriptSummary": {
+      "rawCount": 403,
+      "cappedCount": 108,
+      "trainCount": 49,
+      "valCount": 26,
+      "oosCount": 33,
+      "clusters": 97,
+      "effectiveSampleSize": 107.2,
+      "grossExpectancyR": 0.3577500095064487,
+      "netExpectancy20bpsR": 0.2827638170831163,
+      "netExpectancy30bpsR": 0.27236153281182257,
+      "grossPf": 1.6303090030969962,
+      "netPf20bps": 1.469410124479124,
+      "netPf30bps": 1.4477384015750387,
+      "oosNetExpectancy20bpsR": 0.523846269078472,
+      "oosNetPf20bps": 1.9647521454691352,
+      "maxDrawdown20bpsPct": 9.031801339985188
+    },
+    "rawMismatchCount": 0,
+    "cappedMismatchCount": 0,
+    "mismatches": []
+  },
+  "verdict": "PASS"
+}
