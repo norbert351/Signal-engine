@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "crypto-kb-specs-v2",
+  "variantCount": 4,
+  "specs": [
+    {
+      "strategyId": "KB-MS-BOS-RETEST-1H-V2",
+      "version": "2.0.0",
+      "family": "MARKET_STRUCTURE_BOS_RETEST",
+      "title": "Market Structure BOS + Retest + 4h Trend Separation (1h, Structure SL 0.5*ATR)",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "htfConfirmationRule": "4h EMA(20) vs EMA(50) separated by >= 0.75 * ATR_4h(14)",
+      "directionRules": [
+        "LONG",
+        "SHORT"
+      ],
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "stopLossParams": {
+        "atrPeriod": 14,
+        "atrMultiplier": 0.5,
+        "minStopDistancePct": 0.5,
+        "maxStopDistancePct": 6
+      },
+      "takeProfitRules": {
+        "targetsR": [
+          1.5,
+          2,
+          3
+        ],
+        "partialExitPcts": [
+          50,
+          30,
+          20
+        ]
+      },
+      "invalidation": "Close beyond recent confirmed swing +/- 0.5*ATR(14)",
+      "cooldownBars": 8,
+      "maxHoldingBars": 48,
+      "regimeEligibility": [
+        "TREND_UP",
+        "TREND_DOWN",
+        "EXPANSION"
+      ],
+      "params": {
+        "swingLeft": 2,
+        "swingRight": 2,
+        "bosLookbackBars": 16,
+        "retestToleranceAtr": 0.5,
+        "htfEmaFast": 20,
+        "htfEmaSlow": 50,
+        "htfSeparationAtr": 0.75
+      },
+      "citations": [
+        {
+          "sourceId": "wade-fx-setups",
+          "page": "pp. 5-25",
+          "chunkKey": "wade-fx-setups:p005"
+        },
+        {
+          "sourceId": "emperorbtc-stop-loss",
+          "page": "pp. 1-19",
+          "chunkKey": "emperorbtc-stop-loss:p001"
+        }
+      ],
+      "conflictResolutions": [
+        "CONFLICT-SESSION-FILTER-FX-VS-CRYPTO",
+        "CONFLICT-FIXED-PIP-VS-VOLATILITY-SL"
+      ],
+      "specHash": "12b72bcbd457259c"
+    },
+    {
+      "strategyId": "KB-MS-BOS-RETEST-1H-ATR-V2",
+      "version": "2.0.0",
+      "family": "MARKET_STRUCTURE_BOS_RETEST",
+      "title": "Market Structure BOS + Retest + 4h Trend Separation (1h, 1.5*ATR SL)",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "htfConfirmationRule": "4h EMA(20) vs EMA(50) separated by >= 0.75 * ATR_4h(14)",
+      "directionRules": [
+        "LONG",
+        "SHORT"
+      ],
+      "stopLossMethod": "ATR_MULTIPLE",
+      "stopLossParams": {
+        "atrPeriod": 14,
+        "atrMultiplier": 1.5,
+        "minStopDistancePct": 0.5,
+        "maxStopDistancePct": 6
+      },
+      "takeProfitRules": {
+        "targetsR": [
+          1.5,
+          2,
+          3
+        ],
+        "partialExitPcts": [
+          50,
+          30,
+          20
+        ]
+      },
+      "invalidation": "Volatility-normalized stop at entry -/+ 1.5*ATR(14)",
+      "cooldownBars": 8,
+      "maxHoldingBars": 48,
+      "regimeEligibility": [
+        "TREND_UP",
+        "TREND_DOWN",
+        "EXPANSION"
+      ],
+      "params": {
+        "swingLeft": 2,
+        "swingRight": 2,
+        "bosLookbackBars": 16,
+        "retestToleranceAtr": 0.5,
+        "htfEmaFast": 20,
+        "htfEmaSlow": 50,
+        "htfSeparationAtr": 0.75
+      },
+      "citations": [
+        {
+          "sourceId": "wade-fx-setups",
+          "page": "pp. 5-25",
+          "chunkKey": "wade-fx-setups:p005"
+        },
+        {
+          "sourceId": "emperorbtc-stop-loss",
+          "page": "pp. 1-19",
+          "chunkKey": "emperorbtc-stop-loss:p001"
+        }
+      ],
+      "conflictResolutions": [
+        "CONFLICT-SESSION-FILTER-FX-VS-CRYPTO",
+        "CONFLICT-FIXED-PIP-VS-VOLATILITY-SL"
+      ],
+      "specHash": "c30386a069bf4499"
+    },
+    {
+      "strategyId": "KB-EMP-EMA-PULLBACK-1H-V2",
+      "version": "2.0.0",
+      "family": "EMA_PULLBACK_AND_EMP_DAY",
+      "title": "EmperorBTC EMA(21) Pullback + 4h Trend Separation (1h, 1.5*ATR SL)",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "htfConfirmationRule": "4h EMA(21) vs EMA(55) separated by >= 0.75 * ATR_4h(14)",
+      "directionRules": [
+        "LONG",
+        "SHORT"
+      ],
+      "stopLossMethod": "ATR_MULTIPLE",
+      "stopLossParams": {
+        "atrPeriod": 14,
+        "atrMultiplier": 1.5,
+        "minStopDistancePct": 0.5,
+        "maxStopDistancePct": 6
+      },
+      "takeProfitRules": {
+        "targetsR": [
+          1.5,
+          2,
+          3
+        ],
+        "partialExitPcts": [
+          50,
+          30,
+          20
+        ]
+      },
+      "invalidation": "Volatility-normalized stop at entry -/+ 1.5*ATR(14)",
+      "cooldownBars": 8,
+      "maxHoldingBars": 48,
+      "regimeEligibility": [
+        "TREND_UP",
+        "TREND_DOWN"
+      ],
+      "params": {
+        "emaFast": 21,
+        "emaSlow": 55,
+        "pullbackTouchAtr": 0.35,
+        "htfSeparationAtr": 0.75
+      },
+      "citations": [
+        {
+          "sourceId": "emperorbtc-stop-loss",
+          "page": "pp. 1-19",
+          "chunkKey": "emperorbtc-stop-loss:p001"
+        },
+        {
+          "sourceId": "emperorbtc-manual",
+          "page": "pp. 142-149",
+          "chunkKey": "emperorbtc-manual:p142"
+        }
+      ],
+      "conflictResolutions": [
+        "CONFLICT-SESSION-FILTER-FX-VS-CRYPTO",
+        "CONFLICT-FIXED-PIP-VS-VOLATILITY-SL"
+      ],
+      "specHash": "ed5bb7852835d48c"
+    },
+    {
+      "strategyId": "KB-OB-FVG-CHOCH-1H-V2",
+      "version": "2.0.0",
+      "family": "ORDER_BLOCK_FVG_MITIGATION",
+      "title": "SMC OB/FVG Mitigation + ChoCH + 4h Trend Separation (1h, 1.2*ATR Impulse)",
+      "timeframe": "1h",
+      "htfTimeframe": "4h",
+      "htfConfirmationRule": "4h EMA(20) vs EMA(50) separated by >= 0.75 * ATR_4h(14)",
+      "directionRules": [
+        "LONG",
+        "SHORT"
+      ],
+      "stopLossMethod": "STRUCTURE_ATR_BUFFER",
+      "stopLossParams": {
+        "atrPeriod": 14,
+        "atrMultiplier": 0.5,
+        "minStopDistancePct": 0.5,
+        "maxStopDistancePct": 6
+      },
+      "takeProfitRules": {
+        "targetsR": [
+          1.5,
+          2,
+          3
+        ],
+        "partialExitPcts": [
+          50,
+          30,
+          20
+        ]
+      },
+      "invalidation": "Close beyond mitigated OB/FVG zone extreme +/- 0.5*ATR(14)",
+      "cooldownBars": 8,
+      "maxHoldingBars": 48,
+      "regimeEligibility": [
+        "TREND_UP",
+        "TREND_DOWN"
+      ],
+      "params": {
+        "obLookbackBars": 24,
+        "chochWindowBars": 6,
+        "minImpulseAtr": 1.2,
+        "htfEmaFast": 20,
+        "htfEmaSlow": 50,
+        "htfSeparationAtr": 0.75
+      },
+      "citations": [
+        {
+          "sourceId": "smart-money-concepts",
+          "page": "pp. 42-55",
+          "chunkKey": "smart-money-concepts:p042"
+        }
+      ],
+      "conflictResolutions": [
+        "CONFLICT-OB-DEFINITION-SMC-VS-WADE",
+        "CONFLICT-SESSION-FILTER-FX-VS-CRYPTO",
+        "CONFLICT-FIXED-PIP-VS-VOLATILITY-SL"
+      ],
+      "specHash": "6534616487893281"
+    }
+  ]
+}

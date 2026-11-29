@@ -1,0 +1,314 @@
+{
+  "generatedAt": "2026-11-29T21:03:08Z",
+  "variants": [
+    {
+      "strategyId": "KB-MS-BOS-RETEST-1H-V2",
+      "specHash": "12b72bcbd457259c",
+      "overall": {
+        "trades": 607,
+        "winRatePct": 49.75,
+        "netExpectancyR": 0.1089,
+        "profitFactor": 1.2179,
+        "maxDrawdownPct": 28.27,
+        "totalNetR": 66.1178
+      },
+      "conservative30bps": {
+        "trades": 607,
+        "winRatePct": 48.93,
+        "netExpectancyR": 0.0571,
+        "profitFactor": 1.1088,
+        "maxDrawdownPct": 33.55,
+        "totalNetR": 34.6606
+      },
+      "trainVal": {
+        "trades": 330,
+        "winRatePct": 41.52,
+        "netExpectancyR": -0.1305,
+        "profitFactor": 0.7757,
+        "maxDrawdownPct": 41.24,
+        "totalNetR": -43.0594
+      },
+      "oos": {
+        "trades": 277,
+        "winRatePct": 59.57,
+        "netExpectancyR": 0.3941,
+        "profitFactor": 1.979,
+        "maxDrawdownPct": 12.09,
+        "totalNetR": 109.1772
+      },
+      "dependence": {
+        "effectiveSampleSize": 257,
+        "uniqueClusters": 236,
+        "clusterCi95": [
+          -0.1423,
+          0.1452
+        ],
+        "bootCi95": [
+          -0.0656,
+          0.2872
+        ],
+        "pfBootCi95": [
+          0.8876,
+          1.67
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.5,
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 329,
+          "winRatePct": 41.03,
+          "netExpectancyR": -0.1395,
+          "profitFactor": 0.761,
+          "maxDrawdownPct": 42.85,
+          "totalNetR": -45.8976
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 0.231,
+        "maxEventShare": 0.288
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_exp=-0.1305<=0",
+        "max_dd=28.27%>20%",
+        "param_sensitivity_fail"
+      ],
+      "elapsedSec": 20.58
+    },
+    {
+      "strategyId": "KB-MS-BOS-RETEST-1H-ATR-V2",
+      "specHash": "c30386a069bf4499",
+      "overall": {
+        "trades": 643,
+        "winRatePct": 47.12,
+        "netExpectancyR": 0.0632,
+        "profitFactor": 1.1057,
+        "maxDrawdownPct": 30.1,
+        "totalNetR": 40.6621
+      },
+      "conservative30bps": {
+        "trades": 643,
+        "winRatePct": 46.03,
+        "netExpectancyR": -0.011,
+        "profitFactor": 0.9828,
+        "maxDrawdownPct": 46.96,
+        "totalNetR": -7.051
+      },
+      "trainVal": {
+        "trades": 356,
+        "winRatePct": 42.42,
+        "netExpectancyR": -0.0797,
+        "profitFactor": 0.8775,
+        "maxDrawdownPct": 35.33,
+        "totalNetR": -28.3846
+      },
+      "oos": {
+        "trades": 287,
+        "winRatePct": 52.96,
+        "netExpectancyR": 0.2406,
+        "profitFactor": 1.4513,
+        "maxDrawdownPct": 11.52,
+        "totalNetR": 69.0467
+      },
+      "dependence": {
+        "effectiveSampleSize": 273,
+        "uniqueClusters": 243,
+        "clusterCi95": [
+          -0.0964,
+          0.2064
+        ],
+        "bootCi95": [
+          -0.0951,
+          0.2444
+        ],
+        "pfBootCi95": [
+          0.8558,
+          1.4702
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.5,
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 359,
+          "winRatePct": 42.34,
+          "netExpectancyR": -0.0676,
+          "profitFactor": 0.8944,
+          "maxDrawdownPct": 36.36,
+          "totalNetR": -24.2614
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 0.451,
+        "maxEventShare": 0.45
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_exp=-0.0797<=0",
+        "max_dd=30.1%>20%",
+        "param_sensitivity_fail"
+      ],
+      "elapsedSec": 19.09
+    },
+    {
+      "strategyId": "KB-EMP-EMA-PULLBACK-1H-V2",
+      "specHash": "ed5bb7852835d48c",
+      "overall": {
+        "trades": 1208,
+        "winRatePct": 44.54,
+        "netExpectancyR": 0.0024,
+        "profitFactor": 1.0039,
+        "maxDrawdownPct": 35.8,
+        "totalNetR": 2.9048
+      },
+      "conservative30bps": {
+        "trades": 1208,
+        "winRatePct": 43.38,
+        "netExpectancyR": -0.0743,
+        "profitFactor": 0.8874,
+        "maxDrawdownPct": 69.86,
+        "totalNetR": -89.7807
+      },
+      "trainVal": {
+        "trades": 691,
+        "winRatePct": 40.09,
+        "netExpectancyR": -0.1396,
+        "profitFactor": 0.7912,
+        "maxDrawdownPct": 67.37,
+        "totalNetR": -96.4342
+      },
+      "oos": {
+        "trades": 517,
+        "winRatePct": 50.48,
+        "netExpectancyR": 0.1921,
+        "profitFactor": 1.3482,
+        "maxDrawdownPct": 15.06,
+        "totalNetR": 99.339
+      },
+      "dependence": {
+        "effectiveSampleSize": 411,
+        "uniqueClusters": 329,
+        "clusterCi95": [
+          -0.2174,
+          0.0238
+        ],
+        "bootCi95": [
+          -0.1273,
+          0.1233
+        ],
+        "pfBootCi95": [
+          0.811,
+          1.2219
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.5,
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 693,
+          "winRatePct": 40.12,
+          "netExpectancyR": -0.1481,
+          "profitFactor": 0.7765,
+          "maxDrawdownPct": 70.09,
+          "totalNetR": -102.6628
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 5.77,
+        "maxEventShare": 8.596
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_exp=-0.1396<=0",
+        "max_dd=35.8%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=5.77",
+        "event_concentration=8.6"
+      ],
+      "elapsedSec": 15.46
+    },
+    {
+      "strategyId": "KB-OB-FVG-CHOCH-1H-V2",
+      "specHash": "6534616487893281",
+      "overall": {
+        "trades": 178,
+        "winRatePct": 42.7,
+        "netExpectancyR": -0.0636,
+        "profitFactor": 0.8946,
+        "maxDrawdownPct": 22.59,
+        "totalNetR": -11.32
+      },
+      "conservative30bps": {
+        "trades": 178,
+        "winRatePct": 40.45,
+        "netExpectancyR": -0.1266,
+        "profitFactor": 0.8012,
+        "maxDrawdownPct": 26.55,
+        "totalNetR": -22.5427
+      },
+      "trainVal": {
+        "trades": 94,
+        "winRatePct": 36.17,
+        "netExpectancyR": -0.2441,
+        "profitFactor": 0.6275,
+        "maxDrawdownPct": 25.59,
+        "totalNetR": -22.9501
+      },
+      "oos": {
+        "trades": 84,
+        "winRatePct": 50.0,
+        "netExpectancyR": 0.1385,
+        "profitFactor": 1.2542,
+        "maxDrawdownPct": 7.12,
+        "totalNetR": 11.6301
+      },
+      "dependence": {
+        "effectiveSampleSize": 95,
+        "uniqueClusters": 93,
+        "clusterCi95": [
+          -0.2619,
+          0.2295
+        ],
+        "bootCi95": [
+          -0.3479,
+          0.2634
+        ],
+        "pfBootCi95": [
+          0.5125,
+          1.5579
+        ],
+        "bonferroniSignificant": false
+      },
+      "walkForwardPositiveRatio": 0.25,
+      "paramSensitivity": {
+        "perturbedTrainVal": {
+          "trades": 95,
+          "winRatePct": 36.84,
+          "netExpectancyR": -0.2378,
+          "profitFactor": 0.6343,
+          "maxDrawdownPct": 26.22,
+          "totalNetR": -22.587
+        },
+        "passed": false
+      },
+      "concentration": {
+        "maxSymbolShare": 1.0,
+        "maxEventShare": 1.0
+      },
+      "tierOutcome": "DISABLED",
+      "tierFailReasons": [
+        "train_val_exp=-0.2441<=0",
+        "overall_pf=0.8946<1.0",
+        "max_dd=22.59%>20%",
+        "param_sensitivity_fail",
+        "symbol_concentration=1.0",
+        "event_concentration=1.0"
+      ],
+      "elapsedSec": 19.84
+    }
+  ]
+}
