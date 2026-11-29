@@ -108,12 +108,20 @@ export async function candleFreshness() {
   return sql<
     Array<{ provider: string; symbol: string; market: string; timeframe: string; latest: Date | null; candles: number }>
   >`
-    SELECT i.provider, i.symbol, i.market, tf.timeframe, max(c.close_time) AS latest, count(c.id)::int AS candles
+    SELECT i.provider, i.symbol, i.market, tf.timeframe, c.latest, COALESCE(c.candles, 0)::int AS candles
     FROM instruments i
     CROSS JOIN (VALUES ('1m'),('5m'),('15m'),('1h'),('4h'),('1d')) AS tf(timeframe)
-    LEFT JOIN market_candles c ON c.instrument_id = i.id AND c.timeframe = tf.timeframe AND c.is_complete = true
+    LEFT JOIN LATERAL (
+      SELECT max(sub.close_time) AS latest, count(*)::int AS candles
+      FROM (
+        SELECT close_time
+        FROM market_candles mc
+        WHERE mc.instrument_id = i.id AND mc.timeframe = tf.timeframe AND mc.is_complete = true
+        ORDER BY mc.open_time DESC
+        LIMIT 60
+      ) sub
+    ) c ON true
     WHERE i.enabled = true
-    GROUP BY i.provider, i.symbol, i.market, tf.timeframe
     ORDER BY i.provider, i.symbol, tf.timeframe
   `;
 }
