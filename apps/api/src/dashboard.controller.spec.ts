@@ -365,6 +365,14 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     const notifs = await controller.listNotifications("20");
     expect(notifs.inAppOnly).toBe(true);
     expect(notifs.productionTelegramAlertsEnabled).toBe(false);
+
+    const ng = await controller.nextgenIntelligence();
+    expect(ng.tradingExecution).toBe(false);
+    expect(ng.hypotheticalOnly).toBe(true);
+    expect(ng.actualUserAccountExposureKnown).toBe(false);
+    expect(ng.autoPromotionAllowed).toBe(false);
+    expect(ng.autoRetrainAllowed).toBe(false);
+    expect(ng.protectedExperiments.exp10).toBe("EXP-10-SWING-1D-DONCHIAN-SHADOW-V1");
   });
 
   it("serves the 9-view institutional intelligence dashboard HTML with safety banners and live capabilities", () => {
@@ -377,6 +385,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(html).toContain("EXP-08-FORWARD-SHADOW-V1");
     expect(html).toContain("/dashboard/live-markets");
     expect(html).toContain("/dashboard/market-intelligence?symbol=");
+    expect(html).toContain("/nextgen/intelligence");
+    expect(html).toContain("Next-Gen Intelligence");
     expect(html).toContain("15-Dimension Deterministic Reasoning Matrix");
     expect(html).toContain("svgLineChart");
     expect(html).toContain("f97254aabcaeb0b8");

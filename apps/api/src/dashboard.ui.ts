@@ -159,6 +159,7 @@ export const dashboardHtml = `<!doctype html>
       <button class="nav-btn" data-view="settings">9. Settings</button>
       <button class="nav-btn" data-view="scanner">10. Market Scanner</button>
       <button class="nav-btn" data-view="track-record">11. Track Record</button>
+      <button class="nav-btn" data-view="nextgen-intel">12. Next-Gen Intelligence</button>
     </aside>
     <main>
       <div class="topbar">
@@ -758,6 +759,43 @@ export const dashboardHtml = `<!doctype html>
         '</div>';
     }
 
+    async function renderNextgenIntelligence() {
+      el("view-title").textContent = "Next-Gen Intelligence";
+      el("view-sub").textContent = "Strategy compatibility, signal quality calibration, and continuous validation (HYPOTHETICAL / DISABLED only)";
+      const d = await api("/nextgen/intelligence");
+      const si = d.strategyIntelligence || {};
+      const cv = d.continuousValidation || {};
+      const sq = d.signalQuality || {};
+      const strategies = si.strategies || [];
+      const cvRows = cv.strategies || [];
+      const sevCounts = cv.severityCounts || {};
+
+      const stratRows = strategies.map((s) =>
+        '<tr><td><strong>' + esc(s.strategyId) + '</strong></td><td><code>' + esc(s.configHash || "—") + '</code></td><td><span class="badge danger">' + esc(s.status || "DISABLED") + '</span></td><td>' + esc(s.qualificationState || "INCONCLUSIVE") + '</td><td>' + (s.oosTrades ?? "—") + '</td><td>' + (s.oosExp20bps ?? "—") + '</td><td>' + (s.overallPf20bps ?? "—") + '</td><td>' + (s.maxDrawdownPct20bps ?? "—") + '%</td><td>' + (s.failedGatesCount ?? 0) + '</td></tr>'
+      ).join("");
+
+      const degRows = cvRows.map((c) => {
+        const sev = c.severity || "INSUFFICIENT";
+        const cls = sev === "HEALTHY" ? "ok" : sev === "WATCH" ? "warn" : "danger";
+        return '<tr><td><strong>' + esc(c.strategyId) + '</strong></td><td><span class="badge ' + cls + '">' + esc(sev) + '</span></td><td>' + esc(c.recommendedAction || "MONITOR") + '</td><td>' + (c.oosTrades ?? "—") + '</td><td>' + (c.oosExp20bps ?? "—") + '</td><td>' + esc((c.triggers || []).slice(0, 2).join(", ") || "—") + '</td></tr>';
+      }).join("");
+
+      el("content").innerHTML =
+        '<div class="banner"><strong>HYPOTHETICAL RESEARCH INTELLIGENCE</strong> — tradingExecution=false, autoPromotionAllowed=false, autoRetrainAllowed=false. Actual user account exposure is unknown.</div>' +
+        '<div class="grid">' +
+          '<div class="card"><h3>Strategies Evaluated</h3><div class="metric">' + esc(si.strategiesCount ?? strategies.length) + '</div><div class="sub">Qualified: ' + esc(si.qualifiedCount ?? 0) + ' | All DISABLED</div></div>' +
+          '<div class="card"><h3>Continuous Validation</h3><div class="metric">' + esc(cv.totalStrategiesChecked ?? cvRows.length) + '</div><div class="sub">CRITICAL: ' + esc(sevCounts.CRITICAL ?? 0) + ' | DEGRADED: ' + esc(sevCounts.DEGRADED ?? 0) + ' | WATCH: ' + esc(sevCounts.WATCH ?? 0) + ' | HEALTHY: ' + esc(sevCounts.HEALTHY ?? 0) + '</div></div>' +
+          '<div class="card"><h3>Calibration Policy</h3><div class="metric">OOS n &ge; 30</div><div class="sub">' + esc(d.calibrationPolicy || "INSUFFICIENT CALIBRATION EVIDENCE") + '</div></div>' +
+          '<div class="card"><h3>Signal Quality Snapshot</h3><div class="metric">' + esc((sq.intradayResults || []).length + (sq.swingResults || []).length) + '</div><div class="sub">Updated: ' + fmtDate(sq.evaluatedAt || cv.generatedAt) + '</div></div>' +
+        '</div>' +
+        '<div class="card"><h3>Strategy Compatibility &amp; Qualification Registry</h3>' +
+          (stratRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Hash</th><th>Status</th><th>Qualification</th><th>OOS Trades</th><th>OOS Exp</th><th>Overall PF</th><th>Max DD</th><th>Failed Gates</th></tr></thead><tbody>' + stratRows + '</tbody></table></div>' : '<div class="empty">No strategy compatibility report loaded yet.</div>') +
+        '</div>' +
+        '<div class="card"><h3>Continuous Validation &amp; Drift Monitor</h3>' +
+          (degRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Severity</th><th>Action</th><th>OOS Trades</th><th>OOS Exp</th><th>Triggers</th></tr></thead><tbody>' + degRows + '</tbody></table></div>' : '<div class="empty">No continuous validation report loaded yet. Run scripts/run_nextgen_continuous_validation.py.</div>') +
+        '</div>';
+    }
+
     async function render() {
       try {
         el("content").innerHTML = '<div class="empty">Loading...</div>';
@@ -772,6 +810,7 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "notifications") await renderNotifications();
         else if (currentView === "settings") await renderSettings();
         else if (currentView === "track-record") await renderTrackRecord();
+        else if (currentView === "nextgen-intel") await renderNextgenIntelligence();
       } catch (err) {
         if (err && err.status === 401) {
           const hadToken = typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("signal_dashboard_token"));

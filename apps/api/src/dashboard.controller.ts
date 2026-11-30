@@ -1266,6 +1266,57 @@ export class DashboardController {
     };
   }
 
+  @Get("nextgen/intelligence")
+  async nextgenIntelligence() {
+    const readJson = (rel: string): Record<string, unknown> | null => {
+      const p1 = resolve(process.cwd(), "../../", rel);
+      const p2 = resolve(process.cwd(), rel);
+      const target = existsSync(p1) ? p1 : p2;
+      if (!existsSync(target)) return null;
+      try {
+        return JSON.parse(readFileSync(target, "utf8")) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    };
+
+    const stratCompat = readJson("research/next_generation_intelligence/strategy_compatibility_report.json");
+    const continuousVal = readJson("research/next_generation_intelligence/continuous_validation_report.json");
+    const signalQuality = readJson("research/signal_quality/validation_results.json");
+
+    return {
+      version: "ng-intelligence-api-v1",
+      tradingExecution: false,
+      hypotheticalOnly: true,
+      actualUserAccountExposureKnown: false,
+      autoPromotionAllowed: false,
+      autoRetrainAllowed: false,
+      calibrationPolicy: "INSUFFICIENT CALIBRATION EVIDENCE unless OOS n >= 30",
+      strategyIntelligence: stratCompat ?? {
+        generatedAt: null,
+        strategiesCount: 0,
+        qualifiedCount: 0,
+        strategies: []
+      },
+      continuousValidation: continuousVal ?? {
+        generatedAt: null,
+        totalStrategiesChecked: 0,
+        severityCounts: {},
+        strategies: []
+      },
+      signalQuality: signalQuality ?? {
+        evaluatedAt: null,
+        intradayResults: [],
+        swingResults: []
+      },
+      protectedExperiments: {
+        exp08: EXP08_FORWARD_EXPERIMENT_ID,
+        exp09: EXP09_FORWARD_EXPERIMENT_ID,
+        exp10: EXP10_FORWARD_EXPERIMENT_ID
+      }
+    };
+  }
+
   @Get("notifications")
   async listNotifications(@Query("limit") limitRaw?: string) {
     const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
