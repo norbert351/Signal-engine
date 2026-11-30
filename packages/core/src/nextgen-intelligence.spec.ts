@@ -7,6 +7,14 @@ import {
   assessStrategySelectionIntelligence,
   evaluateStrategyRegimeCompatibility
 } from "./nextgen-strategy-intelligence.js";
+import {
+  buildNextGenSignalIntelligence,
+  computeRollingReturnCorrelation,
+  detectCalibrationDrift,
+  evaluateHypotheticalPortfolioAdvisory,
+  evaluateSignalFeatureDiagnostics
+} from "./nextgen-signal-portfolio-intel.js";
+import { computeSignalQualityScore } from "./signal-quality-engine.js";
 import type { DonchianBarInput } from "./donchian-swing.js";
 
 function makeBars(count: number, opts?: { stepMs?: number; startClose?: number; drift?: number; volScale?: number; changePointAt?: number }): DonchianBarInput[] {
@@ -182,5 +190,118 @@ describe("Next-Gen Module 2: Strategy Intelligence", () => {
     expect(intel.strategyStatus).toBe("DISABLED");
     expect(intel.currentRegimeCompatibility).toBe("SUPPORTED");
     expect(intel.blockingReasons).toContain("STRATEGY_DISABLED_NOT_PROMOTED");
+  });
+});
+
+describe("Next-Gen Module 3: Signal Quality & Portfolio Risk", () => {
+  it("evaluates feature predictive usefulness, filter attribution, and redundancy", () => {
+    const samples = Array.from({ length: 24 }, (_, i) => {
+      const fGood = i / 24;
+      const fClone = fGood * 2 + 0.01;
+      const accepted = i >= 8;
+      return {
+        featureValues: { htfScore: fGood, htfClone: fClone },
+        netReturnR: fGood > 0.5 ? 1.1 : -0.7,
+        accepted
+      };
+    });
+
+    const diag = evaluateSignalFeatureDiagnostics(samples);
+    expect(diag.sampleCount).toBe(24);
+    expect(diag.filterNetLiftR).toBeGreaterThan(0);
+    expect(diag.features.find((f) => f.feature === "htfScore")?.usefulness).toBe("USEFUL");
+    expect(diag.redundantPairs.length).toBe(1);
+  });
+
+  it("guards calibration drift on small samples and detects Brier/ECE drift on sufficient samples", () => {
+    const small = Array.from({ length: 12 }, () => ({ predictedProb: 0.6, won: true }));
+    const insuff = detectCalibrationDrift({ validationObservations: small, oosObservations: small });
+    expect(insuff.status).toBe("INSUFFICIENT CALIBRATION EVIDENCE");
+    expect(insuff.driftDetected).toBe(false);
+
+    const valObs = Array.from({ length: 40 }, (_, i) => ({
+      predictedProb: 0.7,
+      won: i % 10 < 7
+    }));
+    const oosDrifted = Array.from({ length: 40 }, (_, i) => ({
+      predictedProb: 0.75,
+      won: i % 4 === 0
+    }));
+    const drifted = detectCalibrationDrift({ validationObservations: valObs, oosObservations: oosDrifted });
+    expect(drifted.status).toBe("DRIFT_DETECTED");
+    expect(drifted.driftDetected).toBe(true);
+    expect((drifted.brierDrift ?? 0) > 0.03).toBe(true);
+  });
+
+  it("builds hypothetical portfolio advisory and unified NextGenSignalIntelligence", () => {
+    const corr = computeRollingReturnCorrelation([1, 2, 3, 4, 5, 6], [2, 4, 6, 8, 10, 12], 6);
+    expect(corr).toBe(1);
+
+    const advisory = evaluateHypotheticalPortfolioAdvisory({
+      trades: [
+        { symbol: "BTCUSDT", strategyId: "S1", direction: "LONG", entryTimeMs: 1000, exitTimeMs: 5000, riskPct: 0.01, netR: 1.5 },
+        { symbol: "ETHUSDT", strategyId: "S1", direction: "LONG", entryTimeMs: 2000, exitTimeMs: 6000, riskPct: 0.01, netR: -0.5 }
+      ],
+      activePositions: [
+        { symbol: "BTCUSDT", strategyId: "S1", direction: "LONG", regime: "TREND_UP", timeframe: "4h" },
+        { symbol: "ETHUSDT", strategyId: "S1", direction: "LONG", regime: "TREND_UP", timeframe: "4h" },
+        { symbol: "SOLUSDT", strategyId: "S1", direction: "LONG", regime: "TREND_UP", timeframe: "4h" }
+      ]
+    });
+
+    expect(advisory.hypotheticalOnly).toBe(true);
+    expect(advisory.actualAccountExposureKnown).toBe(false);
+    expect(advisory.concentrationWarnings.some((w) => w.startsWith("DIRECTIONAL_CONCENTRATION:"))).toBe(true);
+
+    const bars = makeBars(110, { drift: 0.002, volScale: 0.004 });
+    const marketSnapshot = buildNextGenMarketConditionSnapshot({
+      symbol: "BTCUSDT",
+      timeframe: "4h",
+      candles: bars,
+      nowMs: bars[bars.length - 1]!.closeTime! + 1000
+    });
+    const compat = evaluateStrategyRegimeCompatibility({
+      summaries: [{ regime: marketSnapshot.regime, trades: 20, expectancyR: 0.15, profitFactor: 1.3 }]
+    });
+    const strategyIntelligence = assessStrategySelectionIntelligence({
+      strategyId: "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      configHash: "08d640e0e5f9a97d",
+      strategyStatus: "DISABLED",
+      marketSnapshot,
+      regimeCompatibility: compat,
+      setupValid: true,
+      qualified: false
+    });
+    const signalQuality = computeSignalQualityScore({
+      components: {
+        dataQuality: 90,
+        regimeCompatibility: 80,
+        htfAlignment: 75,
+        structureConfirmation: 70,
+        entryLocation: 70,
+        momentum: 65,
+        volatility: 60,
+        srContext: 65,
+        riskReward: 80,
+        stopDistance: 75,
+        expectedCostDrag: 85,
+        portfolioCorrelation: 60,
+        recentStrategyReliability: 50
+      },
+      dataConfidence: 0.9,
+      regimeConfidence: 0.8,
+      strategyQualificationStatus: "DISABLED"
+    });
+
+    const unified = buildNextGenSignalIntelligence({
+      marketSnapshot,
+      strategyIntelligence,
+      signalQuality,
+      portfolioAdvisory: advisory
+    });
+
+    expect(unified.tradingExecution).toBe(false);
+    expect(unified.hypotheticalOnly).toBe(true);
+    expect(unified.overallAdvisoryState).toBe("BLOCKED");
   });
 });

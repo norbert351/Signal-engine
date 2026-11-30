@@ -218,3 +218,4 @@ export * from "./ai-kb-guard.js";
 export * from "./nextgen-helpers.js";
 export * from "./nextgen-market-intelligence.js";
 export * from "./nextgen-strategy-intelligence.js";
+export * from "./nextgen-signal-portfolio-intel.js";
