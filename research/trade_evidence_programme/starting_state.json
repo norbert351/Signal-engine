@@ -1,0 +1,24 @@
+{
+  "auditedAt": "2026-11-30T22:57:30+01:00",
+  "branch": "feat/crypto-signal-pipeline",
+  "startingCommit": "c76b9f6",
+  "resources": {
+    "memTotalMb": 7941,
+    "memAvailableMb": 3242,
+    "swapFreeMb": 455,
+    "diskAvailGb": 18,
+    "cpuPsiAvg60": 47.15,
+    "memPsiAvg60": 0.03
+  },
+  "databaseCounts": {
+    "marketCandles": 2919226,
+    "researchForwardSignals": 202,
+    "backtestRuns": 1,
+    "paperTradeRecords": 0
+  },
+  "protectedState": {
+    "exp08": { "hash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "hash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "exp10": { "hash": "6c454019d7daddf2", "state": "OWNER_APPROVED", "startedAt": null }
+  }
+}
