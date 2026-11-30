@@ -1,0 +1,29 @@
+{
+  "auditedAt": "2026-11-30T19:55:00+01:00",
+  "branch": "feat/crypto-signal-pipeline",
+  "startingCommit": "f337e6e",
+  "verdict": "AUDIT_PASSED_WITH_LIMITATIONS",
+  "remediations": [
+    "causal_closed_only_integrity_boundary",
+    "degradation_30_oos_sample_floor_and_no_proven_edge_state",
+    "oos_pf_and_baseline_decay_evaluation",
+    "timestamp_aligned_rolling_correlation",
+    "atomic_json_output_and_dashboard_edge_history_labels"
+  ],
+  "postRemediationTests": {
+    "monorepoBuild": "PASS",
+    "core": { "files": 31, "passed": 173, "failed": 0 },
+    "api": { "files": 6, "passed": 38, "failed": 0 },
+    "worker": { "files": 9, "passed": 59, "failed": 0 },
+    "pythonUnittest": { "tests": 12, "passed": 12, "failed": 0 }
+  },
+  "protectedState": {
+    "exp08": { "hash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "hash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "exp10": { "hash": "6c454019d7daddf2", "state": "OWNER_APPROVED", "startedAt": null, "cron": false, "envEnabled": false },
+    "tonusdt": { "enabled": false, "available": false },
+    "tradingExecution": false,
+    "autoPromotionAllowed": false,
+    "autoRetrainAllowed": false
+  }
+}

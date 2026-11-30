@@ -1,0 +1,13 @@
+{
+  "auditedAt": "2026-11-30T19:49:10+01:00",
+  "status": "PASS_WITH_REMEDIATIONS",
+  "calibrationMinSamples": 30,
+  "regimeCompatibilityMinTrades": 15,
+  "degradationMinOosSamplesBefore": { "ts": 20, "python": 15 },
+  "degradationMinOosSamplesTarget": 30,
+  "findings": [
+    "All 14 evaluated strategies have qualified=false",
+    "v1 degradation classifier mixed full-sample DD/PF with OOS expectancy",
+    "4 strategies with <30 OOS trades were labeled HEALTHY or CRITICAL instead of INSUFFICIENT"
+  ]
+}

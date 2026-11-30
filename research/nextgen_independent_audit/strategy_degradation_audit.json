@@ -1,0 +1,20 @@
+{
+  "auditedAt": "2026-11-30T19:48:30+01:00",
+  "totalStrategies": 14,
+  "v1SeverityCounts": { "CRITICAL": 7, "DEGRADED": 2, "WATCH": 1, "HEALTHY": 4 },
+  "defectsFound": [
+    "ALL_14_STRATEGIES_NEVER_QUALIFIED_BUT_LABELED_AS_DEGRADED_OR_HEALTHY",
+    "OOS_SAMPLE_FLOOR_BELOW_30_CAUSED_4_MISCLASSIFICATIONS",
+    "FULL_SAMPLE_DD_AND_PF_MIXED_WITH_OOS_EXPECTANCY_CAUSING_FALSE_CRITICAL_ON_OB_MITIGATION",
+    "TS_AND_PYTHON_DEGRADATION_THRESHOLDS_DIVERGENT"
+  ],
+  "misclassifiedBySampleSize": [
+    { "strategyId": "NX-SWING-4H-MS-BOS-V1", "oosTrades": 22, "v1Severity": "CRITICAL", "expectedSeverity": "INSUFFICIENT" },
+    { "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1", "oosTrades": 20, "v1Severity": "HEALTHY", "expectedSeverity": "INSUFFICIENT" },
+    { "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1", "oosTrades": 15, "v1Severity": "HEALTHY", "expectedSeverity": "INSUFFICIENT" },
+    { "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1", "oosTrades": 28, "v1Severity": "HEALTHY", "expectedSeverity": "INSUFFICIENT" }
+  ],
+  "falseCriticalPositiveOos": [
+    { "strategyId": "NX-SWING-4H-OB-MITIGATION-V1", "trainValExp20bps": -0.043, "oosExp20bps": 0.1417, "oosPf20bps": 1.2377, "v1Severity": "CRITICAL" }
+  ]
+}
