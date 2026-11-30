@@ -1,0 +1,491 @@
+{
+  "evaluatedAt": "2026-11-30T17:54:27.451293+00:00",
+  "tradingExecution": false,
+  "intradayResults": [
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "acab8c2a8f9d512e",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 356,
+      "cappedTrades": 315,
+      "oosTrades": 77,
+      "clusters": 259,
+      "nEff": 309.8,
+      "trainValExp20bps": -0.1028,
+      "oosExp20bps": -0.2168,
+      "overallExp20bps": -0.1307,
+      "overallPf20bps": 0.8105,
+      "overallPf30bps": 0.7513,
+      "oosPf20bps": 0.6848,
+      "maxDrawdownPct20bps": 36.71,
+      "clusterCi95": [
+        -0.2801,
+        0.0266
+      ],
+      "pValue": 1.0,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.25,
+      "positiveSymbols": "5/19",
+      "topSymbol": "ETHUSDT",
+      "leaveTopSymbolOutExp20bps": -0.1615,
+      "sensitivityExp20bps": -0.122,
+      "byYear": {
+        "2023": {
+          "trades": 5,
+          "exp20": -1.1125
+        },
+        "2024": {
+          "trades": 123,
+          "exp20": 0.0054
+        },
+        "2025": {
+          "trades": 96,
+          "exp20": -0.1596
+        },
+        "2026": {
+          "trades": 91,
+          "exp20": -0.2302
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 77,
+        "brier": 0.2019,
+        "baselineBrier": 0.1983
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "b8aab764e702dc80",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 4359,
+      "cappedTrades": 2151,
+      "oosTrades": 510,
+      "clusters": 1620,
+      "nEff": 2083.4,
+      "trainValExp20bps": -0.1388,
+      "oosExp20bps": -0.1406,
+      "overallExp20bps": -0.1392,
+      "overallPf20bps": 0.7972,
+      "overallPf30bps": 0.7354,
+      "oosPf20bps": 0.7904,
+      "maxDrawdownPct20bps": 96.56,
+      "clusterCi95": [
+        -0.1999,
+        -0.076
+      ],
+      "pValue": 1.0,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.0,
+      "positiveSymbols": "3/19",
+      "topSymbol": "NEARUSDT",
+      "leaveTopSymbolOutExp20bps": -0.1474,
+      "sensitivityExp20bps": -0.1358,
+      "byYear": {
+        "2023": {
+          "trades": 56,
+          "exp20": -0.3126
+        },
+        "2024": {
+          "trades": 783,
+          "exp20": -0.1001
+        },
+        "2025": {
+          "trades": 699,
+          "exp20": -0.1593
+        },
+        "2026": {
+          "trades": 613,
+          "exp20": -0.1504
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 510,
+        "brier": 0.2216,
+        "baselineBrier": 0.2216
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "f2293ebe57856f7b",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 221,
+      "cappedTrades": 148,
+      "oosTrades": 47,
+      "clusters": 113,
+      "nEff": 144.6,
+      "trainValExp20bps": 0.3929,
+      "oosExp20bps": 0.0329,
+      "overallExp20bps": 0.2786,
+      "overallPf20bps": 1.4728,
+      "overallPf30bps": 1.3775,
+      "oosPf20bps": 1.05,
+      "maxDrawdownPct20bps": 7.48,
+      "clusterCi95": [
+        -0.0265,
+        0.4744
+      ],
+      "pValue": 0.133832,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 1.0,
+      "positiveSymbols": "13/19",
+      "topSymbol": "ARBUSDT",
+      "leaveTopSymbolOutExp20bps": 0.2118,
+      "sensitivityExp20bps": 0.2608,
+      "byYear": {
+        "2024": {
+          "trades": 47,
+          "exp20": 0.6392
+        },
+        "2025": {
+          "trades": 40,
+          "exp20": 0.1569
+        },
+        "2026": {
+          "trades": 61,
+          "exp20": 0.0806
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 47,
+        "brier": 0.2438,
+        "baselineBrier": 0.2309
+      },
+      "failedGates": [
+        "oosPf>=1.15",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ]
+    }
+  ],
+  "swingResults": [
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "a099d336a15d3c0d",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 261,
+      "cappedTrades": 191,
+      "oosTrades": 37,
+      "clusters": 164,
+      "nEff": 187.7,
+      "trainValExp20bps": 0.0158,
+      "oosExp20bps": -0.1821,
+      "overallExp20bps": -0.0226,
+      "overallPf20bps": 0.9699,
+      "overallPf30bps": 0.9288,
+      "oosPf20bps": 0.746,
+      "maxDrawdownPct20bps": 16.97,
+      "clusterCi95": [
+        -0.2555,
+        0.2569
+      ],
+      "pValue": 1.0,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.25,
+      "positiveSymbols": "9/19",
+      "topSymbol": "BCHUSDT",
+      "leaveTopSymbolOutExp20bps": -0.1054,
+      "sensitivityExp20bps": 0.0461,
+      "byYear": {
+        "2024": {
+          "trades": 72,
+          "exp20": 0.0391
+        },
+        "2025": {
+          "trades": 69,
+          "exp20": 0.0334
+        },
+        "2026": {
+          "trades": 50,
+          "exp20": -0.1886
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 37,
+        "brier": 0.2198,
+        "baselineBrier": 0.2191
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "08d640e0e5f9a97d",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 1802,
+      "cappedTrades": 485,
+      "oosTrades": 123,
+      "clusters": 430,
+      "nEff": 481.6,
+      "trainValExp20bps": 0.1098,
+      "oosExp20bps": 0.1131,
+      "overallExp20bps": 0.1106,
+      "overallPf20bps": 1.1681,
+      "overallPf30bps": 1.1304,
+      "oosPf20bps": 1.175,
+      "maxDrawdownPct20bps": 18.44,
+      "clusterCi95": [
+        0.0321,
+        0.342
+      ],
+      "pValue": 0.027153,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 1.0,
+      "positiveSymbols": "13/19",
+      "topSymbol": "BTCUSDT",
+      "leaveTopSymbolOutExp20bps": 0.0857,
+      "sensitivityExp20bps": 0.106,
+      "byYear": {
+        "2024": {
+          "trades": 171,
+          "exp20": 0.0334
+        },
+        "2025": {
+          "trades": 171,
+          "exp20": 0.1311
+        },
+        "2026": {
+          "trades": 143,
+          "exp20": 0.1785
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 123,
+        "brier": 0.2368,
+        "baselineBrier": 0.2361
+      },
+      "failedGates": [
+        "bonferroniSignificant"
+      ]
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "d209a428a0db93ba",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 904,
+      "cappedTrades": 374,
+      "oosTrades": 87,
+      "clusters": 331,
+      "nEff": 371.5,
+      "trainValExp20bps": 0.0146,
+      "oosExp20bps": -0.049,
+      "overallExp20bps": -0.0002,
+      "overallPf20bps": 0.9997,
+      "overallPf30bps": 0.9628,
+      "oosPf20bps": 0.9305,
+      "maxDrawdownPct20bps": 32.22,
+      "clusterCi95": [
+        -0.187,
+        0.1504
+      ],
+      "pValue": 1.0,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/19",
+      "topSymbol": "SOLUSDT",
+      "leaveTopSymbolOutExp20bps": -0.0439,
+      "sensitivityExp20bps": -0.0254,
+      "byYear": {
+        "2024": {
+          "trades": 132,
+          "exp20": 0.0242
+        },
+        "2025": {
+          "trades": 141,
+          "exp20": -0.0892
+        },
+        "2026": {
+          "trades": 101,
+          "exp20": 0.0921
+        }
+      },
+      "oosCalibration": {
+        "status": "CALIBRATED",
+        "n": 87,
+        "brier": 0.2186,
+        "baselineBrier": 0.2183
+      },
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ]
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "track": "SWING",
+      "timeframe": "1d",
+      "configHash": "3441a2c0a35053f4",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 197,
+      "cappedTrades": 69,
+      "oosTrades": 20,
+      "clusters": 61,
+      "nEff": 69.0,
+      "trainValExp20bps": 0.2151,
+      "oosExp20bps": 0.447,
+      "overallExp20bps": 0.2823,
+      "overallPf20bps": 1.4709,
+      "overallPf30bps": 1.4495,
+      "oosPf20bps": 1.772,
+      "maxDrawdownPct20bps": 9.97,
+      "clusterCi95": [
+        -0.2255,
+        0.6202
+      ],
+      "pValue": 0.349839,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "9/18",
+      "topSymbol": "ETHUSDT",
+      "leaveTopSymbolOutExp20bps": 0.1728,
+      "sensitivityExp20bps": 0.1904,
+      "byYear": {
+        "2024": {
+          "trades": 30,
+          "exp20": 0.203
+        },
+        "2025": {
+          "trades": 15,
+          "exp20": 0.2052
+        },
+        "2026": {
+          "trades": 24,
+          "exp20": 0.4295
+        }
+      },
+      "oosCalibration": {
+        "status": "INSUFFICIENT CALIBRATION EVIDENCE",
+        "n": 20,
+        "brier": null,
+        "baselineBrier": null
+      },
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ]
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "track": "SWING",
+      "timeframe": "1d",
+      "configHash": "93e859eb2a4efcb9",
+      "status": "DISABLED",
+      "qualified": false,
+      "rawTrades": 121,
+      "cappedTrades": 56,
+      "oosTrades": 15,
+      "clusters": 53,
+      "nEff": 55.8,
+      "trainValExp20bps": 0.3206,
+      "oosExp20bps": 0.1326,
+      "overallExp20bps": 0.2702,
+      "overallPf20bps": 1.6139,
+      "overallPf30bps": 1.5913,
+      "oosPf20bps": 1.3336,
+      "maxDrawdownPct20bps": 5.13,
+      "clusterCi95": [
+        -0.1031,
+        0.5926
+      ],
+      "pValue": 0.152183,
+      "bonferroniAlpha": 0.00625,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/19",
+      "topSymbol": "APTUSDT",
+      "leaveTopSymbolOutExp20bps": 0.1779,
+      "sensitivityExp20bps": 0.2684,
+      "byYear": {
+        "2024": {
+          "trades": 20,
+          "exp20": 0.1878
+        },
+        "2025": {
+          "trades": 18,
+          "exp20": 0.6166
+        },
+        "2026": {
+          "trades": 18,
+          "exp20": 0.0155
+        }
+      },
+      "oosCalibration": {
+        "status": "INSUFFICIENT CALIBRATION EVIDENCE",
+        "n": 15,
+        "brier": null,
+        "baselineBrier": null
+      },
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ]
+    }
+  ]
+}
