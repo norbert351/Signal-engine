@@ -215,3 +215,5 @@ export * from "./mtf-structure.js";
 export * from "./signal-quality-engine.js";
 export * from "./entry-exit-portfolio-risk.js";
 export * from "./ai-kb-guard.js";
+export * from "./nextgen-helpers.js";
+export * from "./nextgen-market-intelligence.js";
