@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-11-30T18:05:00Z",
+  "branch": "feat/crypto-signal-pipeline",
+  "newDependenciesInstalled": [],
+  "newMigrationsRequired": false,
+  "authoritativeRuntime": "TypeScript (@signal-engine/core)",
+  "protectedStateVerified": {
+    "exp08": { "hash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "hash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "exp10": { "hash": "6c454019d7daddf2", "state": "OWNER_APPROVED", "startedAt": null },
+    "tonusdt": { "enabled": false, "available": false },
+    "tradingExecution": false
+  },
+  "openSourceDecisions": {
+    "numpy": "ALREADY_COVERED",
+    "pandas": "ALREADY_COVERED",
+    "scipy": "EVALUATE_LATER",
+    "scikit_learn": "EVALUATE_LATER",
+    "polars": "REJECT",
+    "pandera": "ALREADY_COVERED",
+    "ruptures": "REJECT",
+    "hmmlearn": "REJECT",
+    "vectorbt": "REJECT",
+    "freqtrade": "REJECT",
+    "nautilus_trader": "REJECT"
+  }
+}
