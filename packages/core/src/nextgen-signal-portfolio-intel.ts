@@ -103,6 +103,38 @@ export function computeRollingReturnCorrelation(
   return pearsonCorr(seriesA.slice(n - w), seriesB.slice(n - w));
 }
 
+export function computeTimestampedRollingCorrelation(
+  seriesA: ReadonlyArray<{ timestamp: number; returnVal: number }>,
+  seriesB: ReadonlyArray<{ timestamp: number; returnVal: number }>,
+  window = 20,
+  minObservations = 5
+): { correlation: number | null; alignedObservations: number } {
+  const mapB = new Map<number, number>();
+  for (const pt of seriesB) {
+    if (Number.isFinite(pt.timestamp) && Number.isFinite(pt.returnVal)) {
+      mapB.set(pt.timestamp, pt.returnVal);
+    }
+  }
+  const aligned: Array<{ ts: number; a: number; b: number }> = [];
+  for (const pt of seriesA) {
+    if (!Number.isFinite(pt.timestamp) || !Number.isFinite(pt.returnVal)) continue;
+    const bVal = mapB.get(pt.timestamp);
+    if (bVal !== undefined) aligned.push({ ts: pt.timestamp, a: pt.returnVal, b: bVal });
+  }
+  aligned.sort((x, y) => x.ts - y.ts);
+  if (aligned.length < Math.max(5, minObservations)) {
+    return { correlation: null, alignedObservations: aligned.length };
+  }
+  const slice = aligned.slice(-Math.min(window, aligned.length));
+  return {
+    correlation: pearsonCorr(
+      slice.map((x) => x.a),
+      slice.map((x) => x.b)
+    ),
+    alignedObservations: slice.length
+  };
+}
+
 export function evaluateSignalFeatureDiagnostics(
   samples: readonly {
     featureValues: Record<string, number>;

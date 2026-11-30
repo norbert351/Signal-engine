@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """
-Next-Gen Continuous Research Validation & Drift Monitor
+Next-Gen Continuous Research Validation & Drift Monitor (Audit-Remediated v2)
 - Single-instance flock + nice + resource preflight
+- Atomic temp-file + os.replace output
 - Pure read-only research job: never touches EXP-08, EXP-09, EXP-10, TONUSDT, or production
-- Generates research/next_generation_intelligence/continuous_validation_report.json
+- Enforces min_oos_samples = 30, distinguishes NEVER_QUALIFIED vs proven-edge degradation,
+  and evaluates OOS metrics against train/val baselines.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import fcntl
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,6 +27,7 @@ DEFAULT_OUT_PATH = (
     / "next_generation_intelligence"
     / "continuous_validation_report.json"
 )
+MIN_OOS_SAMPLES = 30
 
 
 def read_mem_available_mb() -> float:
@@ -52,8 +56,12 @@ def resource_preflight(min_avail_mb: float = 400.0) -> dict[str, Any]:
 def classify_strategy_degradation(entry: dict[str, Any]) -> dict[str, Any]:
     trades = int(entry.get("cappedTrades") or 0)
     oos_trades = int(entry.get("oosTrades") or 0)
+    qualified = bool(entry.get("qualified", False))
+    train_val_exp = entry.get("trainValExp20bps")
     oos_exp = entry.get("oosExp20bps")
+    oos_pf = entry.get("oosPf20bps")
     overall_pf = entry.get("overallPf20bps")
+    eval_pf = oos_pf if oos_pf is not None else overall_pf
     max_dd = entry.get("maxDrawdownPct20bps")
     cal = entry.get("oosCalibration") or {}
     cal_brier = cal.get("brier")
@@ -63,32 +71,47 @@ def classify_strategy_degradation(entry: dict[str, Any]) -> dict[str, Any]:
     )
 
     triggers: list[str] = []
-    if trades < 20 or oos_trades < 15:
-        triggers.append(f"INSUFFICIENT_SAMPLES:total={trades},oos={oos_trades}")
+    if oos_trades < MIN_OOS_SAMPLES:
+        triggers.append(f"INSUFFICIENT_OOS_SAMPLES:oos={oos_trades}<{MIN_OOS_SAMPLES},total={trades}")
+        if not qualified:
+            triggers.append("NEVER_QUALIFIED")
         severity = "INSUFFICIENT"
+        edge_history_state = "INSUFFICIENT_EVIDENCE"
     else:
+        if not qualified:
+            triggers.append("NEVER_QUALIFIED")
+
+        if (
+            train_val_exp is not None
+            and oos_exp is not None
+            and (float(train_val_exp) - float(oos_exp)) > 0.25
+        ):
+            triggers.append(f"BASELINE_DECAY:{train_val_exp}->{oos_exp}")
+
         if oos_exp is not None and float(oos_exp) < -0.1:
             triggers.append(f"NEGATIVE_OOS_EXPECTANCY:{oos_exp}")
         elif oos_exp is not None and float(oos_exp) < 0:
             triggers.append(f"SUB_BREAKEVEN_OOS_EXPECTANCY:{oos_exp}")
-        if overall_pf is not None and float(overall_pf) < 0.85:
-            triggers.append(f"LOW_PF:{overall_pf}")
-        elif overall_pf is not None and float(overall_pf) < 1.0:
-            triggers.append(f"SUB_1_PF:{overall_pf}")
+
+        if eval_pf is not None and float(eval_pf) < 0.85:
+            triggers.append(f"LOW_OOS_PF:{eval_pf}")
+        elif eval_pf is not None and float(eval_pf) < 1.0:
+            triggers.append(f"SUB_1_OOS_PF:{eval_pf}")
+
         if max_dd is not None and float(max_dd) > 20.0:
-            triggers.append(f"EXCESS_DRAWDOWN:{max_dd}%")
+            triggers.append(f"HISTORICAL_BACKTEST_DD:{max_dd}%")
+
         if cal_worse_than_base:
             triggers.append(f"CALIBRATION_BELOW_BASELINE:{cal_brier}>{cal_base}")
 
         if (
             (oos_exp is not None and float(oos_exp) < -0.1)
-            or (overall_pf is not None and float(overall_pf) < 0.85)
-            or (max_dd is not None and float(max_dd) > 25.0)
+            or (eval_pf is not None and float(eval_pf) < 0.85)
         ):
             severity = "CRITICAL"
         elif (
             (oos_exp is not None and float(oos_exp) < 0)
-            or (overall_pf is not None and float(overall_pf) < 1.0)
+            or (eval_pf is not None and float(eval_pf) < 1.0)
             or cal_worse_than_base
         ):
             severity = "DEGRADED"
@@ -99,29 +122,43 @@ def classify_strategy_degradation(entry: dict[str, Any]) -> dict[str, Any]:
         else:
             severity = "HEALTHY"
 
+        if not qualified:
+            edge_history_state = "NO_PROVEN_EDGE"
+        elif severity in ("CRITICAL", "DEGRADED"):
+            edge_history_state = "PROVEN_EDGE_DEGRADED"
+        else:
+            edge_history_state = "PROVEN_EDGE_INTACT"
+
+    recommended_action = (
+        "COLLECT_MORE_EVIDENCE"
+        if severity == "INSUFFICIENT"
+        else "KEEP_DISABLED"
+        if severity in ("CRITICAL", "DEGRADED") or not qualified
+        else "REVIEW"
+        if severity == "WATCH"
+        else "MONITOR"
+    )
+
     return {
         "strategyId": entry.get("strategyId"),
         "configHash": entry.get("configHash"),
         "status": "DISABLED",
-        "qualified": bool(entry.get("qualified", False)),
+        "qualified": qualified,
+        "previouslyQualified": qualified,
+        "edgeHistoryState": edge_history_state,
         "tradingExecution": False,
         "autoRetrainAllowed": False,
         "autoPromotionAllowed": False,
         "severity": severity,
         "oosTrades": oos_trades,
+        "minRequiredOosTrades": MIN_OOS_SAMPLES,
+        "trainValExp20bps": train_val_exp,
         "oosExp20bps": oos_exp,
+        "oosPf20bps": oos_pf,
         "overallPf20bps": overall_pf,
         "maxDrawdownPct20bps": max_dd,
         "triggers": triggers,
-        "recommendedAction": (
-            "COLLECT_MORE_EVIDENCE"
-            if severity == "INSUFFICIENT"
-            else "KEEP_DISABLED"
-            if severity in ("CRITICAL", "DEGRADED")
-            else "REVIEW"
-            if severity == "WATCH"
-            else "MONITOR"
-        ),
+        "recommendedAction": recommended_action,
     }
 
 
@@ -148,10 +185,14 @@ def generate_continuous_validation_report(
 
     return {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "version": "ng-continuous-validation-v1",
+        "version": "ng-continuous-validation-v2",
         "tradingExecution": False,
         "autoRetrainAllowed": False,
         "autoPromotionAllowed": False,
+        "sourceTimestamps": {
+            "validationResultsAt": sq.get("evaluatedAt"),
+            "trackBSwingResultsAt": tb.get("evaluatedAt"),
+        },
         "preflight": resource_preflight(),
         "totalStrategiesChecked": len(evaluations),
         "severityCounts": counts,
@@ -163,6 +204,21 @@ def generate_continuous_validation_report(
             "tonusdtDisabled": True,
         },
     }
+
+
+def atomic_write_json(target: Path, payload: dict[str, Any]) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".tmp_cv_", suffix=".json", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(payload, indent=2))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_name, target)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -185,8 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
         report = generate_continuous_validation_report(REPO_ROOT)
-        DEFAULT_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        DEFAULT_OUT_PATH.write_text(json.dumps(report, indent=2))
+        atomic_write_json(DEFAULT_OUT_PATH, report)
         print(
             f"Continuous validation complete: {report['totalStrategiesChecked']} strategies checked, "
             f"severities={report['severityCounts']}"

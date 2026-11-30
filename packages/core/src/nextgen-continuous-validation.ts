@@ -10,9 +10,17 @@ import type { StrategySelectionIntelligence } from "./nextgen-strategy-intellige
 
 export type DegradationSeverity = "HEALTHY" | "WATCH" | "DEGRADED" | "CRITICAL" | "INSUFFICIENT";
 
+export type EdgeHistoryState =
+  | "INSUFFICIENT_EVIDENCE"
+  | "NO_PROVEN_EDGE"
+  | "PROVEN_EDGE_INTACT"
+  | "PROVEN_EDGE_DEGRADED";
+
 export type StrategyDegradationReport = {
   strategyId: string;
   configHash: string;
+  previouslyQualified: boolean;
+  edgeHistoryState: EdgeHistoryState;
   severity: DegradationSeverity;
   sampleCount: number;
   minRequiredSamples: number;
@@ -61,8 +69,11 @@ export function detectStrategyDegradation(input: {
   dataQualityScore: number;
   calibrationDrift?: CalibrationDriftReport | null;
   minRequiredSamples?: number;
+  previouslyQualified?: boolean;
+  baselineExpectancyR?: number | null;
 }): StrategyDegradationReport {
-  const minSamples = input.minRequiredSamples ?? 20;
+  const minSamples = input.minRequiredSamples ?? 30;
+  const previouslyQualified = input.previouslyQualified ?? false;
   const valid = input.rollingReturnsR.filter(Number.isFinite);
   const n = valid.length;
   const calDrift = Boolean(input.calibrationDrift?.driftDetected);
@@ -71,9 +82,12 @@ export function detectStrategyDegradation(input: {
   if (n < minSamples) {
     if (input.dataQualityScore < 70) triggers.push(`LOW_DATA_QUALITY:${input.dataQualityScore}`);
     if (calDrift) triggers.push("CALIBRATION_DRIFT_DETECTED");
+    if (!previouslyQualified) triggers.push("NEVER_QUALIFIED");
     return {
       strategyId: input.strategyId,
       configHash: input.configHash,
+      previouslyQualified,
+      edgeHistoryState: "INSUFFICIENT_EVIDENCE",
       severity: "INSUFFICIENT",
       sampleCount: n,
       minRequiredSamples: minSamples,
@@ -93,6 +107,15 @@ export function detectStrategyDegradation(input: {
   const grossWin = valid.filter((r) => r > 0).reduce((a, b) => a + b, 0);
   const grossLoss = Math.abs(valid.filter((r) => r < 0).reduce((a, b) => a + b, 0));
   const pf = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? 99 : 0;
+
+  if (!previouslyQualified) triggers.push("NEVER_QUALIFIED");
+  if (
+    input.baselineExpectancyR !== undefined &&
+    input.baselineExpectancyR !== null &&
+    input.baselineExpectancyR - exp > 0.25
+  ) {
+    triggers.push(`BASELINE_DECAY:${input.baselineExpectancyR.toFixed(4)}->${exp.toFixed(4)}`);
+  }
 
   if (exp < -0.1) triggers.push(`NEGATIVE_EXPECTANCY:${exp.toFixed(4)}R`);
   else if (exp < 0) triggers.push(`SUB_BREAKEVEN_EXPECTANCY:${exp.toFixed(4)}R`);
@@ -122,8 +145,14 @@ export function detectStrategyDegradation(input: {
     severity = "WATCH";
   }
 
+  const edgeHistoryState: EdgeHistoryState = !previouslyQualified
+    ? "NO_PROVEN_EDGE"
+    : severity === "CRITICAL" || severity === "DEGRADED"
+      ? "PROVEN_EDGE_DEGRADED"
+      : "PROVEN_EDGE_INTACT";
+
   const recommendedAction: StrategyDegradationReport["recommendedAction"] =
-    severity === "CRITICAL" || severity === "DEGRADED"
+    severity === "CRITICAL" || severity === "DEGRADED" || !previouslyQualified
       ? "KEEP_DISABLED"
       : severity === "WATCH"
         ? "REVIEW"
@@ -132,6 +161,8 @@ export function detectStrategyDegradation(input: {
   return {
     strategyId: input.strategyId,
     configHash: input.configHash,
+    previouslyQualified,
+    edgeHistoryState,
     severity,
     sampleCount: n,
     minRequiredSamples: minSamples,
