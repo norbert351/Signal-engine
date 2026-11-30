@@ -4,9 +4,15 @@ import {
   type DeterministicSignalSnapshot,
   type KnowledgeCitationRef
 } from "./ai-kb-guard.js";
+import { replayChronologicalEquity, type ChronologicalEquityReplayResult } from "./chronological-equity-replay.js";
 import type { NextGenMarketConditionSnapshot } from "./nextgen-market-intelligence.js";
 import type { CalibrationDriftReport } from "./nextgen-signal-portfolio-intel.js";
 import type { StrategySelectionIntelligence } from "./nextgen-strategy-intelligence.js";
+import type { ResearchTradeEvidence } from "./research-trade-evidence.js";
+import {
+  computeClusterAdjustedStatistics,
+  type ClusterAdjustedStatistics
+} from "./trade-clustering-and-stats.js";
 
 export type DegradationSeverity = "HEALTHY" | "WATCH" | "DEGRADED" | "CRITICAL" | "INSUFFICIENT";
 
@@ -238,4 +244,60 @@ export function buildGroundedResearchExplanation(input: {
     deterministic: input.deterministic,
     aiEnvelope
   });
+}
+
+export type TradeEvidenceDegradationResult = {
+  degradation: StrategyDegradationReport;
+  oosReplay: ChronologicalEquityReplayResult;
+  clusterStats: ClusterAdjustedStatistics;
+};
+
+/**
+ * Evaluates strategy degradation directly from chronological ResearchTradeEvidence,
+ * composing replayChronologicalEquity, computeClusterAdjustedStatistics, and detectStrategyDegradation.
+ */
+export function evaluateDegradationFromTradeEvidence(input: {
+  strategyId: string;
+  configHash: string;
+  trades: readonly ResearchTradeEvidence[];
+  dataQualityScore: number;
+  previouslyQualified?: boolean;
+  calibrationDrift?: CalibrationDriftReport | null;
+}): TradeEvidenceDegradationResult {
+  const trainValTrades = input.trades.filter((t) => t.split === "TRAIN" || t.split === "VAL");
+  const oosTrades = input.trades.filter((t) => t.split === "OOS" || t.split === "FORWARD");
+  const evalTrades = oosTrades.length > 0 ? oosTrades : input.trades;
+
+  const tvReplay =
+    trainValTrades.length > 0
+      ? replayChronologicalEquity({ trades: trainValTrades, includeCurve: false })
+      : null;
+  const oosReplay = replayChronologicalEquity({ trades: evalTrades, includeCurve: false });
+  const clusterStats = computeClusterAdjustedStatistics({
+    strategyId: input.strategyId,
+    regime: null,
+    trades: evalTrades
+  });
+
+  const oosReturns = evalTrades
+    .filter((t) => t.lifecycleStatus === "CLOSED" && t.netReturnR !== null)
+    .sort((a, b) => Date.parse(a.exitTimestamp!) - Date.parse(b.exitTimestamp!))
+    .map((t) => t.netReturnR!);
+
+  const degradation = detectStrategyDegradation({
+    strategyId: input.strategyId,
+    configHash: input.configHash,
+    rollingReturnsR: oosReturns,
+    rollingDrawdownPct: oosReplay.maxDrawdownPct,
+    dataQualityScore: input.dataQualityScore,
+    calibrationDrift: input.calibrationDrift ?? null,
+    previouslyQualified: input.previouslyQualified ?? false,
+    baselineExpectancyR: tvReplay?.netExpectancyR ?? null
+  });
+
+  if (clusterStats.evidenceStatus === "INSUFFICIENT" && degradation.severity !== "INSUFFICIENT") {
+    degradation.triggers.push(`LOW_CLUSTER_EVIDENCE:clusters=${clusterStats.clusterCount}`);
+  }
+
+  return { degradation, oosReplay, clusterStats };
 }
