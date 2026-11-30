@@ -60,16 +60,17 @@ export function buildNextGenMarketConditionSnapshot(input: {
   nowMs: number;
   biasesByTimeframe?: Partial<Record<MarketTimeframe, 1 | -1 | 0>>;
 }): NextGenMarketConditionSnapshot {
+  const periodMs = input.timeframe === "15m" ? 900_000 : input.timeframe === "1h" ? 3_600_000 : input.timeframe === "4h" ? 14_400_000 : 86_400_000;
+  // Strictly causal boundary: exclude any candle not yet closed at input.nowMs before integrity & feature computation
+  const closedOnly = input.candles.filter((c) => {
+    return c.complete !== false && (c.closeTime ?? c.openTime + periodMs - 1) <= input.nowMs;
+  });
+
   const integrity = assessMarketDataIntegrity({
     symbol: input.symbol,
     timeframe: input.timeframe,
-    candles: input.candles,
+    candles: closedOnly,
     nowMs: input.nowMs
-  });
-
-  const closedOnly = input.candles.filter((c) => {
-    const periodMs = input.timeframe === "15m" ? 900_000 : input.timeframe === "1h" ? 3_600_000 : input.timeframe === "4h" ? 14_400_000 : 86_400_000;
-    return c.complete !== false && (c.closeTime ?? c.openTime + periodMs - 1) <= input.nowMs;
   });
   const bars = donchianSanitizeOrEmpty(input.symbol, closedOnly);
 

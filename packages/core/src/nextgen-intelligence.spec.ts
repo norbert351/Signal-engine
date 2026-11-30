@@ -10,6 +10,7 @@ import {
 import {
   buildNextGenSignalIntelligence,
   computeRollingReturnCorrelation,
+  computeTimestampedRollingCorrelation,
   detectCalibrationDrift,
   evaluateHypotheticalPortfolioAdvisory,
   evaluateSignalFeatureDiagnostics
@@ -326,7 +327,7 @@ describe("Next-Gen Module 4: Continuous Validation & AI/KB Guard", () => {
     const crit = detectStrategyDegradation({
       strategyId: "S2",
       configHash: "def456",
-      rollingReturnsR: Array.from({ length: 25 }, () => -0.25),
+      rollingReturnsR: Array.from({ length: 35 }, () => -0.25),
       rollingDrawdownPct: 28,
       dataQualityScore: 92
     });
@@ -399,5 +400,113 @@ describe("Next-Gen Module 4: Continuous Validation & AI/KB Guard", () => {
     expect(guarded.safe).toBe(true);
     expect(guarded.aiAttemptedOverride).toBe(true);
     expect(guarded.deterministic.entryPrice).toBe(90000);
+  });
+});
+
+describe("Independent Audit Regression Coverage", () => {
+  it("enforces strict full-snapshot prefix invariance even under future price & volume spikes", () => {
+    const full = makeBars(140, { drift: 0.003, volScale: 0.005 });
+    // Inject extreme future spikes after bar 110
+    for (let i = 110; i < full.length; i++) {
+      full[i] = {
+        ...full[i]!,
+        high: full[i]!.high * 25,
+        close: full[i]!.close * 10,
+        volume: full[i]!.volume * 100
+      };
+    }
+    const prefix = full.slice(0, 110);
+    const nowAt110 = prefix[prefix.length - 1]!.closeTime! + 1000;
+
+    const snapFromFull = buildNextGenMarketConditionSnapshot({
+      symbol: "BTCUSDT",
+      timeframe: "1h",
+      candles: full,
+      nowMs: nowAt110,
+      biasesByTimeframe: { "4h": 1, "1d": 1 }
+    });
+    const snapFromPrefix = buildNextGenMarketConditionSnapshot({
+      symbol: "BTCUSDT",
+      timeframe: "1h",
+      candles: prefix,
+      nowMs: nowAt110,
+      biasesByTimeframe: { "4h": 1, "1d": 1 }
+    });
+
+    expect(snapFromPrefix).toEqual(snapFromFull);
+  });
+
+  it("handles duplicate timestamps, out-of-order bars, and incomplete candles safely", () => {
+    const base = makeBars(105, { drift: 0.001, volScale: 0.004 });
+    const nowMs = base[base.length - 1]!.closeTime! + 1000;
+    const dup = base[50]!;
+    const outOfOrder = [base[0]!, base[2]!, base[1]!, ...base.slice(3), dup, { ...base[104]!, complete: false }];
+    const snap = buildNextGenMarketConditionSnapshot({
+      symbol: "ETHUSDT",
+      timeframe: "1h",
+      candles: outOfOrder,
+      nowMs
+    });
+    expect(snap.version).toBe("ng-market-intel-v1");
+  });
+
+  it("aligns rolling return correlation strictly by timestamp intersection", () => {
+    const a = [
+      { timestamp: 1000, returnVal: 0.1 },
+      { timestamp: 2000, returnVal: 0.2 },
+      { timestamp: 3000, returnVal: 99.0 }, // missing in B
+      { timestamp: 4000, returnVal: 0.3 },
+      { timestamp: 5000, returnVal: 0.4 },
+      { timestamp: 6000, returnVal: 0.5 }
+    ];
+    const b = [
+      { timestamp: 1000, returnVal: 0.2 },
+      { timestamp: 2000, returnVal: 0.4 },
+      { timestamp: 4000, returnVal: 0.6 },
+      { timestamp: 5000, returnVal: 0.8 },
+      { timestamp: 6000, returnVal: 1.0 }
+    ];
+    const res = computeTimestampedRollingCorrelation(a, b, 20, 5);
+    expect(res.alignedObservations).toBe(5);
+    expect(res.correlation).toBe(1);
+  });
+
+  it("distinguishes INSUFFICIENT (<30), NO_PROVEN_EDGE, and PROVEN_EDGE_DEGRADED in TS", () => {
+    const under30 = detectStrategyDegradation({
+      strategyId: "NX-SWING-1D-PULLBACK-SWING-V1",
+      configHash: "c41a6ddad4a03483",
+      rollingReturnsR: Array.from({ length: 28 }, () => 0.1),
+      rollingDrawdownPct: 8,
+      dataQualityScore: 95,
+      previouslyQualified: false
+    });
+    expect(under30.severity).toBe("INSUFFICIENT");
+    expect(under30.edgeHistoryState).toBe("INSUFFICIENT_EVIDENCE");
+    expect(under30.minRequiredSamples).toBe(30);
+
+    const neverQual = detectStrategyDegradation({
+      strategyId: "SQ-INTRA-1H-BOS-RETEST-V1",
+      configHash: "acab8c2a8f9d512e",
+      rollingReturnsR: Array.from({ length: 35 }, () => -0.2),
+      rollingDrawdownPct: 30,
+      dataQualityScore: 95,
+      previouslyQualified: false
+    });
+    expect(neverQual.severity).toBe("CRITICAL");
+    expect(neverQual.edgeHistoryState).toBe("NO_PROVEN_EDGE");
+    expect(neverQual.triggers).toContain("NEVER_QUALIFIED");
+
+    const provenDecayed = detectStrategyDegradation({
+      strategyId: "PROVEN-TEST",
+      configHash: "deadbeef",
+      rollingReturnsR: Array.from({ length: 35 }, () => -0.15),
+      rollingDrawdownPct: 18,
+      dataQualityScore: 95,
+      previouslyQualified: true,
+      baselineExpectancyR: 0.25
+    });
+    expect(provenDecayed.severity).toBe("CRITICAL");
+    expect(provenDecayed.edgeHistoryState).toBe("PROVEN_EDGE_DEGRADED");
+    expect(provenDecayed.triggers.some((t) => t.startsWith("BASELINE_DECAY:"))).toBe(true);
   });
 });
