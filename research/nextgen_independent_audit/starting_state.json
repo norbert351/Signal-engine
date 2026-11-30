@@ -1,0 +1,26 @@
+{
+  "auditedAt": "2026-11-30T19:47:00+01:00",
+  "branch": "feat/crypto-signal-pipeline",
+  "head": "f337e6ebdee360fe295a77355951e8fd28ae7e04",
+  "headShort": "f337e6e",
+  "untrackedPreserved": [
+    "docs/forward-validation-and-shadow-qualification/11-comprehensive-operational-verification.md",
+    "research/backfill_nextgen_checkpoint.json"
+  ],
+  "resources": {
+    "memTotalMb": 7941,
+    "memAvailableMb": 3282,
+    "swapFreeMb": 446,
+    "diskAvailGb": 18,
+    "cpuPsiSomeAvg60": 52.64,
+    "memPsiSomeAvg60": 0.02
+  },
+  "protectedState": {
+    "exp08": { "experimentId": "EXP-08-FORWARD-SHADOW-V1", "configurationHash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1", "configurationHash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "exp10": { "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1", "configurationHash": "6c454019d7daddf2", "state": "OWNER_APPROVED", "startedAt": null, "cronPresent": false, "envEnabled": false },
+    "tonusdt": { "enabled": false, "available": false },
+    "originalStrategiesDisabledCount": 6,
+    "tradingExecution": false
+  }
+}
