@@ -209,3 +209,8 @@ export * from "./signal-output.js";
 export * from "./donchian-swing.js";
 export * from "./exp10-shadow.js";
 export * from "./exp10-analytics.js";
+export * from "./data-integrity.js";
+export * from "./regime-intelligence.js";
+export * from "./mtf-structure.js";
+export * from "./signal-quality-engine.js";
+export * from "./entry-exit-portfolio-risk.js";
