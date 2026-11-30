@@ -1,0 +1,29 @@
+{
+  "programme": "Trade-Level Evidence, Chronological Equity Replay & Cluster-Adjusted Statistical Validation",
+  "completedAt": "2026-11-30T23:10:30+01:00",
+  "branch": "feat/crypto-signal-pipeline",
+  "startingCommit": "c76b9f6",
+  "verdict": "COMPLETE_WITH_LIMITATIONS",
+  "materialization": {
+    "strategies": 14,
+    "rawTrades": 14502,
+    "exactCountReconciliation": "14/14",
+    "tradeEvidenceSha256Prefix": "66960b187c5392cb"
+  },
+  "verification": {
+    "monorepoBuild": "PASS",
+    "coreTests": { "files": 32, "passed": 177, "failed": 0 },
+    "apiTests": { "files": 6, "passed": 38, "failed": 0 },
+    "workerTests": { "files": 9, "passed": 59, "failed": 0 },
+    "pythonUnittest": { "tests": 14, "passed": 14, "failed": 0 }
+  },
+  "protectedState": {
+    "exp08": { "hash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "hash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "exp10": { "hash": "6c454019d7daddf2", "state": "OWNER_APPROVED", "startedAt": null, "cron": false, "envEnabled": false },
+    "tonusdt": { "enabled": false, "available": false },
+    "tradingExecution": false,
+    "autoPromotionAllowed": false,
+    "autoRetrainAllowed": false
+  }
+}

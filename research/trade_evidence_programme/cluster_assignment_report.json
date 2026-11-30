@@ -1,0 +1,425 @@
+{
+  "generatedAt": "2026-11-30T22:06:14.876264+00:00",
+  "strategies": [
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "rawTradeCount": 315,
+      "timeWindowClusters": 259,
+      "marketEventClusters": 261,
+      "symbolOverlapClusters": 315,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.2889,
+            0.0296
+          ],
+          "nEff": 309.8
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.289,
+            0.0536
+          ],
+          "nEff": 310.2
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.2898,
+            0.0146
+          ],
+          "nEff": 315.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "rawTradeCount": 2151,
+      "timeWindowClusters": 1620,
+      "marketEventClusters": 1663,
+      "symbolOverlapClusters": 2151,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.2034,
+            -0.0737
+          ],
+          "nEff": 2083.4
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1993,
+            -0.078
+          ],
+          "nEff": 2091.4
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.196,
+            -0.0847
+          ],
+          "nEff": 2151.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "rawTradeCount": 148,
+      "timeWindowClusters": 113,
+      "marketEventClusters": 117,
+      "symbolOverlapClusters": 148,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.0154,
+            0.604
+          ],
+          "nEff": 144.6
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.0492,
+            0.5954
+          ],
+          "nEff": 145.1
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            0.0103,
+            0.5378
+          ],
+          "nEff": 148.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "rawTradeCount": 191,
+      "timeWindowClusters": 164,
+      "marketEventClusters": 164,
+      "symbolOverlapClusters": 191,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.2752,
+            0.2354
+          ],
+          "nEff": 187.7
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.2752,
+            0.2354
+          ],
+          "nEff": 187.7
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.2573,
+            0.2071
+          ],
+          "nEff": 191.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "rawTradeCount": 485,
+      "timeWindowClusters": 430,
+      "marketEventClusters": 434,
+      "symbolOverlapClusters": 485,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.0261,
+            0.2636
+          ],
+          "nEff": 481.6
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.0284,
+            0.2584
+          ],
+          "nEff": 481.9
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.0282,
+            0.2531
+          ],
+          "nEff": 485.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "rawTradeCount": 374,
+      "timeWindowClusters": 331,
+      "marketEventClusters": 333,
+      "symbolOverlapClusters": 374,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.1722,
+            0.179
+          ],
+          "nEff": 371.5
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1733,
+            0.183
+          ],
+          "nEff": 371.4
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.1608,
+            0.1669
+          ],
+          "nEff": 374.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "rawTradeCount": 69,
+      "timeWindowClusters": 61,
+      "marketEventClusters": 61,
+      "symbolOverlapClusters": 69,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.1209,
+            0.6799
+          ],
+          "nEff": 69.0
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1209,
+            0.6799
+          ],
+          "nEff": 69.0
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.1116,
+            0.6881
+          ],
+          "nEff": 69.0
+        }
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "rawTradeCount": 56,
+      "timeWindowClusters": 53,
+      "marketEventClusters": 53,
+      "symbolOverlapClusters": 56,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.121,
+            0.6624
+          ],
+          "nEff": 55.8
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.121,
+            0.6624
+          ],
+          "nEff": 55.8
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.0932,
+            0.6283
+          ],
+          "nEff": 56.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "rawTradeCount": 91,
+      "timeWindowClusters": 79,
+      "marketEventClusters": 79,
+      "symbolOverlapClusters": 91,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.3684,
+            0.3154
+          ],
+          "nEff": 89.4
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.3684,
+            0.3154
+          ],
+          "nEff": 89.4
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.3283,
+            0.3391
+          ],
+          "nEff": 91.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "rawTradeCount": 507,
+      "timeWindowClusters": 447,
+      "marketEventClusters": 452,
+      "symbolOverlapClusters": 507,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.1096,
+            0.1559
+          ],
+          "nEff": 503.0
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1162,
+            0.1604
+          ],
+          "nEff": 503.3
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.1122,
+            0.1545
+          ],
+          "nEff": 507.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "rawTradeCount": 372,
+      "timeWindowClusters": 332,
+      "marketEventClusters": 332,
+      "symbolOverlapClusters": 372,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.1578,
+            0.1745
+          ],
+          "nEff": 369.9
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1578,
+            0.1745
+          ],
+          "nEff": 369.9
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.1487,
+            0.1538
+          ],
+          "nEff": 372.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "rawTradeCount": 639,
+      "timeWindowClusters": 543,
+      "marketEventClusters": 549,
+      "symbolOverlapClusters": 639,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.1629,
+            0.1033
+          ],
+          "nEff": 630.0
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1625,
+            0.0912
+          ],
+          "nEff": 629.9
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.1618,
+            0.0836
+          ],
+          "nEff": 639.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "rawTradeCount": 108,
+      "timeWindowClusters": 97,
+      "marketEventClusters": 99,
+      "symbolOverlapClusters": 108,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.0325,
+            0.6008
+          ],
+          "nEff": 107.2
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.0484,
+            0.6357
+          ],
+          "nEff": 107.6
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.0251,
+            0.6301
+          ],
+          "nEff": 108.0
+        }
+      }
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "rawTradeCount": 99,
+      "timeWindowClusters": 93,
+      "marketEventClusters": 94,
+      "symbolOverlapClusters": 99,
+      "sensitivity": {
+        "TIME_WINDOW": {
+          "ci": [
+            -0.0924,
+            0.4364
+          ],
+          "nEff": 98.8
+        },
+        "MARKET_EVENT": {
+          "ci": [
+            -0.1002,
+            0.4473
+          ],
+          "nEff": 98.9
+        },
+        "SYMBOL_OVERLAP": {
+          "ci": [
+            -0.087,
+            0.4387
+          ],
+          "nEff": 99.0
+        }
+      }
+    }
+  ]
+}

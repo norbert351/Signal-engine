@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-11-30T22:06:14.876264+00:00",
+  "tradingExecution": false,
+  "hypotheticalOnly": true,
+  "actualAccountExposureKnown": false,
+  "strategiesMaterialized": 14,
+  "totalRawTrades": 14502,
+  "tradeEvidenceFile": "research/trade_evidence_programme/trade_evidence.jsonl",
+  "tradeEvidenceSha256Prefix": "66960b187c5392cb",
+  "replayVersion": "replay-v1",
+  "clusterVersion": "cluster-v1",
+  "bootstrapSeed": 42,
+  "bootstrapIterations": 1000,
+  "preflight": {
+    "avail_mb": 3300.0,
+    "mem_psi_avg10": 0.66,
+    "cpu_psi_avg60": 49.52
+  }
+}

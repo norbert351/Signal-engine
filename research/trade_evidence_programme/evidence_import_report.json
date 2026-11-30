@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-11-30T22:06:14.876264+00:00",
+  "strategies": [
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "configHash": "acab8c2a8f9d512e",
+      "rawTradesExported": 356,
+      "admittedAfterCaps": 315,
+      "historicalAggregateCappedTrades": 315,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "configHash": "b8aab764e702dc80",
+      "rawTradesExported": 4359,
+      "admittedAfterCaps": 2151,
+      "historicalAggregateCappedTrades": 2151,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0001
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "configHash": "f2293ebe57856f7b",
+      "rawTradesExported": 221,
+      "admittedAfterCaps": 148,
+      "historicalAggregateCappedTrades": 148,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "configHash": "a099d336a15d3c0d",
+      "rawTradesExported": 261,
+      "admittedAfterCaps": 191,
+      "historicalAggregateCappedTrades": 191,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": -0.0008
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "configHash": "08d640e0e5f9a97d",
+      "rawTradesExported": 1802,
+      "admittedAfterCaps": 485,
+      "historicalAggregateCappedTrades": 485,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0003
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "configHash": "d209a428a0db93ba",
+      "rawTradesExported": 904,
+      "admittedAfterCaps": 374,
+      "historicalAggregateCappedTrades": 374,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0005
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "configHash": "3441a2c0a35053f4",
+      "rawTradesExported": 197,
+      "admittedAfterCaps": 69,
+      "historicalAggregateCappedTrades": 69,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "configHash": "93e859eb2a4efcb9",
+      "rawTradesExported": 121,
+      "admittedAfterCaps": 56,
+      "historicalAggregateCappedTrades": 56,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "configHash": "0a75ef8f0840eeb1",
+      "rawTradesExported": 120,
+      "admittedAfterCaps": 91,
+      "historicalAggregateCappedTrades": 91,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "configHash": "fd650b25aa52fccf",
+      "rawTradesExported": 1844,
+      "admittedAfterCaps": 507,
+      "historicalAggregateCappedTrades": 507,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.002
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "configHash": "4fa0a2d38c933565",
+      "rawTradesExported": 1257,
+      "admittedAfterCaps": 372,
+      "historicalAggregateCappedTrades": 372,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0012
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "configHash": "34419c2d5d52649a",
+      "rawTradesExported": 2346,
+      "admittedAfterCaps": 639,
+      "historicalAggregateCappedTrades": 639,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": 0.0009
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "configHash": "6c454019d7daddf2",
+      "rawTradesExported": 403,
+      "admittedAfterCaps": 108,
+      "historicalAggregateCappedTrades": 108,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": -0.0004
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "configHash": "c41a6ddad4a03483",
+      "rawTradesExported": 311,
+      "admittedAfterCaps": 99,
+      "historicalAggregateCappedTrades": 99,
+      "countMatchesAggregate": true,
+      "expectancyDiff20bps": -0.0005
+    }
+  ]
+}

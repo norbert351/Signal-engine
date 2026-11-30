@@ -15,3 +15,4 @@ __pycache__
 *.egg-info
 backups
 research/jobs
+research/trade_evidence_programme/trade_evidence.jsonl
