@@ -3,6 +3,10 @@ import {
   buildNextGenMarketConditionSnapshot,
   detectCausalChangePoint
 } from "./nextgen-market-intelligence.js";
+import {
+  assessStrategySelectionIntelligence,
+  evaluateStrategyRegimeCompatibility
+} from "./nextgen-strategy-intelligence.js";
 import type { DonchianBarInput } from "./donchian-swing.js";
 
 function makeBars(count: number, opts?: { stepMs?: number; startClose?: number; drift?: number; volScale?: number; changePointAt?: number }): DonchianBarInput[] {
@@ -113,5 +117,70 @@ describe("Next-Gen Module 1: Market Intelligence", () => {
     // Calm series should not trigger change point
     const calm = makeBars(80, { drift: 0.001, volScale: 0.004 }).map((b) => b.close);
     expect(detectCausalChangePoint(calm, 20)).toBe(false);
+  });
+});
+
+describe("Next-Gen Module 2: Strategy Intelligence", () => {
+  it("classifies regime compatibility and marks < 15 trades as INSUFFICIENT_EVIDENCE", () => {
+    const trades = [
+      ...Array.from({ length: 18 }, (_, i) => ({
+        regime: "TREND_UP",
+        netReturnR: i % 3 === 0 ? -0.5 : 0.9
+      })),
+      ...Array.from({ length: 16 }, () => ({
+        regime: "TREND_DOWN",
+        netReturnR: -0.35
+      })),
+      ...Array.from({ length: 8 }, () => ({
+        regime: "RANGE",
+        netReturnR: 0.4
+      }))
+    ];
+
+    const compat = evaluateStrategyRegimeCompatibility({ trades });
+    const trendUp = compat.find((c) => c.regime === "TREND_UP");
+    const trendDown = compat.find((c) => c.regime === "TREND_DOWN");
+    const range = compat.find((c) => c.regime === "RANGE");
+
+    expect(trendUp?.status).toBe("SUPPORTED");
+    expect(trendUp?.sampleSufficient).toBe(true);
+    expect(trendUp?.ci95).not.toBeNull();
+    expect(trendDown?.status).toBe("UNSUPPORTED");
+    expect(range?.status).toBe("INSUFFICIENT_EVIDENCE");
+    expect(range?.sampleSufficient).toBe(false);
+  });
+
+  it("assesses strategy selection intelligence without promoting or enabling execution", () => {
+    const bars = makeBars(120, { drift: 0.003, volScale: 0.004 });
+    const snap = buildNextGenMarketConditionSnapshot({
+      symbol: "BTCUSDT",
+      timeframe: "4h",
+      candles: bars,
+      nowMs: bars[bars.length - 1]!.closeTime! + 1000,
+      biasesByTimeframe: { "1d": 1 }
+    });
+
+    const compat = evaluateStrategyRegimeCompatibility({
+      summaries: [
+        { regime: snap.regime, trades: 28, expectancyR: 0.22, profitFactor: 1.48, maxDrawdownPct: 11.2, winRate: 0.5, ci95: [0.02, 0.42] },
+        { regime: "RANGE", trades: 10, expectancyR: -0.1, profitFactor: 0.85 }
+      ]
+    });
+
+    const intel = assessStrategySelectionIntelligence({
+      strategyId: "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      configHash: "08d640e0e5f9a97d",
+      strategyStatus: "DISABLED",
+      marketSnapshot: snap,
+      regimeCompatibility: compat,
+      setupValid: true,
+      qualified: false
+    });
+
+    expect(intel.tradingExecution).toBe(false);
+    expect(intel.autoPromotionAllowed).toBe(false);
+    expect(intel.strategyStatus).toBe("DISABLED");
+    expect(intel.currentRegimeCompatibility).toBe("SUPPORTED");
+    expect(intel.blockingReasons).toContain("STRATEGY_DISABLED_NOT_PROMOTED");
   });
 });

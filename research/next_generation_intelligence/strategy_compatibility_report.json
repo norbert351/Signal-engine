@@ -1,0 +1,542 @@
+{
+  "generatedAt": "2026-11-30T18:07:36.553096+00:00",
+  "tradingExecution": false,
+  "autoPromotionAllowed": false,
+  "strategiesCount": 14,
+  "qualifiedCount": 0,
+  "strategies": [
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "acab8c2a8f9d512e",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 315,
+      "oosTrades": 77,
+      "oosExp20bps": -0.2168,
+      "overallExp20bps": -0.1307,
+      "overallPf20bps": 0.8105,
+      "maxDrawdownPct20bps": 36.71,
+      "failedGatesCount": 11,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "b8aab764e702dc80",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 2151,
+      "oosTrades": 510,
+      "oosExp20bps": -0.1406,
+      "overallExp20bps": -0.1392,
+      "overallPf20bps": 0.7972,
+      "maxDrawdownPct20bps": 96.56,
+      "failedGatesCount": 11,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "trainValExp>0",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "track": "INTRADAY",
+      "timeframe": "1h",
+      "configHash": "f2293ebe57856f7b",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 148,
+      "oosTrades": 47,
+      "oosExp20bps": 0.0329,
+      "overallExp20bps": 0.2786,
+      "overallPf20bps": 1.4728,
+      "maxDrawdownPct20bps": 7.48,
+      "failedGatesCount": 3,
+      "failedGates": [
+        "oosPf>=1.15",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "a099d336a15d3c0d",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 191,
+      "oosTrades": 37,
+      "oosExp20bps": -0.1821,
+      "overallExp20bps": -0.0226,
+      "overallPf20bps": 0.9699,
+      "maxDrawdownPct20bps": 16.97,
+      "failedGatesCount": 9,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "08d640e0e5f9a97d",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 485,
+      "oosTrades": 123,
+      "oosExp20bps": 0.1131,
+      "overallExp20bps": 0.1106,
+      "overallPf20bps": 1.1681,
+      "maxDrawdownPct20bps": 18.44,
+      "failedGatesCount": 1,
+      "failedGates": [
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "track": "SWING",
+      "timeframe": "4h",
+      "configHash": "d209a428a0db93ba",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 374,
+      "oosTrades": 87,
+      "oosExp20bps": -0.049,
+      "overallExp20bps": -0.0002,
+      "overallPf20bps": 0.9997,
+      "maxDrawdownPct20bps": 32.22,
+      "failedGatesCount": 8,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "track": "SWING",
+      "timeframe": "1d",
+      "configHash": "3441a2c0a35053f4",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 69,
+      "oosTrades": 20,
+      "oosExp20bps": 0.447,
+      "overallExp20bps": 0.2823,
+      "overallPf20bps": 1.4709,
+      "maxDrawdownPct20bps": 9.97,
+      "failedGatesCount": 4,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "track": "SWING",
+      "timeframe": "1d",
+      "configHash": "93e859eb2a4efcb9",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 56,
+      "oosTrades": 15,
+      "oosExp20bps": 0.1326,
+      "overallExp20bps": 0.2702,
+      "overallPf20bps": 1.6139,
+      "maxDrawdownPct20bps": 5.13,
+      "failedGatesCount": 4,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": []
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "0a75ef8f0840eeb1",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 91,
+      "oosTrades": 22,
+      "oosExp20bps": -0.1742,
+      "overallExp20bps": -0.0237,
+      "overallPf20bps": 0.9676,
+      "maxDrawdownPct20bps": 12.34,
+      "failedGatesCount": 9,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 39,
+          "sampleSufficient": true,
+          "expectancyR": 0.0439,
+          "profitFactor": 1.062,
+          "status": "NEUTRAL"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 16,
+          "sampleSufficient": true,
+          "expectancyR": -0.0669,
+          "profitFactor": 0.91,
+          "status": "UNSUPPORTED"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 36,
+          "sampleSufficient": true,
+          "expectancyR": -0.0779,
+          "profitFactor": 0.896,
+          "status": "UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "fd650b25aa52fccf",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 507,
+      "oosTrades": 123,
+      "oosExp20bps": -0.0562,
+      "overallExp20bps": 0.0222,
+      "overallPf20bps": 1.0323,
+      "maxDrawdownPct20bps": 20.41,
+      "failedGatesCount": 6,
+      "failedGates": [
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 234,
+          "sampleSufficient": true,
+          "expectancyR": 0.0691,
+          "profitFactor": 1.101,
+          "status": "NEUTRAL"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 51,
+          "sampleSufficient": true,
+          "expectancyR": -0.0095,
+          "profitFactor": 0.987,
+          "status": "NEUTRAL"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 222,
+          "sampleSufficient": true,
+          "expectancyR": -0.02,
+          "profitFactor": 0.971,
+          "status": "NEUTRAL"
+        }
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "4fa0a2d38c933565",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 372,
+      "oosTrades": 84,
+      "oosExp20bps": 0.1417,
+      "overallExp20bps": -0.0013,
+      "overallPf20bps": 0.998,
+      "maxDrawdownPct20bps": 30.39,
+      "failedGatesCount": 8,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "trainValExp>0",
+        "maxDrawdown<=20%",
+        "walkForward>=0.5",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 164,
+          "sampleSufficient": true,
+          "expectancyR": 0.1229,
+          "profitFactor": 1.195,
+          "status": "SUPPORTED"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 56,
+          "sampleSufficient": true,
+          "expectancyR": -0.1578,
+          "profitFactor": 0.795,
+          "status": "UNSUPPORTED"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 152,
+          "sampleSufficient": true,
+          "expectancyR": -0.0777,
+          "profitFactor": 0.886,
+          "status": "UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "configHash": "34419c2d5d52649a",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 639,
+      "oosTrades": 178,
+      "oosExp20bps": -0.1301,
+      "overallExp20bps": -0.0338,
+      "overallPf20bps": 0.9533,
+      "maxDrawdownPct20bps": 32.46,
+      "failedGatesCount": 9,
+      "failedGates": [
+        "overallPf20>=1.0",
+        "overallPf30>=1.0",
+        "oosPf>=1.15",
+        "oosNetExp>0",
+        "maxDrawdown<=20%",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant",
+        "parameterStable"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 287,
+          "sampleSufficient": true,
+          "expectancyR": 0.0993,
+          "profitFactor": 1.144,
+          "status": "NEUTRAL"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 126,
+          "sampleSufficient": true,
+          "expectancyR": -0.1154,
+          "profitFactor": 0.847,
+          "status": "UNSUPPORTED"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 226,
+          "sampleSufficient": true,
+          "expectancyR": -0.1574,
+          "profitFactor": 0.791,
+          "status": "UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "configHash": "6c454019d7daddf2",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 108,
+      "oosTrades": 33,
+      "oosExp20bps": 0.5238,
+      "overallExp20bps": 0.2828,
+      "overallPf20bps": 1.4694,
+      "maxDrawdownPct20bps": 9.03,
+      "failedGatesCount": 1,
+      "failedGates": [
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 50,
+          "sampleSufficient": true,
+          "expectancyR": 0.1521,
+          "profitFactor": 1.233,
+          "status": "SUPPORTED"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 28,
+          "sampleSufficient": true,
+          "expectancyR": 0.4653,
+          "profitFactor": 1.81,
+          "status": "SUPPORTED"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 30,
+          "sampleSufficient": true,
+          "expectancyR": 0.3301,
+          "profitFactor": 1.607,
+          "status": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "configHash": "c41a6ddad4a03483",
+      "status": "DISABLED",
+      "qualificationState": "INCONCLUSIVE",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoPromotionAllowed": false,
+      "cappedTrades": 99,
+      "oosTrades": 28,
+      "oosExp20bps": 0.0451,
+      "overallExp20bps": 0.172,
+      "overallPf20bps": 1.3405,
+      "maxDrawdownPct20bps": 8.27,
+      "failedGatesCount": 5,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "regimeCompatibility": [
+        {
+          "regime": "TREND_UP",
+          "trades": 50,
+          "sampleSufficient": true,
+          "expectancyR": 0.1355,
+          "profitFactor": 1.252,
+          "status": "SUPPORTED"
+        },
+        {
+          "regime": "RANGE",
+          "trades": 18,
+          "sampleSufficient": true,
+          "expectancyR": 0.196,
+          "profitFactor": 1.335,
+          "status": "SUPPORTED"
+        },
+        {
+          "regime": "TREND_DOWN",
+          "trades": 31,
+          "sampleSufficient": true,
+          "expectancyR": 0.217,
+          "profitFactor": 1.535,
+          "status": "SUPPORTED"
+        }
+      ]
+    }
+  ]
+}
