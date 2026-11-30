@@ -220,3 +220,6 @@ export * from "./nextgen-market-intelligence.js";
 export * from "./nextgen-strategy-intelligence.js";
 export * from "./nextgen-signal-portfolio-intel.js";
 export * from "./nextgen-continuous-validation.js";
+export * from "./research-trade-evidence.js";
+export * from "./chronological-equity-replay.js";
+export * from "./trade-clustering-and-stats.js";
