@@ -1,0 +1,30 @@
+{
+  "programme": "Next-Generation Market, Strategy, Signal Quality & Research Intelligence",
+  "completedAt": "2026-11-30T19:18:00+01:00",
+  "branch": "feat/crypto-signal-pipeline",
+  "status": "ACCEPTED_RESEARCH_ONLY",
+  "safetyInvariants": {
+    "tradingExecution": false,
+    "hypotheticalOnly": true,
+    "autoPromotionAllowed": false,
+    "autoRetrainAllowed": false,
+    "actualUserAccountExposureKnown": false,
+    "newDependenciesAdded": 0,
+    "newDbMigrationsAdded": 0
+  },
+  "verification": {
+    "monorepoBuild": "PASS",
+    "coreTests": { "files": 31, "passed": 169, "failed": 0 },
+    "apiTests": { "files": 6, "passed": 38, "failed": 0 },
+    "workerTests": { "files": 9, "passed": 59, "failed": 0 },
+    "pythonUnittest": { "tests": 12, "passed": 12, "failed": 0 }
+  },
+  "protectedBoundary": {
+    "exp08Untouched": true,
+    "exp09Untouched": true,
+    "exp10CronPresent": false,
+    "exp10EnvEnabled": false,
+    "tonusdtEnabled": false,
+    "tonusdtAvailable": false
+  }
+}
