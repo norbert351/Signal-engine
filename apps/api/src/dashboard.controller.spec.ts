@@ -357,6 +357,11 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(exp10.frozenConfigHash).toBe("6c454019d7daddf2");
     expect(exp10.state).toBe("NOT_REGISTERED");
 
+    const sq = await controller.signalQualitySummary();
+    expect(sq.tradingExecution).toBe(false);
+    expect(sq.calibrationPolicy).toContain("INSUFFICIENT CALIBRATION EVIDENCE");
+    expect(sq.lifecycleTiers).toEqual(["RESEARCH_CANDIDATE", "DISABLED", "SHADOW", "EXPERIMENTAL", "QUALIFIED"]);
+
     const notifs = await controller.listNotifications("20");
     expect(notifs.inAppOnly).toBe(true);
     expect(notifs.productionTelegramAlertsEnabled).toBe(false);

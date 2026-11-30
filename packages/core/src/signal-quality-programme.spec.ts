@@ -6,6 +6,7 @@ import {
   assessMarketDataIntegrity,
   classifyMarketRegimes,
   computeSignalQualityScore,
+  enforceAiReadOnlyGuard,
   evaluateMtfAlignment,
   evaluateProbabilityCalibration,
   evaluatePortfolioRiskAndConcentration,
@@ -185,5 +186,42 @@ describe("Signal Quality Programme Phases 1–4", () => {
     expect(port.topSymbol).toBe("TRXUSDT");
     expect(port.topSymbolPositiveSharePct).toBeCloseTo(75.0, 2);
     expect(port.netExpectancyExcludingTopSymbolR).toBe(0);
+  });
+
+  it("Phase 7: enforces AI read-only guard and rejects uncited explanations", () => {
+    const det = {
+      entryPrice: 100,
+      stopLoss: 97,
+      takeProfit: 109,
+      setupQualityScore: 82,
+      calibratedProbability: null,
+      rejectionReasons: ["STRATEGY_NOT_APPROVED"],
+      qualificationStatus: "INCONCLUSIVE"
+    };
+    const guarded = enforceAiReadOnlyGuard({
+      deterministic: det,
+      aiEnvelope: {
+        provider: "deepseek",
+        model: "deepseek-chat",
+        promptVersion: "v1",
+        snapshotHash: "abc123",
+        citations: [
+          {
+            sourceDocument: "wade-fx-setups",
+            pageOrChunkRef: "wade-fx-setups:p005",
+            concept: "BOS & Retest",
+            relationshipToSignal: "Entry confirmation",
+            knownDisagreement: "CONFLICT-OB-DEFINITION-SMC-VS-WADE",
+            implementationStatus: "IMPLEMENTED"
+          }
+        ],
+        narrativeSummary: "Setup aligned.",
+        proposedOverrides: { entryPrice: 105, qualificationStatus: "QUALIFIED" }
+      }
+    });
+    expect(guarded.aiAttemptedOverride).toBe(true);
+    expect(guarded.overrideFields).toEqual(["entryPrice", "qualificationStatus"]);
+    expect(guarded.deterministic.entryPrice).toBe(100);
+    expect(guarded.deterministic.qualificationStatus).toBe("INCONCLUSIVE");
   });
 });

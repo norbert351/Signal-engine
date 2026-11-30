@@ -1238,6 +1238,34 @@ export class DashboardController {
     };
   }
 
+  @Get("signal-quality/summary")
+  async signalQualitySummary() {
+    const valPath = resolve(process.cwd(), "../../research/signal_quality/validation_results.json");
+    const fallbackPath = resolve(process.cwd(), "research/signal_quality/validation_results.json");
+    const targetPath = existsSync(valPath) ? valPath : fallbackPath;
+    const validation = existsSync(targetPath)
+      ? (JSON.parse(readFileSync(targetPath, "utf8")) as {
+          evaluatedAt?: string;
+          intradayResults?: unknown[];
+          swingResults?: unknown[];
+        })
+      : { evaluatedAt: null, intradayResults: [], swingResults: [] };
+
+    return {
+      tradingExecution: false,
+      calibrationPolicy: "INSUFFICIENT CALIBRATION EVIDENCE unless OOS n >= 30",
+      lifecycleTiers: ["RESEARCH_CANDIDATE", "DISABLED", "SHADOW", "EXPERIMENTAL", "QUALIFIED"],
+      evaluatedAt: validation.evaluatedAt ?? null,
+      intradayCandidates: validation.intradayResults ?? [],
+      swingCandidates: validation.swingResults ?? [],
+      protectedExperiments: {
+        exp08: EXP08_FORWARD_EXPERIMENT_ID,
+        exp09: EXP09_FORWARD_EXPERIMENT_ID,
+        exp10: EXP10_FORWARD_EXPERIMENT_ID
+      }
+    };
+  }
+
   @Get("notifications")
   async listNotifications(@Query("limit") limitRaw?: string) {
     const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");
