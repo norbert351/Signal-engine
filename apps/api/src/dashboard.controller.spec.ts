@@ -387,6 +387,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(html).toContain("/dashboard/market-intelligence?symbol=");
     expect(html).toContain("/nextgen/intelligence");
     expect(html).toContain("Next-Gen Intelligence");
+    expect(html).toContain("Edge History");
+    expect(html).toContain("NO_PROVEN_EDGE");
     expect(html).toContain("15-Dimension Deterministic Reasoning Matrix");
     expect(html).toContain("svgLineChart");
     expect(html).toContain("f97254aabcaeb0b8");

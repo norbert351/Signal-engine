@@ -776,15 +776,16 @@ export const dashboardHtml = `<!doctype html>
 
       const degRows = cvRows.map((c) => {
         const sev = c.severity || "INSUFFICIENT";
-        const cls = sev === "HEALTHY" ? "ok" : sev === "WATCH" ? "warn" : "danger";
-        return '<tr><td><strong>' + esc(c.strategyId) + '</strong></td><td><span class="badge ' + cls + '">' + esc(sev) + '</span></td><td>' + esc(c.recommendedAction || "MONITOR") + '</td><td>' + (c.oosTrades ?? "—") + '</td><td>' + (c.oosExp20bps ?? "—") + '</td><td>' + esc((c.triggers || []).slice(0, 2).join(", ") || "—") + '</td></tr>';
+        const cls = sev === "HEALTHY" ? "ok" : sev === "WATCH" ? "warn" : sev === "INSUFFICIENT" ? "warn" : "danger";
+        const edgeHist = c.edgeHistoryState || (c.qualified ? "PROVEN_EDGE" : "NO_PROVEN_EDGE");
+        return '<tr><td><strong>' + esc(c.strategyId) + '</strong></td><td><span class="badge ' + cls + '">' + esc(sev) + '</span></td><td>' + esc(edgeHist) + '</td><td>' + esc(c.recommendedAction || "MONITOR") + '</td><td>' + (c.oosTrades ?? "—") + '</td><td>' + (c.oosExp20bps ?? "—") + '</td><td>' + esc((c.triggers || []).slice(0, 3).join(", ") || "—") + '</td></tr>';
       }).join("");
 
       el("content").innerHTML =
-        '<div class="banner"><strong>HYPOTHETICAL RESEARCH INTELLIGENCE</strong> — tradingExecution=false, autoPromotionAllowed=false, autoRetrainAllowed=false. Actual user account exposure is unknown.</div>' +
+        '<div class="banner"><strong>HYPOTHETICAL RESEARCH INTELLIGENCE</strong> — tradingExecution=false, autoPromotionAllowed=false, autoRetrainAllowed=false. All strategies below remain DISABLED; CRITICAL/DEGRADED labels reflect historical OOS/backtest metrics (NO_PROVEN_EDGE), not live losses. Actual user account exposure is unknown.</div>' +
         '<div class="grid">' +
           '<div class="card"><h3>Strategies Evaluated</h3><div class="metric">' + esc(si.strategiesCount ?? strategies.length) + '</div><div class="sub">Qualified: ' + esc(si.qualifiedCount ?? 0) + ' | All DISABLED</div></div>' +
-          '<div class="card"><h3>Continuous Validation</h3><div class="metric">' + esc(cv.totalStrategiesChecked ?? cvRows.length) + '</div><div class="sub">CRITICAL: ' + esc(sevCounts.CRITICAL ?? 0) + ' | DEGRADED: ' + esc(sevCounts.DEGRADED ?? 0) + ' | WATCH: ' + esc(sevCounts.WATCH ?? 0) + ' | HEALTHY: ' + esc(sevCounts.HEALTHY ?? 0) + '</div></div>' +
+          '<div class="card"><h3>Continuous Validation</h3><div class="metric">' + esc(cv.totalStrategiesChecked ?? cvRows.length) + '</div><div class="sub">CRITICAL: ' + esc(sevCounts.CRITICAL ?? 0) + ' | DEGRADED: ' + esc(sevCounts.DEGRADED ?? 0) + ' | WATCH: ' + esc(sevCounts.WATCH ?? 0) + ' | INSUFFICIENT: ' + esc(sevCounts.INSUFFICIENT ?? 0) + ' | HEALTHY: ' + esc(sevCounts.HEALTHY ?? 0) + '</div></div>' +
           '<div class="card"><h3>Calibration Policy</h3><div class="metric">OOS n &ge; 30</div><div class="sub">' + esc(d.calibrationPolicy || "INSUFFICIENT CALIBRATION EVIDENCE") + '</div></div>' +
           '<div class="card"><h3>Signal Quality Snapshot</h3><div class="metric">' + esc((sq.intradayResults || []).length + (sq.swingResults || []).length) + '</div><div class="sub">Updated: ' + fmtDate(sq.evaluatedAt || cv.generatedAt) + '</div></div>' +
         '</div>' +
@@ -792,7 +793,7 @@ export const dashboardHtml = `<!doctype html>
           (stratRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Hash</th><th>Status</th><th>Qualification</th><th>OOS Trades</th><th>OOS Exp</th><th>Overall PF</th><th>Max DD</th><th>Failed Gates</th></tr></thead><tbody>' + stratRows + '</tbody></table></div>' : '<div class="empty">No strategy compatibility report loaded yet.</div>') +
         '</div>' +
         '<div class="card"><h3>Continuous Validation &amp; Drift Monitor</h3>' +
-          (degRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Severity</th><th>Action</th><th>OOS Trades</th><th>OOS Exp</th><th>Triggers</th></tr></thead><tbody>' + degRows + '</tbody></table></div>' : '<div class="empty">No continuous validation report loaded yet. Run scripts/run_nextgen_continuous_validation.py.</div>') +
+          (degRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Severity</th><th>Edge History</th><th>Action</th><th>OOS Trades</th><th>OOS Exp</th><th>Triggers</th></tr></thead><tbody>' + degRows + '</tbody></table></div>' : '<div class="empty">No continuous validation report loaded yet. Run scripts/run_nextgen_continuous_validation.py.</div>') +
         '</div>';
     }
 
