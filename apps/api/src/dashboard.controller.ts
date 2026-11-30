@@ -1317,6 +1317,41 @@ export class DashboardController {
     };
   }
 
+  @Get("nextgen/trade-evidence")
+  async nextgenTradeEvidence() {
+    const readJson = (rel: string): Record<string, unknown> | null => {
+      const p1 = resolve(process.cwd(), "../../", rel);
+      const p2 = resolve(process.cwd(), rel);
+      const target = existsSync(p1) ? p1 : p2;
+      if (!existsSync(target)) return null;
+      try {
+        return JSON.parse(readFileSync(target, "utf8")) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    };
+
+    const manifest = readJson("research/trade_evidence_programme/trade_evidence_manifest.json");
+    const replay = readJson("research/trade_evidence_programme/equity_replay_report.json");
+    const clusters = readJson("research/trade_evidence_programme/cluster_assignment_report.json");
+    const stats = readJson("research/trade_evidence_programme/cluster_adjusted_statistics.json");
+    const regimes = readJson("research/trade_evidence_programme/regime_statistics.json");
+
+    return {
+      version: "ng-trade-evidence-api-v1",
+      tradingExecution: false,
+      hypotheticalOnly: true,
+      actualUserAccountExposureKnown: false,
+      autoPromotionAllowed: false,
+      autoRetrainAllowed: false,
+      manifest: manifest ?? { generatedAt: null, strategiesMaterialized: 0, totalRawTrades: 0 },
+      equityReplay: replay ?? { generatedAt: null, strategies: [] },
+      clusterAssignments: clusters ?? { generatedAt: null, strategies: [] },
+      clusterStatistics: stats ?? { generatedAt: null, strategies: [] },
+      regimeStatistics: regimes ?? { generatedAt: null, strategies: [] }
+    };
+  }
+
   @Get("notifications")
   async listNotifications(@Query("limit") limitRaw?: string) {
     const limit = parseIntBounded(limitRaw, 50, 1, 200, "limit");

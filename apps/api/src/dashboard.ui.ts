@@ -160,6 +160,7 @@ export const dashboardHtml = `<!doctype html>
       <button class="nav-btn" data-view="scanner">10. Market Scanner</button>
       <button class="nav-btn" data-view="track-record">11. Track Record</button>
       <button class="nav-btn" data-view="nextgen-intel">12. Next-Gen Intelligence</button>
+      <button class="nav-btn" data-view="trade-evidence">13. Trade Evidence</button>
     </aside>
     <main>
       <div class="topbar">
@@ -797,6 +798,47 @@ export const dashboardHtml = `<!doctype html>
         '</div>';
     }
 
+    async function renderTradeEvidence() {
+      el("view-title").textContent = "Trade Evidence & Cluster Validation";
+      el("view-sub").textContent = "Chronological equity replay, trade clustering, and cluster-adjusted confidence intervals (HYPOTHETICAL / DISABLED only)";
+      const d = await api("/nextgen/trade-evidence");
+      const m = d.manifest || {};
+      const replays = (d.equityReplay && d.equityReplay.strategies) || [];
+      const statsList = (d.clusterStatistics && d.clusterStatistics.strategies) || [];
+      const clustersList = (d.clusterAssignments && d.clusterAssignments.strategies) || [];
+      const statsMap = Object.fromEntries(statsList.map((s) => [s.strategyId, s]));
+      const clusMap = Object.fromEntries(clustersList.map((c) => [c.strategyId, c]));
+
+      const rows = replays.map((r) => {
+        const st = statsMap[r.strategyId] || {};
+        const oosSt = statsMap[r.strategyId + "::OOS"] || {};
+        const cl = clusMap[r.strategyId] || {};
+        const ci = st.lowerBound !== null && st.upperBound !== null ? "[" + st.lowerBound + ", " + st.upperBound + "]" : "INSUFFICIENT";
+        const oosCi = oosSt.lowerBound !== null && oosSt.upperBound !== null ? "[" + oosSt.lowerBound + ", " + oosSt.upperBound + "]" : "INSUFFICIENT";
+        return '<tr><td><strong>' + esc(r.strategyId) + '</strong></td><td><code>' + esc(r.configHash || "—") + '</code></td><td>' + esc(r.inputTradeCount) + ' / ' + esc(r.acceptedTradeCount) + '</td><td>' + esc(oosSt.rawTradeCount ?? "—") + '</td><td>' + esc(cl.timeWindowClusters ?? "—") + ' (nEff ' + esc(st.effectiveSampleSize ?? "—") + ')</td><td>' + esc(r.grossExpectancyR ?? "—") + 'R / ' + esc(r.netExpectancyR ?? "—") + 'R</td><td>' + esc(r.profitFactor ?? "—") + '</td><td>' + esc(r.maxDrawdownPct ?? "—") + '%</td><td><code>' + esc(ci) + '</code></td><td><code>' + esc(oosCi) + '</code></td><td><span class="badge warn">' + esc(st.evidenceStatus || "UNAVAILABLE") + '</span></td></tr>';
+      }).join("");
+
+      const sensRows = clustersList.map((c) => {
+        const s = c.sensitivity || {};
+        const fmtS = (k) => s[k] ? ("nEff=" + (s[k].nEff ?? "—") + " " + JSON.stringify(s[k].ci || [])) : "—";
+        return '<tr><td><strong>' + esc(c.strategyId) + '</strong></td><td>' + esc(c.rawTradeCount) + '</td><td>' + esc(c.timeWindowClusters) + '</td><td>' + esc(c.marketEventClusters) + '</td><td>' + esc(c.symbolOverlapClusters) + '</td><td><code>' + esc(fmtS("TIME_WINDOW")) + '</code></td><td><code>' + esc(fmtS("MARKET_EVENT")) + '</code></td></tr>';
+      }).join("");
+
+      el("content").innerHTML =
+        '<div class="banner"><strong>HYPOTHETICAL TRADE EVIDENCE EXPLORER</strong> — tradingExecution=false, autoPromotionAllowed=false, autoRetrainAllowed=false. Actual user account exposure is unknown. All strategies remain DISABLED.</div>' +
+        '<div class="grid">' +
+          '<div class="card"><h3>Materialized Strategies</h3><div class="metric">' + esc(m.strategiesMaterialized ?? replays.length) + '</div><div class="sub">Raw Trades: ' + esc(m.totalRawTrades ?? 0) + ' | SHA: <code>' + esc(m.tradeEvidenceSha256Prefix || "—") + '</code></div></div>' +
+          '<div class="card"><h3>Replay Assumptions</h3><div class="metric">1% Risk / $100k</div><div class="sub">Max Open: 5 | Max Same Dir: 2 | 20bps + Funding</div></div>' +
+          '<div class="card"><h3>Bootstrap Method</h3><div class="metric">' + esc(m.bootstrapIterations ?? 1000) + 'x</div><div class="sub">Seed: ' + esc(m.bootstrapSeed ?? 42) + ' | Cluster-Preserving 95% CI</div></div>' +
+        '</div>' +
+        '<div class="card"><h3>Chronological Replay &amp; Cluster-Adjusted Statistics</h3>' +
+          (rows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Hash</th><th>Raw / Admitted</th><th>OOS</th><th>Clusters (nEff)</th><th>Gross / Net Exp</th><th>PF</th><th>Max DD</th><th>Overall 95% CI</th><th>OOS 95% CI</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty">No trade evidence replay report loaded yet. Run scripts/run_trade_evidence_programme.py.</div>') +
+        '</div>' +
+        '<div class="card"><h3>Clustering Method Sensitivity</h3>' +
+          (sensRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Trades</th><th>4h Window</th><th>Market Event</th><th>Symbol Overlap</th><th>Time-Window CI</th><th>Market-Event CI</th></tr></thead><tbody>' + sensRows + '</tbody></table></div>' : '<div class="empty">No clustering report loaded yet.</div>') +
+        '</div>';
+    }
+
     async function render() {
       try {
         el("content").innerHTML = '<div class="empty">Loading...</div>';
@@ -812,6 +854,7 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "settings") await renderSettings();
         else if (currentView === "track-record") await renderTrackRecord();
         else if (currentView === "nextgen-intel") await renderNextgenIntelligence();
+        else if (currentView === "trade-evidence") await renderTradeEvidence();
       } catch (err) {
         if (err && err.status === 401) {
           const hadToken = typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("signal_dashboard_token"));

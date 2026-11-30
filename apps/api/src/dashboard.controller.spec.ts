@@ -373,6 +373,13 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(ng.autoPromotionAllowed).toBe(false);
     expect(ng.autoRetrainAllowed).toBe(false);
     expect(ng.protectedExperiments.exp10).toBe("EXP-10-SWING-1D-DONCHIAN-SHADOW-V1");
+
+    const te = await controller.nextgenTradeEvidence();
+    expect(te.tradingExecution).toBe(false);
+    expect(te.hypotheticalOnly).toBe(true);
+    expect(te.actualUserAccountExposureKnown).toBe(false);
+    expect(te.autoPromotionAllowed).toBe(false);
+    expect(te.autoRetrainAllowed).toBe(false);
   });
 
   it("serves the 9-view institutional intelligence dashboard HTML with safety banners and live capabilities", () => {
@@ -386,6 +393,8 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(html).toContain("/dashboard/live-markets");
     expect(html).toContain("/dashboard/market-intelligence?symbol=");
     expect(html).toContain("/nextgen/intelligence");
+    expect(html).toContain("/nextgen/trade-evidence");
+    expect(html).toContain("Trade Evidence");
     expect(html).toContain("Next-Gen Intelligence");
     expect(html).toContain("Edge History");
     expect(html).toContain("NO_PROVEN_EDGE");
