@@ -28,6 +28,7 @@ export const EXP10_FROZEN_SPEC = {
   prospectiveExecutionModel: EXP10_PROSPECTIVE_EXECUTION_MODEL,
   params: DONCHIAN_SWING_PARAMS,
   maxDailyStaleMs: 36 * 3_600_000,
+  maxLivePriceStaleMs: 15 * 60_000,
   partialOutageFailureThreshold: 4,
   observationTargets: {
     minimumDays: 90,
@@ -124,6 +125,8 @@ export type Exp10CandidateSignal = {
   evaluationTime: number;
   entryTime: number;
   entryPrice: number;
+  livePriceTimestampMs: number;
+  livePriceSource: string;
   referenceNextBarOpen: number | null;
   entrySlippageVsOpenBps: number | null;
   stopLossPrice: number;
@@ -157,6 +160,8 @@ export function evaluateExp10OnDailyClose(input: {
   symbol: string;
   candles1d: readonly DonchianBarInput[];
   livePriceAtEval: number;
+  livePriceTimestampMs: number;
+  livePriceSource?: string;
   referenceNextBarOpen?: number | null;
   configurationHash: string;
   experimentStartedAtMs: number;
@@ -166,6 +171,15 @@ export function evaluateExp10OnDailyClose(input: {
 
   if (!Number.isFinite(input.livePriceAtEval) || input.livePriceAtEval <= 0) {
     return { symbol: input.symbol, dataQualityState: "INVALID", signal: null, skipReason: "INVALID_LIVE_PRICE", rejectedCount: 0 };
+  }
+  if (!Number.isFinite(input.livePriceTimestampMs)) {
+    return { symbol: input.symbol, dataQualityState: "INVALID", signal: null, skipReason: "INVALID_LIVE_PRICE_TIMESTAMP", rejectedCount: 0 };
+  }
+  if (input.livePriceTimestampMs > input.evalTimeMs) {
+    return { symbol: input.symbol, dataQualityState: "INVALID", signal: null, skipReason: "FUTURE_LIVE_PRICE", rejectedCount: 0 };
+  }
+  if (input.evalTimeMs - input.livePriceTimestampMs > EXP10_FROZEN_SPEC.maxLivePriceStaleMs) {
+    return { symbol: input.symbol, dataQualityState: "STALE", signal: null, skipReason: "STALE_LIVE_PRICE", rejectedCount: 0 };
   }
 
   const closedOnly = input.candles1d.filter((c) => {
@@ -313,6 +327,8 @@ export function evaluateExp10OnDailyClose(input: {
       evaluationTime: input.evalTimeMs,
       entryTime: input.evalTimeMs,
       entryPrice: Number(entryPrice.toFixed(8)),
+      livePriceTimestampMs: input.livePriceTimestampMs,
+      livePriceSource: input.livePriceSource ?? "binance_usdm_ticker_price",
       referenceNextBarOpen: refOpen,
       entrySlippageVsOpenBps: slipBps,
       stopLossPrice: Number(stopLossPrice.toFixed(8)),

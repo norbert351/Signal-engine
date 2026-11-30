@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "auditedAt": "2026-11-30T00:47:45Z",
+  "outcome": "EXP-10 REGISTERED — OWNER_APPROVED — NOT RUNNING",
+  "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+  "databaseRegistrationId": "dfdd60ad-f318-4641-9154-27affa04d385",
+  "auditLogId": "047f924b-8388-4545-aa53-53bb78e30b22",
+  "state": "OWNER_APPROVED",
+  "startedAt": null,
+  "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "strategyVersion": "1.0.0",
+  "frozenConfigurationHash": "6c454019d7daddf2",
+  "qualificationStatus": "INCONCLUSIVE",
+  "bonferroniPValue": 0.06002,
+  "bonferroniAlpha": 0.004167,
+  "qualified": false,
+  "tradingExecution": false,
+  "exp10EnabledEnv": false,
+  "cronInstalled": false,
+  "prospectiveSignalsCount": 0,
+  "migrationApplied": "0022_exp10_forward_portfolio_snapshots.sql",
+  "protectedState": {
+    "exp08": { "experimentId": "EXP-08-FORWARD-SHADOW-V1", "configurationHash": "b62f70677f206c08", "state": "RUNNING" },
+    "exp09": { "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1", "configurationHash": "f97254aabcaeb0b8", "state": "RUNNING" },
+    "tonusdt": { "enabled": false, "available": false },
+    "all12NextGenStrategiesDisabled": true
+  },
+  "tests": {
+    "pnpmBuildAll": "PASS",
+    "core": { "files": 29, "passed": 153, "failed": 0 },
+    "api": { "files": 6, "passed": 38, "failed": 0 },
+    "worker": { "files": 9, "passed": 59, "failed": 0 },
+    "pythonUnittest": { "tests": 10, "passed": 10, "failed": 0 }
+  },
+  "gates": {
+    "G1": "PASS", "G2": "PASS", "G3": "PASS", "G4": "PASS", "G5": "PASS",
+    "G6": "PASS", "G7": "PASS", "G8": "PASS", "G9": "PASS", "G10": "PASS",
+    "G11": "PASS", "G12": "PASS", "G13": "PASS", "G14": "PASS", "G15": "PASS"
+  }
+}

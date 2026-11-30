@@ -41,10 +41,15 @@ const LOCK_FILE = "/tmp/exp10-swing-1d-donchian-shadow-v1.lock";
 const DAY_MS = 86_400_000;
 
 async function fetchPublicBinance1dAndLive(symbol, limit = 150) {
-  const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=1d&limit=${limit}`;
-  const resp = await fetch(url, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" } });
-  if (!resp.ok) throw new Error(`Binance 1d klines HTTP ${resp.status} for ${symbol}`);
-  const rows = await resp.json();
+  const klineUrl = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=1d&limit=${limit}`;
+  const tickerUrl = `https://fapi.binance.com/fapi/v1/ticker/price?symbol=${symbol}`;
+  const [kResp, tResp] = await Promise.all([
+    fetch(klineUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" } }),
+    fetch(tickerUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" } })
+  ]);
+  if (!kResp.ok) throw new Error(`Binance 1d klines HTTP ${kResp.status} for ${symbol}`);
+  if (!tResp.ok) throw new Error(`Binance ticker/price HTTP ${tResp.status} for ${symbol}`);
+  const [rows, ticker] = await Promise.all([kResp.json(), tResp.json()]);
   const now = Date.now();
   const candles = rows.map((r) => ({
     openTime: Number(r[0]),
@@ -57,9 +62,16 @@ async function fetchPublicBinance1dAndLive(symbol, limit = 150) {
     complete: Number(r[6]) <= now
   }));
   const latestBar = candles[candles.length - 1];
-  const livePriceAtEval = latestBar ? latestBar.close : NaN;
+  const livePriceAtEval = Number(ticker.price);
+  const livePriceTimestampMs = Number(ticker.time ?? now);
   const referenceNextBarOpen = latestBar && !latestBar.complete ? latestBar.open : null;
-  return { candles, livePriceAtEval, referenceNextBarOpen };
+  return {
+    candles,
+    livePriceAtEval,
+    livePriceTimestampMs,
+    livePriceSource: "binance_usdm_ticker_price",
+    referenceNextBarOpen
+  };
 }
 
 export async function runExp10Cycle(deps = {}) {
@@ -103,7 +115,6 @@ export async function runExp10Cycle(deps = {}) {
     }
   }
 
-  const healthySymbols = ACTIVE_SYMBOLS.length - missingSymbols.length;
   const candidates = [];
   for (const sym of ACTIVE_SYMBOLS) {
     const data = symbolData.get(sym);
@@ -112,6 +123,8 @@ export async function runExp10Cycle(deps = {}) {
       symbol: sym,
       candles1d: data.candles,
       livePriceAtEval: data.livePriceAtEval,
+      livePriceTimestampMs: data.livePriceTimestampMs ?? nowMs,
+      livePriceSource: data.livePriceSource ?? "binance_usdm_ticker_price",
       referenceNextBarOpen: data.referenceNextBarOpen,
       configurationHash: exp.configurationHash,
       experimentStartedAtMs: expStartedAtMs,
@@ -123,6 +136,8 @@ export async function runExp10Cycle(deps = {}) {
       candidates.push(res.signal);
     }
   }
+  const uniqueMissing = [...new Set(missingSymbols)];
+  const healthySymbols = ACTIVE_SYMBOLS.length - uniqueMissing.length;
 
   const pendingRows = await (deps.listPendingForwardSignalsDb ?? listPendingForwardSignalsDb)(EXP10_FORWARD_EXPERIMENT_ID, 200);
   const openRefs = pendingRows
@@ -169,6 +184,8 @@ export async function runExp10Cycle(deps = {}) {
       metadata: {
         direction: sig.direction,
         prospectiveExecutionModel: sig.prospectiveExecutionModel,
+        livePriceTimestampMs: sig.livePriceTimestampMs,
+        livePriceSource: sig.livePriceSource,
         referenceNextBarOpen: sig.referenceNextBarOpen,
         entrySlippageVsOpenBps: sig.entrySlippageVsOpenBps,
         donchianHigh: sig.donchianHigh,
@@ -291,7 +308,7 @@ export async function runExp10Cycle(deps = {}) {
     drawdown20bpsPct: analytics.maxDrawdown20bpsPct.toFixed(4),
     drawdown30bpsPct: analytics.maxDrawdown30bpsPct.toFixed(4),
     healthySymbols,
-    missingSymbols: [...new Set(missingSymbols)],
+    missingSymbols: uniqueMissing,
     metadata: {
       topSymbol: analytics.concentration.topSymbol,
       trxUsdtShareOfPositiveRPct: analytics.concentration.trxUsdtShareOfPositiveRPct
@@ -311,7 +328,7 @@ export async function runExp10Cycle(deps = {}) {
       ...(exp.checkpoint ?? {}),
       lastSnapshotDateUtc: snapshotDateUtc,
       healthySymbols,
-      missingSymbols: [...new Set(missingSymbols)]
+      missingSymbols: uniqueMissing
     }
   });
 
