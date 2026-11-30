@@ -3,6 +3,14 @@ import { readFile, statfs } from "node:fs/promises";
 import { sql } from "@signal-engine/database";
 import { isCandleStale, isForexMarketClosed, TwelveDataProvider, type CandleInterval } from "@signal-engine/market-data";
 import {
+  EXP10_FORWARD_EXPERIMENT_ID,
+  EXP10_FROZEN_CONFIG_HASH
+} from "@signal-engine/core";
+import {
+  getForwardExperimentDb,
+  listForwardDailySnapshotsDb
+} from "@signal-engine/database";
+import {
   applyRetention,
   backfillSummary,
   backtestOperationalSummary,
@@ -619,6 +627,79 @@ async function checkBackfill() {
   }
 }
 
+export function evaluateExp10AlertConditions(input: {
+  nowMs: number;
+  experiment: { state: string; configurationHash: string; lastEvaluationAt: Date | string | null } | null;
+  latestSnapshot?: { drawdown20bpsPct: string | number; missingSymbols: string[] } | null;
+}): Array<{ dedupeKey: string; severity: "info" | "warning" | "critical"; message: string }> {
+  if (!input.experiment) return [];
+  const alerts: Array<{ dedupeKey: string; severity: "info" | "warning" | "critical"; message: string }> = [];
+  if (input.experiment.configurationHash !== EXP10_FROZEN_CONFIG_HASH) {
+    alerts.push({
+      dedupeKey: "exp10:hash_mismatch",
+      severity: "critical",
+      message: `EXP-10 configuration hash mismatch: expected ${EXP10_FROZEN_CONFIG_HASH}, got ${input.experiment.configurationHash}`
+    });
+  }
+  if (input.experiment.state === "RUNNING" && input.experiment.lastEvaluationAt) {
+    const ageMs = input.nowMs - new Date(input.experiment.lastEvaluationAt).getTime();
+    if (ageMs > 26 * 3_600_000) {
+      alerts.push({
+        dedupeKey: "exp10:missed_daily_eval",
+        severity: "warning",
+        message: `EXP-10 missed daily evaluation (${Math.round(ageMs / 3_600_000)}h since last run)`
+      });
+    }
+  }
+  if (input.experiment.state === "FAILED" || input.experiment.state === "DEGRADED") {
+    alerts.push({
+      dedupeKey: "exp10:experiment_degraded",
+      severity: "critical",
+      message: `EXP-10 experiment entered state=${input.experiment.state}`
+    });
+  }
+  if (input.latestSnapshot) {
+    const dd = Number(input.latestSnapshot.drawdown20bpsPct ?? 0);
+    if (dd > 15.0) {
+      alerts.push({
+        dedupeKey: "exp10:excessive_drawdown",
+        severity: "warning",
+        message: `EXP-10 hypothetical 20bps drawdown ${dd.toFixed(2)}% exceeds 15% pause threshold`
+      });
+    }
+    if ((input.latestSnapshot.missingSymbols?.length ?? 0) >= 4) {
+      alerts.push({
+        dedupeKey: "exp10:stale_daily_candles",
+        severity: "warning",
+        message: `EXP-10 had ${input.latestSnapshot.missingSymbols.length} missing/stale symbols on latest daily run`
+      });
+    }
+  }
+  return alerts;
+}
+
+async function checkExp10ForwardHealth(now: Date) {
+  try {
+    const exp = await getForwardExperimentDb(EXP10_FORWARD_EXPERIMENT_ID);
+    if (!exp) {
+      await resolveComponentAlerts("exp10", []);
+      return;
+    }
+    const snaps = await listForwardDailySnapshotsDb(EXP10_FORWARD_EXPERIMENT_ID, 1);
+    const active = evaluateExp10AlertConditions({
+      nowMs: now.getTime(),
+      experiment: exp,
+      latestSnapshot: snaps[0] ?? null
+    });
+    for (const a of active) {
+      await emitAlert({ component: "exp10", severity: a.severity, dedupeKey: a.dedupeKey, message: a.message });
+    }
+    await resolveComponentAlerts("exp10", active.map((a) => a.dedupeKey));
+  } catch (error) {
+    console.error("EXP-10 monitoring check failed", error instanceof Error ? error.message : error);
+  }
+}
+
 let lastRetention = 0;
 let lastRetentionDetails: Record<string, unknown> = {};
 async function maybeRetention() {
@@ -658,6 +739,7 @@ export async function runMonitoring() {
   await checkQueuesAndBacktests();
   await checkNotifications();
   await checkBackfill();
+  await checkExp10ForwardHealth(now);
   await maybeRetention();
   const durationMs = Date.now() - started;
   await recordHealth("monitor", "ok", { durationMs, completedAt: new Date().toISOString() });

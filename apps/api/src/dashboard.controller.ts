@@ -17,11 +17,15 @@ import {
   EXP09_FORWARD_EXPERIMENT_ID,
   EXP09_FROZEN_CONFIG_HASH,
   EXP09_FROZEN_SPEC,
+  EXP10_FORWARD_EXPERIMENT_ID,
+  EXP10_FROZEN_CONFIG_HASH,
+  EXP10_FROZEN_SPEC,
   explainSignalWithDeepSeek,
   HTF_HYPOTHESIS_SPECS,
   MARKET_RESEARCH_PROMPT_VERSION,
   rankSignals,
   runMarketResearchAiAnalysis,
+  summarizeExp10ProspectiveAnalytics,
   supportResistance,
   type Candle,
   type MarketResearchAiResult
@@ -32,11 +36,13 @@ import {
   botRuntimeState,
   db,
   findCachedAiModelRun,
+  getForwardExperimentDb,
   instruments,
   listAiProviderStatuses,
   listCrossMarketRelationships,
   listEconomicEvents,
   listForwardAuditLogsDb,
+  listForwardDailySnapshotsDb,
   listForwardExperimentsDb,
   listForwardSignalsDb,
   listMarketIntelligenceSnapshots,
@@ -161,6 +167,7 @@ export class DashboardController {
       experiments,
       exp08Signals,
       exp09Signals,
+      exp10Signals,
       backtests,
       freshness,
       alerts,
@@ -175,6 +182,7 @@ export class DashboardController {
       safeDb("experiments", listForwardExperimentsDb(20), []),
       safeDb("exp08Signals", listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200), []),
       safeDb("exp09Signals", listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200), []),
+      safeDb("exp10Signals", listForwardSignalsDb(EXP10_FORWARD_EXPERIMENT_ID, 200), []),
       safeDb("backtests", listBacktests(), []),
       safeDb("freshness", Promise.resolve(candleFreshness()).then((rows) => [...rows]), []),
       safeDb("alerts", listAlerts(100, false), []),
@@ -251,7 +259,8 @@ export class DashboardController {
       prospectiveExperiments: {
         separationNotice: "Prospective shadow observations are strictly isolated per experiment and never combined with historical backtests.",
         exp08: summarizeExp(EXP08_FORWARD_EXPERIMENT_ID, exp08Signals),
-        exp09: summarizeExp(EXP09_FORWARD_EXPERIMENT_ID, exp09Signals)
+        exp09: summarizeExp(EXP09_FORWARD_EXPERIMENT_ID, exp09Signals),
+        exp10: summarizeExp(EXP10_FORWARD_EXPERIMENT_ID, exp10Signals)
       },
       historicalBacktests: {
         separationNotice: "Historical backtest results are research-only and never mixed with prospective shadow metrics.",
@@ -1155,18 +1164,20 @@ export class DashboardController {
 
   @Get("analytics/risk")
   async analyticsRisk() {
-    const [exp08Signals, exp09Signals, shadowEvals] = await Promise.all([
+    const [exp08Signals, exp09Signals, exp10Signals, shadowEvals] = await Promise.all([
       listForwardSignalsDb(EXP08_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
       listForwardSignalsDb(EXP09_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
+      listForwardSignalsDb(EXP10_FORWARD_EXPERIMENT_ID, 200).catch(() => []),
       listShadowSignalEvaluations(undefined, 200).catch(() => [])
     ]);
 
     const openExp08 = exp08Signals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
     const openExp09 = exp09Signals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
+    const openExp10 = exp10Signals.filter((s) => s.decision === "ACCEPTED" && s.outcomeStatus === "PENDING_OUTCOME");
     const openShadow = shadowEvals.filter((s) => s.lifecycleState === "ACTIVE" && s.outcomeStatus === "PENDING");
 
     const instrumentConcentration: Record<string, number> = {};
-    for (const s of [...openExp08, ...openExp09]) {
+    for (const s of [...openExp08, ...openExp09, ...openExp10]) {
       instrumentConcentration[s.instrument] = (instrumentConcentration[s.instrument] ?? 0) + 1;
     }
 
@@ -1176,12 +1187,54 @@ export class DashboardController {
       exposureScope: "HYPOTHETICAL_SIGNAL_EXPOSURE_ONLY",
       exp08RiskSpec: EXP08_FROZEN_SPEC,
       exp09RiskSpec: EXP09_FROZEN_SPEC,
+      exp10RiskSpec: EXP10_FROZEN_SPEC,
       concurrentHypothetical: {
         exp08Open: openExp08.length,
         exp09Open: openExp09.length,
+        exp10Open: openExp10.length,
         shadowOpen: openShadow.length
       },
       instrumentConcentration
+    };
+  }
+
+  @Get("experiments/exp10")
+  async exp10ShadowSummary() {
+    const [exp, signals, snapshots, auditLogs] = await Promise.all([
+      getForwardExperimentDb(EXP10_FORWARD_EXPERIMENT_ID).catch(() => null),
+      listForwardSignalsDb(EXP10_FORWARD_EXPERIMENT_ID, 1000).catch(() => []),
+      listForwardDailySnapshotsDb(EXP10_FORWARD_EXPERIMENT_ID, 180).catch(() => []),
+      listForwardAuditLogsDb(EXP10_FORWARD_EXPERIMENT_ID, 50).catch(() => [])
+    ]);
+
+    const analytics = summarizeExp10ProspectiveAnalytics(
+      signals.map((s) => {
+        const m = (s.metadata ?? {}) as Record<string, unknown>;
+        return {
+          symbol: s.instrument,
+          decision: s.decision,
+          outcomeStatus: s.outcomeStatus,
+          grossR: typeof m.grossR === "number" ? m.grossR : null,
+          netR20bps: s.realizedNetR !== null ? Number(s.realizedNetR) : null,
+          netR30bps: typeof m.netR30bps === "number" ? m.netR30bps : null,
+          evaluationTimestampMs: new Date(s.evaluationTimestamp).getTime()
+        };
+      })
+    );
+
+    return {
+      hypotheticalOnly: true,
+      tradingExecution: false,
+      separationNotice: "Prospective EXP-10 shadow metrics are strictly hypothetical and never mixed with historical backtests.",
+      experimentId: EXP10_FORWARD_EXPERIMENT_ID,
+      frozenConfigHash: EXP10_FROZEN_CONFIG_HASH,
+      spec: EXP10_FROZEN_SPEC,
+      state: exp?.state ?? "NOT_REGISTERED",
+      startedAt: exp?.startedAt ?? null,
+      lastEvaluationAt: exp?.lastEvaluationAt ?? null,
+      analytics,
+      dailySnapshots: snapshots,
+      recentAuditLogs: auditLogs
     };
   }
 

@@ -1733,6 +1733,32 @@ export const researchForwardAuditLogs = pgTable(
   (t) => [index("rfal_exp_created_idx").on(t.researchExperimentId, t.createdAt)]
 );
 
+export const researchForwardDailySnapshots = pgTable(
+  "research_forward_daily_snapshots",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    researchExperimentId: varchar("research_experiment_id", { length: 96 })
+      .notNull()
+      .references(() => researchForwardExperiments.experimentId),
+    snapshotDateUtc: varchar("snapshot_date_utc", { length: 10 }).notNull(),
+    configurationHash: varchar("configuration_hash", { length: 64 }).notNull(),
+    openPositions: integer("open_positions").notNull().default(0),
+    closedTrades: integer("closed_trades").notNull().default(0),
+    equity20bps: numeric("equity_20bps", { precision: 14, scale: 6 }).notNull().default("1.0"),
+    equity30bps: numeric("equity_30bps", { precision: 14, scale: 6 }).notNull().default("1.0"),
+    drawdown20bpsPct: numeric("drawdown_20bps_pct", { precision: 8, scale: 4 }).notNull().default("0.0"),
+    drawdown30bpsPct: numeric("drawdown_30bps_pct", { precision: 8, scale: 4 }).notNull().default("0.0"),
+    healthySymbols: integer("healthy_symbols").notNull().default(0),
+    missingSymbols: jsonb("missing_symbols").$type<string[]>().notNull().default([]),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [
+    uniqueIndex("rfds_exp_date_uq").on(t.researchExperimentId, t.snapshotDateUtc),
+    index("rfds_exp_created_idx").on(t.researchExperimentId, t.createdAt)
+  ]
+);
+
 export const signalOutputRecords = pgTable(
   "signal_output_records",
   {

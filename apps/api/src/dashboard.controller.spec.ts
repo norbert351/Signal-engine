@@ -113,6 +113,8 @@ vi.mock("@signal-engine/database", () => ({
   listShadowTransitionsDb: vi.fn(async () => [{ fromState: null, toState: "DETECTED" }]),
   listStrategySignalsDb: vi.fn(async () => []),
   listForwardAuditLogsDb: vi.fn(async () => []),
+  getForwardExperimentDb: vi.fn(async () => null),
+  listForwardDailySnapshotsDb: vi.fn(async () => []),
   findCachedAiModelRun: vi.fn(async () => null),
   persistSignalAiRun: vi.fn(async (input: Record<string, unknown>) => ({ id: "ai-run-1", ...input })),
   listAiProviderStatuses: vi.fn(async () => [
@@ -347,6 +349,13 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     const risk = await controller.analyticsRisk();
     expect(risk.actualUserAccountExposureKnown).toBe(false);
     expect(risk.concurrentHypothetical.exp09Open).toBe(1);
+    expect(risk.concurrentHypothetical.exp10Open).toBe(0);
+
+    const exp10 = await controller.exp10ShadowSummary();
+    expect(exp10.hypotheticalOnly).toBe(true);
+    expect(exp10.tradingExecution).toBe(false);
+    expect(exp10.frozenConfigHash).toBe("6c454019d7daddf2");
+    expect(exp10.state).toBe("NOT_REGISTERED");
 
     const notifs = await controller.listNotifications("20");
     expect(notifs.inAppOnly).toBe(true);

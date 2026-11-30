@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "./index.js";
 import {
   researchForwardAuditLogs,
+  researchForwardDailySnapshots,
   researchForwardExperiments,
   researchForwardSignals
 } from "./schema.js";
@@ -112,4 +113,24 @@ export async function updateForwardSignalOutcomeDb(input: {
     )
     .returning();
   return row ?? null;
+}
+
+export async function insertForwardDailySnapshotIdempotentDb(input: typeof researchForwardDailySnapshots.$inferInsert) {
+  const rows = await db
+    .insert(researchForwardDailySnapshots)
+    .values(input)
+    .onConflictDoNothing({
+      target: [researchForwardDailySnapshots.researchExperimentId, researchForwardDailySnapshots.snapshotDateUtc]
+    })
+    .returning();
+  return rows[0] ?? null;
+}
+
+export async function listForwardDailySnapshotsDb(experimentId: string, limit = 180) {
+  return db
+    .select()
+    .from(researchForwardDailySnapshots)
+    .where(eq(researchForwardDailySnapshots.researchExperimentId, experimentId))
+    .orderBy(desc(researchForwardDailySnapshots.snapshotDateUtc))
+    .limit(limit);
 }
