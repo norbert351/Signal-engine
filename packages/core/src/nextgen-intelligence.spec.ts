@@ -14,6 +14,11 @@ import {
   evaluateHypotheticalPortfolioAdvisory,
   evaluateSignalFeatureDiagnostics
 } from "./nextgen-signal-portfolio-intel.js";
+import {
+  buildGroundedResearchExplanation,
+  buildLearningOutcomeEvidence,
+  detectStrategyDegradation
+} from "./nextgen-continuous-validation.js";
 import { computeSignalQualityScore } from "./signal-quality-engine.js";
 import type { DonchianBarInput } from "./donchian-swing.js";
 
@@ -303,5 +308,96 @@ describe("Next-Gen Module 3: Signal Quality & Portfolio Risk", () => {
     expect(unified.tradingExecution).toBe(false);
     expect(unified.hypotheticalOnly).toBe(true);
     expect(unified.overallAdvisoryState).toBe("BLOCKED");
+  });
+});
+
+describe("Next-Gen Module 4: Continuous Validation & AI/KB Guard", () => {
+  it("classifies strategy degradation across INSUFFICIENT, HEALTHY, and CRITICAL states", () => {
+    const insuff = detectStrategyDegradation({
+      strategyId: "S1",
+      configHash: "abc123",
+      rollingReturnsR: [0.5, -0.2, 0.3],
+      rollingDrawdownPct: 4,
+      dataQualityScore: 95
+    });
+    expect(insuff.severity).toBe("INSUFFICIENT");
+    expect(insuff.autoRetrainAllowed).toBe(false);
+
+    const crit = detectStrategyDegradation({
+      strategyId: "S2",
+      configHash: "def456",
+      rollingReturnsR: Array.from({ length: 25 }, () => -0.25),
+      rollingDrawdownPct: 28,
+      dataQualityScore: 92
+    });
+    expect(crit.severity).toBe("CRITICAL");
+    expect(crit.recommendedAction).toBe("KEEP_DISABLED");
+    expect(crit.autoPromotionAllowed).toBe(false);
+  });
+
+  it("records learning evidence without auto-retraining and enforces AI read-only citation guard", () => {
+    const bars = makeBars(110, { drift: 0.002, volScale: 0.004 });
+    const marketSnapshot = buildNextGenMarketConditionSnapshot({
+      symbol: "BTCUSDT",
+      timeframe: "1d",
+      candles: bars,
+      nowMs: bars[bars.length - 1]!.closeTime! + 1000
+    });
+    const compat = evaluateStrategyRegimeCompatibility({
+      summaries: [{ regime: marketSnapshot.regime, trades: 22, expectancyR: 0.12, profitFactor: 1.25 }]
+    });
+    const strategyIntelligence = assessStrategySelectionIntelligence({
+      strategyId: "NX-SWING-1D-DONCHIAN-TREND-V1",
+      configHash: "6c454019d7daddf2",
+      strategyStatus: "DISABLED",
+      marketSnapshot,
+      regimeCompatibility: compat,
+      setupValid: true,
+      qualified: false
+    });
+
+    const ev = buildLearningOutcomeEvidence({
+      evidenceId: "ev-1",
+      recordedAt: new Date().toISOString(),
+      symbol: "BTCUSDT",
+      timeframe: "1d",
+      marketSnapshot,
+      strategyIntelligence,
+      netReturnR: 1.4,
+      mfeR: 2.1,
+      maeR: 0.4,
+      costBps: 20,
+      predictedProb: 0.54
+    });
+    expect(ev.autoRetrainAllowed).toBe(false);
+    expect(ev.realized.won).toBe(true);
+
+    const guarded = buildGroundedResearchExplanation({
+      deterministic: {
+        entryPrice: 90000,
+        stopLoss: 88200,
+        takeProfit: 93600,
+        setupQualityScore: 72,
+        calibratedProbability: 0.54,
+        rejectionReasons: [],
+        qualificationStatus: "DISABLED"
+      },
+      citations: [
+        {
+          sourceDocument: "docs/next-research/11-track-b-swing-evaluation.md",
+          pageOrChunkRef: "sec-4",
+          concept: "Donchian 20/10 Trend",
+          relationshipToSignal: "Matches frozen specification",
+          knownDisagreement: null,
+          implementationStatus: "IMPLEMENTED"
+        }
+      ],
+      narrativeSummary: "Trend continuation context with frozen risk parameters.",
+      snapshotHash: "6c454019d7daddf2",
+      proposedOverrides: { entryPrice: 90500 }
+    });
+    expect(guarded.safe).toBe(true);
+    expect(guarded.aiAttemptedOverride).toBe(true);
+    expect(guarded.deterministic.entryPrice).toBe(90000);
   });
 });

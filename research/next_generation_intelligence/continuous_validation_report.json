@@ -1,0 +1,286 @@
+{
+  "generatedAt": "2026-11-30T18:12:45.364260+00:00",
+  "version": "ng-continuous-validation-v1",
+  "tradingExecution": false,
+  "autoRetrainAllowed": false,
+  "autoPromotionAllowed": false,
+  "preflight": {
+    "ok": true,
+    "memAvailableMb": 3333.6,
+    "minRequiredMb": 400.0,
+    "loadAvg": [
+      3.45,
+      5.03,
+      5.18
+    ]
+  },
+  "totalStrategiesChecked": 14,
+  "severityCounts": {
+    "CRITICAL": 7,
+    "DEGRADED": 2,
+    "WATCH": 1,
+    "HEALTHY": 4
+  },
+  "strategies": [
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "configHash": "acab8c2a8f9d512e",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 77,
+      "oosExp20bps": -0.2168,
+      "overallPf20bps": 0.8105,
+      "maxDrawdownPct20bps": 36.71,
+      "triggers": [
+        "NEGATIVE_OOS_EXPECTANCY:-0.2168",
+        "LOW_PF:0.8105",
+        "EXCESS_DRAWDOWN:36.71%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "configHash": "b8aab764e702dc80",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 510,
+      "oosExp20bps": -0.1406,
+      "overallPf20bps": 0.7972,
+      "maxDrawdownPct20bps": 96.56,
+      "triggers": [
+        "NEGATIVE_OOS_EXPECTANCY:-0.1406",
+        "LOW_PF:0.7972",
+        "EXCESS_DRAWDOWN:96.56%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "configHash": "f2293ebe57856f7b",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "DEGRADED",
+      "oosTrades": 47,
+      "oosExp20bps": 0.0329,
+      "overallPf20bps": 1.4728,
+      "maxDrawdownPct20bps": 7.48,
+      "triggers": [
+        "CALIBRATION_BELOW_BASELINE:0.2438>0.2309"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "configHash": "a099d336a15d3c0d",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 37,
+      "oosExp20bps": -0.1821,
+      "overallPf20bps": 0.9699,
+      "maxDrawdownPct20bps": 16.97,
+      "triggers": [
+        "NEGATIVE_OOS_EXPECTANCY:-0.1821",
+        "SUB_1_PF:0.9699"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "configHash": "08d640e0e5f9a97d",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "WATCH",
+      "oosTrades": 123,
+      "oosExp20bps": 0.1131,
+      "overallPf20bps": 1.1681,
+      "maxDrawdownPct20bps": 18.44,
+      "triggers": [],
+      "recommendedAction": "REVIEW"
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "configHash": "d209a428a0db93ba",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 87,
+      "oosExp20bps": -0.049,
+      "overallPf20bps": 0.9997,
+      "maxDrawdownPct20bps": 32.22,
+      "triggers": [
+        "SUB_BREAKEVEN_OOS_EXPECTANCY:-0.049",
+        "SUB_1_PF:0.9997",
+        "EXCESS_DRAWDOWN:32.22%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "configHash": "3441a2c0a35053f4",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "HEALTHY",
+      "oosTrades": 20,
+      "oosExp20bps": 0.447,
+      "overallPf20bps": 1.4709,
+      "maxDrawdownPct20bps": 9.97,
+      "triggers": [],
+      "recommendedAction": "MONITOR"
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "configHash": "93e859eb2a4efcb9",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "HEALTHY",
+      "oosTrades": 15,
+      "oosExp20bps": 0.1326,
+      "overallPf20bps": 1.6139,
+      "maxDrawdownPct20bps": 5.13,
+      "triggers": [],
+      "recommendedAction": "MONITOR"
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "configHash": "0a75ef8f0840eeb1",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 22,
+      "oosExp20bps": -0.1742,
+      "overallPf20bps": 0.9676,
+      "maxDrawdownPct20bps": 12.34,
+      "triggers": [
+        "NEGATIVE_OOS_EXPECTANCY:-0.1742",
+        "SUB_1_PF:0.9676"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "configHash": "fd650b25aa52fccf",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "DEGRADED",
+      "oosTrades": 123,
+      "oosExp20bps": -0.0562,
+      "overallPf20bps": 1.0323,
+      "maxDrawdownPct20bps": 20.41,
+      "triggers": [
+        "SUB_BREAKEVEN_OOS_EXPECTANCY:-0.0562",
+        "EXCESS_DRAWDOWN:20.41%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "configHash": "4fa0a2d38c933565",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 84,
+      "oosExp20bps": 0.1417,
+      "overallPf20bps": 0.998,
+      "maxDrawdownPct20bps": 30.39,
+      "triggers": [
+        "SUB_1_PF:0.998",
+        "EXCESS_DRAWDOWN:30.39%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "configHash": "34419c2d5d52649a",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "CRITICAL",
+      "oosTrades": 178,
+      "oosExp20bps": -0.1301,
+      "overallPf20bps": 0.9533,
+      "maxDrawdownPct20bps": 32.46,
+      "triggers": [
+        "NEGATIVE_OOS_EXPECTANCY:-0.1301",
+        "SUB_1_PF:0.9533",
+        "EXCESS_DRAWDOWN:32.46%"
+      ],
+      "recommendedAction": "KEEP_DISABLED"
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "configHash": "6c454019d7daddf2",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "HEALTHY",
+      "oosTrades": 33,
+      "oosExp20bps": 0.5238,
+      "overallPf20bps": 1.4694,
+      "maxDrawdownPct20bps": 9.03,
+      "triggers": [],
+      "recommendedAction": "MONITOR"
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "configHash": "c41a6ddad4a03483",
+      "status": "DISABLED",
+      "qualified": false,
+      "tradingExecution": false,
+      "autoRetrainAllowed": false,
+      "autoPromotionAllowed": false,
+      "severity": "HEALTHY",
+      "oosTrades": 28,
+      "oosExp20bps": 0.0451,
+      "overallPf20bps": 1.3405,
+      "maxDrawdownPct20bps": 8.27,
+      "triggers": [],
+      "recommendedAction": "MONITOR"
+    }
+  ],
+  "protectedBoundary": {
+    "exp08Untouched": true,
+    "exp09Untouched": true,
+    "exp10NotStarted": true,
+    "tonusdtDisabled": true
+  }
+}
