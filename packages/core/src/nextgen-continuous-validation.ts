@@ -246,10 +246,20 @@ export function buildGroundedResearchExplanation(input: {
   });
 }
 
+export type ReconstructionCoverageSummary = {
+  totalTrades: number;
+  mfeCoveragePct: number;
+  maeCoveragePct: number;
+  exitRegimeCoveragePct: number;
+  ambiguousCount: number;
+  insufficientCandleCount: number;
+};
+
 export type TradeEvidenceDegradationResult = {
   degradation: StrategyDegradationReport;
   oosReplay: ChronologicalEquityReplayResult;
   clusterStats: ClusterAdjustedStatistics;
+  reconstructionCoverage: ReconstructionCoverageSummary;
 };
 
 /**
@@ -299,5 +309,25 @@ export function evaluateDegradationFromTradeEvidence(input: {
     degradation.triggers.push(`LOW_CLUSTER_EVIDENCE:clusters=${clusterStats.clusterCount}`);
   }
 
-  return { degradation, oosReplay, clusterStats };
+  const totalT = input.trades.length;
+  const pct = (c: number) => (totalT > 0 ? Number(((c / totalT) * 100).toFixed(1)) : 0);
+  const mfeOk = input.trades.filter((t) => t.mfeR !== null).length;
+  const maeOk = input.trades.filter((t) => t.maeR !== null).length;
+  const exitRegOk = input.trades.filter((t) => t.exitRegime !== null).length;
+  const ambiguousCount = input.trades.filter((t) => t.reconstructionStatus === "INTRABAR_ORDER_AMBIGUOUS").length;
+  const insufficientCandleCount = input.trades.filter((t) => t.reconstructionStatus === "INSUFFICIENT_CANDLE_DATA").length;
+
+  return {
+    degradation,
+    oosReplay,
+    clusterStats,
+    reconstructionCoverage: {
+      totalTrades: totalT,
+      mfeCoveragePct: pct(mfeOk),
+      maeCoveragePct: pct(maeOk),
+      exitRegimeCoveragePct: pct(exitRegOk),
+      ambiguousCount,
+      insufficientCandleCount
+    }
+  };
 }

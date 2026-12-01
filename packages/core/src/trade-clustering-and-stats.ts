@@ -38,6 +38,8 @@ export type ClusterAdjustedStatistics = {
   rawTradeCount: number;
   clusterCount: number;
   effectiveSampleSize: number | null;
+  equalSizeNEff?: number | null;
+  effectiveSampleSizeMethod?: "UNEQUAL_CLUSTER_KISH_DEFF" | "INSUFFICIENT_CLUSTERS";
   meanNetR: number | null;
   medianNetR: number | null;
   standardError: number | null;
@@ -299,7 +301,18 @@ export function computeClusterAdjustedStatistics(input: {
     bootMeans.reduce((s, m) => s + (m - bootMeanAvg) ** 2, 0) / Math.max(1, bootMeans.length - 1)
   );
 
-  const nEff = Number(dep.effectiveSampleSize.toFixed(1));
+  const equalSizeNEff = Number(Math.min(closed.length, Math.max(1, dep.effectiveSampleSize)).toFixed(1));
+  // Unequal-cluster-size Kish design-effect adjustment: deff = 1 + ((cv^2 + 1) * m_bar - 1) * icc
+  const sizes = clusters.map((g) => g.length);
+  const avgSize = closed.length / cCount;
+  const sizeVar =
+    cCount > 1 ? sizes.reduce((s, m) => s + (m - avgSize) ** 2, 0) / (cCount - 1) : 0;
+  const cv2 = avgSize > 0 ? sizeVar / (avgSize * avgSize) : 0;
+  const icc = Math.max(0, Math.min(0.95, dep.intraClusterCorrelationProxy));
+  const deff = 1 + Math.max(0, (cv2 + 1) * avgSize - 1) * icc;
+  const rawNEff = closed.length / Math.max(1, deff);
+  const nEff = Number(Math.max(Math.min(closed.length, cCount), Math.min(closed.length, rawNEff)).toFixed(1));
+
   let evidenceStatus: ClusterAdjustedStatistics["evidenceStatus"] = "ADEQUATE";
   if (closed.length < 15 || cCount < 5 || nEff < 15) {
     evidenceStatus = "INSUFFICIENT";
@@ -315,6 +328,8 @@ export function computeClusterAdjustedStatistics(input: {
     rawTradeCount: closed.length,
     clusterCount: cCount,
     effectiveSampleSize: nEff,
+    equalSizeNEff,
+    effectiveSampleSizeMethod: "UNEQUAL_CLUSTER_KISH_DEFF",
     meanNetR: round4(rawMean),
     medianNetR: round4(medianNetR),
     standardError: round4(se),
@@ -329,7 +344,7 @@ export function computeClusterAdjustedStatistics(input: {
     assumptions: [
       `Clusters formed via ${clusterMethod}`,
       `Within-cluster dependence preserved across ${bootstrapIterations} resamples (seed=${seed})`,
-      `Effective sample size derived via dependence-analysis.ts`
+      `Bounded unequal-cluster Kish design effect: deff=1+((cv^2+1)*m_bar-1)*icc`
     ],
     warnings
   };
