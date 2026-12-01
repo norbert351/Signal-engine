@@ -171,6 +171,7 @@ export type ExperimentObservationInput = {
   scriptAvailable: boolean;
   lockPresent?: boolean;
   recentExecutionError?: string | null;
+  cronUtcOffsetMinutes?: number;
   signals: readonly ForwardSignalObservation[];
   snapshots: readonly DailySnapshotObservation[];
   previousAssessment?: {
@@ -253,20 +254,26 @@ export function formatAfricaLagos(ms: number): string {
   return new Date(lagosMs).toISOString().replace("Z", "+01:00");
 }
 
-export function computeNextScheduledExecutionMs(profile: ExperimentRegistryProfile, nowMs: number): number {
-  const d = new Date(nowMs);
+export function computeNextScheduledExecutionMs(
+  profile: ExperimentRegistryProfile,
+  nowMs: number,
+  cronUtcOffsetMinutes = 0
+): number {
+  const offsetMs = cronUtcOffsetMinutes * 60_000;
+  const localNowMs = nowMs + offsetMs;
+  const d = new Date(localNowMs);
   if (profile.observationUnit === "HOURLY") {
-    const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), 2, 0, 0);
-    return next > nowMs ? next : next + 3_600_000;
+    const nextLocal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), 2, 0, 0);
+    return (nextLocal > localNowMs ? nextLocal : nextLocal + 3_600_000) - offsetMs;
   }
   if (profile.observationUnit === "4H") {
     const hourBlock = Math.floor(d.getUTCHours() / 4) * 4;
-    const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hourBlock, 2, 0, 0);
-    return next > nowMs ? next : next + 4 * 3_600_000;
+    const nextLocal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hourBlock, 2, 0, 0);
+    return (nextLocal > localNowMs ? nextLocal : nextLocal + 4 * 3_600_000) - offsetMs;
   }
-  // DAILY at 00:08 UTC
-  const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 8, 0, 0);
-  return next > nowMs ? next : next + 86_400_000;
+  // DAILY at 00:08 in cron timezone
+  const nextLocal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 8, 0, 0);
+  return (nextLocal > localNowMs ? nextLocal : nextLocal + 86_400_000) - offsetMs;
 }
 
 export function assessExperimentMonitoring(input: ExperimentObservationInput): ExperimentMonitoringAssessment {
@@ -368,7 +375,7 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
   const lastValidObservationDateUtc = sortedDates.length > 0 ? sortedDates[sortedDates.length - 1]! : null;
 
   // Execution status & schedule compliance
-  const nextScheduledMs = computeNextScheduledExecutionMs(profile, nowMs);
+  const nextScheduledMs = computeNextScheduledExecutionMs(profile, nowMs, input.cronUtcOffsetMinutes ?? 0);
   const prevExpectedMs = nextScheduledMs - profile.cadenceMs;
   const lastEvalMs = input.lastEvaluationAtMs;
 

@@ -468,4 +468,30 @@ describe("Experiment Monitoring & Evidence Quality Intelligence", () => {
     expect(tradesOnly.statisticalReadiness.readyForResearchReevaluation).toBe(false);
     expect(tradesOnly.statisticalReadiness.statisticallyQualifiedForLive).toBe(false);
   });
+
+  it("handles host cron timezone offset (UTC+1) for EXP-09 4H schedule without false DELAYED alerts", () => {
+    const exp09Profile = DEFAULT_MONITORED_EXPERIMENT_REGISTRY.find(
+      (e) => e.experimentId === "EXP-09-HTF-A2-BFG-SHADOW-V1"
+    )!;
+    // Host cron runs in UTC+1: 12:02 CET = 11:02 UTC; next 16:02 CET = 15:02 UTC
+    const nowMs = Date.UTC(2026, 11, 1, 13, 15, 4);
+    const assess = assessExperimentMonitoring({
+      profile: exp09Profile,
+      nowMs,
+      registered: true,
+      registrationId: "exp09-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp09Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 10, 21, 21, 18, 53),
+      lastEvaluationAtMs: Date.UTC(2026, 11, 1, 11, 2, 18),
+      lastOutcomeAtMs: null,
+      cronPresent: true,
+      scriptAvailable: true,
+      cronUtcOffsetMinutes: 60,
+      signals: [],
+      snapshots: []
+    });
+    expect(assess.executionStatus).toBe("HEALTHY_NO_SIGNALS");
+    expect(assess.nextExpectedExecutionUtc).toBe("2026-12-01T15:02:00.000Z");
+  });
 });

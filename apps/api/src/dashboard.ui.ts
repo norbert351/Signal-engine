@@ -919,6 +919,7 @@ export const dashboardHtml = `<!doctype html>
         const unres = a.unresolvedOutcomes ?? repExp.unresolvedOutcomes ?? 0;
         const sr = a.statisticalReadiness || repExp.statisticalReadiness || {};
         const ready = sr.readyForResearchReevaluation ? "READY_FOR_REEVALUATION" : "COLLECTING_SAMPLE";
+        const liveQual = sr.statisticallyQualifiedForLive ? "LIVE_QUALIFIED" : "Live: NOT_QUALIFIED";
         return '<tr>' +
           '<td><code>' + esc(e.experimentId) + '</code><div class="sub">' + esc(e.observationUnit) + ' · ' + esc(e.cronExpression) + '</div></td>' +
           '<td><code>' + esc(e.observedConfigHash || e.expectedConfigHash) + '</code><div class="sub">' + esc(e.experimentState) + '</div></td>' +
@@ -927,7 +928,7 @@ export const dashboardHtml = `<!doctype html>
           '<td><strong>' + esc(score) + '</strong>/100</td>' +
           '<td>' + esc(days) + ' / ' + esc(e.minForwardObservationDaysForEval) + 'd</td>' +
           '<td>' + esc(acc) + ' acc / ' + esc(rej) + ' rej<div class="sub">' + esc(res) + ' res / ' + esc(unres) + ' pending</div></td>' +
-          '<td>' + statusBadge(ready) + '</td>' +
+          '<td>' + statusBadge(ready) + '<div class="sub">' + esc(liveQual) + '</div></td>' +
           '<td><button class="action" data-mon-exp="' + esc(e.experimentId) + '">Inspect</button></td>' +
         '</tr>';
       }).join("");
