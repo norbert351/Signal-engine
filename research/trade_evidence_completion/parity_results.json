@@ -1,0 +1,18 @@
+{
+  "verifiedAt": "2026-12-01T01:01:11+01:00",
+  "fixtureTrades": 20,
+  "replayParity": {
+    "exactMatch": true,
+    "accepted": { "ts": 20, "py": 20 },
+    "netExpectancyR": { "ts": 0.575, "py": 0.575 },
+    "profitFactor": { "ts": 2.5646, "py": 2.5646 },
+    "maxDrawdownPct": { "ts": 1.05, "py": 1.05 },
+    "finalEquityUsd": { "ts": 111992.07, "py": 111992.07 }
+  },
+  "clusterStatsParity": {
+    "clusterCount": { "ts": 20, "py": 20 },
+    "meanNetR": { "ts": 0.575, "py": 0.575 },
+    "effectiveSampleSize": { "ts": 20, "py": 20.0 },
+    "bootstrapCiNote": "TS uses Mulberry32 ([0.075, 1.075]) and Python uses MT19937 ([-0.05, 1.075]) with seed=42, 1000 resamples."
+  }
+}

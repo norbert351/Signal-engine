@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T22:06:14.876264+00:00",
-  "tradeEvidenceSha256Prefix": "66960b187c5392cb",
+  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
+  "tradeEvidenceSha256Prefix": "f957f171cc75ee3f",
   "bootstrapSeed": 42,
   "bootstrapIterations": 1000,
   "deterministic": true

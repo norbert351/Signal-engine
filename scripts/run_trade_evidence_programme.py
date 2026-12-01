@@ -9,6 +9,8 @@ Deterministic Clustering & Cluster-Adjusted Statistical Validation Runner.
 
 from __future__ import annotations
 
+import argparse
+import bisect
 import fcntl
 import hashlib
 import json
@@ -31,9 +33,11 @@ import run_nextgen_backtests as rb
 import run_signal_quality_research as rsq
 
 OUT_DIR = ROOT / "research" / "trade_evidence_programme"
+COMPLETION_DIR = ROOT / "research" / "trade_evidence_completion"
 LOCK_PATH = Path("/tmp/se-trade-evidence-programme.lock")
-REPLAY_VERSION = "replay-v1"
-CLUSTER_VERSION = "cluster-v1"
+REPLAY_VERSION = "replay-v2"
+CLUSTER_VERSION = "cluster-v2"
+EXCURSION_VERSION = "excursion-v1"
 BOOTSTRAP_SEED = 42
 BOOTSTRAP_ITERS = 1000
 
@@ -67,6 +71,99 @@ def compute_exit_price(t: rb.Trade) -> float | None:
     return round(t.entry_price + sign * t.gross_r * stop_dist, 8)
 
 
+def reconstruct_excursion_and_exit_regime(
+    t: rb.Trade,
+    sym_bars: list[rb.Bar],
+    sym_times: list[int],
+    btc_reg_map: dict[int, str],
+) -> dict[str, Any]:
+    """Reconstructs MFE, MAE, and causal exit regime strictly within [entry_ms, exit_ms]."""
+    dist = abs(t.entry_price - t.sl_price)
+    if dist <= 1e-12 or t.exit_ms < t.entry_ms or t.entry_price <= 0:
+        return {
+            "mfePrice": None,
+            "maePrice": None,
+            "mfeR": None,
+            "maeR": None,
+            "reconstructionStatus": "INVALID_TRADE_LIFECYCLE",
+            "sourceCandleCount": 0,
+            "missingCandleCount": 0,
+            "ambiguityReason": None,
+            "exitRegime": None,
+            "exitRegimeTimestamp": None,
+            "exitRegimeEngineVersion": "btc-regime-causal-v1",
+            "exitRegimeStatus": "UNAVAILABLE",
+            "exitRegimeReason": "INVALID_TRADE_LIFECYCLE",
+        }
+
+    lo = bisect.bisect_left(sym_times, t.entry_ms)
+    hi = bisect.bisect_right(sym_times, t.exit_ms)
+    window = sym_bars[lo:hi]
+    if not window:
+        return {
+            "mfePrice": None,
+            "maePrice": None,
+            "mfeR": None,
+            "maeR": None,
+            "reconstructionStatus": "INSUFFICIENT_CANDLE_DATA",
+            "sourceCandleCount": 0,
+            "missingCandleCount": 0,
+            "ambiguityReason": None,
+            "exitRegime": None,
+            "exitRegimeTimestamp": None,
+            "exitRegimeEngineVersion": "btc-regime-causal-v1",
+            "exitRegimeStatus": "INSUFFICIENT_CANDLE_DATA",
+            "exitRegimeReason": "NO_CANDLES_IN_HOLDING_WINDOW",
+        }
+
+    period_ms = rb.PERIOD_MS[t.timeframe]
+    expected_cnt = ((t.exit_ms - t.entry_ms) // period_ms) + 1
+    missing_cnt = max(0, expected_cnt - len(window))
+
+    max_hi = max(b.high for b in window)
+    min_lo = min(b.low for b in window)
+    if t.direction == "LONG":
+        mfe_p = max(0.0, max_hi - t.entry_price)
+        mae_p = max(0.0, t.entry_price - min_lo)
+        sl_hit = window[-1].low <= t.sl_price
+        tp_hit = window[-1].high >= t.tp_price
+    else:
+        mfe_p = max(0.0, t.entry_price - min_lo)
+        mae_p = max(0.0, max_hi - t.entry_price)
+        sl_hit = window[-1].high >= t.sl_price
+        tp_hit = window[-1].low <= t.tp_price
+
+    ambiguous = t.exit_reason == "AMBIGUOUS_SL" or (sl_hit and tp_hit)
+    if ambiguous:
+        recon_status = "INTRABAR_ORDER_AMBIGUOUS"
+        amb_reason = "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE"
+    elif missing_cnt > 0:
+        recon_status = "PARTIALLY_RECONSTRUCTED"
+        amb_reason = None
+    else:
+        recon_status = "RECONSTRUCTED"
+        amb_reason = None
+
+    exit_reg = btc_reg_map.get(t.exit_ms)
+    return {
+        "mfePrice": round(mfe_p, 8),
+        "maePrice": round(mae_p, 8),
+        "mfeR": round(mfe_p / dist, 4),
+        "maeR": round(mae_p / dist, 4),
+        "reconstructionStatus": recon_status,
+        "sourceCandleCount": len(window),
+        "firstIncludedCandleTime": iso_utc(window[0].open_ms),
+        "lastIncludedCandleTime": iso_utc(window[-1].open_ms),
+        "missingCandleCount": missing_cnt,
+        "ambiguityReason": amb_reason,
+        "exitRegime": exit_reg,
+        "exitRegimeTimestamp": iso_utc(t.exit_ms) if exit_reg else None,
+        "exitRegimeEngineVersion": "btc-regime-causal-v1",
+        "exitRegimeStatus": "RECONSTRUCTED" if exit_reg else "INSUFFICIENT_CANDLE_DATA",
+        "exitRegimeReason": "CAUSAL_BTC_REGIME_AT_EXIT" if exit_reg else "EXIT_TIMESTAMP_NOT_IN_BTC_REGIME_MAP",
+    }
+
+
 def trade_to_canonical(
     idx: int,
     strategy_id: str,
@@ -74,6 +171,7 @@ def trade_to_canonical(
     config_hash: str,
     t: rb.Trade,
     evidence_source: str,
+    recon: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     net20 = rb.net_r_for_cost(t, 20.0)
     net30 = rb.net_r_for_cost(t, 30.0)
@@ -104,6 +202,31 @@ def trade_to_canonical(
     }
     imm_hash = hashlib.sha256(json.dumps(payload_core, sort_keys=True).encode()).hexdigest()[:16]
 
+    recon_data = recon or {
+        "mfePrice": None,
+        "maePrice": None,
+        "mfeR": None,
+        "maeR": None,
+        "reconstructionStatus": "UNAVAILABLE",
+        "sourceCandleCount": 0,
+        "missingCandleCount": 0,
+        "ambiguityReason": None,
+        "exitRegime": None,
+        "exitRegimeTimestamp": None,
+        "exitRegimeEngineVersion": "btc-regime-causal-v1",
+        "exitRegimeStatus": "UNAVAILABLE",
+        "exitRegimeReason": "NO_RECON_DATA",
+    }
+    missing_reasons: list[str] = []
+    if recon_data["mfeR"] is None:
+        missing_reasons.append("MFE_UNAVAILABLE")
+    if recon_data["maeR"] is None:
+        missing_reasons.append("MAE_UNAVAILABLE")
+    if recon_data["exitRegime"] is None:
+        missing_reasons.append("EXIT_REGIME_UNAVAILABLE")
+    if recon_data["missingCandleCount"] > 0:
+        missing_reasons.append(f"MISSING_CANDLES:{recon_data['missingCandleCount']}")
+
     return {
         **payload_core,
         "strategyVersion": strategy_version,
@@ -113,10 +236,19 @@ def trade_to_canonical(
         "feesR": round(cost20_r, 6),
         "slippageR": 0.0,
         "fundingR": round(funding_r, 6),
-        "mfeR": None,
-        "maeR": None,
+        "mfePrice": recon_data["mfePrice"],
+        "maePrice": recon_data["maePrice"],
+        "mfeR": recon_data["mfeR"],
+        "maeR": recon_data["maeR"],
+        "reconstructionStatus": recon_data["reconstructionStatus"],
+        "sourceCandleCount": recon_data["sourceCandleCount"],
+        "ambiguityReason": recon_data["ambiguityReason"],
         "entryRegime": t.btc_regime,
-        "exitRegime": None,
+        "exitRegime": recon_data["exitRegime"],
+        "exitRegimeTimestamp": recon_data["exitRegimeTimestamp"],
+        "exitRegimeEngineVersion": recon_data["exitRegimeEngineVersion"],
+        "exitRegimeStatus": recon_data["exitRegimeStatus"],
+        "exitRegimeReason": recon_data["exitRegimeReason"],
         "entrySignalId": None,
         "evidenceSnapshotId": None,
         "clusterId": None,
@@ -126,7 +258,7 @@ def trade_to_canonical(
         "entryMs": t.entry_ms,
         "exitMs": t.exit_ms,
         "evidenceSource": evidence_source,
-        "missingDataReasons": ["MFE_UNAVAILABLE", "MAE_UNAVAILABLE", "EXIT_REGIME_UNAVAILABLE"],
+        "missingDataReasons": missing_reasons,
         "immutableHash": imm_hash,
     }
 
@@ -316,7 +448,7 @@ def cluster_and_bootstrap(
     largest = max(len(g) for g in clusters)
     avg_size = raw_n / c_count
 
-    # Design-effect effective sample size via ANOVA-like ICC proxy
+    # Design-effect effective sample size via ANOVA-like ICC proxy + bounded unequal-cluster Kish adjustment
     if c_count >= 2 and raw_n > c_count:
         var_total = sum((x - raw_mean) ** 2 for x in all_r) / (raw_n - 1)
         if var_total > 1e-12:
@@ -324,8 +456,14 @@ def cluster_and_bootstrap(
             icc = max(0.0, min(0.95, (between - var_total) / (between + (avg_size - 1) * var_total + 1e-12)))
         else:
             icc = 0.0
-        n_eff = raw_n / (1.0 + max(0.0, avg_size - 1.0) * icc)
+        equal_n_eff = min(float(raw_n), raw_n / (1.0 + max(0.0, avg_size - 1.0) * icc))
+        sizes = [len(g) for g in clusters]
+        size_var = sum((m - avg_size) ** 2 for m in sizes) / (c_count - 1)
+        cv2 = size_var / (avg_size * avg_size) if avg_size > 0 else 0.0
+        deff_kish = 1.0 + max(0.0, (cv2 + 1.0) * avg_size - 1.0) * icc
+        n_eff = max(float(min(raw_n, c_count)), min(float(raw_n), raw_n / max(1.0, deff_kish)))
     else:
+        equal_n_eff = float(c_count)
         n_eff = float(c_count)
 
     if c_count < 5:
@@ -376,6 +514,8 @@ def cluster_and_bootstrap(
         "avgClusterSize": round(avg_size, 2),
         "largestClusterSize": largest,
         "effectiveSampleSize": round(n_eff, 1),
+        "equalSizeNEff": round(equal_n_eff, 1),
+        "effectiveSampleSizeMethod": "UNEQUAL_CLUSTER_KISH_DEFF",
         "meanNetR": round(raw_mean, 4),
         "standardError": round(se, 4),
         "confidenceLevel": 0.95,
@@ -411,28 +551,38 @@ def main() -> int:
         sq_bundle = json.loads((ROOT / "research" / "signal_quality" / "strategy_hypotheses.json").read_text())
         tb_bundle = json.loads((ROOT / "research" / "crypto_next_generation" / "strategy_specs.json").read_text())
         sq_hyps = sq_bundle["hypotheses"]
+        ta_intraday = [s for s in tb_bundle["strategies"] if s["track"] == "TRACK_A_INTRADAY"]
         tb_swing = [s for s in tb_bundle["strategies"] if s["track"] == "TRACK_B_SWING"]
 
         sq_val = json.loads((ROOT / "research" / "signal_quality" / "validation_results.json").read_text())
+        ta_val = json.loads((ROOT / "research" / "crypto_next_generation" / "track_a_intraday_results.json").read_text())
         tb_val = json.loads((ROOT / "research" / "crypto_next_generation" / "track_b_swing_results.json").read_text())
         agg_lookup: dict[str, dict[str, Any]] = {}
-        for r in sq_val.get("intradayResults", []) + sq_val.get("swingResults", []) + tb_val.get("results", []):
+        for r in (
+            sq_val.get("intradayResults", [])
+            + sq_val.get("swingResults", [])
+            + ta_val.get("results", [])
+            + tb_val.get("results", [])
+        ):
             agg_lookup[r["strategyId"]] = r
 
+        all_specs = sq_hyps + ta_intraday + tb_swing
         tfs = sorted(
-            {h["timeframe"] for h in sq_hyps}
-            | {h["htfTimeframe"] for h in sq_hyps}
-            | {s["timeframe"] for s in tb_swing}
-            | {s.get("htfTimeframe", s["timeframe"]) for s in tb_swing}
+            {s["timeframe"] for s in all_specs}
+            | {s.get("htfTimeframe", s["timeframe"]) for s in all_specs}
         )
         syms = sorted(set(fsq.SYMBOLS) | set(tb_bundle.get("symbols", fsq.SYMBOLS)))
         cache: dict[tuple[str, str], list[rb.Bar]] = {}
+        sym_times: dict[tuple[str, str], list[int]] = {}
         for sym in syms:
             for tf in tfs:
-                cache[(sym, tf)] = rb.load_candles(sym, tf)
+                bars_list = rb.load_candles(sym, tf)
+                cache[(sym, tf)] = bars_list
+                sym_times[(sym, tf)] = [b.open_ms for b in bars_list]
         btc_regs = {tf: rb.btc_regime_map(cache[("BTCUSDT", tf)]) for tf in tfs}
 
         OUT_DIR.mkdir(parents=True, exist_ok=True)
+        COMPLETION_DIR.mkdir(parents=True, exist_ok=True)
         jsonl_path = OUT_DIR / "trade_evidence.jsonl"
         tmp_jsonl = OUT_DIR / ".tmp_trade_evidence.jsonl"
 
@@ -441,16 +591,25 @@ def main() -> int:
         cluster_rows = []
         stats_rows = []
         regime_rows = []
+        track_a_rows = []
+        recon_exceptions: list[dict[str, Any]] = []
+        manual_fixtures: list[dict[str, Any]] = []
+        recon_counts: dict[str, int] = {}
+        exit_regime_counts: dict[str, int] = {}
         total_trades_exported = 0
+        mfe_reconstructed = 0
+        mae_reconstructed = 0
+        exit_regime_reconstructed = 0
 
         with tmp_jsonl.open("w", encoding="utf-8") as jf:
-            for spec in sq_hyps + tb_swing:
+            for spec in all_specs:
                 sid = spec["strategyId"]
                 ver = spec.get("version", "1.0.0")
                 chash = spec["configHash"]
                 tf = spec["timeframe"]
                 htf_tf = spec.get("htfTimeframe", tf)
                 is_sq = sid.startswith("SQ-")
+                is_ta = spec.get("track") == "TRACK_A_INTRADAY"
                 raw_trades: list[rb.Trade] = []
                 for sym in syms:
                     if is_sq:
@@ -462,12 +621,63 @@ def main() -> int:
                             rb.evaluate_symbol_strategy(sid, sym, tf, cache[(sym, tf)], cache[(sym, htf_tf)], htf_tf, btc_regs[tf], 1.0)
                         )
 
-                canonical = [
-                    trade_to_canonical(i, sid, ver, chash, t, "run_signal_quality_research.py" if is_sq else "run_nextgen_backtests.py")
-                    for i, t in enumerate(raw_trades)
-                ]
-                for rec in canonical:
+                canonical = []
+                for i, t in enumerate(raw_trades):
+                    recon = reconstruct_excursion_and_exit_regime(
+                        t, cache[(t.symbol, tf)], sym_times[(t.symbol, tf)], btc_regs[tf]
+                    )
+                    rec = trade_to_canonical(
+                        i, sid, ver, chash, t,
+                        "run_signal_quality_research.py" if is_sq else "run_nextgen_backtests.py",
+                        recon=recon,
+                    )
+                    canonical.append(rec)
                     jf.write(json.dumps(rec) + "\n")
+
+                    rs = rec["reconstructionStatus"]
+                    recon_counts[rs] = recon_counts.get(rs, 0) + 1
+                    if rec["mfeR"] is not None:
+                        mfe_reconstructed += 1
+                    if rec["maeR"] is not None:
+                        mae_reconstructed += 1
+                    if rec["exitRegime"] is not None:
+                        exit_regime_reconstructed += 1
+                        exit_regime_counts[rec["exitRegime"]] = exit_regime_counts.get(rec["exitRegime"], 0) + 1
+                    if rs != "RECONSTRUCTED" and len(recon_exceptions) < 200:
+                        recon_exceptions.append({
+                            "tradeId": rec["tradeId"],
+                            "strategyId": sid,
+                            "symbol": rec["symbol"],
+                            "timeframe": tf,
+                            "status": rs,
+                            "ambiguityReason": rec["ambiguityReason"],
+                            "missingDataReasons": rec["missingDataReasons"],
+                        })
+                    if len(manual_fixtures) < 25 and (
+                        (len(manual_fixtures) % 4 == 0 and t.direction == "LONG")
+                        or (len(manual_fixtures) % 4 == 1 and t.direction == "SHORT")
+                        or (len(manual_fixtures) % 4 == 2 and t.exit_reason in ("AMBIGUOUS_SL", "SL"))
+                        or (len(manual_fixtures) % 4 == 3 and t.exit_reason == "TP")
+                    ):
+                        manual_fixtures.append({
+                            "tradeId": rec["tradeId"],
+                            "strategyId": sid,
+                            "symbol": rec["symbol"],
+                            "timeframe": tf,
+                            "direction": rec["direction"],
+                            "entryPrice": rec["entryPrice"],
+                            "initialStopPrice": rec["initialStopPrice"],
+                            "targetPrice": rec["targetPrice"],
+                            "exitReason": rec["exitReason"],
+                            "mfePrice": rec["mfePrice"],
+                            "maePrice": rec["maePrice"],
+                            "mfeR": rec["mfeR"],
+                            "maeR": rec["maeR"],
+                            "reconstructionStatus": rec["reconstructionStatus"],
+                            "exitRegime": rec["exitRegime"],
+                            "sourceCandleCount": rec["sourceCandleCount"],
+                        })
+
                 total_trades_exported += len(canonical)
 
                 replay_sum, admitted = replay_chronological(canonical)
@@ -477,16 +687,24 @@ def main() -> int:
                     if agg
                     else None
                 )
+                oos_admitted = [r for r in admitted if r.get("split") == "OOS"]
 
-                import_rows.append({
+                imp_row = {
                     "strategyId": sid,
+                    "track": spec.get("track", "SIGNAL_QUALITY"),
                     "configHash": chash,
                     "rawTradesExported": len(canonical),
                     "admittedAfterCaps": len(admitted),
+                    "oosTradesAdmitted": len(oos_admitted),
                     "historicalAggregateCappedTrades": agg.get("cappedTrades"),
+                    "historicalAggregateOosTrades": agg.get("oosTrades"),
                     "countMatchesAggregate": len(admitted) == agg.get("cappedTrades"),
+                    "oosMatchesAggregate": len(oos_admitted) == agg.get("oosTrades"),
                     "expectancyDiff20bps": exp_diff,
-                })
+                }
+                import_rows.append(imp_row)
+                if is_ta:
+                    track_a_rows.append({**imp_row, "replay": replay_sum})
 
                 replay_rows.append({
                     "strategyId": sid,
@@ -558,6 +776,43 @@ def main() -> int:
             "bootstrapSeed": BOOTSTRAP_SEED,
             "bootstrapIterations": BOOTSTRAP_ITERS,
             "deterministic": True,
+        })
+
+        pct_total = lambda c: round((c / total_trades_exported) * 100.0, 2) if total_trades_exported else 0.0
+        atomic_write_json(COMPLETION_DIR / "track_a_intraday_export.json", {
+            "generatedAt": now_iso,
+            "tradingExecution": False,
+            "strategiesCount": len(track_a_rows),
+            "strategies": track_a_rows,
+        })
+        atomic_write_json(COMPLETION_DIR / "reconstruction_coverage.json", {
+            "generatedAt": now_iso,
+            "excursionVersion": EXCURSION_VERSION,
+            "totalTrades": total_trades_exported,
+            "mfeReconstructedCount": mfe_reconstructed,
+            "maeReconstructedCount": mae_reconstructed,
+            "exitRegimeReconstructedCount": exit_regime_reconstructed,
+            "mfeCoveragePct": pct_total(mfe_reconstructed),
+            "maeCoveragePct": pct_total(mae_reconstructed),
+            "exitRegimeCoveragePct": pct_total(exit_regime_reconstructed),
+            "reconstructionStatusCounts": recon_counts,
+            "exitRegimeCounts": exit_regime_counts,
+        })
+        atomic_write_json(COMPLETION_DIR / "reconstruction_exceptions.json", {
+            "generatedAt": now_iso,
+            "totalNonReconstructedOrAmbiguous": sum(v for k, v in recon_counts.items() if k != "RECONSTRUCTED"),
+            "sampleExceptions": recon_exceptions,
+        })
+        atomic_write_json(COMPLETION_DIR / "manual_verification_fixtures.json", {
+            "generatedAt": now_iso,
+            "fixtureCount": len(manual_fixtures),
+            "fixtures": manual_fixtures,
+        })
+        atomic_write_json(COMPLETION_DIR / "checksums.json", {
+            "generatedAt": now_iso,
+            "tradeEvidenceSha256Prefix": jsonl_hash,
+            "strategiesCount": len(import_rows),
+            "totalRawTrades": total_trades_exported,
         })
         print(f"Trade evidence programme complete: {len(import_rows)} strategies, {total_trades_exported} raw trades, sha256={jsonl_hash}")
         return 0

@@ -1,0 +1,150 @@
+{
+  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
+  "totalNonReconstructedOrAmbiguous": 16,
+  "sampleExceptions": [
+    {
+      "tradeId": "89d3e20483655f4a",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "0105352180d6d51e",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "symbol": "OPUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "85900953205181c5",
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "6cfc3ea95f952fe9",
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "1255dbf43ca394aa",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "b39e6c739fd12016",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "b251ec7431a54b12",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "3821c3b819108ba5",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "9d05af12d5f3673a",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "8b7e224d272c1355",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "8daaa8bec3ecf761",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "d6176ae1e6dd5db3",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "7502ed373a49340e",
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "4h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "aa5124ad0b0d31df",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "4h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "d3a6a96cab353575",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "4h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    },
+    {
+      "tradeId": "5e32e897fd857293",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "symbol": "TRXUSDT",
+      "timeframe": "4h",
+      "status": "INTRABAR_ORDER_AMBIGUOUS",
+      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
+      "missingDataReasons": []
+    }
+  ]
+}

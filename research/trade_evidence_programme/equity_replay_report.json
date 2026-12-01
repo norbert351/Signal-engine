@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T22:06:14.876264+00:00",
+  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
   "hypotheticalOnly": true,
   "actualAccountExposureKnown": false,
   "strategies": [
     {
       "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
       "configHash": "acab8c2a8f9d512e",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -78,7 +78,7 @@
     {
       "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
       "configHash": "b8aab764e702dc80",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -93,15 +93,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 2208
       },
-      "finalEquityUsd": 4089.68,
-      "cumulativeNetR": -299.2258,
-      "cumulativeGrossR": -53.9869,
-      "grossExpectancyR": -0.0251,
-      "netExpectancyR": -0.1391,
-      "profitFactor": 0.7973,
-      "winRate": 0.3287,
+      "finalEquityUsd": 4100.87,
+      "cumulativeNetR": -298.9526,
+      "cumulativeGrossR": -53.7133,
+      "grossExpectancyR": -0.025,
+      "netExpectancyR": -0.139,
+      "profitFactor": 0.7975,
+      "winRate": 0.3291,
       "maxDrawdownPct": 96.5608,
-      "maxDrawdownDurationHours": 26095.0,
+      "maxDrawdownDurationHours": 26096.0,
       "maxRecoveryDurationHours": 0.0,
       "maxConsecutiveLosses": 16,
       "maxConcurrentOpenObserved": 4,
@@ -114,8 +114,8 @@
         },
         "TREND_DOWN": {
           "trades": 908,
-          "expectancyR": -0.068,
-          "profitFactor": 0.8945
+          "expectancyR": -0.0677,
+          "profitFactor": 0.895
         },
         "TREND_UP": {
           "trades": 868,
@@ -126,31 +126,31 @@
       "bySplit": {
         "OOS": {
           "trades": 510,
-          "expectancyR": -0.1402,
-          "profitFactor": 0.7909
+          "expectancyR": -0.1396,
+          "profitFactor": 0.7916
         },
         "TRAIN": {
-          "trades": 1141,
-          "expectancyR": -0.1506,
-          "profitFactor": 0.786
+          "trades": 1142,
+          "expectancyR": -0.1495,
+          "profitFactor": 0.7874
         },
         "VAL": {
-          "trades": 500,
-          "expectancyR": -0.1117,
-          "profitFactor": 0.8314
+          "trades": 499,
+          "expectancyR": -0.1143,
+          "profitFactor": 0.8278
         }
       },
       "reconciliation": {
         "expectedCappedTrades": 2151,
         "expectedOverallExp20bps": -0.1392,
         "countMatch": true,
-        "expectancyDiffR": 0.0001
+        "expectancyDiffR": 0.0002
       }
     },
     {
       "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
       "configHash": "f2293ebe57856f7b",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -222,7 +222,7 @@
     {
       "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
       "configHash": "a099d336a15d3c0d",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -294,7 +294,7 @@
     {
       "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
       "configHash": "08d640e0e5f9a97d",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -366,7 +366,7 @@
     {
       "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
       "configHash": "d209a428a0db93ba",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -438,7 +438,7 @@
     {
       "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
       "configHash": "3441a2c0a35053f4",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -510,7 +510,7 @@
     {
       "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
       "configHash": "93e859eb2a4efcb9",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -580,9 +580,441 @@
       }
     },
     {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "configHash": "0dec86bdd8f86d90",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 181,
+      "acceptedTradeCount": 167,
+      "excludedTradeCount": 14,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 14
+      },
+      "finalEquityUsd": 80159.28,
+      "cumulativeNetR": -20.5855,
+      "cumulativeGrossR": -2.7497,
+      "grossExpectancyR": -0.0165,
+      "netExpectancyR": -0.1233,
+      "profitFactor": 0.8196,
+      "winRate": 0.3293,
+      "maxDrawdownPct": 29.6159,
+      "maxDrawdownDurationHours": 19068.0,
+      "maxRecoveryDurationHours": 3680.0,
+      "maxConsecutiveLosses": 8,
+      "maxConcurrentOpenObserved": 2,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 23,
+          "expectancyR": -0.3476,
+          "profitFactor": 0.5391
+        },
+        "TREND_DOWN": {
+          "trades": 56,
+          "expectancyR": -0.2945,
+          "profitFactor": 0.5894
+        },
+        "TREND_UP": {
+          "trades": 88,
+          "expectancyR": 0.0443,
+          "profitFactor": 1.069
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 36,
+          "expectancyR": -0.1709,
+          "profitFactor": 0.7401
+        },
+        "TRAIN": {
+          "trades": 99,
+          "expectancyR": -0.0424,
+          "profitFactor": 0.9349
+        },
+        "VAL": {
+          "trades": 32,
+          "expectancyR": -0.3199,
+          "profitFactor": 0.6056
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 167,
+        "expectedOverallExp20bps": -0.1233,
+        "countMatch": true,
+        "expectancyDiffR": 0.0
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "configHash": "3ad673d7ccd587e7",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 5973,
+      "acceptedTradeCount": 2106,
+      "excludedTradeCount": 3867,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 3867
+      },
+      "finalEquityUsd": 8995.9,
+      "cumulativeNetR": -220.4217,
+      "cumulativeGrossR": -4.1124,
+      "grossExpectancyR": -0.002,
+      "netExpectancyR": -0.1047,
+      "profitFactor": 0.8449,
+      "winRate": 0.34,
+      "maxDrawdownPct": 92.6682,
+      "maxDrawdownDurationHours": 25650.0,
+      "maxRecoveryDurationHours": 299.0,
+      "maxConsecutiveLosses": 15,
+      "maxConcurrentOpenObserved": 4,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 395,
+          "expectancyR": -0.1481,
+          "profitFactor": 0.7952
+        },
+        "TREND_DOWN": {
+          "trades": 871,
+          "expectancyR": -0.0659,
+          "profitFactor": 0.899
+        },
+        "TREND_UP": {
+          "trades": 840,
+          "expectancyR": -0.1244,
+          "profitFactor": 0.8157
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 496,
+          "expectancyR": -0.1451,
+          "profitFactor": 0.7842
+        },
+        "TRAIN": {
+          "trades": 1117,
+          "expectancyR": -0.0802,
+          "profitFactor": 0.8813
+        },
+        "VAL": {
+          "trades": 493,
+          "expectancyR": -0.1195,
+          "profitFactor": 0.8235
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 2104,
+        "expectedOverallExp20bps": -0.1039,
+        "countMatch": false,
+        "expectancyDiffR": -0.0008
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "configHash": "8b663030ed9fc875",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 4359,
+      "acceptedTradeCount": 1779,
+      "excludedTradeCount": 2580,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 2580
+      },
+      "finalEquityUsd": 22039.91,
+      "cumulativeNetR": -133.7859,
+      "cumulativeGrossR": 63.2788,
+      "grossExpectancyR": 0.0356,
+      "netExpectancyR": -0.0752,
+      "profitFactor": 0.8907,
+      "winRate": 0.3479,
+      "maxDrawdownPct": 81.0221,
+      "maxDrawdownDurationHours": 16562.0,
+      "maxRecoveryDurationHours": 9076.0,
+      "maxConsecutiveLosses": 21,
+      "maxConcurrentOpenObserved": 4,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 261,
+          "expectancyR": -0.143,
+          "profitFactor": 0.7995
+        },
+        "TREND_DOWN": {
+          "trades": 766,
+          "expectancyR": 0.0097,
+          "profitFactor": 1.0148
+        },
+        "TREND_UP": {
+          "trades": 752,
+          "expectancyR": -0.1381,
+          "profitFactor": 0.807
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 429,
+          "expectancyR": -0.1404,
+          "profitFactor": 0.7991
+        },
+        "TRAIN": {
+          "trades": 954,
+          "expectancyR": -0.0604,
+          "profitFactor": 0.9121
+        },
+        "VAL": {
+          "trades": 396,
+          "expectancyR": -0.0402,
+          "profitFactor": 0.9409
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 1779,
+        "expectedOverallExp20bps": -0.0758,
+        "countMatch": true,
+        "expectancyDiffR": 0.0006
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "configHash": "24edbb61f59439ed",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 8167,
+      "acceptedTradeCount": 2741,
+      "excludedTradeCount": 5426,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 5426
+      },
+      "finalEquityUsd": 10021.7,
+      "cumulativeNetR": -209.3131,
+      "cumulativeGrossR": 56.5056,
+      "grossExpectancyR": 0.0206,
+      "netExpectancyR": -0.0764,
+      "profitFactor": 0.8717,
+      "winRate": 0.3842,
+      "maxDrawdownPct": 91.3205,
+      "maxDrawdownDurationHours": 26000.0,
+      "maxRecoveryDurationHours": 66.0,
+      "maxConsecutiveLosses": 16,
+      "maxConcurrentOpenObserved": 4,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 506,
+          "expectancyR": -0.1543,
+          "profitFactor": 0.762
+        },
+        "TREND_DOWN": {
+          "trades": 1120,
+          "expectancyR": 0.0013,
+          "profitFactor": 1.0024
+        },
+        "TREND_UP": {
+          "trades": 1115,
+          "expectancyR": -0.119,
+          "profitFactor": 0.8077
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 682,
+          "expectancyR": -0.1034,
+          "profitFactor": 0.832
+        },
+        "TRAIN": {
+          "trades": 1404,
+          "expectancyR": -0.0756,
+          "profitFactor": 0.8725
+        },
+        "VAL": {
+          "trades": 655,
+          "expectancyR": -0.0499,
+          "profitFactor": 0.9139
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 2740,
+        "expectedOverallExp20bps": -0.0746,
+        "countMatch": false,
+        "expectancyDiffR": -0.0018
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-15M-SWEEP-BMS-V1",
+      "configHash": "046a0fac798b0ed1",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 503,
+      "acceptedTradeCount": 418,
+      "excludedTradeCount": 85,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 85
+      },
+      "finalEquityUsd": 55430.02,
+      "cumulativeNetR": -54.3362,
+      "cumulativeGrossR": 20.9337,
+      "grossExpectancyR": 0.0501,
+      "netExpectancyR": -0.13,
+      "profitFactor": 0.8274,
+      "winRate": 0.3254,
+      "maxDrawdownPct": 51.2194,
+      "maxDrawdownDurationHours": 16716.2,
+      "maxRecoveryDurationHours": 375.2,
+      "maxConsecutiveLosses": 19,
+      "maxConcurrentOpenObserved": 3,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 64,
+          "expectancyR": -0.0082,
+          "profitFactor": 0.9879
+        },
+        "TREND_DOWN": {
+          "trades": 189,
+          "expectancyR": -0.1106,
+          "profitFactor": 0.852
+        },
+        "TREND_UP": {
+          "trades": 165,
+          "expectancyR": -0.1995,
+          "profitFactor": 0.7469
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 118,
+          "expectancyR": -0.2072,
+          "profitFactor": 0.7304
+        },
+        "TRAIN": {
+          "trades": 205,
+          "expectancyR": -0.0997,
+          "profitFactor": 0.8658
+        },
+        "VAL": {
+          "trades": 95,
+          "expectancyR": -0.0995,
+          "profitFactor": 0.8687
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 414,
+        "expectedOverallExp20bps": -0.1331,
+        "countMatch": false,
+        "expectancyDiffR": 0.0031
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "configHash": "d59dc233b39b9f46",
+      "replayVersion": "replay-v2",
+      "hypotheticalOnly": true,
+      "actualAccountExposureKnown": false,
+      "assumptions": {
+        "initialCapitalUsd": 100000.0,
+        "riskPerTradePct": 0.01,
+        "maxConcurrentOpen": 5,
+        "maxSameDirection": 2
+      },
+      "inputTradeCount": 12336,
+      "acceptedTradeCount": 4373,
+      "excludedTradeCount": 7963,
+      "exclusionReasons": {
+        "PORTFOLIO_SAME_DIRECTION_CAP": 7963
+      },
+      "finalEquityUsd": 494.67,
+      "cumulativeNetR": -476.9203,
+      "cumulativeGrossR": 355.0883,
+      "grossExpectancyR": 0.0812,
+      "netExpectancyR": -0.1091,
+      "profitFactor": 0.8623,
+      "winRate": 0.3204,
+      "maxDrawdownPct": 99.7068,
+      "maxDrawdownDurationHours": 17017.2,
+      "maxRecoveryDurationHours": 184.5,
+      "maxConsecutiveLosses": 19,
+      "maxConcurrentOpenObserved": 4,
+      "perSymbolCount": 19,
+      "perRegime": {
+        "RANGE": {
+          "trades": 1211,
+          "expectancyR": -0.2792,
+          "profitFactor": 0.674
+        },
+        "TREND_DOWN": {
+          "trades": 1605,
+          "expectancyR": 0.045,
+          "profitFactor": 1.0612
+        },
+        "TREND_UP": {
+          "trades": 1557,
+          "expectancyR": -0.1356,
+          "profitFactor": 0.8304
+        }
+      },
+      "bySplit": {
+        "OOS": {
+          "trades": 1120,
+          "expectancyR": -0.0824,
+          "profitFactor": 0.8939
+        },
+        "TRAIN": {
+          "trades": 2264,
+          "expectancyR": -0.1168,
+          "profitFactor": 0.8545
+        },
+        "VAL": {
+          "trades": 989,
+          "expectancyR": -0.1215,
+          "profitFactor": 0.8451
+        }
+      },
+      "reconciliation": {
+        "expectedCappedTrades": 4369,
+        "expectedOverallExp20bps": -0.1077,
+        "countMatch": false,
+        "expectancyDiffR": -0.0014
+      }
+    },
+    {
       "strategyId": "NX-SWING-4H-MS-BOS-V1",
       "configHash": "0a75ef8f0840eeb1",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -654,7 +1086,7 @@
     {
       "strategyId": "NX-SWING-4H-EMA-TREND-V1",
       "configHash": "fd650b25aa52fccf",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -726,7 +1158,7 @@
     {
       "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
       "configHash": "4fa0a2d38c933565",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -798,7 +1230,7 @@
     {
       "strategyId": "NX-SWING-4H-STAGE-REV-V1",
       "configHash": "34419c2d5d52649a",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -870,7 +1302,7 @@
     {
       "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
       "configHash": "6c454019d7daddf2",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
@@ -942,7 +1374,7 @@
     {
       "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
       "configHash": "c41a6ddad4a03483",
-      "replayVersion": "replay-v1",
+      "replayVersion": "replay-v2",
       "hypotheticalOnly": true,
       "actualAccountExposureKnown": false,
       "assumptions": {
