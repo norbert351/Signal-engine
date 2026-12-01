@@ -12,15 +12,6 @@ import {
   DEFAULT_MONITORED_EXPERIMENT_REGISTRY,
   EXPERIMENT_MONITORING_VERSION
 } from "../packages/core/dist/index.js";
-import {
-  getForwardExperimentDb,
-  insertMonitoringRunIdempotentDb,
-  listExperimentAssessmentsDb,
-  listForwardDailySnapshotsDb,
-  listForwardSignalsDb,
-  sql,
-  upsertMonitoringDailyReportDb
-} from "../packages/database/dist/index.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const LOCK_FILE = "/tmp/se-experiment-monitoring.lock";
@@ -51,16 +42,39 @@ export async function runExperimentMonitoring(options = {}) {
   const hourBucket = new Date(nowMs).toISOString().slice(0, 13); // idempotent per UTC hour bucket
   const runKey = options.runKey ?? `mon:${EXPERIMENT_MONITORING_VERSION}:${hourBucket}:${triggerSource}`;
   const reportDateUtc = new Date(nowMs).toISOString().slice(0, 10);
-  const deps = {
-    getForwardExperimentDb,
-    listForwardSignalsDb,
-    listForwardDailySnapshotsDb,
-    listExperimentAssessmentsDb,
-    insertMonitoringRunIdempotentDb,
-    upsertMonitoringDailyReportDb,
-    outDir: OUT_DIR,
-    ...(options.deps ?? {})
-  };
+  const cronUtcOffsetMinutes = options.cronUtcOffsetMinutes ?? -new Date(nowMs).getTimezoneOffset();
+  let deps = options.deps ?? null;
+  let dbSql = null;
+  if (!deps) {
+    const monUrl = process.env.MONITORING_DATABASE_URL?.trim();
+    if (!monUrl) {
+      return {
+        persisted: false,
+        persistenceStatus: "CONFIGURATION_ERROR",
+        runId: null,
+        existingRunId: null,
+        runKey,
+        overallStatus: "CONFIGURATION_ERROR",
+        experimentsChecked: 0,
+        reportDateUtc,
+        error: "MONITORING_DATABASE_URL is required for experiment monitoring (never falls back to DATABASE_URL)."
+      };
+    }
+    process.env.DATABASE_URL = monUrl;
+    const dbMod = await import("../packages/database/dist/index.js");
+    dbSql = dbMod.sql;
+    deps = {
+      getForwardExperimentDb: dbMod.getForwardExperimentDb,
+      listForwardSignalsDb: dbMod.listForwardSignalsDb,
+      listForwardDailySnapshotsDb: dbMod.listForwardDailySnapshotsDb,
+      listExperimentAssessmentsDb: dbMod.listExperimentAssessmentsDb,
+      insertMonitoringRunIdempotentDb: dbMod.insertMonitoringRunIdempotentDb,
+      upsertMonitoringDailyReportDb: dbMod.upsertMonitoringDailyReportDb,
+      outDir: OUT_DIR
+    };
+  } else {
+    deps = { outDir: OUT_DIR, ...deps };
+  }
 
   const assessments = [];
   try {
@@ -127,6 +141,7 @@ export async function runExperimentMonitoring(options = {}) {
           lastOutcomeAtMs: exp?.lastOutcomeAt ? new Date(exp.lastOutcomeAt).getTime() : null,
           cronPresent,
           scriptAvailable,
+          cronUtcOffsetMinutes,
           signals: mappedSignals,
           snapshots: mappedSnapshots,
           previousAssessment: prev
@@ -217,7 +232,8 @@ export async function runExperimentMonitoring(options = {}) {
     runKey,
     overallStatus: report.overallStatus,
     experimentsChecked: assessments.length,
-    reportDateUtc: report.reportDateUtc
+    reportDateUtc: report.reportDateUtc,
+    _dbSql: dbSql
   };
 }
 
@@ -243,7 +259,6 @@ if (isCli) {
       }
       if (alive) {
         console.log("Experiment monitoring lock active; skipping concurrent run.");
-        await sql.end();
         process.exit(0);
       }
       try {
@@ -255,17 +270,21 @@ if (isCli) {
   }
   if (!acquired) {
     console.log("Experiment monitoring lock busy; skipping concurrent run.");
-    await sql.end();
     process.exit(0);
   }
   try {
     const res = await runExperimentMonitoring({ triggerSource: process.env.MONITOR_TRIGGER ?? "scheduled_cron" });
-    console.log(JSON.stringify(res));
-    if (res.persistenceStatus === "PERSISTENCE_FAILURE" || res.persistenceStatus === "READ_FAILURE") {
+    const { _dbSql, ...publicRes } = res;
+    console.log(JSON.stringify(publicRes));
+    if (
+      res.persistenceStatus === "PERSISTENCE_FAILURE" ||
+      res.persistenceStatus === "READ_FAILURE" ||
+      res.persistenceStatus === "CONFIGURATION_ERROR"
+    ) {
       process.exitCode = 1;
     }
+    if (_dbSql) await _dbSql.end();
   } finally {
     if (fs.existsSync(LOCK_FILE)) fs.unlinkSync(LOCK_FILE);
-    await sql.end();
   }
 }
