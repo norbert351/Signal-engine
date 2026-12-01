@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "experiments": [
+    {"experimentId": "EXP-08-FORWARD-SHADOW-V1", "state": "RUNNING", "hash": "b62f70677f206c08", "startedAt": "2026-11-21 08:09:40.278+00", "cron": "2 * * * *"},
+    {"experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1", "state": "RUNNING", "hash": "f97254aabcaeb0b8", "startedAt": "2026-11-21 21:18:53.815+00", "cron": "2 */4 * * *"},
+    {"experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1", "state": "OWNER_APPROVED", "hash": "6c454019d7daddf2", "startedAt": null, "cron": null}
+  ],
+  "strategyConfigs": {"total": 6, "enabled": 0, "approved": 0},
+  "strategyEvaluationRegistry": {"total": 6, "enabled": 0, "approved": 0},
+  "eventStrategyConfigs": {"total": 3, "enabled": 0},
+  "tonusdt": {"enabled": false, "available": false},
+  "allProtectedInvariantsPassed": true
+}

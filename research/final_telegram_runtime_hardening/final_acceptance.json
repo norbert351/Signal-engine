@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-01T09:38:00+00:00",
+  "verdict": "READY FOR MERGE REVIEW",
+  "branch": "security/final-telegram-runtime-hardening",
+  "parentCommit": "754b6556c8a20281974a04c4476341aa5fefaef2",
+  "dispatchPathsIdentified": 10,
+  "dispatchPathsSecured": 10,
+  "stagingGlobalPauseBefore": false,
+  "stagingGlobalPauseAfter": true,
+  "effectiveValues": {
+    "tradingExecution": false,
+    "autoPromotionAllowed": false,
+    "autoRetrainAllowed": false,
+    "telegram_signal_delivery": false
+  },
+  "regression": {
+    "coreTests": 190,
+    "apiTests": 38,
+    "workerTests": 78,
+    "pythonTests": 26,
+    "totalPassed": 332,
+    "totalFailed": 0,
+    "totalSkipped": 0
+  },
+  "realTelegramMessagesSent": 0,
+  "protectedExperimentsIntact": true,
+  "historicalEvidenceIntact": true
+}

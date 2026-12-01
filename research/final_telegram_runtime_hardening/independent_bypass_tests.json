@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "bypassScenariosTested": [
+    "Enabled strategy with global DB pause active -> BLOCKED (GLOBAL_TELEGRAM_PAUSED)",
+    "TELEGRAM_DELIVERY_ENABLED='true' with global DB pause active -> BLOCKED (GLOBAL_TELEGRAM_PAUSED)",
+    "Redis unavailable -> BLOCKED (REDIS_AUTH_UNAVAILABLE)",
+    "DB unavailable -> BLOCKED (GLOBAL_PAUSE_DB_UNAVAILABLE)",
+    "DB pause record missing -> BLOCKED (GLOBAL_PAUSE_RECORD_MISSING)",
+    "Owner /resume without TELEGRAM_DELIVERY_ENABLED='true' -> DENIED",
+    "Direct api.telegram.org call outside telegram-gate.ts -> BLOCKED by architecture test",
+    "System shutting down -> BLOCKED (SYSTEM_SHUTTING_DOWN)",
+    "Stale dispatch request -> BLOCKED (STALE_DISPATCH_REQUEST)",
+    "Duplicate dispatch -> BLOCKED (DUPLICATE_DISPATCH)"
+  ],
+  "allBypassesBlocked": true
+}

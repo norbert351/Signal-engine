@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "testFile": "apps/worker/src/telegram-security.spec.ts",
+  "scenariosTested": 19,
+  "passed": 19,
+  "failed": 0,
+  "architectureCheckSoleTelegramUrlFile": "apps/worker/src/telegram-gate.ts",
+  "realTelegramMessagesSent": 0
+}

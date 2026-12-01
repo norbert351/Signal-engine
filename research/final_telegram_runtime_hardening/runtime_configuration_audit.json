@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "precedenceOrder": [
+    "1. System shutdown flag (isShuttingDown -> deny)",
+    "2. Database bot_runtime_state.telegram_signal_delivery.paused (paused!=false or missing/DB error -> deny; overrides env)",
+    "3. Environment TELEGRAM_DELIVERY_ENABLED === 'true' (absent/invalid -> deny)",
+    "4. Authorized environment allowlist (NODE_ENV)",
+    "5. Runtime authorization & optional Redis authorization",
+    "6. Bot config, category allowlist, duplicate/staleness, and message safety"
+  ],
+  "effectiveValues": {
+    "tradingExecution": {"value": false, "source": "TypeScript literal false in packages/core & apps/api; TRADING_EXECUTION unset"},
+    "autoPromotionAllowed": {"value": false, "source": "TypeScript literal false in nextgen-continuous-validation.ts"},
+    "autoRetrainAllowed": {"value": false, "source": "TypeScript literal false in nextgen-continuous-validation.ts"},
+    "telegram_signal_delivery": {"value": false, "paused": true, "source": "signal_engine_staging.bot_runtime_state (paused=true) + TELEGRAM_DELIVERY_ENABLED unset"}
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "authoritativeGateModule": "apps/worker/src/telegram-gate.ts",
+  "soleHttpTransportFunction": "createAuthoritativeHttpTelegramTransport",
+  "paths": [
+    {
+      "id": "path-1-bullmq-deliver-pending",
+      "file": "apps/worker/src/telegram.ts",
+      "function": "deliverPending",
+      "caller": "apps/worker/src/main.ts (BullMQ notification-delivery worker)",
+      "previouslyBypassedGate": true,
+      "remediated": true,
+      "nowRoutesThrough": "dispatchTelegramMessageWithGate"
+    },
+    {
+      "id": "path-2-outbox-transport",
+      "file": "apps/worker/src/telegram-pipeline.ts",
+      "function": "deliverOutboxWithTransport",
+      "caller": "Outbox delivery / integration callers",
+      "previouslyBypassedGate": true,
+      "remediated": true,
+      "nowRoutesThrough": "dispatchTelegramMessageWithGate"
+    },
+    {
+      "id": "path-3-owner-commands",
+      "file": "apps/worker/src/telegram-pipeline.ts",
+      "function": "handleOwnerTelegramCommand",
+      "caller": "Owner Telegram command handler",
+      "previouslyBypassedGate": true,
+      "remediated": true,
+      "nowRoutesThrough": "dispatchTelegramMessageWithGate + /resume gated on TELEGRAM_DELIVERY_ENABLED=true"
+    },
+    {
+      "id": "path-4-signal-candidate-enqueue",
+      "file": "apps/worker/src/telegram-pipeline.ts",
+      "function": "processSignalCandidateWithGates",
+      "caller": "Signal evaluation pipeline",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    },
+    {
+      "id": "path-5-lifecycle-enqueue",
+      "file": "apps/worker/src/telegram-pipeline.ts",
+      "function": "recordAndEnqueueLifecycleUpdate",
+      "caller": "Signal lifecycle tracker",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    },
+    {
+      "id": "path-6-intelligence-worker-enqueue",
+      "file": "apps/worker/src/intelligence-worker.ts",
+      "function": "enqueueIntelligenceAlert",
+      "caller": "Intelligence worker",
+      "notes": "Requires input.authorized; enqueues via scanner-repository.enqueueNotification; delivery gated at execution time"
+    },
+    {
+      "id": "path-7-paper-tracker-enqueue",
+      "file": "apps/worker/src/paper-tracker.ts",
+      "function": "enqueueNotification calls",
+      "caller": "Paper tracker",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    },
+    {
+      "id": "path-8-monitoring-enqueue",
+      "file": "apps/worker/src/monitoring.ts",
+      "function": "enqueueNotification calls",
+      "caller": "Monitoring worker",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    },
+    {
+      "id": "path-9-ops-alerts-enqueue",
+      "file": "apps/worker/src/ops-alerts.ts",
+      "function": "db.insert(notificationOutbox)",
+      "caller": "Ops alerts",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    },
+    {
+      "id": "path-10-private-test-enqueue",
+      "file": "apps/worker/src/telegram.ts",
+      "function": "enqueuePrivateTestNotification",
+      "caller": "Manual test helper",
+      "notes": "Enqueues to notification_deliveries; delivery gated at execution time by Path 1/2"
+    }
+  ]
+}

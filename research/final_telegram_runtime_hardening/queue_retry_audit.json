@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-01T09:36:00+00:00",
+  "stagingNotificationDeliveriesCount": 0,
+  "blockedQueueBehavior": "Deferred as status='pending' with attempts unchanged and lastError='[gate_blocked] <reason>'; transport.sendMessage never called",
+  "checksVerified": [
+    "Paused dispatch job cannot send",
+    "Failed authorization does not trigger send retry",
+    "Worker restart does not restore delivery permission",
+    "Old queued jobs remain blocked while paused",
+    "Delayed/retry jobs re-check authorization at execution time",
+    "Duplicate jobs blocked by DUPLICATE_DISPATCH",
+    "Stale jobs blocked by STALE_DISPATCH_REQUEST"
+  ]
+}
