@@ -229,3 +229,4 @@ export * from "./pcg32-bootstrap.js";
 export * from "./historical-archive.js";
 export * from "./strategy-intelligence-catalogue.js";
 export * from "./strategy-selection-engine.js";
+export * from "./experiment-monitoring.js";
