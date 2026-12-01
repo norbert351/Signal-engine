@@ -1,6 +1,7 @@
 import { analyzeTradeDependence } from "./dependence-analysis.js";
 import type { RegimeCompatibilityStatus, StrategyRegimeCompatibility } from "./nextgen-strategy-intelligence.js";
 import { deterministicHexHash } from "./news-intelligence.js";
+import { runCanonicalClusterBootstrap } from "./pcg32-bootstrap.js";
 import type { ResearchTradeEvidence } from "./research-trade-evidence.js";
 
 export type ClusterMethod = "TIME_WINDOW" | "MARKET_EVENT" | "SYMBOL_OVERLAP" | "HYBRID_CAUSAL";
@@ -46,7 +47,10 @@ export type ClusterAdjustedStatistics = {
   confidenceLevel: number;
   lowerBound: number | null;
   upperBound: number | null;
-  method: "CLUSTER_BOOTSTRAP_MULBERRY32" | "INSUFFICIENT_CLUSTERS";
+  method: "CLUSTER_BOOTSTRAP_PCG32" | "INSUFFICIENT_CLUSTERS";
+  prngAlgorithm?: "PCG32-XSH-RR";
+  prngVersion?: "pcg32-v1";
+  bootstrapSpecVersion?: "boot-v1";
   clusterMethod: ClusterMethod;
   bootstrapIterations: number | null;
   seed: number;
@@ -275,31 +279,14 @@ export function computeClusterAdjustedStatistics(input: {
     };
   }
 
-  // Deterministic cluster bootstrap preserving within-cluster trade dependence
-  const rng = mulberry32(seed);
-  const bootMeans: number[] = [];
-  for (let b = 0; b < bootstrapIterations; b++) {
-    let sum = 0;
-    let cnt = 0;
-    for (let k = 0; k < cCount; k++) {
-      const idx = Math.floor(rng() * cCount);
-      const grp = clusters[idx]!;
-      for (const r of grp) {
-        sum += r;
-        cnt += 1;
-      }
-    }
-    bootMeans.push(cnt > 0 ? sum / cnt : 0);
-  }
-  bootMeans.sort((a, b) => a - b);
-
-  const alpha = (1 - confidenceLevel) / 2;
-  const loIdx = Math.max(0, Math.floor(alpha * bootstrapIterations));
-  const hiIdx = Math.min(bootstrapIterations - 1, Math.floor((1 - alpha) * bootstrapIterations));
-  const bootMeanAvg = bootMeans.reduce((a, b) => a + b, 0) / bootMeans.length;
-  const se = Math.sqrt(
-    bootMeans.reduce((s, m) => s + (m - bootMeanAvg) ** 2, 0) / Math.max(1, bootMeans.length - 1)
-  );
+  const boot = runCanonicalClusterBootstrap({
+    clusters,
+    seed,
+    seq: 1,
+    iterations: bootstrapIterations,
+    confidenceLevel
+  });
+  const se = boot.standardError ?? 0;
 
   const equalSizeNEff = Number(Math.min(closed.length, Math.max(1, dep.effectiveSampleSize)).toFixed(1));
   // Unequal-cluster-size Kish design-effect adjustment: deff = 1 + ((cv^2 + 1) * m_bar - 1) * icc
@@ -334,16 +321,19 @@ export function computeClusterAdjustedStatistics(input: {
     medianNetR: round4(medianNetR),
     standardError: round4(se),
     confidenceLevel,
-    lowerBound: round4(bootMeans[loIdx]!),
-    upperBound: round4(bootMeans[hiIdx]!),
-    method: "CLUSTER_BOOTSTRAP_MULBERRY32",
+    lowerBound: boot.lowerBound !== null ? round4(boot.lowerBound) : null,
+    upperBound: boot.upperBound !== null ? round4(boot.upperBound) : null,
+    method: "CLUSTER_BOOTSTRAP_PCG32",
+    prngAlgorithm: boot.prngAlgorithm,
+    prngVersion: boot.prngVersion,
+    bootstrapSpecVersion: boot.bootstrapSpecVersion,
     clusterMethod,
     bootstrapIterations,
     seed,
     evidenceStatus,
     assumptions: [
       `Clusters formed via ${clusterMethod}`,
-      `Within-cluster dependence preserved across ${bootstrapIterations} resamples (seed=${seed})`,
+      `Within-cluster dependence preserved across ${bootstrapIterations} resamples (PCG32-XSH-RR seed=${seed})`,
       `Bounded unequal-cluster Kish design effect: deff=1+((cv^2+1)*m_bar-1)*icc`
     ],
     warnings
