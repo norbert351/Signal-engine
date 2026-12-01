@@ -173,12 +173,35 @@ def create_archive_snapshot(
     rel_obj = f"objects/sha256/{content_checksum[:2]}/{content_checksum}.jsonl.zst"
     obj_target = safe_resolve_under(archive_root, rel_obj)
     obj_target.parent.mkdir(parents=True, exist_ok=True)
-    deduplicated = obj_target.exists()
-    if not deduplicated:
+    deduplicated = False
+    if obj_target.exists():
+        # Verify existing content-addressed object before trusting deduplication
+        existing_hasher = hashlib.sha256()
+        p_ex = subprocess.Popen(["zstd", "-d", "-q", "-c", str(obj_target)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        assert p_ex.stdout is not None
+        for chunk in iter(lambda: p_ex.stdout.read(1024 * 1024), b""):
+            existing_hasher.update(chunk)
+        p_ex.wait()
+        if p_ex.returncode == 0 and existing_hasher.hexdigest() == content_checksum:
+            deduplicated = True
+            ex_comp = hashlib.sha256()
+            with obj_target.open("rb") as ef:
+                for chunk in iter(lambda: ef.read(1024 * 1024), b""):
+                    ex_comp.update(chunk)
+            compressed_checksum = ex_comp.hexdigest()
+            compressed_bytes = obj_target.stat().st_size
+            staged_zst.unlink(missing_ok=True)
+        else:
+            # Quarantine corrupt existing object before replacing with verified staged object
+            q_dir = archive_root / "quarantine"
+            q_dir.mkdir(parents=True, exist_ok=True)
+            q_name = f"corrupt_{content_checksum[:16]}_{uuid.uuid4().hex[:8]}.jsonl.zst"
+            os.replace(obj_target, q_dir / q_name)
+            os.replace(staged_zst, obj_target)
+            os.chmod(obj_target, 0o444)
+    else:
         os.replace(staged_zst, obj_target)
         os.chmod(obj_target, 0o444)
-    else:
-        staged_zst.unlink(missing_ok=True)
 
     shutil.rmtree(staging_dir, ignore_errors=True)
 
@@ -275,6 +298,25 @@ def rebuild_archive_index(archive_root: Path) -> dict[str, Any]:
     return idx
 
 
+def _compute_snapshot_checksum(manifest: dict[str, Any]) -> str:
+    meta_for_id = json.dumps(
+        {
+            "snapshotVersion": manifest.get("snapshotSchemaVersion", "arch-snap-v1"),
+            "canonicalizationVersion": manifest.get("canonicalSerializationVersion", "canon-dec-v1"),
+            "sourceDataset": manifest.get("datasetIdentity"),
+            "symbolUniverse": manifest.get("symbolUniverse"),
+            "timeframes": manifest.get("timeframes"),
+            "firstCandleTimestamp": manifest.get("firstCandleTimestamp"),
+            "lastCandleTimestamp": manifest.get("lastCandleTimestamp"),
+            "countsBySymbolTimeframe": manifest.get("countsBySymbolTimeframe"),
+            "contentChecksum": manifest.get("canonicalContentChecksum"),
+            "evaluationBoundaries": manifest.get("evaluationBoundaries"),
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(meta_for_id.encode("utf-8")).hexdigest()
+
+
 def verify_archive_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, Any]:
     try:
         mp = safe_resolve_under(archive_root, f"manifests/{snapshot_id}.json")
@@ -284,18 +326,30 @@ def verify_archive_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, A
     if not mp.exists():
         return {"snapshotId": snapshot_id, "status": "INCOMPLETE", "reason": "MANIFEST_NOT_FOUND"}
 
-    manifest = json.loads(mp.read_text())
+    try:
+        manifest = json.loads(mp.read_text())
+    except Exception:
+        return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "INVALID_MANIFEST_JSON"}
+
+    if manifest.get("snapshotChecksum") != _compute_snapshot_checksum(manifest):
+        return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "SNAPSHOT_CHECKSUM_MISMATCH"}
+
     objs = manifest.get("archiveObjects") or []
     if not objs:
         return {"snapshotId": snapshot_id, "status": "INCOMPLETE", "reason": "NO_ARCHIVE_OBJECTS"}
 
+    seen_paths: set[str] = set()
     for obj in objs:
+        obj_rel = str(obj.get("objectPath", ""))
+        if obj_rel in seen_paths:
+            return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "DUPLICATE_OBJECT_REFERENCE"}
+        seen_paths.add(obj_rel)
         try:
-            op = safe_resolve_under(archive_root, obj["objectPath"])
+            op = safe_resolve_under(archive_root, obj_rel)
         except ValueError as e:
             return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": str(e)}
         if not op.exists():
-            return {"snapshotId": snapshot_id, "status": "MISSING_OBJECT", "reason": f"Missing {obj['objectPath']}"}
+            return {"snapshotId": snapshot_id, "status": "MISSING_OBJECT", "reason": f"Missing {obj_rel}"}
 
         comp_hasher = hashlib.sha256()
         with op.open("rb") as f:
@@ -309,17 +363,31 @@ def verify_archive_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, A
         assert p_dec.stdout is not None
         line_count = 0
         prev_key: tuple[str, str, int] | None = None
+        seen_syms: set[str] = set()
+        seen_tfs: set[str] = set()
+        seen_sym_tf: dict[str, int] = {}
         for raw_line in p_dec.stdout:
             content_hasher.update(raw_line)
-            parts = raw_line.decode("utf-8").rstrip("\n").split("|")
+            try:
+                parts = raw_line.decode("utf-8").rstrip("\n").split("|")
+            except UnicodeDecodeError:
+                p_dec.kill()
+                p_dec.wait()
+                return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "NON_UTF8_CANONICAL_LINE"}
             if len(parts) < 10:
                 p_dec.kill()
+                p_dec.wait()
                 return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "MALFORMED_CANONICAL_LINE"}
             cur_key = (parts[0], parts[1], int(parts[2]))
             if prev_key is not None and cur_key <= prev_key:
                 p_dec.kill()
+                p_dec.wait()
                 return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "ORDER_OR_DUPLICATE_VIOLATION"}
             prev_key = cur_key
+            seen_syms.add(parts[0])
+            seen_tfs.add(parts[1])
+            st_key = f"{parts[0]}:{parts[1]}"
+            seen_sym_tf[st_key] = seen_sym_tf.get(st_key, 0) + 1
             line_count += 1
         p_dec.wait()
         if p_dec.returncode != 0:
@@ -328,6 +396,10 @@ def verify_archive_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, A
             return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "CONTENT_CHECKSUM_MISMATCH"}
         if line_count != manifest["totalCandleCount"]:
             return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": f"COUNT_MISMATCH:{line_count}!={manifest['totalCandleCount']}"}
+        if sorted(seen_syms) != manifest.get("symbolUniverse") or sorted(seen_tfs) != manifest.get("timeframes"):
+            return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "SYMBOL_OR_TIMEFRAME_METADATA_MISMATCH"}
+        if seen_sym_tf != manifest.get("countsBySymbolTimeframe"):
+            return {"snapshotId": snapshot_id, "status": "CORRUPT", "reason": "SYMBOL_TIMEFRAME_COUNT_MISMATCH"}
 
     return {
         "snapshotId": snapshot_id,
@@ -338,10 +410,28 @@ def verify_archive_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, A
     }
 
 
+def quarantine_corrupt_snapshot(archive_root: Path, snapshot_id: str) -> dict[str, Any]:
+    ver = verify_archive_snapshot(archive_root, snapshot_id)
+    if ver["status"] == "VERIFIED":
+        return {"snapshotId": snapshot_id, "quarantined": False, "reason": "SNAPSHOT_IS_VERIFIED"}
+    q_dir = archive_root / "quarantine" / f"{snapshot_id}_{uuid.uuid4().hex[:8]}"
+    q_dir.mkdir(parents=True, exist_ok=True)
+    mp = archive_root / "manifests" / f"{snapshot_id}.json"
+    moved: list[str] = []
+    if mp.exists():
+        shutil.copy2(mp, q_dir / mp.name)
+        os.chmod(mp, 0o644)
+        mp.unlink()
+        moved.append(f"manifests/{mp.name}")
+    rebuild_archive_index(archive_root)
+    return {"snapshotId": snapshot_id, "quarantined": True, "quarantineDir": str(q_dir), "moved": moved, "verification": ver}
+
+
 def restore_archive_snapshot(
     archive_root: Path,
     snapshot_id: str,
     target_dir: Path,
+    interrupt_after_partial: bool = False,
 ) -> dict[str, Any]:
     ver = verify_archive_snapshot(archive_root, snapshot_id)
     if ver["status"] != "VERIFIED":
@@ -352,20 +442,34 @@ def restore_archive_snapshot(
     out_jsonl = target_dir / f"{snapshot_id}.restored.jsonl"
     obj_path = safe_resolve_under(archive_root, manifest["archiveObjects"][0]["objectPath"])
 
+    fd, tmp_name = tempfile.mkstemp(prefix=".tmp_restore_", suffix=".jsonl", dir=str(target_dir))
+    tmp_path = Path(tmp_name)
     hasher = hashlib.sha256()
     row_count = 0
-    with out_jsonl.open("wb") as out_f:
-        p_dec = subprocess.Popen(["zstd", "-d", "-q", "-c", str(obj_path)], stdout=subprocess.PIPE)
-        assert p_dec.stdout is not None
-        for line in p_dec.stdout:
-            hasher.update(line)
-            out_f.write(line)
-            row_count += 1
-        p_dec.wait()
+    try:
+        with os.fdopen(fd, "wb") as out_f:
+            p_dec = subprocess.Popen(["zstd", "-d", "-q", "-c", str(obj_path)], stdout=subprocess.PIPE)
+            assert p_dec.stdout is not None
+            for line in p_dec.stdout:
+                hasher.update(line)
+                out_f.write(line)
+                row_count += 1
+                if interrupt_after_partial and row_count >= 1:
+                    p_dec.kill()
+                    p_dec.wait()
+                    raise InterruptedError("Simulated restoration interruption")
+            p_dec.wait()
+            out_f.flush()
+            os.fsync(out_f.fileno())
 
-    if hasher.hexdigest() != manifest["canonicalContentChecksum"] or row_count != manifest["totalCandleCount"]:
-        out_jsonl.unlink(missing_ok=True)
-        return {"snapshotId": snapshot_id, "status": "RESTORATION_FAILED", "reason": "POST_RESTORE_CHECKSUM_MISMATCH"}
+        if hasher.hexdigest() != manifest["canonicalContentChecksum"] or row_count != manifest["totalCandleCount"]:
+            tmp_path.unlink(missing_ok=True)
+            return {"snapshotId": snapshot_id, "status": "RESTORATION_FAILED", "reason": "POST_RESTORE_CHECKSUM_MISMATCH"}
+
+        os.replace(tmp_path, out_jsonl)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
     return {
         "snapshotId": snapshot_id,
