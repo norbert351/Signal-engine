@@ -24,3 +24,4 @@ export * from "./risk-repository.js";
 export * from "./regime-repository.js";
 export * from "./robustness-repository.js";
 export * from "./forward-shadow-repository.js";
+export * from "./experiment-monitoring-repository.js";

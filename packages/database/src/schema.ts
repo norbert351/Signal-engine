@@ -1851,3 +1851,65 @@ export const botRuntimeState = pgTable("bot_runtime_state", {
   updatedBy: varchar("updated_by", { length: 64 }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
 });
+
+export const researchMonitoringRuns = pgTable(
+  "research_monitoring_runs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    runKey: varchar("run_key", { length: 128 }).notNull().unique(),
+    monitoringVersion: varchar("monitoring_version", { length: 32 }).notNull(),
+    triggerSource: varchar("trigger_source", { length: 48 }).notNull(),
+    overallStatus: varchar("overall_status", { length: 48 }).notNull(),
+    experimentsChecked: integer("experiments_checked").notNull().default(0),
+    healthyCount: integer("healthy_count").notNull().default(0),
+    reviewRequiredCount: integer("review_required_count").notNull().default(0),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("rmr_created_idx").on(t.createdAt)]
+);
+
+export const researchExperimentAssessments = pgTable(
+  "research_experiment_assessments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => researchMonitoringRuns.id),
+    experimentId: varchar("experiment_id", { length: 96 }).notNull(),
+    registrationId: varchar("registration_id", { length: 96 }),
+    expectedConfigHash: varchar("expected_config_hash", { length: 64 }).notNull(),
+    observedConfigHash: varchar("observed_config_hash", { length: 64 }),
+    experimentState: varchar("experiment_state", { length: 32 }).notNull(),
+    operationalStatus: varchar("operational_status", { length: 48 }).notNull(),
+    evidenceQualityStatus: varchar("evidence_quality_status", { length: 48 }).notNull(),
+    uniqueObservationDays: integer("unique_observation_days").notNull().default(0),
+    snapshotCount: integer("snapshot_count").notNull().default(0),
+    acceptedSignals: integer("accepted_signals").notNull().default(0),
+    rejectedSignals: integer("rejected_signals").notNull().default(0),
+    resolvedOutcomes: integer("resolved_outcomes").notNull().default(0),
+    unresolvedOutcomes: integer("unresolved_outcomes").notNull().default(0),
+    dimensions: jsonb("dimensions").$type<Record<string, unknown>>().notNull().default({}),
+    findings: jsonb("findings").$type<string[]>().notNull().default([]),
+    warningCodes: jsonb("warning_codes").$type<string[]>().notNull().default([]),
+    assessedAt: timestamp("assessed_at", { withTimezone: true }).defaultNow().notNull()
+  },
+  (t) => [
+    uniqueIndex("rea_run_exp_uq").on(t.runId, t.experimentId),
+    index("rea_exp_assessed_idx").on(t.experimentId, t.assessedAt)
+  ]
+);
+
+export const researchMonitoringDailyReports = pgTable(
+  "research_monitoring_daily_reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reportDateUtc: varchar("report_date_utc", { length: 10 }).notNull().unique(),
+    monitoringVersion: varchar("monitoring_version", { length: 32 }).notNull(),
+    overallStatus: varchar("overall_status", { length: 48 }).notNull(),
+    reportText: text("report_text").notNull(),
+    reportPayload: jsonb("report_payload").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt()
+  },
+  (t) => [index("rmdr_created_idx").on(t.createdAt)]
+);
