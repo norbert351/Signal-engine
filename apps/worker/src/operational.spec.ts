@@ -156,6 +156,7 @@ describe("Phase 5 worker operational resilience, notifications, and monitoring",
 
     const summary = await deliverPending({
       readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+      readRedisAuthorization: async () => true,
       env: { TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN, TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
       runtimeAuthorized: true
     });

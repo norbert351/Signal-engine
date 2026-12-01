@@ -58,6 +58,7 @@ describe("Telegram Central Fail-Closed Security Gate & Bypass Prevention", () =>
     ["db unavailable", (c: TelegramDispatchAuthorizationContext) => { c.readGlobalPauseFromDb = async () => { throw new Error("conn refused"); }; }, "GLOBAL_PAUSE_DB_UNAVAILABLE"],
     ["runtime auth missing", (c: TelegramDispatchAuthorizationContext) => { c.runtimeAuthorized = undefined; }, "RUNTIME_AUTH_MISSING"],
     ["runtime auth denied", (c: TelegramDispatchAuthorizationContext) => { c.runtimeAuthorized = false; }, "RUNTIME_AUTH_DENIED"],
+    ["redis auth missing", (c: TelegramDispatchAuthorizationContext) => { c.readRedisAuthorization = undefined; }, "REDIS_AUTH_UNAVAILABLE"],
     ["redis auth unavailable", (c: TelegramDispatchAuthorizationContext) => { c.readRedisAuthorization = async () => { throw new Error("redis down"); }; }, "REDIS_AUTH_UNAVAILABLE"],
     ["redis auth denied", (c: TelegramDispatchAuthorizationContext) => { c.readRedisAuthorization = async () => false; }, "REDIS_AUTH_DENIED"],
     ["invalid bot config", (c: TelegramDispatchAuthorizationContext) => { c.botToken = ""; }, "INVALID_BOT_CONFIG"],
@@ -104,6 +105,22 @@ describe("Telegram Central Fail-Closed Security Gate & Bypass Prevention", () =>
       expect(res.handled).toBe(true);
       expect(res.replyText).toContain("Resume Denied");
       expect(sendSpy).not.toHaveBeenCalled();
+
+      const help = await handleOwnerTelegramCommand({
+        chatId: "888000",
+        adminIds: ["888000"],
+        text: "/help"
+      });
+      expect(help.handled).toBe(true);
+      expect(help.replyText).toContain("/experiments");
+      expect(help.replyText).toContain("/performance");
+
+      const unauth = await handleOwnerTelegramCommand({
+        chatId: "111222",
+        adminIds: ["888000"],
+        text: "/pause"
+      });
+      expect(unauth).toEqual({ handled: false, ignored: true });
     } finally {
       if (prev !== undefined) process.env.TELEGRAM_DELIVERY_ENABLED = prev;
     }

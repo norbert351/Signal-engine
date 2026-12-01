@@ -138,6 +138,7 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
       const gateTestOpts = {
         jitterFn: () => 0,
         readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+        readRedisAuthorization: async () => true,
         env: { TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
         botToken: "mock-test-token",
         runtimeAuthorized: true
@@ -178,6 +179,15 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
       expect(ownerStatus.handled).toBe(true);
       expect(ownerStatus.replyText).toContain("tradingExecution");
 
+      const ownerPerf = await handleOwnerTelegramCommand({ chatId: ownerChat, text: "/performance", ownerChatId: ownerChat });
+      expect(ownerPerf.handled).toBe(true);
+      expect(ownerPerf.replyText).toContain("Hypothetical Performance");
+
+      const ownerExps = await handleOwnerTelegramCommand({ chatId: ownerChat, text: "/experiments", ownerChatId: ownerChat });
+      expect(ownerExps.handled).toBe(true);
+      expect(ownerExps.replyText).toContain("EXP-08-FORWARD-SHADOW-V1");
+      expect(ownerExps.replyText).toContain("Live: NOT_QUALIFIED");
+
       const digest = await buildDigestHtml("daily");
       expect(digest).toContain("Daily Digest");
     } finally {
@@ -212,6 +222,7 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
       };
       const res = await deliverOutboxWithTransport(failTransport, {
         readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+        readRedisAuthorization: async () => true,
         env: { TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
         botToken: "mock-test-token",
         runtimeAuthorized: true
