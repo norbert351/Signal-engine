@@ -1,41 +1,54 @@
 # Signal Engine — Private Telegram Delivery Acceptance & Production Safety Audit Report
 
-**Classification:** **`PRIVATE TELEGRAM ACCEPTANCE PASSED WITH LIMITATIONS`**
+**Classification:** **`PRIVATE TELEGRAM ACCEPTANCE PASSED`**
 
 ## 1. Git Branch & Exact HEAD
 - Branch: `feat/signal-engine-product-completion`
-- Verified pre-test HEAD: `9da34375c649e0cd78599376c3236de5928f6c7e`
+- Pre-test HEAD: `9da34375c649e0cd78599376c3236de5928f6c7e`
+- Live private delivery acceptance baseline HEAD: `50a59ee712d37b0dc36cf5db42da1fb7d5eb2587`
 
 ## 2. Deployed Staging Worker Image & Health
 - Rebuilt `signal-engine-staging-worker:local` from `/home/deploy/Signal-engine` using `/home/deploy/Signal-engine-staging/Dockerfile.worker.staging`.
 - Updated `worker-notifications` in `/home/deploy/Signal-engine-staging/docker-compose.staging.yml` to pass `TELEGRAM_BOT_TOKEN` and `TELEGRAM_TEST_CHAT_ID` (keeping `TELEGRAM_CHAT_IDS=""` and `TELEGRAM_DELIVERY_ENABLED` unset).
-- Recreated **only** `signal-engine-staging-worker-notifications`: `Up` (`healthy`), `WORKER_IMAGE_HAS_REDIS_GATE=true`, `WORKER_IMAGE_HAS_REDIS_PIPE=true`, `CONTAINER_TELEGRAM_BOT_TOKEN=SET`, `CONTAINER_TELEGRAM_DELIVERY_ENABLED=UNSET`. All 5 sibling workers (`ingestion`, `scanner`, `paper`, `backtests`, `monitor`), `postgres`, `redis`, and `api` remained untouched.
+- Recreated **only** `signal-engine-staging-worker-notifications`: `Up` (`healthy`), `WORKER_IMAGE_HAS_REDIS_GATE=true`, `WORKER_IMAGE_HAS_REDIS_PIPE=true`, `CONTAINER_TELEGRAM_BOT_TOKEN=SET`, `CONTAINER_TELEGRAM_TEST_CHAT_ID=SET`, `CONTAINER_TELEGRAM_DELIVERY_ENABLED=UNSET`. All 5 sibling workers (`ingestion`, `scanner`, `paper`, `backtests`, `monitor`), `postgres`, `redis`, and `api` remained untouched.
 
 ## 3. Telegram Connectivity Result
 - Verified Bot API HTTPS connectivity & authentication via `getMe` from both host and inside `signal-engine-staging-worker-notifications`:
   - `{"ok":true,"id":9144464759,"is_bot":true,"username":"signalengineOS_bot","can_join_groups":true}` (bot token never printed).
 
 ## 4. Private Test Destination Verification
-- `TELEGRAM_TEST_CHAT_ID` is **`UNSET`** in both `/home/deploy/Signal-engine-staging/.env.staging` and `signal-engine-staging-worker-notifications`.
-- Per strict safety rules, `TELEGRAM_CHAT_ID` (which is set in `.env.staging`) was **not** substituted as a test destination.
+- `TELEGRAM_TEST_CHAT_ID` is configured in `/home/deploy/Signal-engine-staging/.env.staging` (`0600`) and loaded inside `signal-engine-staging-worker-notifications` (`CONTAINER_TELEGRAM_TEST_CHAT_ID=SET`, numeric ID redacted).
+- Verified `DISTINCT_FROM_TELEGRAM_CHAT_ID=True`; `TELEGRAM_CHAT_ID` was **not** used as a fallback.
+- Verified Bot API `getChat` access to the configured private supergroup from inside `signal-engine-staging-worker-notifications`:
+  - `{"ok":true,"type":"supergroup","title":"ZÙBBY-Crypt and safe research","permissions":{"can_send_messages":true,...}}`
 
 ## 5. Synthetic Message Delivery Result
-- **Live Telegram `sendMessage`:** **Not executed** due to missing `TELEGRAM_TEST_CHAT_ID` prerequisite.
-- **Controlled E2E Outbox & Synthetic Pipeline (`apps/worker/src/telegram-pipeline.spec.ts` against `se-pg-test`):** **Passed** (`SYNTHETIC_TEST_SIGNAL` persisted atomically to `signal_output_records` + `notification_outbox` and delivered via mock transport after retry).
+- **Live Telegram `sendMessage`:** **Passed.**
+  - Signal ID: `priv-accept-1796168285810` (`SYNTHETIC-TEST`, `LONG`, `1h`, `Entry=100.00`, `SL=90.00`, `TP1=120.00`, clearly labelled `PRIVATE TEST - NOT A LIVE TRADING SIGNAL`).
+  - Default production gate check blocked delivery before scoped test authorization (`delivered: 0`).
+  - Delivered once to `TELEGRAM_TEST_CHAT_ID` via `createHttpTelegramTransport` using scoped test authorization.
+- **Controlled E2E Outbox & Synthetic Pipeline (`apps/worker/src/telegram-pipeline.spec.ts` against `se-pg-test`):** **Passed**.
 
 ## 6. Telegram Message ID & Delivery Record Reference
-- Live staging `notification_deliveries` table has `0` test messages sent (`TELEGRAM_DELIVERY_ENABLED` unset, `paused=true`).
-- Controlled E2E test captured `telegramMessageId = "772"` and persisted `signal_output_records` + `notification_outbox` idempotency key `signal:<signalId>:<destination>`.
+- **Live staging `signal_output_records` & `notification_deliveries`:**
+  - `signal_id`: `priv-accept-1796168285810`
+  - `notification_deliveries.id`: `bc531271-2d4d-4b05-b4ca-87b6ec2bf110` (`event_type: SYNTHETIC_TEST_SIGNAL`, `status: delivered`, `provider_message_id: "30"`, `delivered_at: 2026-12-01 23:38:08.909+00`, `attempts: 1`).
 
-## 7. Lifecycle Reply Verification
-- **Live Telegram reply:** Not executed (`TELEGRAM_TEST_CHAT_ID` unset).
-- **Controlled E2E lifecycle reply (`telegram-pipeline.spec.ts`):** Verified `TP1_HIT` update references `replyToMessageId: "772"`, preserves original signal levels, persists `signal_lifecycle_events`, and delivers once.
+## 7. Lifecycle Reply Verification & Idempotency
+- **Live Telegram `TP1_HIT` reply:** **Passed.**
+  - Enqueued `TP1_HIT` (`realizedNetR: 2.0`, `price: 120.0`, labelled `PRIVATE TEST - NOT A LIVE TRADING SIGNAL`) via `recordAndEnqueueLifecycleUpdate`.
+  - Default production gate blocked delivery (`delivered: 0, blocked: 1, checked: 1`).
+  - Delivered via `deliverOutboxWithTransport` (`lifecycleDelivered: 1`) to `TELEGRAM_TEST_CHAT_ID`.
+  - Persisted `notification_deliveries.id`: `cb504573-6dcb-4f43-9efa-29da62fa9389` (`event_type: LIFECYCLE_TP1_HIT`, `status: delivered`, `provider_message_id: "31"`, `reply_to_message_id: "30"`, `delivered_at: 2026-12-01 23:39:21.011+00`, `attempts: 1`).
+- **Duplicate prevention:** Re-running `deliverOutboxWithTransport` for the same signal/event delivered `0` (`checked: 0`, `delivered: 0`), and `notification_deliveries` retained exactly 2 rows (`attempts: 1` on both).
+- **Controlled E2E lifecycle reply (`telegram-pipeline.spec.ts`):** **Passed** (`replyToMessageId: "772"`).
 
 ## 8. Retry & Failure Recovery Results
 - **HTTP 429 rate limiting & transient failure (`telegram-pipeline.spec.ts`, `operational.spec.ts`):** Verified `Retry-After` / bounded exponential backoff, retryable `pending` state, dead-lettering on permanent `403`, and zero duplicate logical signals.
 
 ## 9. Worker Restart Verification
-- Executed `docker compose --env-file .env.staging -f docker-compose.staging.yml restart worker-notifications` and waited for healthcheck (`Healthy`, `31.2s`). No sibling workers restarted; no duplicate deliveries occurred.
+- Executed `docker compose --env-file .env.staging -f docker-compose.staging.yml restart worker-notifications` and waited for healthcheck (`Healthy`, `34.8s`). No sibling workers restarted.
+- Post-restart `signal_engine_staging` verification confirmed `notification_deliveries` for `priv-accept-1796168285810` still has exactly 2 rows (`bc531271-2d4d-4b05-b4ca-87b6ec2bf110` with `provider_message_id: "30"` and `cb504573-6dcb-4f43-9efa-29da62fa9389` with `provider_message_id: "31"`, `reply_to_message_id: "30"`), both with `attempts = 1` and zero duplicate deliveries.
 
 ## 10. Admin Command Security Results
 - Verified in `telegram-security.spec.ts` (`20/20`) and `telegram-pipeline.spec.ts` (`2/2`):
@@ -68,8 +81,8 @@ Verified directly in `signal_engine_staging`:
 - Non-blocking Low observations: `deliverPending` vs `deliverOutboxWithTransport` dead-letter table divergence (`telegram.ts:226`); `/pause`/`/resume` do not mirror the pause flag to Redis (DB pause still blocks all dispatches).
 
 ## 15. Remaining Blockers
-- **Missing Prerequisite for Live Private Delivery:** Configure a dedicated private `TELEGRAM_TEST_CHAT_ID` in `/home/deploy/Signal-engine-staging/.env.staging` (distinct from any public/production destination) to execute the single live `sendMessage` + `TP1_HIT` reply test.
-- Public automated signal publishing remains paused and requires separate explicit owner authorization.
+- **Private Telegram Acceptance:** **None.** Both the synthetic private test signal (`provider_message_id: "30"`) and the `TP1_HIT` lifecycle reply (`provider_message_id: "31"`, `reply_to_message_id: "30"`) were delivered, persisted, deduplicated, and verified across a `worker-notifications` restart.
+- Public automated signal publishing remains paused (`bot_runtime_state.telegram_signal_delivery.paused = true`, `TELEGRAM_DELIVERY_ENABLED` unset) and requires separate explicit owner authorization.
 
 ## 16. Exact Test Counts & Commands
 - `pnpm --filter @signal-engine/core test`: **38 files, 204/204 passed**
