@@ -3,6 +3,8 @@ import {
   buildMarketIntelligenceSnapshot,
   buildShadowPeriodReport,
   clusterMarketEvents,
+  computeInitialRisk,
+  computePositionSizing,
   CORE_STRATEGY_REGISTRY,
   detectCanonicalMarketEvents,
   detectSetups,
@@ -173,10 +175,45 @@ export async function processScan() {
         if (!intelEval.eligible) { rejected++; continue; }
 
         const quality = scoreOpportunity(result.scoreFactors);
+        const initialRisk = computeInitialRisk({
+          symbol,
+          direction: result.direction,
+          entryPrice: result.candidate.entry,
+          stopLossPrice: result.candidate.stopLoss,
+          targets: result.candidate.targets,
+          priceTickSize: 0.0001
+        });
+        if (!initialRisk.valid) { rejected++; continue; }
+        const sizing = computePositionSizing({
+          initialRisk,
+          precision: {
+            symbol,
+            priceTickSize: 0.0001,
+            qtyStepSize: 0.0001,
+            minQty: 0.0001,
+            contractMultiplier: 1,
+            market: marketType
+          },
+          config: {
+            mode: "FIXED_RISK_PCT",
+            hypotheticalCapital: 10_000,
+            riskPerTradePct: 1,
+            maxPositionNotionalPct: 100
+          }
+        });
         const trigger = new Date(result.triggerCloseTime);
         const expiresAt = new Date(trigger.getTime() + plan.expiryMs);
         const publishedAt = new Date();
-        const rationale = [`Trading style: ${plan.style}`, `Strategy: ${result.strategyName}`, ...result.candidate.rationale];
+        const rationale = [
+          `Trading style: ${plan.style}`,
+          `Strategy: ${result.strategyName}`,
+          ...(sizing.valid
+            ? [
+                `Hypothetical sizing (ref $10,000, 1% risk; actual user account exposure unknown): qty=${sizing.roundedQty.toFixed(4)}, notional=$${sizing.notionalValue.toFixed(2)}, estCost=$${sizing.estimatedRoundTripCostAmount.toFixed(2)}`
+              ]
+            : []),
+          ...result.candidate.rationale
+        ];
         const allWarnings = [...policy.volatilityWarnings, ...policy.liquidityWarnings, ...intelEval.advisoryWarnings];
         const message = formatSignalMessage({
           symbol,

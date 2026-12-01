@@ -2,7 +2,22 @@ import { Queue } from "bullmq";
 import { Redis } from "ioredis";
 
 export const connection = new Redis(process.env.REDIS_URL ?? "redis://localhost:6379", { maxRetriesPerRequest: null });
-const queueOptions = { connection, streams: { events: { maxLen: 1000 } } } as const;
+connection.on("error", (err) => {
+  console.error("Redis connection error", err instanceof Error ? err.message : String(err));
+});
+
+const defaultCoreJobOptions = {
+  attempts: 3,
+  backoff: { type: "exponential" as const, delay: 5000 },
+  removeOnComplete: 100,
+  removeOnFail: 500
+};
+
+const queueOptions = {
+  connection,
+  streams: { events: { maxLen: 1000 } },
+  defaultJobOptions: defaultCoreJobOptions
+} as const;
 
 export const ingestionQueue = new Queue("market-ingestion", queueOptions);
 export const scanQueue = new Queue("market-scan", queueOptions);
