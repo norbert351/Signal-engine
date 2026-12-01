@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-01T08:57:12.751247+00:00",
+  "pcg32ReferenceVectorMatch": true,
+  "tsPythonParity": {
+    "totalCasesChecked": 21,
+    "mismatches": [],
+    "exactParity": true
+  },
+  "progressiveConvergenceVs25k": [
+    {
+      "iterations": 1000,
+      "mean": 0.099993,
+      "standardError": 4.7e-05,
+      "ci95": [
+        0.099893,
+        0.10008
+      ],
+      "maxAbsBoundDiffFrom25k": 7e-06
+    },
+    {
+      "iterations": 5000,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "ci95": [
+        0.0999,
+        0.10008
+      ],
+      "maxAbsBoundDiffFrom25k": 0.0
+    },
+    {
+      "iterations": 10000,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "ci95": [
+        0.0999,
+        0.10008
+      ],
+      "maxAbsBoundDiffFrom25k": 0.0
+    },
+    {
+      "iterations": 25000,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "ci95": [
+        0.0999,
+        0.10008
+      ],
+      "maxAbsBoundDiffFrom25k": 0.0
+    }
+  ],
+  "seedVariationByDataset": {
+    "02_strong_pos_dependence": {
+      "seedCount": 5,
+      "lowerBoundSpread": 0.045532,
+      "upperBoundSpread": 0.011786,
+      "seStdev": 0.002154
+    },
+    "06_unequal_clusters": {
+      "seedCount": 5,
+      "lowerBoundSpread": 0.000722,
+      "upperBoundSpread": 0.001293,
+      "seStdev": 0.000131
+    },
+    "07_one_dominant_cluster": {
+      "seedCount": 5,
+      "lowerBoundSpread": 0.0,
+      "upperBoundSpread": 0.0,
+      "seStdev": 0.003753
+    },
+    "10_heavy_tailed_outliers": {
+      "seedCount": 5,
+      "lowerBoundSpread": 0.0,
+      "upperBoundSpread": 0.0,
+      "seStdev": 0.002166
+    }
+  },
+  "correlatedSeriesSensitivityCheck": {
+    "n": 240,
+    "iidBootstrap": {
+      "mean": 0.263999,
+      "se": 0.08441,
+      "ci95": [
+        0.103297,
+        0.428312
+      ]
+    },
+    "movingBlockBootstrapLen8": {
+      "mean": 0.252527,
+      "se": 0.173215,
+      "ci95": [
+        -0.092472,
+        0.588378
+      ]
+    },
+    "seInflationFactor": 2.052
+  }
+}

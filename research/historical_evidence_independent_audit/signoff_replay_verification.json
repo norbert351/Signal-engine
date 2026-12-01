@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-01T08:58:03.859478+00:00",
+  "snapshotId": "snap-46d5ca6a3d242516",
+  "expansionTotalEvaluations": 12,
+  "expansionFullyReproducible": 12,
+  "independent3TrackReproductions": [
+    {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "track": "TRACK_A_INTRADAY",
+      "exactMatchVsExpansion": true,
+      "rawTrades": 181,
+      "acceptedTrades": 167,
+      "netExpectancyR": -0.1233
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "exactMatchVsExpansion": true,
+      "rawTrades": 403,
+      "acceptedTrades": 108,
+      "netExpectancyR": 0.2792
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "track": "SIGNAL_QUALITY",
+      "exactMatchVsExpansion": true,
+      "rawTrades": 1802,
+      "acceptedTrades": 485,
+      "netExpectancyR": 0.1082
+    }
+  ],
+  "all3MatchExpansion": true
+}
