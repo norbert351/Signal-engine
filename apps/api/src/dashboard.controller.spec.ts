@@ -68,6 +68,58 @@ vi.mock("@signal-engine/database", () => ({
     { symbol: "BTCUSDT", timeframe: "4h", regime: "STRONG_DOWNTREND", observedAt: new Date("2026-11-21T16:00:00Z") }
   ]),
   listCrossMarketRelationships: vi.fn(async () => []),
+  listMonitoringRunsDb: vi.fn(async () => [
+    {
+      id: "run-1",
+      runKey: "mon:exp-mon-v1:2026-12-01T12:scheduled_cron",
+      monitoringVersion: "exp-mon-v1",
+      triggerSource: "scheduled_cron",
+      overallStatus: "HEALTHY",
+      experimentsChecked: 3,
+      healthyCount: 3,
+      reviewRequiredCount: 0,
+      executedAtUtc: new Date("2026-12-01T12:00:00Z"),
+      summary: { totalAcceptedSignals: 20 }
+    }
+  ]),
+  listMonitoringDailyReportsDb: vi.fn(async () => [
+    {
+      id: "rep-1",
+      reportDateUtc: "2026-12-01",
+      monitoringVersion: "exp-mon-v1",
+      overallStatus: "HEALTHY",
+      reportText: "SIGNAL ENGINE DAILY EXPERIMENT REPORT",
+      reportPayload: {
+        reportDateUtc: "2026-12-01",
+        overallStatus: "HEALTHY",
+        portfolioSummary: { healthyCount: 3, reviewRequiredCount: 0, totalAcceptedSignals: 20, totalResolvedOutcomes: 19, totalUnresolvedOutcomes: 1 },
+        experiments: []
+      },
+      createdAt: new Date("2026-12-01T12:00:00Z")
+    }
+  ]),
+  listExperimentAssessmentsDb: vi.fn(async (expId: string) => [
+    {
+      id: `assess-${expId}`,
+      runId: "run-1",
+      experimentId: expId,
+      monitoringVersion: "exp-mon-v1",
+      operationalStatus: "HEALTHY_NO_SIGNALS",
+      evidenceStatus: "HEALTHY_NO_SIGNALS",
+      compositeScore: 95,
+      uniqueObservationDays: 1,
+      acceptedSignals: 0,
+      rejectedSignals: 0,
+      resolvedOutcomes: 0,
+      unresolvedOutcomes: 0,
+      dimensionsJson: { executionHealth: { score: 100, status: "PASS", reasons: [] } },
+      readinessJson: { overallReadinessStatus: "INSUFFICIENT_FORWARD_SAMPLE" },
+      alertsJson: [],
+      assessedAtUtc: new Date("2026-12-01T12:00:00Z")
+    }
+  ]),
+  getForwardExperimentDb: vi.fn(async () => null),
+  listForwardDailySnapshotsDb: vi.fn(async () => []),
   listForwardExperimentsDb: vi.fn(async () => [
     {
       experimentId: "EXP-08-FORWARD-SHADOW-V1",
@@ -113,8 +165,6 @@ vi.mock("@signal-engine/database", () => ({
   listShadowTransitionsDb: vi.fn(async () => [{ fromState: null, toState: "DETECTED" }]),
   listStrategySignalsDb: vi.fn(async () => []),
   listForwardAuditLogsDb: vi.fn(async () => []),
-  getForwardExperimentDb: vi.fn(async () => null),
-  listForwardDailySnapshotsDb: vi.fn(async () => []),
   findCachedAiModelRun: vi.fn(async () => null),
   persistSignalAiRun: vi.fn(async (input: Record<string, unknown>) => ({ id: "ai-run-1", ...input })),
   listAiProviderStatuses: vi.fn(async () => [
@@ -406,5 +456,27 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(html).toContain("15-Dimension Deterministic Reasoning Matrix");
     expect(html).toContain("svgLineChart");
     expect(html).toContain("f97254aabcaeb0b8");
+    expect(html).toContain("14. Experiment Monitoring");
+    expect(html).toContain("/monitoring/experiments/overview");
+  });
+
+  it("returns read-only experiment monitoring overview, daily report, and per-experiment detail", async () => {
+    const ov = await controller.getExperimentMonitoringOverview();
+    expect(ov.tradingExecution).toBe(false);
+    expect(ov.monitoringVersion).toBe("exp-mon-v1");
+    expect(ov.experiments.length).toBe(3);
+    expect(ov.latestRun?.overallStatus).toBe("HEALTHY");
+
+    const dr = await controller.getExperimentMonitoringDailyReport("5");
+    expect(dr.tradingExecution).toBe(false);
+    expect(dr.history.length).toBe(1);
+    expect(dr.latestReport?.overallStatus).toBe("HEALTHY");
+
+    const detail = await controller.getExperimentMonitoringDetail("EXP-10-SWING-1D-DONCHIAN-SHADOW-V1");
+    expect(detail.tradingExecution).toBe(false);
+    expect(detail.profile.expectedConfigHash).toBe("6c454019d7daddf2");
+    expect(detail.latestAssessment).toBeDefined();
+
+    await expect(controller.getExperimentMonitoringDetail("EXP-DOES-NOT-EXIST")).rejects.toThrow(NotFoundException);
   });
 });

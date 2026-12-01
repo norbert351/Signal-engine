@@ -161,6 +161,7 @@ export const dashboardHtml = `<!doctype html>
       <button class="nav-btn" data-view="track-record">11. Track Record</button>
       <button class="nav-btn" data-view="nextgen-intel">12. Next-Gen Intelligence</button>
       <button class="nav-btn" data-view="trade-evidence">13. Trade Evidence</button>
+      <button class="nav-btn" data-view="experiment-monitoring">14. Experiment Monitoring</button>
     </aside>
     <main>
       <div class="topbar">
@@ -870,6 +871,103 @@ export const dashboardHtml = `<!doctype html>
         '</div>';
     }
 
+    async function renderExperimentMonitoring() {
+      el("view-title").textContent = "Experiment Monitoring & Evidence Quality";
+      el("view-sub").textContent = "Read-only execution, schedule, 5-dimension evidence quality & statistical readiness";
+      const [ov, dr] = await Promise.all([
+        api("/monitoring/experiments/overview"),
+        api("/monitoring/experiments/daily-report?limit=7")
+      ]);
+      const report = dr.latestReport || ov.latestDailyReport || {};
+      const summary = report.portfolioSummary || {};
+      const reportAssessments = Array.isArray(report.assessments) ? report.assessments : [];
+      const exps = ov.experiments || [];
+      const sumValues = (obj) => Object.values(obj || {}).reduce((acc, v) => acc + Number(v || 0), 0);
+      const calcCompositeScore = (dims) => {
+        const vals = Object.values(dims || {}).map((d) => Number(d && d.score)).filter((n) => Number.isFinite(n));
+        return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : "—";
+      };
+      const statusBadge = (s) => {
+        const cls = /HEALTHY|PASS|READY|COLLECTING/.test(String(s)) ? "ok" : /WARN|DELAYED|INSUFFICIENT|REVIEW|DEGRADED/.test(String(s)) ? "warn" : /FAIL|MISSED|MISMATCH/.test(String(s)) ? "danger" : "info";
+        return '<span class="badge ' + cls + '">' + esc(s || "UNKNOWN") + '</span>';
+      };
+
+      const rows = exps.map((e) => {
+        const a = e.latestAssessment || {};
+        const repExp = reportAssessments.find((r) => r.experimentId === e.experimentId) || {};
+        const execStatus = a.operationalStatus || a.executionStatus || repExp.executionStatus || "UNKNOWN";
+        const evidStatus = a.evidenceQualityStatus || repExp.evidenceQualityStatus || "UNKNOWN";
+        const dims = a.dimensions || repExp.dimensions || {};
+        const score = calcCompositeScore(dims);
+        const days = a.uniqueObservationDays ?? repExp.uniqueObservationDays ?? 0;
+        const acc = a.acceptedSignals ?? repExp.acceptedSignals ?? 0;
+        const rej = a.rejectedSignals ?? repExp.rejectedSignals ?? 0;
+        const res = a.resolvedOutcomes ?? repExp.resolvedOutcomes ?? 0;
+        const unres = a.unresolvedOutcomes ?? repExp.unresolvedOutcomes ?? 0;
+        const sr = a.statisticalReadiness || repExp.statisticalReadiness || {};
+        const ready = sr.readyForResearchReevaluation ? "READY_FOR_REEVALUATION" : "COLLECTING_SAMPLE";
+        return '<tr>' +
+          '<td><code>' + esc(e.experimentId) + '</code><div class="sub">' + esc(e.observationUnit) + ' · ' + esc(e.cronExpression) + '</div></td>' +
+          '<td><code>' + esc(e.observedConfigHash || e.expectedConfigHash) + '</code><div class="sub">' + esc(e.experimentState) + '</div></td>' +
+          '<td>' + statusBadge(execStatus) + '</td>' +
+          '<td>' + statusBadge(evidStatus) + '</td>' +
+          '<td><strong>' + esc(score) + '</strong>/100</td>' +
+          '<td>' + esc(days) + ' / ' + esc(e.minForwardObservationDaysForEval) + 'd</td>' +
+          '<td>' + esc(acc) + ' acc / ' + esc(rej) + ' rej<div class="sub">' + esc(res) + ' res / ' + esc(unres) + ' pending</div></td>' +
+          '<td>' + statusBadge(ready) + '</td>' +
+          '<td><button class="action" data-mon-exp="' + esc(e.experimentId) + '">Inspect</button></td>' +
+        '</tr>';
+      }).join("");
+
+      const exp10 = exps.find((e) => e.experimentId === "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1");
+      const hb = exp10 && exp10.historicalBaseline;
+      const totalAcc = sumValues(summary.totalAcceptedSignalsByExperiment);
+      const totalRes = sumValues(summary.totalResolvedOutcomesByExperiment);
+      const totalUnres = sumValues(summary.totalUnresolvedOutcomesByExperiment);
+
+      el("content").innerHTML =
+        '<div class="grid">' +
+          '<div class="card"><h3>Overall Health</h3><div class="metric">' + esc(report.overallStatus || (ov.latestRun && ov.latestRun.overallStatus) || "UNKNOWN") + '</div><div class="sub">Version: ' + esc(ov.monitoringVersion) + '</div></div>' +
+          '<div class="card"><h3>Experiments Healthy</h3><div class="metric">' + esc(summary.healthyCount ?? (ov.latestRun && ov.latestRun.healthyCount) ?? "—") + ' / ' + esc(exps.length) + '</div><div class="sub">Review Required: ' + esc(summary.reviewRequiredCount ?? (ov.latestRun && ov.latestRun.reviewRequiredCount) ?? 0) + '</div></div>' +
+          '<div class="card"><h3>Total Forward Signals</h3><div class="metric">' + esc(totalAcc) + ' acc</div><div class="sub">' + esc(totalRes) + ' resolved · ' + esc(totalUnres) + ' unresolved</div></div>' +
+          '<div class="card"><h3>Latest Monitoring Run</h3><div class="metric" style="font-size:15px;">' + esc((ov.latestRun && fmtDate(ov.latestRun.createdAt || ov.latestRun.executedAtUtc)) || "File fallback") + '</div><div class="sub">Report Date: ' + esc(report.reportDateUtc || "—") + '</div></div>' +
+        '</div>' +
+        '<div class="card" style="margin-bottom:16px;"><h3>Monitored Forward-Shadow Experiments</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>Experiment</th><th>Config Hash / State</th><th>Execution</th><th>Evidence Quality</th><th>Score</th><th>Obs Days</th><th>Signals / Outcomes</th><th>Stat Readiness</th><th>Detail</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div>' +
+        (hb ? '<div class="card" style="margin-bottom:16px;"><h3>EXP-10 Frozen Historical Baseline (Separate from Prospective Forward Evidence)</h3><div class="sub">Snapshot: <code>' + esc(hb.snapshotId) + '</code> · Raw/Capped Trades: ' + esc(hb.rawTrades) + ' / ' + esc(hb.cappedTrades) + ' · Net Exp (20bps): <strong>+' + esc(hb.netExpectancy20bpsR) + 'R</strong> · Cluster CI95: [' + esc(hb.clusterCi95[0]) + 'R, +' + esc(hb.clusterCi95[1]) + 'R] · Bonferroni p: ' + esc(hb.bonferroniPValue) + ' (threshold ' + esc(hb.bonferroniThreshold) + ') · Statistically Qualified: <strong>' + esc(hb.statisticallyQualified) + '</strong></div></div>' : '') +
+        '<div class="card" id="mon-detail-card"><h3>Experiment Detail &amp; 5-Dimension Evidence Breakdown</h3><div class="empty">Select an experiment ("Inspect") above to view 5-dimension scores, alerts, and assessment timeline.</div></div>';
+
+      document.querySelectorAll("[data-mon-exp]").forEach((btn) => {
+        btn.onclick = async () => {
+          const expId = btn.getAttribute("data-mon-exp");
+          const detailEl = el("mon-detail-card");
+          detailEl.innerHTML = '<h3>' + esc(expId) + '</h3><div class="empty">Loading detail...</div>';
+          try {
+            const d = await api("/monitoring/experiments/" + encodeURIComponent(expId));
+            const a = d.latestAssessment || {};
+            const repExp = reportAssessments.find((r) => r.experimentId === expId) || {};
+            const dims = a.dimensions || repExp.dimensions || {};
+            const alerts = a.degradationAlerts || repExp.degradationAlerts || a.warningCodes || repExp.warningCodes || [];
+            const dimRows = Object.entries(dims).map(([k, v]) =>
+              '<tr><td><code>' + esc(k) + '</code></td><td>' + statusBadge(v.status) + '</td><td><strong>' + esc(v.score) + '</strong>/100</td><td>' + esc((v.reasons || []).join("; ") || "OK") + '</td></tr>'
+            ).join("");
+            const histRows = (d.assessmentHistory || []).slice(0, 10).map((h) =>
+              '<tr><td>' + esc(fmtDate(h.assessedAt || h.assessedAtUtc)) + '</td><td>' + statusBadge(h.operationalStatus) + '</td><td>' + statusBadge(h.evidenceQualityStatus || h.evidenceStatus) + '</td><td>' + esc(calcCompositeScore(h.dimensions)) + '</td><td>' + esc(h.uniqueObservationDays) + 'd</td><td>' + esc(h.acceptedSignals) + ' acc / ' + esc(h.resolvedOutcomes) + ' res</td></tr>'
+            ).join("");
+            detailEl.innerHTML =
+              '<h3>Detail: <code>' + esc(expId) + '</code></h3>' +
+              '<div class="sub" style="margin-bottom:10px;">Next Expected: ' + esc(repExp.nextExpectedExecutionUtc || a.nextExpectedExecutionUtc || "—") + ' (Lagos: ' + esc(repExp.nextExpectedExecutionAfricaLagos || a.nextExpectedExecutionAfricaLagos || "—") + ') · Last Observation Date: ' + esc(repExp.lastValidObservationDateUtc || a.lastValidObservationDateUtc || "—") + '</div>' +
+              (alerts.length ? '<div class="banner">Alerts: ' + esc(alerts.map((x) => typeof x === "string" ? x : ((x.code || "") + ": " + (x.message || ""))).join(" | ")) + '</div>' : '<div class="sub" style="color:var(--green);margin-bottom:10px;">No active monitoring alerts.</div>') +
+              (dimRows ? '<div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Dimension</th><th>Status</th><th>Score</th><th>Findings</th></tr></thead><tbody>' + dimRows + '</tbody></table></div>' : '') +
+              (histRows ? '<h3>Recent Assessment Timeline</h3><div class="table-wrap"><table><thead><tr><th>Assessed (UTC)</th><th>Execution</th><th>Evidence</th><th>Score</th><th>Obs Days</th><th>Signals</th></tr></thead><tbody>' + histRows + '</tbody></table></div>' : '<div class="empty">No persisted assessment history yet.</div>');
+          } catch (err) {
+            detailEl.innerHTML = '<h3>' + esc(expId) + '</h3><div class="empty">Failed to load detail: ' + esc(err.message) + '</div>';
+          }
+        };
+      });
+    }
+
     async function render() {
       try {
         el("content").innerHTML = '<div class="empty">Loading...</div>';
@@ -886,6 +984,7 @@ export const dashboardHtml = `<!doctype html>
         else if (currentView === "track-record") await renderTrackRecord();
         else if (currentView === "nextgen-intel") await renderNextgenIntelligence();
         else if (currentView === "trade-evidence") await renderTradeEvidence();
+        else if (currentView === "experiment-monitoring") await renderExperimentMonitoring();
       } catch (err) {
         if (err && err.status === 401) {
           const hadToken = typeof sessionStorage !== "undefined" && Boolean(sessionStorage.getItem("signal_dashboard_token"));

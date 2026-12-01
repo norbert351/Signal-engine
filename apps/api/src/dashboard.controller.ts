@@ -10,6 +10,7 @@ import {
   computeTrendDiagnostics,
   CORE_STRATEGY_REGISTRY,
   COST_MODELS,
+  DEFAULT_MONITORED_EXPERIMENT_REGISTRY,
   detectMarketRegimeV2,
   EXP08_FORWARD_EXPERIMENT_ID,
   EXP08_FROZEN_CONFIG_HASH,
@@ -20,6 +21,7 @@ import {
   EXP10_FORWARD_EXPERIMENT_ID,
   EXP10_FROZEN_CONFIG_HASH,
   EXP10_FROZEN_SPEC,
+  EXPERIMENT_MONITORING_VERSION,
   explainSignalWithDeepSeek,
   HTF_HYPOTHESIS_SPECS,
   MARKET_RESEARCH_PROMPT_VERSION,
@@ -41,12 +43,15 @@ import {
   listAiProviderStatuses,
   listCrossMarketRelationships,
   listEconomicEvents,
+  listExperimentAssessmentsDb,
   listForwardAuditLogsDb,
   listForwardDailySnapshotsDb,
   listForwardExperimentsDb,
   listForwardSignalsDb,
   listMarketIntelligenceSnapshots,
   listMarketRegimeObservations,
+  listMonitoringDailyReportsDb,
+  listMonitoringRunsDb,
   listNewsArticles,
   listPromotionDecisionsDb,
   listShadowJobRuns,
@@ -1585,6 +1590,116 @@ export class DashboardController {
         isSynthetic: r.isSynthetic,
         createdAt: r.createdAt
       }))
+    };
+  }
+
+  private readLatestMonitoringReportFile(): {
+    reportDateUtc?: string;
+    overallStatus?: string;
+    portfolioSummary?: Record<string, unknown>;
+    assessments?: Array<Record<string, unknown>>;
+    [key: string]: unknown;
+  } | null {
+    const candidates = [
+      resolve(process.cwd(), "research/experiment_monitoring/latest_monitoring_report.json"),
+      resolve(process.cwd(), "../../research/experiment_monitoring/latest_monitoring_report.json")
+    ];
+    for (const filePath of candidates) {
+      if (!existsSync(filePath)) continue;
+      try {
+        return JSON.parse(readFileSync(filePath, "utf8")) as {
+          reportDateUtc?: string;
+          overallStatus?: string;
+          portfolioSummary?: Record<string, unknown>;
+          assessments?: Array<Record<string, unknown>>;
+          [key: string]: unknown;
+        };
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  @Get("monitoring/experiments/overview")
+  async getExperimentMonitoringOverview() {
+    const [runs, reports, forwardExperiments, fileReport, ...assessmentsByExp] = await Promise.all([
+      listMonitoringRunsDb(10).catch(() => []),
+      listMonitoringDailyReportsDb(7).catch(() => []),
+      listForwardExperimentsDb().catch(() => []),
+      Promise.resolve(this.readLatestMonitoringReportFile()),
+      ...DEFAULT_MONITORED_EXPERIMENT_REGISTRY.map((p) => listExperimentAssessmentsDb(p.experimentId, 10).catch(() => []))
+    ]);
+
+    return {
+      tradingExecution: false,
+      monitoringVersion: EXPERIMENT_MONITORING_VERSION,
+      latestRun: runs[0] ?? null,
+      recentRuns: runs,
+      latestDailyReport: reports[0]?.reportPayload ?? fileReport ?? null,
+      experiments: DEFAULT_MONITORED_EXPERIMENT_REGISTRY.map((profile, idx) => {
+        const exp = forwardExperiments.find((e) => e.experimentId === profile.experimentId) ?? null;
+        const assessments = assessmentsByExp[idx] ?? [];
+        const fileExp = fileReport?.assessments?.find(
+          (e) => (e as { experimentId?: string }).experimentId === profile.experimentId
+        );
+        return {
+          experimentId: profile.experimentId,
+          strategyId: profile.strategyId,
+          expectedConfigHash: profile.expectedConfigHash,
+          observedConfigHash: exp?.configurationHash ?? null,
+          experimentState: exp?.state ?? "NOT_REGISTERED",
+          cronExpression: profile.cronExpression,
+          observationUnit: profile.observationUnit,
+          minForwardObservationDaysForEval: profile.minForwardObservationDaysForEval,
+          latestAssessment: assessments[0] ?? fileExp ?? null,
+          historicalBaseline: profile.historicalBaseline ?? null
+        };
+      })
+    };
+  }
+
+  @Get("monitoring/experiments/daily-report")
+  async getExperimentMonitoringDailyReport(@Query("limit") limitRaw?: string) {
+    const parsed = Number(limitRaw);
+    const limit = Number.isFinite(parsed) ? Math.min(30, Math.max(1, Math.trunc(parsed))) : 7;
+    const [reports, fileReport] = await Promise.all([
+      listMonitoringDailyReportsDb(limit).catch(() => []),
+      Promise.resolve(this.readLatestMonitoringReportFile())
+    ]);
+    return {
+      tradingExecution: false,
+      monitoringVersion: EXPERIMENT_MONITORING_VERSION,
+      latestReport: reports[0]?.reportPayload ?? fileReport ?? null,
+      history: reports
+    };
+  }
+
+  @Get("monitoring/experiments/:experimentId")
+  async getExperimentMonitoringDetail(@Param("experimentId") experimentId: string) {
+    const profile = DEFAULT_MONITORED_EXPERIMENT_REGISTRY.find((p) => p.experimentId === experimentId);
+    if (!profile) {
+      throw new NotFoundException(`Monitored experiment not found: ${experimentId}`);
+    }
+    const [exp, assessments, snapshots, signals, fileReport] = await Promise.all([
+      getForwardExperimentDb(experimentId).catch(() => null),
+      listExperimentAssessmentsDb(experimentId, 60).catch(() => []),
+      listForwardDailySnapshotsDb(experimentId, 90).catch(() => []),
+      listForwardSignalsDb(experimentId, 200).catch(() => []),
+      Promise.resolve(this.readLatestMonitoringReportFile())
+    ]);
+    const fileExp = fileReport?.assessments?.find(
+      (e) => (e as { experimentId?: string }).experimentId === experimentId
+    );
+    return {
+      tradingExecution: false,
+      monitoringVersion: EXPERIMENT_MONITORING_VERSION,
+      profile,
+      experiment: exp,
+      latestAssessment: assessments[0] ?? fileExp ?? null,
+      assessmentHistory: assessments,
+      recentSnapshots: snapshots.slice(0, 30),
+      recentSignals: signals.slice(0, 50)
     };
   }
 }
