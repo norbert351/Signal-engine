@@ -226,3 +226,4 @@ export * from "./trade-clustering-and-stats.js";
 export * from "./excursion-and-exit-regime.js";
 export * from "./immutable-market-snapshot.js";
 export * from "./pcg32-bootstrap.js";
+export * from "./historical-archive.js";
