@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-01T07:51:55.595700+00:00",
+  "localDatabaseInventory": {
+    "totalLocal1mRecords": 794112,
+    "local1mSymbolsAvailable": 19,
+    "sources": [
+      {
+        "source": "binance_usdm_backfill",
+        "count": 643480,
+        "minIngestedAt": "2026-11-28 08:33:54.214892+00",
+        "maxIngestedAt": "2026-11-28 08:52:23.301816+00"
+      },
+      {
+        "source": "binance_usdm",
+        "count": 150632,
+        "minIngestedAt": "2026-11-17 07:20:57.743256+00",
+        "maxIngestedAt": "2026-12-01 07:51:27.708376+00"
+      }
+    ]
+  },
+  "accounting": {
+    "existingLocal1mRecords": 794112,
+    "newLocalRecordsIngestedByProgramme": 0,
+    "externalRecordsRetrieved": 0,
+    "recordsExaminedByProgramme": 100305,
+    "recordsExaminedInIndependentAudit": 100305,
+    "recordsUsedToResolutionAcross135Trades": 96258,
+    "selectedTrades": 135,
+    "maxTradesBudget": 500,
+    "max1mCandlesBudget": 100000,
+    "budgetOverrunExamined": 305,
+    "overrunRootCause": "run_selective_1m_reconstruction estimated window end as +60 minutes instead of +(period_ms // 60_000) and lacked a hard cumulative examined-candle stop."
+  },
+  "networkIsolation": {
+    "runnerNetworkImports": [],
+    "archiveNetworkImports": [],
+    "sourceInspectionZeroExternalCallsVerified": true,
+    "qualificationNote": "Verified via AST source inspection and market_candles.ingested_at provenance; no live packet capture existed for historical runs."
+  }
+}

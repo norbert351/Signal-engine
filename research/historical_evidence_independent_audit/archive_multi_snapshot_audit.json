@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-01T07:48:52.627727+00:00",
+  "productionSnapshot": {
+    "snapshotId": "snap-46d5ca6a3d242516",
+    "prodVerifier": {
+      "snapshotId": "snap-46d5ca6a3d242516",
+      "status": "VERIFIED",
+      "totalCandleCount": 1979192,
+      "canonicalContentChecksum": "e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501",
+      "verifiedAt": "2026-12-01T07:48:39.348140+00:00"
+    },
+    "independentVerifier": {
+      "snapshotId": "snap-46d5ca6a3d242516",
+      "status": "VERIFIED",
+      "totalCandleCount": 1979192,
+      "canonicalContentChecksum": "e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501"
+    },
+    "verifiersAgree": true,
+    "archiveHealth": {
+      "checkedAt": "2026-12-01T07:48:51.913206+00:00",
+      "totalSnapshots": 1,
+      "verifiedSnapshots": 1,
+      "corruptSnapshots": 0,
+      "missingObjectSnapshots": 0,
+      "totalArchiveObjects": 1,
+      "referencedObjects": 1,
+      "orphanedObjects": [],
+      "orphanedCount": 0,
+      "totalCompressedBytes": 50817038,
+      "estimatedUncompressedBytes": 248056197,
+      "compressionRatio": 4.88,
+      "disk": {
+        "ok": true,
+        "freeGb": 17.73,
+        "minRequiredGb": 4.0,
+        "totalGb": 95.82
+      },
+      "cleanupDryRunNotice": "Operator authorization required; zero automatic deletions."
+    }
+  },
+  "controlledSnapshots": [
+    {
+      "scenario": "s1_initial",
+      "snapshotId": "snap-250a5466d4a5bb27",
+      "contentChecksum": "a0b01818e5cf77d1eaea1d9973ae15bed3eef0e85028c000abb8bcc8ec95b738",
+      "deduplicated": false,
+      "candleCount": 30,
+      "prodVerifierStatus": "VERIFIED",
+      "indepVerifierStatus": "VERIFIED",
+      "verifiersAgree": true
+    },
+    {
+      "scenario": "s2_identical_dedup",
+      "snapshotId": "snap-20d3cf2ec857a8a1",
+      "contentChecksum": "a0b01818e5cf77d1eaea1d9973ae15bed3eef0e85028c000abb8bcc8ec95b738",
+      "deduplicated": true,
+      "candleCount": 30,
+      "prodVerifierStatus": "VERIFIED",
+      "indepVerifierStatus": "VERIFIED",
+      "verifiersAgree": true
+    },
+    {
+      "scenario": "s3_added",
+      "snapshotId": "snap-5eac01c4505b75e9",
+      "contentChecksum": "11f9d3914d6e11564d45eab1f65ee77498827c53c466ca01710a95dc6a3bcfac",
+      "deduplicated": false,
+      "candleCount": 33,
+      "prodVerifierStatus": "VERIFIED",
+      "indepVerifierStatus": "VERIFIED",
+      "verifiersAgree": true
+    },
+    {
+      "scenario": "s4_corrected",
+      "snapshotId": "snap-fa6bf69734024e9d",
+      "contentChecksum": "f6ab6a0f19592bb482bb474c37392ab2a1036906a9adfde72ceafaed9998c608",
+      "deduplicated": false,
+      "candleCount": 30,
+      "prodVerifierStatus": "VERIFIED",
+      "indepVerifierStatus": "VERIFIED",
+      "verifiersAgree": true
+    },
+    {
+      "scenario": "s5_diff_universe",
+      "snapshotId": "snap-053c7df6f034153a",
+      "contentChecksum": "59dc2d65954d166828056417e4e63ce18df6ee8ef12698526c21ca882ff9739d",
+      "deduplicated": false,
+      "candleCount": 8,
+      "prodVerifierStatus": "VERIFIED",
+      "indepVerifierStatus": "VERIFIED",
+      "verifiersAgree": true
+    }
+  ],
+  "indexRebuildCount": 5
+}

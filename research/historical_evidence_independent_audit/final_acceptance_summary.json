@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-01T08:21:00+00:00",
+  "verdict": "COMPLETE_WITH_LIMITATIONS",
+  "branch": "research/historical-evidence-independent-audit",
+  "parentCommit": "f58e042",
+  "audit1": {"prodSnapshotVerified": true, "controlledSnapshots": 5, "restorations": 3, "corruptionCasesDetected": 8},
+  "audit2": {"totalSelected": 135, "stratifiedSample": 60, "exactVerified": 135, "parentConsistentFailures": 0},
+  "audit3": {"existingLocal1m": 794112, "newIngested": 0, "prevExamined": 100305, "overrunFixed": 305, "networkImports": 0},
+  "audit4": {"refVectorMatch": true, "seeds": 5, "maxIterations46k": 25000, "structures": 13, "tsPythonParity": true},
+  "audit5": {"evaluationsAttempted": 12, "fullyReproducible": 12, "liveDbBlockedByCode": true, "independencePassed": true},
+  "audit6": {"allSafetyInvariantsPassed": true, "invariantCount": 9},
+  "regression": {"coreTests": 190, "apiTests": 38, "workerTests": 59, "pythonTests": 24, "totalPassed": 311, "totalFailed": 0}
+}

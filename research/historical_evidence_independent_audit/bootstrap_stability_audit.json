@@ -1,0 +1,657 @@
+{
+  "generatedAt": "2026-12-01T08:16:06.325424+00:00",
+  "pcg32ReferenceVectorMatch": true,
+  "pcg32ReferenceActual": [
+    "0xa15c02b7",
+    "0x7b47f409",
+    "0xba1d3330",
+    "0x83d2f293",
+    "0xbfa4784b",
+    "0xcbed606e"
+  ],
+  "seedsTested": [
+    1,
+    42,
+    12345,
+    987654321,
+    4294967295
+  ],
+  "seedStabilityResults": [
+    {
+      "dataset": "02_strong_pos_dependence",
+      "seed": 1,
+      "mean": 0.267701,
+      "standardError": 0.250991,
+      "lowerBound": -0.194812,
+      "upperBound": 0.762545,
+      "width": 0.957357
+    },
+    {
+      "dataset": "02_strong_pos_dependence",
+      "seed": 42,
+      "mean": 0.26411,
+      "standardError": 0.247048,
+      "lowerBound": -0.226435,
+      "upperBound": 0.750759,
+      "width": 0.977194
+    },
+    {
+      "dataset": "02_strong_pos_dependence",
+      "seed": 12345,
+      "mean": 0.261266,
+      "standardError": 0.252355,
+      "lowerBound": -0.229986,
+      "upperBound": 0.754168,
+      "width": 0.984154
+    },
+    {
+      "dataset": "02_strong_pos_dependence",
+      "seed": 987654321,
+      "mean": 0.245372,
+      "standardError": 0.253397,
+      "lowerBound": -0.240344,
+      "upperBound": 0.751912,
+      "width": 0.992256
+    },
+    {
+      "dataset": "02_strong_pos_dependence",
+      "seed": 4294967295,
+      "mean": 0.259123,
+      "standardError": 0.250927,
+      "lowerBound": -0.229405,
+      "upperBound": 0.75309,
+      "width": 0.982495
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "seed": 1,
+      "mean": 0.131488,
+      "standardError": 0.006236,
+      "lowerBound": 0.119667,
+      "upperBound": 0.144011,
+      "width": 0.024344
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "seed": 42,
+      "mean": 0.131029,
+      "standardError": 0.005911,
+      "lowerBound": 0.119554,
+      "upperBound": 0.142718,
+      "width": 0.023164
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "seed": 12345,
+      "mean": 0.131237,
+      "standardError": 0.006162,
+      "lowerBound": 0.120276,
+      "upperBound": 0.144001,
+      "width": 0.023725
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "seed": 987654321,
+      "mean": 0.131284,
+      "standardError": 0.00619,
+      "lowerBound": 0.119662,
+      "upperBound": 0.143979,
+      "width": 0.024317
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "seed": 4294967295,
+      "mean": 0.131368,
+      "standardError": 0.005961,
+      "lowerBound": 0.12,
+      "upperBound": 0.143979,
+      "width": 0.023979
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "seed": 1,
+      "mean": 0.275417,
+      "standardError": 0.619085,
+      "lowerBound": -0.4,
+      "upperBound": 1.1,
+      "width": 1.5
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "seed": 42,
+      "mean": 0.284715,
+      "standardError": 0.618828,
+      "lowerBound": -0.4,
+      "upperBound": 1.1,
+      "width": 1.5
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "seed": 12345,
+      "mean": 0.245331,
+      "standardError": 0.61052,
+      "lowerBound": -0.4,
+      "upperBound": 1.1,
+      "width": 1.5
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "seed": 987654321,
+      "mean": 0.27637,
+      "standardError": 0.620812,
+      "lowerBound": -0.4,
+      "upperBound": 1.1,
+      "width": 1.5
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "seed": 4294967295,
+      "mean": 0.282604,
+      "standardError": 0.620186,
+      "lowerBound": -0.4,
+      "upperBound": 1.1,
+      "width": 1.5
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "seed": 1,
+      "mean": -0.108564,
+      "standardError": 0.141963,
+      "lowerBound": -0.380769,
+      "upperBound": 0.214103,
+      "width": 0.594872
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "seed": 42,
+      "mean": -0.109607,
+      "standardError": 0.142716,
+      "lowerBound": -0.380769,
+      "upperBound": 0.214103,
+      "width": 0.594872
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "seed": 12345,
+      "mean": -0.105059,
+      "standardError": 0.146263,
+      "lowerBound": -0.380769,
+      "upperBound": 0.214103,
+      "width": 0.594872
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "seed": 987654321,
+      "mean": -0.109334,
+      "standardError": 0.147797,
+      "lowerBound": -0.380769,
+      "upperBound": 0.214103,
+      "width": 0.594872
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "seed": 4294967295,
+      "mean": -0.107788,
+      "standardError": 0.144677,
+      "lowerBound": -0.380769,
+      "upperBound": 0.214103,
+      "width": 0.594872
+    }
+  ],
+  "progressiveIterationResults46k": [
+    {
+      "iterations": 1000,
+      "seed": 42,
+      "runtimeSeconds": 29.605,
+      "peakMemoryMb": 0.046,
+      "mean": 0.099993,
+      "standardError": 4.7e-05,
+      "lowerBound": 0.099893,
+      "upperBound": 0.10008,
+      "width": 0.000187
+    },
+    {
+      "iterations": 5000,
+      "seed": 42,
+      "runtimeSeconds": 164.533,
+      "peakMemoryMb": 0.184,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "lowerBound": 0.0999,
+      "upperBound": 0.10008,
+      "width": 0.00018
+    },
+    {
+      "iterations": 10000,
+      "seed": 42,
+      "runtimeSeconds": 337.012,
+      "peakMemoryMb": 0.359,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "lowerBound": 0.0999,
+      "upperBound": 0.10008,
+      "width": 0.00018
+    },
+    {
+      "iterations": 25000,
+      "seed": 42,
+      "runtimeSeconds": 824.049,
+      "peakMemoryMb": 0.887,
+      "mean": 0.099993,
+      "standardError": 4.6e-05,
+      "lowerBound": 0.0999,
+      "upperBound": 0.10008,
+      "width": 0.00018
+    }
+  ],
+  "clusterStructureComparisons": [
+    {
+      "dataset": "01_independent",
+      "clusterCount": 120,
+      "rawObservations": 120,
+      "effectiveSampleSize": 120.0,
+      "productionBootstrap": {
+        "mean": 0.007952,
+        "se": 0.087899,
+        "ci95": [
+          -0.1651,
+          0.176548
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.007556,
+        "se": 0.088582,
+        "ci95": [
+          -0.168736,
+          0.179701
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.009197,
+        "clusterRobustSe": 0.0889,
+        "neff": 120.0,
+        "ci95Normal": [
+          -0.165046,
+          0.18344
+        ]
+      }
+    },
+    {
+      "dataset": "02_strong_pos_dependence",
+      "clusterCount": 30,
+      "rawObservations": 240,
+      "effectiveSampleSize": 29.47,
+      "productionBootstrap": {
+        "mean": 0.262195,
+        "se": 0.249045,
+        "ci95": [
+          -0.218191,
+          0.74742
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.256944,
+        "se": 0.24314,
+        "ci95": [
+          -0.222469,
+          0.735279
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.260889,
+        "clusterRobustSe": 0.251435,
+        "neff": 29.47,
+        "ci95Normal": [
+          -0.231922,
+          0.753701
+        ]
+      }
+    },
+    {
+      "dataset": "03_weak_pos_dependence",
+      "clusterCount": 30,
+      "rawObservations": 240,
+      "effectiveSampleSize": 177.7,
+      "productionBootstrap": {
+        "mean": 0.142741,
+        "se": 0.074501,
+        "ci95": [
+          -0.005853,
+          0.2835
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.141892,
+        "se": 0.074094,
+        "ci95": [
+          -0.003816,
+          0.286917
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.142748,
+        "clusterRobustSe": 0.075674,
+        "neff": 177.7,
+        "ci95Normal": [
+          -0.005574,
+          0.291069
+        ]
+      }
+    },
+    {
+      "dataset": "04_negative_within_cluster",
+      "clusterCount": 30,
+      "rawObservations": 180,
+      "effectiveSampleSize": 180.0,
+      "productionBootstrap": {
+        "mean": -6.1e-05,
+        "se": 0.007552,
+        "ci95": [
+          -0.013889,
+          0.013889
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 7.4e-05,
+        "se": 0.007619,
+        "ci95": [
+          -0.013889,
+          0.013889
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.0,
+        "clusterRobustSe": 0.007737,
+        "neff": 180.0,
+        "ci95Normal": [
+          -0.015165,
+          0.015165
+        ]
+      }
+    },
+    {
+      "dataset": "05_equal_clusters",
+      "clusterCount": 40,
+      "rawObservations": 200,
+      "effectiveSampleSize": 200.0,
+      "productionBootstrap": {
+        "mean": 0.049954,
+        "se": 0.00474,
+        "ci95": [
+          0.041,
+          0.059
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.050016,
+        "se": 0.004704,
+        "ci95": [
+          0.041,
+          0.059
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.05,
+        "clusterRobustSe": 0.004804,
+        "neff": 200.0,
+        "ci95Normal": [
+          0.040584,
+          0.059416
+        ]
+      }
+    },
+    {
+      "dataset": "06_unequal_clusters",
+      "clusterCount": 35,
+      "rawObservations": 206,
+      "effectiveSampleSize": 206.0,
+      "productionBootstrap": {
+        "mean": 0.131126,
+        "se": 0.006055,
+        "ci95": [
+          0.119417,
+          0.143192
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.131397,
+        "se": 0.006171,
+        "ci95": [
+          0.1198,
+          0.144
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.131068,
+        "clusterRobustSe": 0.006152,
+        "neff": 206.0,
+        "ci95Normal": [
+          0.119011,
+          0.143125
+        ]
+      }
+    },
+    {
+      "dataset": "07_one_dominant_cluster",
+      "clusterCount": 15,
+      "rawObservations": 88,
+      "effectiveSampleSize": 4.06,
+      "productionBootstrap": {
+        "mean": 0.281599,
+        "se": 0.619094,
+        "ci95": [
+          -0.4,
+          1.1
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.275423,
+        "se": 0.616809,
+        "ci95": [
+          -0.4,
+          1.1
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": -0.059091,
+        "clusterRobustSe": 0.395145,
+        "neff": 4.06,
+        "ci95Normal": [
+          -0.833574,
+          0.715393
+        ]
+      }
+    },
+    {
+      "dataset": "08_many_small_clusters",
+      "clusterCount": 150,
+      "rawObservations": 150,
+      "effectiveSampleSize": 150.0,
+      "productionBootstrap": {
+        "mean": 0.033112,
+        "se": 0.013509,
+        "ci95": [
+          0.005333,
+          0.059
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.033279,
+        "se": 0.013683,
+        "ci95": [
+          0.007667,
+          0.059
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.033333,
+        "clusterRobustSe": 0.013517,
+        "neff": 150.0,
+        "ci95Normal": [
+          0.006841,
+          0.059826
+        ]
+      }
+    },
+    {
+      "dataset": "09_degenerate_all_equal",
+      "clusterCount": 20,
+      "rawObservations": 60,
+      "effectiveSampleSize": 60.0,
+      "productionBootstrap": {
+        "mean": 0.5,
+        "se": 0.0,
+        "ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.5,
+        "se": 0.0,
+        "ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.5,
+        "clusterRobustSe": 0.0,
+        "neff": 60.0,
+        "ci95Normal": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "dataset": "10_heavy_tailed_outliers",
+      "clusterCount": 40,
+      "rawObservations": 118,
+      "effectiveSampleSize": 118.0,
+      "productionBootstrap": {
+        "mean": -0.107277,
+        "se": 0.142307,
+        "ci95": [
+          -0.380769,
+          0.214103
+        ]
+      },
+      "independentBootstrap": {
+        "mean": -0.105011,
+        "se": 0.144334,
+        "ci95": [
+          -0.380769,
+          0.214103
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": -0.105932,
+        "clusterRobustSe": 0.144228,
+        "neff": 118.0,
+        "ci95Normal": [
+          -0.38862,
+          0.176755
+        ]
+      }
+    },
+    {
+      "dataset": "11_all_negative",
+      "clusterCount": 30,
+      "rawObservations": 120,
+      "effectiveSampleSize": 29.24,
+      "productionBootstrap": {
+        "mean": -0.514885,
+        "se": 0.029943,
+        "ci95": [
+          -0.575,
+          -0.459875
+        ]
+      },
+      "independentBootstrap": {
+        "mean": -0.514883,
+        "se": 0.02988,
+        "ci95": [
+          -0.575,
+          -0.455
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": -0.515,
+        "clusterRobustSe": 0.031087,
+        "neff": 29.24,
+        "ci95Normal": [
+          -0.57593,
+          -0.45407
+        ]
+      }
+    },
+    {
+      "dataset": "12_all_positive",
+      "clusterCount": 30,
+      "rawObservations": 120,
+      "effectiveSampleSize": 29.24,
+      "productionBootstrap": {
+        "mean": 0.464885,
+        "se": 0.029943,
+        "ci95": [
+          0.409875,
+          0.525
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.464883,
+        "se": 0.02988,
+        "ci95": [
+          0.405,
+          0.525
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.465,
+        "clusterRobustSe": 0.031087,
+        "neff": 29.24,
+        "ci95Normal": [
+          0.40407,
+          0.52593
+        ]
+      }
+    },
+    {
+      "dataset": "13_near_zero",
+      "clusterCount": 30,
+      "rawObservations": 180,
+      "effectiveSampleSize": 180.0,
+      "productionBootstrap": {
+        "mean": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "independentBootstrap": {
+        "mean": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "analyticalClusterRobust": {
+        "mean": 0.0,
+        "clusterRobustSe": 0.0,
+        "neff": 180.0,
+        "ci95Normal": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "tsPythonParity": {
+    "totalCasesChecked": 21,
+    "mismatches": [],
+    "exactParity": true
+  }
+}

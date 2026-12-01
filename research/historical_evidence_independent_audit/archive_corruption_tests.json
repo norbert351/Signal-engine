@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-01T07:48:52.627756+00:00",
+  "corruptionCases": [
+    {
+      "case": "one_byte_object_corruption",
+      "prodStatus": "CORRUPT",
+      "prodReason": "COMPRESSED_CHECKSUM_MISMATCH",
+      "indepStatus": "CORRUPT",
+      "indepReason": "COMPRESSED_CHECKSUM_MISMATCH",
+      "neverVerified": true
+    },
+    {
+      "case": "truncated_compressed_object",
+      "prodStatus": "CORRUPT",
+      "prodReason": "COMPRESSED_CHECKSUM_MISMATCH",
+      "indepStatus": "CORRUPT",
+      "indepReason": "COMPRESSED_CHECKSUM_MISMATCH",
+      "neverVerified": true
+    },
+    {
+      "case": "missing_object",
+      "prodStatus": "MISSING_OBJECT",
+      "prodReason": "Missing objects/sha256/a0/a0b01818e5cf77d1eaea1d9973ae15bed3eef0e85028c000abb8bcc8ec95b738.jsonl.zst",
+      "indepStatus": "MISSING_OBJECT",
+      "indepReason": "Missing objects/sha256/a0/a0b01818e5cf77d1eaea1d9973ae15bed3eef0e85028c000abb8bcc8ec95b738.jsonl.zst",
+      "neverVerified": true
+    },
+    {
+      "case": "invalid_snapshot_checksum",
+      "prodStatus": "CORRUPT",
+      "prodReason": "SNAPSHOT_CHECKSUM_MISMATCH",
+      "indepStatus": "CORRUPT",
+      "indepReason": "SNAPSHOT_CHECKSUM_MISMATCH",
+      "neverVerified": true
+    },
+    {
+      "case": "incorrect_symbol_metadata",
+      "prodStatus": "CORRUPT",
+      "prodReason": "SNAPSHOT_CHECKSUM_MISMATCH",
+      "indepStatus": "CORRUPT",
+      "indepReason": "SNAPSHOT_CHECKSUM_MISMATCH",
+      "neverVerified": true
+    },
+    {
+      "case": "duplicate_object_reference",
+      "prodStatus": "CORRUPT",
+      "prodReason": "DUPLICATE_OBJECT_REFERENCE",
+      "indepStatus": "CORRUPT",
+      "indepReason": "DUPLICATE_OBJECT_REFERENCE",
+      "neverVerified": true
+    },
+    {
+      "case": "incorrect_record_count",
+      "prodStatus": "CORRUPT",
+      "prodReason": "COUNT_MISMATCH:30!=999999",
+      "indepStatus": "CORRUPT",
+      "indepReason": "COUNT_MISMATCH",
+      "neverVerified": true
+    },
+    {
+      "case": "invalid_compressed_content",
+      "prodStatus": "CORRUPT",
+      "prodReason": "ZSTD_DECOMPRESSION_FAILED",
+      "indepStatus": "CORRUPT",
+      "indepReason": "ZSTD_FAILED",
+      "neverVerified": true
+    }
+  ],
+  "allDetected": true,
+  "interruptedCreation": {
+    "raisedInterruptedError": true,
+    "publishedManifestsAfterInterrupt": 0
+  },
+  "interruptedRestoration": {
+    "raisedInterruptedError": true,
+    "nonTempFilesLeft": []
+  },
+  "quarantineResult": {
+    "snapshotId": "snap-2b6744bec8f6b9c2",
+    "quarantined": true,
+    "quarantineDir": "/tmp/audit1_int___1oq0th/quarantine/snap-2b6744bec8f6b9c2_d2d61956",
+    "moved": [
+      "manifests/snap-2b6744bec8f6b9c2.json"
+    ],
+    "verification": {
+      "snapshotId": "snap-2b6744bec8f6b9c2",
+      "status": "CORRUPT",
+      "reason": "COMPRESSED_CHECKSUM_MISMATCH"
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-01T08:18:43.434135+00:00",
+  "experiments": [
+    {
+      "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+      "strategyId": "MB-VOLATILITY-01:1h_LONG:EXP-08-COMBINED",
+      "state": "RUNNING",
+      "configHash": "b62f70677f206c08",
+      "startedAt": "2026-11-21 08:09:40.278+00"
+    },
+    {
+      "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1",
+      "strategyId": "HTF-A2-TREND-PULLBACK-SHORT:4h_SHORT:BFG_SL_MIN15_R6",
+      "state": "RUNNING",
+      "configHash": "f97254aabcaeb0b8",
+      "startedAt": "2026-11-21 21:18:53.815+00"
+    },
+    {
+      "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1:1.0.0:1d_DONCHIAN20",
+      "state": "OWNER_APPROVED",
+      "configHash": "6c454019d7daddf2",
+      "startedAt": null
+    }
+  ],
+  "strategyConfigs": [
+    {
+      "key": "ema-trend-pullback",
+      "enabled": false,
+      "approved": false
+    },
+    {
+      "key": "market-structure-continuation",
+      "enabled": false,
+      "approved": false
+    },
+    {
+      "key": "range-breakout-retest",
+      "enabled": false,
+      "approved": false
+    },
+    {
+      "key": "support-resistance-rejection",
+      "enabled": false,
+      "approved": false
+    },
+    {
+      "key": "trend-reversal-momentum",
+      "enabled": false,
+      "approved": false
+    },
+    {
+      "key": "volatility-expansion-breakout",
+      "enabled": false,
+      "approved": false
+    }
+  ],
+  "strategyEvaluationRegistryCounts": [
+    {
+      "enabled": false,
+      "approved": false,
+      "isResearchOnly": false,
+      "count": 6
+    }
+  ],
+  "eventStrategyConfigs": [
+    {
+      "total": 3,
+      "enabledCount": 0
+    }
+  ],
+  "botRuntimeState": [
+    {
+      "key": "telegram_signal_delivery",
+      "paused": false,
+      "updatedBy": "migration_0021"
+    }
+  ],
+  "cronLines": [
+    "2 * * * * /home/deploy/Signal-engine/scripts/run_forward_shadow_cron.sh >> /tmp/exp08-forward-shadow.log 2>&1",
+    "2 */4 * * * /home/deploy/Signal-engine/scripts/run_exp09_forward_shadow_cron.sh >> /tmp/exp09-forward-shadow.log 2>&1"
+  ],
+  "codeChecks": {
+    "tradingExecutionLiteralFalseInNextgenPortfolio": true,
+    "tradingExecutionLiteralFalseInStrategyIntel": true,
+    "tradingExecutionLiteralFalseInDashboardApi": true,
+    "autoPromotionLiteralFalseInContinuousVal": true,
+    "autoRetrainLiteralFalseInContinuousVal": true,
+    "exp10FailClosedGuardInWorker": true
+  },
+  "invariants": [
+    {
+      "invariant": "EXP-08",
+      "expected": "RUNNING, hash=b62f70677f206c08",
+      "actual": "RUNNING, hash=b62f70677f206c08",
+      "source": "signal_engine_staging.research_forward_experiments",
+      "status": "PASS"
+    },
+    {
+      "invariant": "EXP-09",
+      "expected": "RUNNING, hash=f97254aabcaeb0b8",
+      "actual": "RUNNING, hash=f97254aabcaeb0b8",
+      "source": "signal_engine_staging.research_forward_experiments",
+      "status": "PASS"
+    },
+    {
+      "invariant": "EXP-10",
+      "expected": "OWNER_APPROVED, started_at=NULL, hash=6c454019d7daddf2, EXP10_ENABLED unset, no cron",
+      "actual": "OWNER_APPROVED, started_at=None, hash=6c454019d7daddf2, EXP10_ENABLED=None, cron_matches=0",
+      "source": "DB + env + crontab -l",
+      "status": "PASS"
+    },
+    {
+      "invariant": "strategy_configs",
+      "expected": "All strategies enabled=false, approved=false",
+      "actual": "total=6, anyEnabled=False, anyApproved=False",
+      "source": "signal_engine_staging.strategy_configs",
+      "status": "PASS"
+    },
+    {
+      "invariant": "tradingExecution",
+      "expected": "false (effective runtime)",
+      "actual": "literalFalseInCode=True, env=None",
+      "source": "packages/core + apps/api TypeScript literal false + env",
+      "status": "PASS"
+    },
+    {
+      "invariant": "autoPromotionAllowed",
+      "expected": "false",
+      "actual": "literalFalseInCode=True",
+      "source": "packages/core/src/nextgen-continuous-validation.ts",
+      "status": "PASS"
+    },
+    {
+      "invariant": "autoRetrainAllowed",
+      "expected": "false",
+      "actual": "literalFalseInCode=True",
+      "source": "packages/core/src/nextgen-continuous-validation.ts",
+      "status": "PASS"
+    },
+    {
+      "invariant": "TONUSDT",
+      "expected": "enabled=false, available=false",
+      "actual": "enabled=False, available=False",
+      "source": "signal_engine_staging.instruments",
+      "status": "PASS"
+    },
+    {
+      "invariant": "bot_runtime_state.telegram_signal_delivery",
+      "expected": "verified state (no unauthorized dispatch)",
+      "actual": "[{\"key\": \"telegram_signal_delivery\", \"paused\": false, \"updatedBy\": \"migration_0021\"}]",
+      "source": "signal_engine_staging.bot_runtime_state + intelligence-worker.ts authorization guard",
+      "status": "PASS"
+    }
+  ],
+  "allPassed": true
+}

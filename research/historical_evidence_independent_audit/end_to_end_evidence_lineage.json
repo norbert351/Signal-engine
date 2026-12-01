@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-01T08:19:00+00:00",
+  "tracedEvaluation": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "track": "TRACK_B_SWING",
+  "lineageVerified": true,
+  "layers": [
+    {"layer": 1, "name": "Snapshot Manifest", "artifact": "data/research-archive/manifests/snap-46d5ca6a3d242516.json", "digest": "46d5ca6a3d2425166b0ef29c55a2038189ec072669434bae82cc44cc32c0a5f4"},
+    {"layer": 2, "name": "Immutable Archive Object", "artifact": "objects/sha256/e2/e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501.jsonl.zst", "compressedSha256": "721b2a18f0bcd5be69bbd40e2a043d77a026911b4787394743b0a6298bad4917"},
+    {"layer": 3, "name": "Restored Candle Dataset", "rowCount": 1979192, "canonicalContentChecksum": "e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501"},
+    {"layer": 4, "name": "Evaluation Boundaries", "firstCandleTimestamp": 1701302400000, "lastCandleTimestamp": 1796084100000},
+    {"layer": 5, "name": "Strategy Config", "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1", "strategyVersion": "1.0.0"},
+    {"layer": 6, "name": "Historical Trade Generation", "rawTrades": 403, "acceptedTrades": 108, "liveDbBlockedByCode": true},
+    {"layer": 7, "name": "Chronological Replay", "netExpectancyR": 0.2792, "maxDrawdownPct": 8.7235},
+    {"layer": 8, "name": "Cluster Assignment & Neff", "clusterCount": 97, "effectiveSampleSize": 95.36},
+    {"layer": 9, "name": "PCG32-XSH-RR Bootstrap", "seed": 42, "seq": 1, "ci95": [-0.0429, 0.6475]},
+    {"layer": 10, "name": "Dashboard Integration", "endpoint": "GET /nextgen/trade-evidence", "schemaVersion": "ng-trade-evidence-api-v4"}
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "generatedAt": "2026-12-01T08:17:48.489153+00:00",
+  "snapshotId": "snap-46d5ca6a3d242516",
+  "restoredRowCount": 1979192,
+  "restoredChecksum": "e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501",
+  "liveDbAccessBlockedByCode": true,
+  "runtimeSeconds": 90.492,
+  "totalEvaluations": 12,
+  "fullyReproducibleCount": 12,
+  "historicalDataIndependencePassed": true,
+  "evaluations": [
+    {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 181,
+        "acceptedTrades": 167,
+        "netExpectancyR": -0.1233,
+        "maxDrawdownPct": 29.6159,
+        "clusterCount": 143,
+        "effectiveSampleSize": 163.6,
+        "ci95": [
+          -0.3447,
+          0.1048
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 181,
+        "acceptedTrades": 167,
+        "netExpectancyR": -0.1233,
+        "maxDrawdownPct": 29.6159,
+        "clusterCount": 143,
+        "effectiveSampleSize": 163.6,
+        "ci95": [
+          -0.3447,
+          0.1048
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 181,
+        "reproducedCount": 181,
+        "matchedKeys": 181,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 403,
+        "acceptedTrades": 108,
+        "netExpectancyR": 0.2792,
+        "maxDrawdownPct": 8.7235,
+        "clusterCount": 97,
+        "effectiveSampleSize": 106.6,
+        "ci95": [
+          -0.0429,
+          0.6475
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 403,
+        "acceptedTrades": 108,
+        "netExpectancyR": 0.2792,
+        "maxDrawdownPct": 8.7235,
+        "clusterCount": 97,
+        "effectiveSampleSize": 106.6,
+        "ci95": [
+          -0.0429,
+          0.6475
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 403,
+        "reproducedCount": 403,
+        "matchedKeys": 403,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "track": "SIGNAL_QUALITY",
+      "timeframe": "4h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 1802,
+        "acceptedTrades": 485,
+        "netExpectancyR": 0.1082,
+        "maxDrawdownPct": 19.5352,
+        "clusterCount": 430,
+        "effectiveSampleSize": 479.0,
+        "ci95": [
+          -0.0216,
+          0.2604
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 1802,
+        "acceptedTrades": 485,
+        "netExpectancyR": 0.1082,
+        "maxDrawdownPct": 19.5352,
+        "clusterCount": 430,
+        "effectiveSampleSize": 479.0,
+        "ci95": [
+          -0.0216,
+          0.2604
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 1802,
+        "reproducedCount": 1802,
+        "matchedKeys": 1802,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 5973,
+        "acceptedTrades": 2106,
+        "netExpectancyR": -0.1048,
+        "maxDrawdownPct": 92.6682,
+        "clusterCount": 1666,
+        "effectiveSampleSize": 2022.7,
+        "ci95": [
+          -0.1711,
+          -0.0405
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 5973,
+        "acceptedTrades": 2106,
+        "netExpectancyR": -0.1048,
+        "maxDrawdownPct": 92.6682,
+        "clusterCount": 1666,
+        "effectiveSampleSize": 2022.7,
+        "ci95": [
+          -0.1711,
+          -0.0405
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 5973,
+        "reproducedCount": 5973,
+        "matchedKeys": 5973,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "1h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 4359,
+        "acceptedTrades": 1779,
+        "netExpectancyR": -0.0751,
+        "maxDrawdownPct": 81.0221,
+        "clusterCount": 1369,
+        "effectiveSampleSize": 1716.1,
+        "ci95": [
+          -0.1427,
+          -0.0056
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 4359,
+        "acceptedTrades": 1779,
+        "netExpectancyR": -0.0751,
+        "maxDrawdownPct": 81.0221,
+        "clusterCount": 1369,
+        "effectiveSampleSize": 1716.1,
+        "ci95": [
+          -0.1427,
+          -0.0056
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 4359,
+        "reproducedCount": 4359,
+        "matchedKeys": 4359,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-INTRA-15M-SWEEP-BMS-V1",
+      "track": "TRACK_A_INTRADAY",
+      "timeframe": "15m",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 503,
+        "acceptedTrades": 418,
+        "netExpectancyR": -0.1284,
+        "maxDrawdownPct": 51.2194,
+        "clusterCount": 346,
+        "effectiveSampleSize": 408.7,
+        "ci95": [
+          -0.2837,
+          0.028
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 503,
+        "acceptedTrades": 418,
+        "netExpectancyR": -0.1284,
+        "maxDrawdownPct": 51.2194,
+        "clusterCount": 346,
+        "effectiveSampleSize": 408.7,
+        "ci95": [
+          -0.2837,
+          0.028
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 503,
+        "reproducedCount": 503,
+        "matchedKeys": 503,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 120,
+        "acceptedTrades": 91,
+        "netExpectancyR": -0.0237,
+        "maxDrawdownPct": 11.8446,
+        "clusterCount": 79,
+        "effectiveSampleSize": 88.3,
+        "ci95": [
+          -0.367,
+          0.3283
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 120,
+        "acceptedTrades": 91,
+        "netExpectancyR": -0.0237,
+        "maxDrawdownPct": 11.8446,
+        "clusterCount": 79,
+        "effectiveSampleSize": 88.3,
+        "ci95": [
+          -0.367,
+          0.3283
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 120,
+        "reproducedCount": 120,
+        "matchedKeys": 120,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "4h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 1844,
+        "acceptedTrades": 507,
+        "netExpectancyR": 0.0242,
+        "maxDrawdownPct": 20.6167,
+        "clusterCount": 447,
+        "effectiveSampleSize": 499.8,
+        "ci95": [
+          -0.1209,
+          0.171
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 1844,
+        "acceptedTrades": 507,
+        "netExpectancyR": 0.0242,
+        "maxDrawdownPct": 20.6167,
+        "clusterCount": 447,
+        "effectiveSampleSize": 499.8,
+        "ci95": [
+          -0.1209,
+          0.171
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 1844,
+        "reproducedCount": 1844,
+        "matchedKeys": 1844,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "track": "TRACK_B_SWING",
+      "timeframe": "1d",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 312,
+        "acceptedTrades": 100,
+        "netExpectancyR": 0.1671,
+        "maxDrawdownPct": 6.2571,
+        "clusterCount": 94,
+        "effectiveSampleSize": 99.7,
+        "ci95": [
+          -0.0882,
+          0.4475
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 312,
+        "acceptedTrades": 100,
+        "netExpectancyR": 0.1671,
+        "maxDrawdownPct": 6.2571,
+        "clusterCount": 94,
+        "effectiveSampleSize": 99.7,
+        "ci95": [
+          -0.0882,
+          0.4475
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 312,
+        "reproducedCount": 312,
+        "matchedKeys": 312,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "track": "SIGNAL_QUALITY",
+      "timeframe": "1h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 356,
+        "acceptedTrades": 315,
+        "netExpectancyR": -0.1307,
+        "maxDrawdownPct": 36.7061,
+        "clusterCount": 259,
+        "effectiveSampleSize": 305.7,
+        "ci95": [
+          -0.3041,
+          0.0466
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 356,
+        "acceptedTrades": 315,
+        "netExpectancyR": -0.1307,
+        "maxDrawdownPct": 36.7061,
+        "clusterCount": 259,
+        "effectiveSampleSize": 305.7,
+        "ci95": [
+          -0.3041,
+          0.0466
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 356,
+        "reproducedCount": 356,
+        "matchedKeys": 356,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "track": "SIGNAL_QUALITY",
+      "timeframe": "4h",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 261,
+        "acceptedTrades": 191,
+        "netExpectancyR": -0.0358,
+        "maxDrawdownPct": 17.9299,
+        "clusterCount": 164,
+        "effectiveSampleSize": 185.2,
+        "ci95": [
+          -0.2819,
+          0.2146
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 261,
+        "acceptedTrades": 191,
+        "netExpectancyR": -0.0358,
+        "maxDrawdownPct": 17.9299,
+        "clusterCount": 164,
+        "effectiveSampleSize": 185.2,
+        "ci95": [
+          -0.2819,
+          0.2146
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 261,
+        "reproducedCount": 261,
+        "matchedKeys": 261,
+        "priceOrExitOrRMismatches": 0
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "track": "SIGNAL_QUALITY",
+      "timeframe": "1d",
+      "liveDbBlockedByCode": true,
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 197,
+        "acceptedTrades": 69,
+        "netExpectancyR": 0.2816,
+        "maxDrawdownPct": 10.908,
+        "clusterCount": 61,
+        "effectiveSampleSize": 68.9,
+        "ci95": [
+          -0.1194,
+          0.6757
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 197,
+        "acceptedTrades": 69,
+        "netExpectancyR": 0.2816,
+        "maxDrawdownPct": 10.908,
+        "clusterCount": 61,
+        "effectiveSampleSize": 68.9,
+        "ci95": [
+          -0.1194,
+          0.6757
+        ]
+      },
+      "tradeLevelComparison": {
+        "originalCount": 197,
+        "reproducedCount": 197,
+        "matchedKeys": 197,
+        "priceOrExitOrRMismatches": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,2305 @@
+{
+  "generatedAt": "2026-12-01T07:51:26.799195+00:00",
+  "selectionSeed": 20261201,
+  "totalSelected": 135,
+  "stratifiedSampleSize": 60,
+  "sampledTradeIds": [
+    "5f16a37670fee951",
+    "d00f26351365f6df",
+    "5acb191904fd622e",
+    "9dfdde8d3507c81b",
+    "6b26c4663aefa3d8",
+    "300c9872e8804ca5",
+    "93a8f6a4d98690ee",
+    "75d144d6ebfec42b",
+    "354f0a3ddc1a17cd",
+    "4c0b2066711ef0a7",
+    "a0e9d0689433eddd",
+    "d652271fdbf98ac5",
+    "12055efa85b857c5",
+    "48cfaef5413b968b",
+    "1b4794f9184d6bff",
+    "1806c5d469587814",
+    "659facb5fa5f8085",
+    "c701781922c11758",
+    "0bf4c8d40df9b412",
+    "de25d37fcb6318e5",
+    "7983c1db9b7bc515",
+    "8316bfa786978d32",
+    "518f0b5032f11163",
+    "2c9d26a4061c89c1",
+    "b564e9978937492a",
+    "7ea096b17c7b07a8",
+    "504d23390d7d2a77",
+    "e6a98f1cf4b77269",
+    "b41672f7c2be20c0",
+    "72f2a38bceaeb907",
+    "6be13be76ab234b9",
+    "06ba9019fe550755",
+    "6cbff837665673bd",
+    "87d56fa428bf3a53",
+    "62b5bad486d5f41c",
+    "9afc0e21937dfb8a",
+    "5406e9259d85f7bb",
+    "7c3f20fe07a03c41",
+    "719856eb9a2cdee5",
+    "2537efb3d774fec1",
+    "9af4eccdb66dc5c6",
+    "eeff68112d0fd73d",
+    "70deccc187230734",
+    "0209f4834bf1cacb",
+    "bad84ba7bd868b48",
+    "68eadadd40b58add",
+    "866d3370ea522ad6",
+    "8977a89cb8d6425d",
+    "d0e1648a5295411f",
+    "2c6b54fc88bdf539",
+    "343e9e7eb7bba30d",
+    "69fa35e8ccebd83f",
+    "054873856e54e67e",
+    "6d04e0d10052ab87",
+    "d9f5aebef1fae423",
+    "cdd3b08b0aaef304",
+    "e79be338e30d3847",
+    "29356a0d23e75e89",
+    "f4582ac2469dafba",
+    "b867fa2f42e960ce"
+  ],
+  "independentClassificationCounts": {
+    "EXACT": 135,
+    "BOUNDED": 0,
+    "AMBIGUOUS": 0,
+    "PARENT_MISMATCH": 0,
+    "UNAVAILABLE": 0,
+    "INVALID": 0
+  },
+  "parentConsistentFailures": 0,
+  "oneSidedResolvingBarBoundedCount": 0,
+  "verificationDisagreementsVsPrevious135": 0,
+  "meanOrigWidthR": 1.5509,
+  "meanNewWidthR": 0.0,
+  "meanUncertaintyReductionR": 1.5509,
+  "medianUncertaintyReductionR": 1.3049,
+  "sampleDetails": [
+    {
+      "tradeId": "5f16a37670fee951",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "OPUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T14:30:00+00:00",
+      "exitTimestamp": "2026-11-08T21:45:00+00:00",
+      "entryPrice": 0.10074,
+      "initialStopPrice": 0.10159629,
+      "targetPrice": 0.09859928,
+      "exitPrice": 0.09859928,
+      "exitReason": "TP",
+      "originalWidthR": 4.4019,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.9226,
+          0.9226
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 450,
+        "candlesUsedToResolution": 442,
+        "sourceChecksum": "a9e4a301d73ad70ed002776f1f0cdf35d70431eb5b306bce2e9917ddac89c33a"
+      }
+    },
+    {
+      "tradeId": "d00f26351365f6df",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "LINKUSDT",
+      "timeframe": "15m",
+      "direction": "LONG",
+      "entryTimestamp": "2026-11-23T03:30:00+00:00",
+      "exitTimestamp": "2026-11-23T13:45:00+00:00",
+      "entryPrice": 8.873,
+      "initialStopPrice": 8.79570007,
+      "targetPrice": 9.06624981,
+      "exitPrice": 9.06624981,
+      "exitReason": "TP",
+      "originalWidthR": 3.4897,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.414,
+          0.414
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 630,
+        "candlesUsedToResolution": 627,
+        "sourceChecksum": "3e3b60e5651a70804a6401b16b309e81653ea5b168327875443e253d52dab1ea"
+      }
+    },
+    {
+      "tradeId": "5acb191904fd622e",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-23T13:00:00+00:00",
+      "exitTimestamp": "2026-11-23T13:00:00+00:00",
+      "entryPrice": 0.6671,
+      "initialStopPrice": 0.68008407,
+      "targetPrice": 0.63463983,
+      "exitPrice": 0.68008407,
+      "exitReason": "SL",
+      "originalWidthR": 3.1589,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1078,
+          0.1078
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 57,
+        "sourceChecksum": "8c70026166c89eee0a0371c89dd03f4999a6b6e217bac3c457be38a026b44b69"
+      }
+    },
+    {
+      "tradeId": "9dfdde8d3507c81b",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T03:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.8501,
+      "initialStopPrice": 0.86072625,
+      "targetPrice": 0.8288475,
+      "exitPrice": 0.8288475,
+      "exitReason": "TP",
+      "originalWidthR": 2.7147,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0,
+          2.0
+        ],
+        "maeBoundsR": [
+          0.8375,
+          0.8375
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1140,
+        "candlesUsedToResolution": 1134,
+        "sourceChecksum": "274fe7bdfee2ba18bea2dcfaebb2b576de91ae792f30216a26d414a6e8e12fc8"
+      }
+    },
+    {
+      "tradeId": "6b26c4663aefa3d8",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "NEARUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-29T08:30:00+00:00",
+      "exitTimestamp": "2026-11-29T13:15:00+00:00",
+      "entryPrice": 2.905,
+      "initialStopPrice": 2.93546954,
+      "targetPrice": 2.82882615,
+      "exitPrice": 2.93546954,
+      "exitReason": "SL",
+      "originalWidthR": 2.3148,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          1.7723,
+          1.7723
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 300,
+        "candlesUsedToResolution": 293,
+        "sourceChecksum": "b083678e63678f7e3e178a38769c2b4cca61d6721c0982bed1c22f7c48046dcc"
+      }
+    },
+    {
+      "tradeId": "300c9872e8804ca5",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "SUIUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-29T08:30:00+00:00",
+      "exitTimestamp": "2026-11-29T13:15:00+00:00",
+      "entryPrice": 0.6454,
+      "initialStopPrice": 0.65097154,
+      "targetPrice": 0.63147116,
+      "exitPrice": 0.65097154,
+      "exitReason": "SL",
+      "originalWidthR": 2.2307,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          1.7769,
+          1.7769
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 300,
+        "candlesUsedToResolution": 293,
+        "sourceChecksum": "44ec776b5cf35ebe88ee37fed2896402d2e61ae28f4a7c9ed89a8d2378ebaeb5"
+      }
+    },
+    {
+      "tradeId": "93a8f6a4d98690ee",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "3ad673d7ccd587e7",
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-07T10:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 1.171,
+      "initialStopPrice": 1.18853594,
+      "targetPrice": 1.12716015,
+      "exitPrice": 1.12716015,
+      "exitReason": "TP",
+      "originalWidthR": 2.2217,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.1198,
+          0.1198
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 2160,
+        "candlesUsedToResolution": 2155,
+        "sourceChecksum": "0facc243abb8aaa7fbc07879ff8bdacc0d5194204cb901fab7b82b351b49680a"
+      }
+    },
+    {
+      "tradeId": "75d144d6ebfec42b",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-23T13:00:00+00:00",
+      "exitTimestamp": "2026-11-23T13:00:00+00:00",
+      "entryPrice": 40.85,
+      "initialStopPrice": 41.46275,
+      "targetPrice": 39.318125,
+      "exitPrice": 41.46275,
+      "exitReason": "SL",
+      "originalWidthR": 2.1987,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.2938,
+          0.2938
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 57,
+        "sourceChecksum": "3d726a7949f9f6fc3d95666cae52544c8a40e1c80dd70e62db36f9301c9c4636"
+      }
+    },
+    {
+      "tradeId": "354f0a3ddc1a17cd",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "3ad673d7ccd587e7",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-07T21:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.07133,
+      "initialStopPrice": 0.07223582,
+      "targetPrice": 0.06906545,
+      "exitPrice": 0.06906545,
+      "exitReason": "TP",
+      "originalWidthR": 2.1919,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.3422,
+          0.3422
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1500,
+        "candlesUsedToResolution": 1496,
+        "sourceChecksum": "dbd7ba39494912a963153ce37b297463b63b240093c5077a06d6fabfd711203a"
+      }
+    },
+    {
+      "tradeId": "4c0b2066711ef0a7",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "ARBUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-12T07:00:00+00:00",
+      "exitTimestamp": "2026-11-12T13:00:00+00:00",
+      "entryPrice": 0.14935,
+      "initialStopPrice": 0.15093701,
+      "targetPrice": 0.14538247,
+      "exitPrice": 0.14538247,
+      "exitReason": "TP",
+      "originalWidthR": 2.0746,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.3718,
+          0.3718
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 375,
+        "candlesUsedToResolution": 362,
+        "sourceChecksum": "cf306722ab975286e350bc1b314925a7cd71f40420775bf853a736564f410485"
+      }
+    },
+    {
+      "tradeId": "a0e9d0689433eddd",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T13:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.9007,
+      "initialStopPrice": 0.9142105,
+      "targetPrice": 0.86692375,
+      "exitPrice": 0.86692375,
+      "exitReason": "TP",
+      "originalWidthR": 2.0594,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.0666,
+          0.0666
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 540,
+        "candlesUsedToResolution": 534,
+        "sourceChecksum": "a2245562b15488af72bbc9b490a3059a86635a31571b917c26e660fd6eeed5e9"
+      }
+    },
+    {
+      "tradeId": "d652271fdbf98ac5",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-10-29T18:45:00+00:00",
+      "exitTimestamp": "2026-10-29T20:30:00+00:00",
+      "entryPrice": 1.282,
+      "initialStopPrice": 1.29363646,
+      "targetPrice": 1.25290884,
+      "exitPrice": 1.25290884,
+      "exitReason": "TP",
+      "originalWidthR": 2.0031,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.6102,
+          0.6102
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 120,
+        "candlesUsedToResolution": 117,
+        "sourceChecksum": "4cf33550e8bf65b2a2529ae95ac971cb79efe8c9616e60bb0165fd9536ad0747"
+      }
+    },
+    {
+      "tradeId": "12055efa85b857c5",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "34419c2d5d52649a",
+      "symbol": "TRXUSDT",
+      "timeframe": "4h",
+      "direction": "LONG",
+      "entryTimestamp": "2026-10-30T00:00:00+00:00",
+      "exitTimestamp": "2026-10-30T04:00:00+00:00",
+      "entryPrice": 0.35334,
+      "initialStopPrice": 0.34586286,
+      "targetPrice": 0.37203285,
+      "exitPrice": 0.34586286,
+      "exitReason": "SL",
+      "originalWidthR": 1.9931,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.991,
+          0.991
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 480,
+        "candlesUsedToResolution": 251,
+        "sourceChecksum": "11a3d19e57abc3b1ce59307868d612da4b05c99147af4e6047c4c60ee956d93a"
+      }
+    },
+    {
+      "tradeId": "48cfaef5413b968b",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "LTCUSDT",
+      "timeframe": "15m",
+      "direction": "LONG",
+      "entryTimestamp": "2026-11-27T02:15:00+00:00",
+      "exitTimestamp": "2026-11-27T14:30:00+00:00",
+      "entryPrice": 44.42,
+      "initialStopPrice": 44.04243,
+      "targetPrice": 45.363925,
+      "exitPrice": 44.04243,
+      "exitReason": "SL",
+      "originalWidthR": 1.8869,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          1.1389,
+          1.1389
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 750,
+        "candlesUsedToResolution": 737,
+        "sourceChecksum": "52f20bc0ed77c9af279060cef6a9b16612914641cb7d073c9dc36e460c774840"
+      }
+    },
+    {
+      "tradeId": "1b4794f9184d6bff",
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d209a428a0db93ba",
+      "symbol": "UNIUSDT",
+      "timeframe": "4h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-22T04:00:00+00:00",
+      "exitTimestamp": "2026-11-23T12:00:00+00:00",
+      "entryPrice": 4.649,
+      "initialStopPrice": 4.88275601,
+      "targetPrice": 3.99448316,
+      "exitPrice": 4.88275601,
+      "exitReason": "SL",
+      "originalWidthR": 1.8277,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.4064,
+          0.4064
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 2160,
+        "candlesUsedToResolution": 2038,
+        "sourceChecksum": "3b88a037b01d3066286c8ab291fd2cbb3ba201301454a2c3b79490b5a5f6553b"
+      }
+    },
+    {
+      "tradeId": "1806c5d469587814",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T13:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 1.1632,
+      "initialStopPrice": 1.180648,
+      "targetPrice": 1.11958,
+      "exitPrice": 1.11958,
+      "exitReason": "TP",
+      "originalWidthR": 1.7985,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.3496,
+          0.3496
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 540,
+        "candlesUsedToResolution": 536,
+        "sourceChecksum": "3c19a284da02d1bbda1d9a87ad83412f41d8be8127244db0b94807b82ed8b92e"
+      }
+    },
+    {
+      "tradeId": "659facb5fa5f8085",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "OPUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T12:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.10183,
+      "initialStopPrice": 0.10367503,
+      "targetPrice": 0.09813993,
+      "exitPrice": 0.09813993,
+      "exitReason": "TP",
+      "originalWidthR": 1.794,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0,
+          2.0
+        ],
+        "maeBoundsR": [
+          0.2276,
+          0.2276
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 600,
+        "candlesUsedToResolution": 594,
+        "sourceChecksum": "4fab2047657ffa836193b5d628faab38633fa741f62beb1e34bbf9a60df2e0bd"
+      }
+    },
+    {
+      "tradeId": "c701781922c11758",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "APTUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-12T09:15:00+00:00",
+      "exitTimestamp": "2026-11-12T13:00:00+00:00",
+      "entryPrice": 0.5533,
+      "initialStopPrice": 0.55800305,
+      "targetPrice": 0.54154238,
+      "exitPrice": 0.54154238,
+      "exitReason": "TP",
+      "originalWidthR": 1.7526,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.9781,
+          0.9781
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 240,
+        "candlesUsedToResolution": 235,
+        "sourceChecksum": "671352bb28247c4cd20608f85433928a82e16449ce3f66de229aebaddd4b3322"
+      }
+    },
+    {
+      "tradeId": "0bf4c8d40df9b412",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "direction": "LONG",
+      "entryTimestamp": "2026-11-26T14:15:00+00:00",
+      "exitTimestamp": "2026-11-26T15:00:00+00:00",
+      "entryPrice": 71.38,
+      "initialStopPrice": 70.77327,
+      "targetPrice": 72.896825,
+      "exitPrice": 70.77327,
+      "exitReason": "SL",
+      "originalWidthR": 1.7195,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1813,
+          0.1813
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 48,
+        "sourceChecksum": "53c29b67996bee261783122a2319ad8c10e56336e342090cc86b9aa924f1e928"
+      }
+    },
+    {
+      "tradeId": "de25d37fcb6318e5",
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d209a428a0db93ba",
+      "symbol": "AVAXUSDT",
+      "timeframe": "4h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-22T00:00:00+00:00",
+      "exitTimestamp": "2026-11-23T12:00:00+00:00",
+      "entryPrice": 6.579,
+      "initialStopPrice": 6.8192726,
+      "targetPrice": 5.90623673,
+      "exitPrice": 6.8192726,
+      "exitReason": "SL",
+      "originalWidthR": 1.6928,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.4537,
+          0.4537
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 2400,
+        "candlesUsedToResolution": 2277,
+        "sourceChecksum": "9f5b8ac017a76919b1f2f2877e038b3d91216c66c3c954f64917a2ea8b105eb7"
+      }
+    },
+    {
+      "tradeId": "7983c1db9b7bc515",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T07:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.1798,
+      "initialStopPrice": 0.18218951,
+      "targetPrice": 0.17502097,
+      "exitPrice": 0.17502097,
+      "exitReason": "TP",
+      "originalWidthR": 1.6828,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0,
+          2.0
+        ],
+        "maeBoundsR": [
+          0.5859,
+          0.5859
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 900,
+        "candlesUsedToResolution": 895,
+        "sourceChecksum": "b1a971849e9530d1711951154d5475012a3710f4aef92a786925af356b726576"
+      }
+    },
+    {
+      "tradeId": "8316bfa786978d32",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "DOTUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-28T15:15:00+00:00",
+      "exitTimestamp": "2026-11-29T08:15:00+00:00",
+      "entryPrice": 0.642,
+      "initialStopPrice": 0.647457,
+      "targetPrice": 0.6283575,
+      "exitPrice": 0.6283575,
+      "exitReason": "TP",
+      "originalWidthR": 1.6415,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.1466,
+          0.1466
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1035,
+        "candlesUsedToResolution": 1028,
+        "sourceChecksum": "a5953722702d85f20076925d1630d3cd67fc163d391dbfb3a042627e98c5048d"
+      }
+    },
+    {
+      "tradeId": "518f0b5032f11163",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "UNIUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-29T08:30:00+00:00",
+      "exitTimestamp": "2026-11-29T13:15:00+00:00",
+      "entryPrice": 4.61,
+      "initialStopPrice": 4.65548432,
+      "targetPrice": 4.4962892,
+      "exitPrice": 4.65548432,
+      "exitReason": "SL",
+      "originalWidthR": 1.6383,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.3085,
+          2.3085
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 300,
+        "candlesUsedToResolution": 293,
+        "sourceChecksum": "04be58ad585ac8e3ff4cf2c53a62ebdb3824df5ce3cbd2a8c0afb660d0dc3008"
+      }
+    },
+    {
+      "tradeId": "2c9d26a4061c89c1",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "BNBUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-20T02:00:00+00:00",
+      "exitTimestamp": "2026-11-20T15:15:00+00:00",
+      "entryPrice": 573.27,
+      "initialStopPrice": 578.48677459,
+      "targetPrice": 560.22806352,
+      "exitPrice": 560.22806352,
+      "exitReason": "TP",
+      "originalWidthR": 1.6232,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.7476,
+          0.7476
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 810,
+        "candlesUsedToResolution": 797,
+        "sourceChecksum": "f8e552442557b2b8c6433d08843f7e6ff221568bc9f7f881cadcadaea0a6c144"
+      }
+    },
+    {
+      "tradeId": "b564e9978937492a",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-23T08:00:00+00:00",
+      "exitTimestamp": "2026-11-23T13:00:00+00:00",
+      "entryPrice": 557.19,
+      "initialStopPrice": 565.61246462,
+      "targetPrice": 540.34507076,
+      "exitPrice": 565.61246462,
+      "exitReason": "SL",
+      "originalWidthR": 1.5705,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.4144,
+          0.4144
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 360,
+        "candlesUsedToResolution": 357,
+        "sourceChecksum": "c207ba513c9b83ff6422ebfdbfd19639f159638f8b64d14500a3955d3a521cbe"
+      }
+    },
+    {
+      "tradeId": "7ea096b17c7b07a8",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-22T18:00:00+00:00",
+      "exitTimestamp": "2026-11-23T13:00:00+00:00",
+      "entryPrice": 557.4,
+      "initialStopPrice": 565.761,
+      "targetPrice": 536.4975,
+      "exitPrice": 565.761,
+      "exitReason": "SL",
+      "originalWidthR": 1.5643,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.7822,
+          0.7822
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1200,
+        "candlesUsedToResolution": 1197,
+        "sourceChecksum": "422a7a22568040fe5434e0ea371c389104d172328021f965774c2bbc4577f3a8"
+      }
+    },
+    {
+      "tradeId": "504d23390d7d2a77",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-29T08:30:00+00:00",
+      "exitTimestamp": "2026-11-29T13:15:00+00:00",
+      "entryPrice": 6.355,
+      "initialStopPrice": 6.4090175,
+      "targetPrice": 6.21995625,
+      "exitPrice": 6.4090175,
+      "exitReason": "SL",
+      "originalWidthR": 1.4251,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0549,
+          2.0549
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 300,
+        "candlesUsedToResolution": 293,
+        "sourceChecksum": "7d5a86acf1b15bc4edf88afbb26a77a20cd64ece92094e9994da8b3d9c2c879e"
+      }
+    },
+    {
+      "tradeId": "e6a98f1cf4b77269",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "3ad673d7ccd587e7",
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-10-29T17:00:00+00:00",
+      "exitTimestamp": "2026-10-29T20:00:00+00:00",
+      "entryPrice": 1.2991,
+      "initialStopPrice": 1.31878664,
+      "targetPrice": 1.2498834,
+      "exitPrice": 1.2498834,
+      "exitReason": "TP",
+      "originalWidthR": 1.4011,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.0559,
+          0.0559
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 240,
+        "candlesUsedToResolution": 222,
+        "sourceChecksum": "9336f03941ba3a7e821f7e3354fd6f1e2e2a89da27c0be2e0eb56c5ddcc84cc3"
+      }
+    },
+    {
+      "tradeId": "b41672f7c2be20c0",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "ETHUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-21T03:45:00+00:00",
+      "exitTimestamp": "2026-11-21T06:30:00+00:00",
+      "entryPrice": 1565.95,
+      "initialStopPrice": 1587.17074687,
+      "targetPrice": 1512.89813282,
+      "exitPrice": 1587.17074687,
+      "exitReason": "SL",
+      "originalWidthR": 1.376,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          1.4066,
+          1.4066
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 180,
+        "candlesUsedToResolution": 176,
+        "sourceChecksum": "c65db061cc01618d3a3251a3ded98826b595f91c710511cfc75d012779c7cdf0"
+      }
+    },
+    {
+      "tradeId": "72f2a38bceaeb907",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-20T12:15:00+00:00",
+      "exitTimestamp": "2026-11-20T15:15:00+00:00",
+      "entryPrice": 6.805,
+      "initialStopPrice": 6.88833108,
+      "targetPrice": 6.59667229,
+      "exitPrice": 6.59667229,
+      "exitReason": "TP",
+      "originalWidthR": 1.3641,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.816,
+          0.816
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 195,
+        "candlesUsedToResolution": 182,
+        "sourceChecksum": "62f1523bcde0712cf48fa53e3ec28b6cda0ff6a3fe77bbb539ff0b70b73d7253"
+      }
+    },
+    {
+      "tradeId": "6be13be76ab234b9",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "DOGEUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T02:30:00+00:00",
+      "exitTimestamp": "2026-11-13T03:15:00+00:00",
+      "entryPrice": 0.0657,
+      "initialStopPrice": 0.06625845,
+      "targetPrice": 0.06430387,
+      "exitPrice": 0.06430387,
+      "exitReason": "TP",
+      "originalWidthR": 1.3499,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.0179,
+          0.0179
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 51,
+        "sourceChecksum": "c0d6bf6acb02644e59358e7be7ac9b3c16c93281fb81219e9f885a14b1130c94"
+      }
+    },
+    {
+      "tradeId": "06ba9019fe550755",
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "8b663030ed9fc875",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T16:00:00+00:00",
+      "exitTimestamp": "2026-11-14T14:00:00+00:00",
+      "entryPrice": 49.27,
+      "initialStopPrice": 50.15706192,
+      "targetPrice": 47.31846377,
+      "exitPrice": 47.31846377,
+      "exitReason": "TP",
+      "originalWidthR": 1.3285,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.2,
+          2.2
+        ],
+        "maeBoundsR": [
+          0.7778,
+          0.7778
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1380,
+        "candlesUsedToResolution": 1322,
+        "sourceChecksum": "77b2730f42a9e59d3dad051997e01b02a3da92ed9fea2f6ca4cce85b42bb5fae"
+      }
+    },
+    {
+      "tradeId": "6cbff837665673bd",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "BNBUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-22T02:30:00+00:00",
+      "exitTimestamp": "2026-11-22T09:45:00+00:00",
+      "entryPrice": 546.16,
+      "initialStopPrice": 550.80236,
+      "targetPrice": 534.5541,
+      "exitPrice": 550.80236,
+      "exitReason": "SL",
+      "originalWidthR": 1.3049,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.027,
+          2.027
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 450,
+        "candlesUsedToResolution": 441,
+        "sourceChecksum": "51e1c9f6159b668e0c81a20eeb5954a28545f0059e1fda94b3e7825e468dcf83"
+      }
+    },
+    {
+      "tradeId": "87d56fa428bf3a53",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-14T13:30:00+00:00",
+      "exitTimestamp": "2026-11-14T14:15:00+00:00",
+      "entryPrice": 7.955,
+      "initialStopPrice": 8.02919179,
+      "targetPrice": 7.76952053,
+      "exitPrice": 7.76952053,
+      "exitReason": "TP",
+      "originalWidthR": 1.301,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.2561,
+          0.2561
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 55,
+        "sourceChecksum": "192ce086fae574a8d9983c4fe21bcc52dfed0cff4205c41681755a0aaed541c8"
+      }
+    },
+    {
+      "tradeId": "62b5bad486d5f41c",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "3ad673d7ccd587e7",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T14:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.1795,
+      "initialStopPrice": 0.18174375,
+      "targetPrice": 0.17389062,
+      "exitPrice": 0.17389062,
+      "exitReason": "TP",
+      "originalWidthR": 1.2883,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.6685,
+          0.6685
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 480,
+        "candlesUsedToResolution": 476,
+        "sourceChecksum": "1cb69aec0f906f56031d28405a21bbc3d32cac99de7481463f8ae6f334abe27b"
+      }
+    },
+    {
+      "tradeId": "9afc0e21937dfb8a",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "34419c2d5d52649a",
+      "symbol": "DOGEUSDT",
+      "timeframe": "4h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-20T16:00:00+00:00",
+      "exitTimestamp": "2026-11-23T12:00:00+00:00",
+      "entryPrice": 0.05381,
+      "initialStopPrice": 0.05669642,
+      "targetPrice": 0.04659395,
+      "exitPrice": 0.05669642,
+      "exitReason": "SL",
+      "originalWidthR": 1.2207,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          1.0601,
+          1.0601
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 4320,
+        "candlesUsedToResolution": 4197,
+        "sourceChecksum": "578e9f8554b40f5ee2878bfbc5b71fa7cd8e9b413b66a1f6af6a902797a243d1"
+      }
+    },
+    {
+      "tradeId": "5406e9259d85f7bb",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-12T06:00:00+00:00",
+      "exitTimestamp": "2026-11-13T03:00:00+00:00",
+      "entryPrice": 0.06693,
+      "initialStopPrice": 0.06817817,
+      "targetPrice": 0.06443366,
+      "exitPrice": 0.06443366,
+      "exitReason": "TP",
+      "originalWidthR": 1.2127,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0,
+          2.0
+        ],
+        "maeBoundsR": [
+          0.4006,
+          0.4006
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1320,
+        "candlesUsedToResolution": 1281,
+        "sourceChecksum": "a154f4f7f063f5c00ea402f3fb493542b50fb017f88c9a92b6005131924a1bfb"
+      }
+    },
+    {
+      "tradeId": "7c3f20fe07a03c41",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "acab8c2a8f9d512e",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-25T16:00:00+00:00",
+      "exitTimestamp": "2026-11-25T17:00:00+00:00",
+      "entryPrice": 40.3,
+      "initialStopPrice": 41.0871751,
+      "targetPrice": 38.33206226,
+      "exitPrice": 41.0871751,
+      "exitReason": "SL",
+      "originalWidthR": 1.2104,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1143,
+          0.1143
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 120,
+        "candlesUsedToResolution": 65,
+        "sourceChecksum": "956a4dacdf09f4b6727593beb61d68835edf4f2390559974767f1e9cb5f92142"
+      }
+    },
+    {
+      "tradeId": "719856eb9a2cdee5",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "APTUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-14T16:15:00+00:00",
+      "exitTimestamp": "2026-11-14T20:45:00+00:00",
+      "entryPrice": 0.4757,
+      "initialStopPrice": 0.4857287,
+      "targetPrice": 0.45062826,
+      "exitPrice": 0.45062826,
+      "exitReason": "TP",
+      "originalWidthR": 1.2094,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.7977,
+          0.7977
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 285,
+        "candlesUsedToResolution": 277,
+        "sourceChecksum": "491127b1d92a54fe0daa6e3a1c97c75095f0cb06b321ce0759119aa568ccb941"
+      }
+    },
+    {
+      "tradeId": "2537efb3d774fec1",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "APTUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T15:30:00+00:00",
+      "exitTimestamp": "2026-11-14T02:15:00+00:00",
+      "entryPrice": 0.5403,
+      "initialStopPrice": 0.548356,
+      "targetPrice": 0.52015999,
+      "exitPrice": 0.52015999,
+      "exitReason": "TP",
+      "originalWidthR": 1.1991,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.8937,
+          0.8937
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 660,
+        "candlesUsedToResolution": 653,
+        "sourceChecksum": "f2fb2e97d7dd4aa623920e6b4d6e85551f136dae78b11558791159636c746ad1"
+      }
+    },
+    {
+      "tradeId": "9af4eccdb66dc5c6",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "OPUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T02:45:00+00:00",
+      "exitTimestamp": "2026-11-13T03:45:00+00:00",
+      "entryPrice": 0.0947,
+      "initialStopPrice": 0.09584781,
+      "targetPrice": 0.09183047,
+      "exitPrice": 0.09183047,
+      "exitReason": "TP",
+      "originalWidthR": 1.194,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.3921,
+          0.3921
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 75,
+        "candlesUsedToResolution": 67,
+        "sourceChecksum": "945a67dda882818d6f7a4cbf589bfa535e77e616e2ad6789a4bf744103ca45f2"
+      }
+    },
+    {
+      "tradeId": "eeff68112d0fd73d",
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "4fa0a2d38c933565",
+      "symbol": "ARBUSDT",
+      "timeframe": "4h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-23T00:00:00+00:00",
+      "exitTimestamp": "2026-11-23T12:00:00+00:00",
+      "entryPrice": 0.11429,
+      "initialStopPrice": 0.11906657,
+      "targetPrice": 0.10091561,
+      "exitPrice": 0.11906657,
+      "exitReason": "SL",
+      "originalWidthR": 1.1814,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.582,
+          0.582
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 960,
+        "candlesUsedToResolution": 853,
+        "sourceChecksum": "7397b92c9585c44ed8621d5b47487d162b419f91ac7861d3ecbad4175669a7f0"
+      }
+    },
+    {
+      "tradeId": "70deccc187230734",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-08T14:00:00+00:00",
+      "exitTimestamp": "2026-11-08T21:00:00+00:00",
+      "entryPrice": 0.8497,
+      "initialStopPrice": 0.86322115,
+      "targetPrice": 0.81589711,
+      "exitPrice": 0.81589711,
+      "exitReason": "TP",
+      "originalWidthR": 1.1757,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.3032,
+          0.3032
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 480,
+        "candlesUsedToResolution": 476,
+        "sourceChecksum": "27abc960a508f42e2893829059dd04d25e9e7119a6a32f78db5bf710b7b9f6b9"
+      }
+    },
+    {
+      "tradeId": "0209f4834bf1cacb",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "UNIUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-14T12:45:00+00:00",
+      "exitTimestamp": "2026-11-14T14:00:00+00:00",
+      "entryPrice": 5.454,
+      "initialStopPrice": 5.51372249,
+      "targetPrice": 5.30469378,
+      "exitPrice": 5.30469378,
+      "exitReason": "TP",
+      "originalWidthR": 1.1335,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.067,
+          0.067
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 90,
+        "candlesUsedToResolution": 77,
+        "sourceChecksum": "3e4c203c639923e3323db1c7bac5ffb8bb6a674caf5003b8184fdc52ac1452ff"
+      }
+    },
+    {
+      "tradeId": "bad84ba7bd868b48",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-03T14:00:00+00:00",
+      "exitTimestamp": "2026-11-04T14:00:00+00:00",
+      "entryPrice": 8.612,
+      "initialStopPrice": 8.75552297,
+      "targetPrice": 8.25319256,
+      "exitPrice": 8.75552297,
+      "exitReason": "SL",
+      "originalWidthR": 1.1321,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.3411,
+          2.3411
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1500,
+        "candlesUsedToResolution": 1482,
+        "sourceChecksum": "90eecf49178e77c403eca1b4535c2db9a1968393e59e3bd5070da53977653155"
+      }
+    },
+    {
+      "tradeId": "68eadadd40b58add",
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "34419c2d5d52649a",
+      "symbol": "APTUSDT",
+      "timeframe": "4h",
+      "direction": "LONG",
+      "entryTimestamp": "2026-11-04T16:00:00+00:00",
+      "exitTimestamp": "2026-11-05T12:00:00+00:00",
+      "entryPrice": 0.644,
+      "initialStopPrice": 0.60818468,
+      "targetPrice": 0.73353829,
+      "exitPrice": 0.60818468,
+      "exitReason": "SL",
+      "originalWidthR": 1.1136,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1843,
+          0.1843
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1440,
+        "candlesUsedToResolution": 1377,
+        "sourceChecksum": "6d5a2d39427eaba1b8c6954909330d2bc8364bfd3c482035162ade0451e343da"
+      }
+    },
+    {
+      "tradeId": "866d3370ea522ad6",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "BCHUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T02:15:00+00:00",
+      "exitTimestamp": "2026-11-13T03:15:00+00:00",
+      "entryPrice": 223.17,
+      "initialStopPrice": 225.13195895,
+      "targetPrice": 218.26510261,
+      "exitPrice": 218.26510261,
+      "exitReason": "TP",
+      "originalWidthR": 1.0933,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.6575,
+          0.6575
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 75,
+        "candlesUsedToResolution": 67,
+        "sourceChecksum": "4b15a9750fd339355fb719a5bc38e5d48a4553b10363e76e4892112c2a28588f"
+      }
+    },
+    {
+      "tradeId": "8977a89cb8d6425d",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "direction": "LONG",
+      "entryTimestamp": "2026-11-27T13:00:00+00:00",
+      "exitTimestamp": "2026-11-27T14:00:00+00:00",
+      "entryPrice": 44.7,
+      "initialStopPrice": 43.96052001,
+      "targetPrice": 46.17895999,
+      "exitPrice": 43.96052001,
+      "exitReason": "SL",
+      "originalWidthR": 1.0555,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.0135,
+          0.0135
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 120,
+        "candlesUsedToResolution": 95,
+        "sourceChecksum": "4ecda6d09e6941eac59a6fd2d6ebb6e8459956dc16589c86dca7aab28dc67ef5"
+      }
+    },
+    {
+      "tradeId": "d0e1648a5295411f",
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d209a428a0db93ba",
+      "symbol": "BCHUSDT",
+      "timeframe": "4h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-22T04:00:00+00:00",
+      "exitTimestamp": "2026-11-23T12:00:00+00:00",
+      "entryPrice": 196.88,
+      "initialStopPrice": 204.7318535,
+      "targetPrice": 174.89481019,
+      "exitPrice": 204.7318535,
+      "exitReason": "SL",
+      "originalWidthR": 1.0403,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.4458,
+          0.4458
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 2160,
+        "candlesUsedToResolution": 2038,
+        "sourceChecksum": "b15d73e02a97e2900b0b17682ec2941aa16b27e0db21bbfc02384fb0e5a39911"
+      }
+    },
+    {
+      "tradeId": "2c6b54fc88bdf539",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "UNIUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-21T13:00:00+00:00",
+      "exitTimestamp": "2026-11-21T13:00:00+00:00",
+      "entryPrice": 4.471,
+      "initialStopPrice": 4.62904299,
+      "targetPrice": 4.07589253,
+      "exitPrice": 4.62904299,
+      "exitReason": "SL",
+      "originalWidthR": 1.0247,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.0316,
+          0.0316
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 60,
+        "candlesUsedToResolution": 31,
+        "sourceChecksum": "0a1caac56721ad0cc856280ba483e5b06b35201f48fbebee2638d30a3f6293b9"
+      }
+    },
+    {
+      "tradeId": "343e9e7eb7bba30d",
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "8b663030ed9fc875",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-20T02:00:00+00:00",
+      "exitTimestamp": "2026-11-20T15:00:00+00:00",
+      "entryPrice": 204.47,
+      "initialStopPrice": 209.01235862,
+      "targetPrice": 194.47681104,
+      "exitPrice": 194.47681104,
+      "exitReason": "TP",
+      "originalWidthR": 1.0164,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.2,
+          2.2
+        ],
+        "maeBoundsR": [
+          0.5922,
+          0.5922
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 840,
+        "candlesUsedToResolution": 797,
+        "sourceChecksum": "150a7312dfd007f3ee5bc8df4dfabb1421474567ec32e9b4ebaa3cf7db8ebfbc"
+      }
+    },
+    {
+      "tradeId": "69fa35e8ccebd83f",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "24edbb61f59439ed",
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-10-29T18:00:00+00:00",
+      "exitTimestamp": "2026-10-29T20:00:00+00:00",
+      "entryPrice": 1.293,
+      "initialStopPrice": 1.31665113,
+      "targetPrice": 1.24569774,
+      "exitPrice": 1.24569774,
+      "exitReason": "TP",
+      "originalWidthR": 0.9893,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.0,
+          2.0
+        ],
+        "maeBoundsR": [
+          0.0761,
+          0.0761
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 180,
+        "candlesUsedToResolution": 163,
+        "sourceChecksum": "3c5aaea2c71c85995dd7f99a5012a66edfecc6d143ba155a828a9c2768640385"
+      }
+    },
+    {
+      "tradeId": "054873856e54e67e",
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "3ad673d7ccd587e7",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-28T04:00:00+00:00",
+      "exitTimestamp": "2026-11-29T08:00:00+00:00",
+      "entryPrice": 0.6712,
+      "initialStopPrice": 0.68118968,
+      "targetPrice": 0.64622579,
+      "exitPrice": 0.64622579,
+      "exitReason": "TP",
+      "originalWidthR": 0.9536,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.2102,
+          0.2102
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1740,
+        "candlesUsedToResolution": 1703,
+        "sourceChecksum": "4875581cce7af89dbc7372d80a89638e2ef9898c6102d70548f6f706ffa597de"
+      }
+    },
+    {
+      "tradeId": "6d04e0d10052ab87",
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "8b663030ed9fc875",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-21T08:00:00+00:00",
+      "exitTimestamp": "2026-11-21T13:00:00+00:00",
+      "entryPrice": 57965.0,
+      "initialStopPrice": 59462.44894528,
+      "targetPrice": 54670.61232038,
+      "exitPrice": 59462.44894528,
+      "exitReason": "SL",
+      "originalWidthR": 0.952,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.4095,
+          0.4095
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 360,
+        "candlesUsedToResolution": 308,
+        "sourceChecksum": "c9f8bff29be968dc218c125253d141ea5d386d9127aa2ad46d5495df59f311f5"
+      }
+    },
+    {
+      "tradeId": "d9f5aebef1fae423",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "ADAUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-04T00:30:00+00:00",
+      "exitTimestamp": "2026-11-04T03:00:00+00:00",
+      "entryPrice": 0.1881,
+      "initialStopPrice": 0.18969885,
+      "targetPrice": 0.18410287,
+      "exitPrice": 0.18410287,
+      "exitReason": "TP",
+      "originalWidthR": 0.94,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.5004,
+          0.5004
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 165,
+        "candlesUsedToResolution": 151,
+        "sourceChecksum": "64bfcf3c68121da3f366b1f7fdbc500d9adec1ae21029d77b9eb32ee0b8d7ba5"
+      }
+    },
+    {
+      "tradeId": "cdd3b08b0aaef304",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-03T14:00:00+00:00",
+      "exitTimestamp": "2026-11-04T14:00:00+00:00",
+      "entryPrice": 0.1905,
+      "initialStopPrice": 0.19391224,
+      "targetPrice": 0.1819694,
+      "exitPrice": 0.19391224,
+      "exitReason": "SL",
+      "originalWidthR": 0.9342,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.3152,
+          2.3152
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 1500,
+        "candlesUsedToResolution": 1488,
+        "sourceChecksum": "2202ccc9d428fff5d07100ae49feb700f80996e256e24111335c42f71c8fc8f0"
+      }
+    },
+    {
+      "tradeId": "e79be338e30d3847",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "DOGEUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-25T14:45:00+00:00",
+      "exitTimestamp": "2026-11-25T14:45:00+00:00",
+      "entryPrice": 0.05224,
+      "initialStopPrice": 0.05285218,
+      "targetPrice": 0.05070956,
+      "exitPrice": 0.05285218,
+      "exitReason": "SL",
+      "originalWidthR": 0.9112,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1307,
+          0.1307
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 15,
+        "candlesUsedToResolution": 9,
+        "sourceChecksum": "f0aba970dbc8b73b6bf1fc415659fb054f87b4e58974cf3808a9db485cbcaea4"
+      }
+    },
+    {
+      "tradeId": "29356a0d23e75e89",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "ARBUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-25T14:45:00+00:00",
+      "exitTimestamp": "2026-11-25T14:45:00+00:00",
+      "entryPrice": 0.1048,
+      "initialStopPrice": 0.10631905,
+      "targetPrice": 0.10100238,
+      "exitPrice": 0.10631905,
+      "exitReason": "SL",
+      "originalWidthR": 0.8959,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          0.1382,
+          0.1382
+        ],
+        "maeBoundsR": [
+          1.0,
+          1.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 15,
+        "candlesUsedToResolution": 10,
+        "sourceChecksum": "ccc42b671ba40b385d94eaeea8a2ef74492fcd6497851d430efa62a0647557c0"
+      }
+    },
+    {
+      "tradeId": "f4582ac2469dafba",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "b8aab764e702dc80",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-13T01:00:00+00:00",
+      "exitTimestamp": "2026-11-13T03:00:00+00:00",
+      "entryPrice": 10.123,
+      "initialStopPrice": 10.274845,
+      "targetPrice": 9.7433875,
+      "exitPrice": 9.7433875,
+      "exitReason": "TP",
+      "originalWidthR": 0.885,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.079,
+          0.079
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 180,
+        "candlesUsedToResolution": 143,
+        "sourceChecksum": "9dc772f71efff3a3609e83e69407d18787e2ec66ad7b882aa892a76dabeb9c5a"
+      }
+    },
+    {
+      "tradeId": "b867fa2f42e960ce",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "strategyVersion": "1.0.0",
+      "configHash": "d59dc233b39b9f46",
+      "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "direction": "SHORT",
+      "entryTimestamp": "2026-11-21T03:15:00+00:00",
+      "exitTimestamp": "2026-11-21T03:30:00+00:00",
+      "entryPrice": 6.411,
+      "initialStopPrice": 6.49574184,
+      "targetPrice": 6.1991454,
+      "exitPrice": 6.1991454,
+      "exitReason": "TP",
+      "originalWidthR": 0.875,
+      "previousReportedStatus": "EXACT",
+      "independentStatus": "EXACT",
+      "independentResult": {
+        "status": "EXACT",
+        "parentConsistent": true,
+        "mfeExact": true,
+        "maeExact": true,
+        "mfeBoundsR": [
+          2.5,
+          2.5
+        ],
+        "maeBoundsR": [
+          0.0,
+          0.0
+        ],
+        "newUncertaintyWidthR": 0.0,
+        "candlesExamined": 30,
+        "candlesUsedToResolution": 17,
+        "sourceChecksum": "9280b0ad1256a3b2466c0f5d47272f73001cbf075220cc5abc250e105e1c347a"
+      }
+    }
+  ]
+}

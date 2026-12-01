@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-01T07:48:52.627769+00:00",
+  "restorations": [
+    {
+      "snapshotId": "snap-250a5466d4a5bb27",
+      "status": "RESTORED_AND_VERIFIED",
+      "restoredRowCount": 30,
+      "expectedRowCount": 30,
+      "checksumMatch": true,
+      "exactLineCountMatch": true
+    },
+    {
+      "snapshotId": "snap-5eac01c4505b75e9",
+      "status": "RESTORED_AND_VERIFIED",
+      "restoredRowCount": 33,
+      "expectedRowCount": 33,
+      "checksumMatch": true,
+      "exactLineCountMatch": true
+    },
+    {
+      "snapshotId": "snap-053c7df6f034153a",
+      "status": "RESTORED_AND_VERIFIED",
+      "restoredRowCount": 8,
+      "expectedRowCount": 8,
+      "checksumMatch": true,
+      "exactLineCountMatch": true
+    }
+  ],
+  "allRestoredAndVerified": true
+}
