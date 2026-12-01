@@ -1243,13 +1243,18 @@ export class DashboardController {
     const valPath = resolve(process.cwd(), "../../research/signal_quality/validation_results.json");
     const fallbackPath = resolve(process.cwd(), "research/signal_quality/validation_results.json");
     const targetPath = existsSync(valPath) ? valPath : fallbackPath;
-    const validation = existsSync(targetPath)
-      ? (JSON.parse(readFileSync(targetPath, "utf8")) as {
-          evaluatedAt?: string;
-          intradayResults?: unknown[];
-          swingResults?: unknown[];
-        })
-      : { evaluatedAt: null, intradayResults: [], swingResults: [] };
+    let validation: { evaluatedAt?: string | null; intradayResults?: unknown[]; swingResults?: unknown[] } = {
+      evaluatedAt: null,
+      intradayResults: [],
+      swingResults: []
+    };
+    if (existsSync(targetPath)) {
+      try {
+        validation = JSON.parse(readFileSync(targetPath, "utf8")) as typeof validation;
+      } catch {
+        // Fallback to empty validation summary on malformed JSON
+      }
+    }
 
     return {
       tradingExecution: false,

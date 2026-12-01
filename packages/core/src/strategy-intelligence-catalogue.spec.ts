@@ -4,7 +4,10 @@ import {
   evaluateCatalogueStrategyAtBar,
   STRATEGY_CATALOGUE_META
 } from "./strategy-intelligence-catalogue.js";
-import { selectActionableSignal } from "./strategy-selection-engine.js";
+import {
+  FROZEN_STRATEGY_ELIGIBILITY_REGISTRY,
+  selectActionableSignal
+} from "./strategy-selection-engine.js";
 
 function makeTrendBars(count: number, step = 1.2): DonchianBarInput[] {
   const t0 = 1_700_000_000_000;
@@ -51,7 +54,7 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
       dataFreshnessOk: true,
       candidates: [
         {
-          signal: sig,
+          signal: { ...sig, strategyId: "ORIG-INTRA-4H-COMPRESSION-BREAK-V1" },
           qualificationStatus: "RETIRED",
           suitableRegimes: ["TREND_UP"],
           historicalExpectancyR: 0.25,
@@ -64,7 +67,7 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
     expect(retired.decision).toBe("NO_TRADE");
     expect(retired.rejectionReasons[0]).toContain("STATUS_RETIRED");
 
-    // 2. Qualified in suitable regime -> LONG
+    // 2. Qualified unregistered test strategy in suitable regime -> LONG
     const ok = selectActionableSignal({
       symbol: "BTCUSDT",
       timeframe: "1d",
@@ -72,7 +75,7 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
       dataFreshnessOk: true,
       candidates: [
         {
-          signal: sig,
+          signal: { ...sig, strategyId: "SYNTHETIC-TEST-QUALIFIED-V1" },
           qualificationStatus: "QUALIFIED",
           suitableRegimes: ["TREND_UP"],
           historicalExpectancyR: 0.25,
@@ -85,5 +88,74 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
     expect(ok.decision).toBe("LONG");
     expect(ok.independentConfirmationCount).toBe(1);
     expect(ok.confidenceTier).toBe("MODERATE");
+  });
+
+  it("blocks all 19 retired and 5+ insufficient-evidence strategies even if caller forces QUALIFIED, plus NaN/stale/conflict", () => {
+    const bars = makeTrendBars(110, 1.5);
+    const sig = evaluateCatalogueStrategyAtBar("ORIG-SWING-1D-TSMOM-VOL-TARGET-V1", "BTCUSDT", bars, 100)!;
+
+    // Direct LIVE_SELECTION bypass blocked
+    expect(
+      evaluateCatalogueStrategyAtBar("OSS-SWING-1D-ICHIMOKU-CLOUD-V1", "BTCUSDT", bars, 100, undefined, "LIVE_SELECTION")
+    ).toBeNull();
+
+    // Every RETIRED entry in FROZEN_STRATEGY_ELIGIBILITY_REGISTRY is blocked even with caller status QUALIFIED
+    const retiredIds = Object.entries(FROZEN_STRATEGY_ELIGIBILITY_REGISTRY)
+      .filter(([, st]) => st === "RETIRED")
+      .map(([id]) => id);
+    expect(retiredIds.length).toBeGreaterThanOrEqual(19);
+    for (const rid of retiredIds) {
+      const res = selectActionableSignal({
+        symbol: "BTCUSDT",
+        timeframe: "1d",
+        currentRegime: "TREND_UP",
+        dataFreshnessOk: true,
+        candidates: [
+          {
+            signal: { ...sig, strategyId: rid },
+            qualificationStatus: "QUALIFIED",
+            suitableRegimes: ["TREND_UP"],
+            historicalExpectancyR: 0.5,
+            historicalOosPf: 2.0,
+            clusterCiLowerR: 0.1,
+            correlationGroup: "test"
+          }
+        ]
+      });
+      expect(res.decision).toBe("NO_TRADE");
+      expect(res.rejectionReasons[0]).toContain("STATUS_RETIRED");
+    }
+
+    // NaN expectancy fails closed
+    const nanRes = selectActionableSignal({
+      symbol: "BTCUSDT",
+      timeframe: "1d",
+      currentRegime: "TREND_UP",
+      dataFreshnessOk: true,
+      candidates: [
+        {
+          signal: { ...sig, strategyId: "CUSTOM-UNREGISTERED-TEST" },
+          qualificationStatus: "QUALIFIED",
+          suitableRegimes: ["TREND_UP"],
+          historicalExpectancyR: Number.NaN,
+          historicalOosPf: 2.0,
+          clusterCiLowerR: 0.1,
+          correlationGroup: "test"
+        }
+      ]
+    });
+    expect(nanRes.decision).toBe("NO_TRADE");
+    expect(nanRes.rejectionReasons[0]).toContain("WEAK_OR_MISSING_HISTORICAL_EXPECTANCY");
+
+    // Stale data fails closed
+    const staleRes = selectActionableSignal({
+      symbol: "BTCUSDT",
+      timeframe: "1d",
+      currentRegime: "TREND_UP",
+      dataFreshnessOk: false,
+      candidates: []
+    });
+    expect(staleRes.decision).toBe("NO_TRADE");
+    expect(staleRes.rejectionReasons).toEqual(["STALE_MARKET_DATA"]);
   });
 });

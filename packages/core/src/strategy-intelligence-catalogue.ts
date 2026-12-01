@@ -1,4 +1,5 @@
 import type { DonchianBarInput } from "./donchian-swing.js";
+import { FROZEN_STRATEGY_ELIGIBILITY_REGISTRY } from "./strategy-selection-engine.js";
 
 export type StrategyOriginType =
   | "ORIGINAL_SIGNAL_ENGINE"
@@ -147,8 +148,12 @@ export function evaluateCatalogueStrategyAtBar(
   symbol: string,
   bars: readonly DonchianBarInput[],
   idx: number,
-  htfTrendDir?: "LONG" | "SHORT" | "NEUTRAL"
+  htfTrendDir?: "LONG" | "SHORT" | "NEUTRAL",
+  mode: "RESEARCH_BACKTEST" | "LIVE_SELECTION" = "RESEARCH_BACKTEST"
 ): StrategyCandidateSignal | null {
+  if (mode === "LIVE_SELECTION" && FROZEN_STRATEGY_ELIGIBILITY_REGISTRY[strategyId] !== "QUALIFIED") {
+    return null;
+  }
   if (idx < 30 || idx >= bars.length) return null;
   const bar = bars[idx]!;
   if (bar.complete === false || bar.close <= 0 || bar.high < bar.low) return null;

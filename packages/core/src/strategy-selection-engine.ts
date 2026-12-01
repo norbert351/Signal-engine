@@ -7,6 +7,62 @@ export type StrategyQualificationStatus =
   | "INSUFFICIENT_EVIDENCE"
   | "RETIRED";
 
+/**
+ * Authoritative frozen strategy eligibility registry (Phase C & Phase G).
+ * No strategy in this registry can bypass its frozen classification via caller-supplied status.
+ */
+export const FROZEN_STRATEGY_ELIGIBILITY_REGISTRY: Readonly<Record<string, StrategyQualificationStatus>> = {
+  // 19 Retired strategies (excluded from active research & signal generation)
+  "NX-INTRA-15M-SWEEP-BMS-V1": "RETIRED",
+  "NX-INTRA-15M-VOL-BREAKOUT-V1": "RETIRED",
+  "NX-INTRA-1H-EMA-PULLBACK-V1": "RETIRED",
+  "NX-INTRA-1H-MS-REGIME-V1": "RETIRED",
+  "NX-INTRA-1H-OB-CHOCH-V1": "RETIRED",
+  "NX-INTRA-1H-VWAP-SR-CROSS-V1": "RETIRED",
+  "NX-SWING-4H-MS-BOS-V1": "RETIRED",
+  "NX-SWING-4H-OB-MITIGATION-V1": "RETIRED",
+  "NX-SWING-4H-STAGE-REV-V1": "RETIRED",
+  "SQ-INTRA-1H-BOS-RETEST-V1": "RETIRED",
+  "SQ-INTRA-1H-SWEEP-REV-V1": "RETIRED",
+  "SQ-SWING-4H-BOS-RETEST-V1": "RETIRED",
+  "SQ-SWING-4H-FVG-MITIGATION-V1": "RETIRED",
+  "ema-trend-pullback": "RETIRED",
+  "market-structure-continuation": "RETIRED",
+  "range-breakout-retest": "RETIRED",
+  "support-resistance-rejection": "RETIRED",
+  "trend-reversal-momentum": "RETIRED",
+  "volatility-expansion-breakout": "RETIRED",
+  // 5 Insufficient evidence (existing)
+  "SQ-SWING-1D-VOL-EXP-TREND-V1": "INSUFFICIENT_EVIDENCE",
+  "SQ-SWING-1D-SWEEP-CONT-V1": "INSUFFICIENT_EVIDENCE",
+  "fed-rate-surprise": "INSUFFICIENT_EVIDENCE",
+  "cpi-momentum-breakout": "INSUFFICIENT_EVIDENCE",
+  "nfp-volatility-expansion": "INSUFFICIENT_EVIDENCE",
+  // 4 Preserved & 1 Research-retained (not live-qualified)
+  "SQ-INTRA-1H-VOL-EXP-V1": "RESEARCH_RETAINED",
+  "SQ-SWING-4H-DAILY-PULLBACK-V1": "RESEARCH_RETAINED",
+  "NX-SWING-1D-DONCHIAN-TREND-V1": "SHADOW_ONLY",
+  "NX-SWING-1D-PULLBACK-SWING-V1": "RESEARCH_RETAINED",
+  "NX-SWING-4H-EMA-TREND-V1": "RESEARCH_RETAINED",
+  // 5 New Original & External Catalogue Strategies
+  "ORIG-SWING-1D-TSMOM-VOL-TARGET-V1": "INSUFFICIENT_EVIDENCE",
+  "ORIG-INTRA-4H-COMPRESSION-BREAK-V1": "RETIRED",
+  "OSS-SWING-4H-BB-KC-SQUEEZE-V1": "RETIRED",
+  "OSS-SWING-4H-SUPERTREND-ATR-V1": "RETIRED",
+  "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": "INSUFFICIENT_EVIDENCE"
+};
+
+export function resolveAuthoritativeQualificationStatus(
+  strategyId: string,
+  callerStatus: StrategyQualificationStatus
+): StrategyQualificationStatus {
+  const frozen = FROZEN_STRATEGY_ELIGIBILITY_REGISTRY[strategyId];
+  if (frozen !== undefined && frozen !== "QUALIFIED") {
+    return frozen;
+  }
+  return callerStatus;
+}
+
 export type StrategySelectionInput = {
   symbol: string;
   timeframe: "15m" | "1h" | "4h" | "1d";
@@ -56,16 +112,23 @@ export function selectActionableSignal(input: StrategySelectionInput): StrategyS
   }
 
   const eligible = input.candidates.filter((c) => {
-    if (c.qualificationStatus !== "QUALIFIED") {
-      rejectionReasons.push(`${c.signal.strategyId}:STATUS_${c.qualificationStatus}`);
+    const effectiveStatus = resolveAuthoritativeQualificationStatus(c.signal.strategyId, c.qualificationStatus);
+    if (effectiveStatus !== "QUALIFIED") {
+      rejectionReasons.push(`${c.signal.strategyId}:STATUS_${effectiveStatus}`);
       return false;
     }
     if (!c.suitableRegimes.includes(input.currentRegime)) {
       rejectionReasons.push(`${c.signal.strategyId}:UNSUITABLE_REGIME_${input.currentRegime}`);
       return false;
     }
-    if (c.historicalExpectancyR <= 0 || c.historicalOosPf < 1.15) {
-      rejectionReasons.push(`${c.signal.strategyId}:WEAK_HISTORICAL_EXPECTANCY`);
+    if (
+      !Number.isFinite(c.historicalExpectancyR) ||
+      !Number.isFinite(c.historicalOosPf) ||
+      !Number.isFinite(c.clusterCiLowerR) ||
+      c.historicalExpectancyR <= 0 ||
+      c.historicalOosPf < 1.15
+    ) {
+      rejectionReasons.push(`${c.signal.strategyId}:WEAK_OR_MISSING_HISTORICAL_EXPECTANCY`);
       return false;
     }
     return true;

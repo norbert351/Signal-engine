@@ -44,8 +44,8 @@ async function fetchPublicBinance1dAndLive(symbol, limit = 150) {
   const klineUrl = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=1d&limit=${limit}`;
   const tickerUrl = `https://fapi.binance.com/fapi/v1/ticker/price?symbol=${symbol}`;
   const [kResp, tResp] = await Promise.all([
-    fetch(klineUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" } }),
-    fetch(tickerUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" } })
+    fetch(klineUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" }, signal: AbortSignal.timeout(15_000) }),
+    fetch(tickerUrl, { headers: { "User-Agent": "SignalEngineExp10Shadow/1.0" }, signal: AbortSignal.timeout(15_000) })
   ]);
   if (!kResp.ok) throw new Error(`Binance 1d klines HTTP ${kResp.status} for ${symbol}`);
   if (!tResp.ok) throw new Error(`Binance ticker/price HTTP ${tResp.status} for ${symbol}`);
@@ -345,9 +345,22 @@ export async function runExp10Cycle(deps = {}) {
 const isCli = process.argv[1]?.endsWith("run_exp10_forward_shadow_cycle.mjs");
 if (isCli) {
   if (fs.existsSync(LOCK_FILE)) {
-    console.log("Lock file present; skipping concurrent EXP-10 invocation.");
-    await sql.end();
-    process.exit(0);
+    const existingPid = Number(fs.readFileSync(LOCK_FILE, "utf8").trim());
+    let alive = false;
+    if (Number.isInteger(existingPid) && existingPid > 0) {
+      try {
+        process.kill(existingPid, 0);
+        alive = true;
+      } catch {
+        alive = false;
+      }
+    }
+    if (alive) {
+      console.log("Lock file present for active PID; skipping concurrent EXP-10 invocation.");
+      await sql.end();
+      process.exit(0);
+    }
+    fs.unlinkSync(LOCK_FILE);
   }
   fs.writeFileSync(LOCK_FILE, String(process.pid));
   try {

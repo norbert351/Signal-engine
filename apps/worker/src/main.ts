@@ -291,7 +291,7 @@ async function start() {
   }
 
   if (roles.includes("notifications")) {
-    const worker = new Worker("notification-delivery", wrapProcessor("notifications", async () => deliverPending()), { connection, concurrency: 2 });
+    const worker = new Worker("notification-delivery", wrapProcessor("notifications", async () => deliverPending()), { connection, concurrency: 1 });
     attachListeners("notifications", worker);
     workers.push(worker);
     await scheduleRepeatable(notificationQueue, "deliver", "repeat-notification-delivery", interval("NOTIFICATION_INTERVAL_MS", 10_000), "notifications");
