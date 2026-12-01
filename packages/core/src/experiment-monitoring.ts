@@ -225,6 +225,7 @@ export type ExperimentMonitoringAssessment = {
   statisticalReadiness: {
     readyForResearchReevaluation: boolean;
     statisticallyQualifiedForLive: false;
+    requiresFullResearchGateEvaluation: true;
     missingRequirements: string[];
     forwardAcceptedSignals: number;
     forwardResolvedOutcomes: number;
@@ -292,23 +293,22 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
     findings.push(`Execution script '${profile.scriptPath}' not found.`);
   }
 
-  // Unique independent forward observation dates (never inflate same-day repeated invocations)
+  // Unique independent forward observation dates (never inflate same-day repeated invocations,
+  // and never count failed/invalid/mismatched-config snapshots or invalid signals)
   const uniqueDates = new Set<string>();
   const seenSnapshotDates = new Set<string>();
   let duplicateSnapshotCount = 0;
   for (const s of input.snapshots) {
     if (seenSnapshotDates.has(s.snapshotDateUtc)) duplicateSnapshotCount += 1;
     seenSnapshotDates.add(s.snapshotDateUtc);
-    uniqueDates.add(s.snapshotDateUtc);
-  }
-  for (const sig of input.signals) {
-    if (Number.isFinite(sig.candleCloseTimestampMs) && sig.candleCloseTimestampMs > 0) {
-      uniqueDates.add(new Date(sig.candleCloseTimestampMs).toISOString().slice(0, 10));
+    if (
+      s.configurationHash === profile.expectedConfigHash &&
+      s.healthySymbols > 0 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(s.snapshotDateUtc)
+    ) {
+      uniqueDates.add(s.snapshotDateUtc);
     }
   }
-  const sortedDates = Array.from(uniqueDates).sort();
-  const uniqueObservationDays = sortedDates.length;
-  const lastValidObservationDateUtc = sortedDates.length > 0 ? sortedDates[sortedDates.length - 1]! : null;
 
   // Signal & outcome accounting
   const seenSigKeys = new Set<string>();
@@ -324,18 +324,36 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
     if (seenSigKeys.has(sig.signalKey)) duplicateSignalCount += 1;
     seenSigKeys.add(sig.signalKey);
 
-    if (
-      !Number.isFinite(sig.evaluationTimestampMs) ||
-      !Number.isFinite(sig.entryPrice) ||
-      !Number.isFinite(sig.stopLossPrice) ||
-      !Number.isFinite(sig.targetPrice) ||
-      sig.entryPrice <= 0
-    ) {
+    const hasValidPrices =
+      Number.isFinite(sig.entryPrice) &&
+      Number.isFinite(sig.stopLossPrice) &&
+      Number.isFinite(sig.targetPrice) &&
+      sig.entryPrice > 0 &&
+      sig.stopLossPrice > 0 &&
+      sig.targetPrice > 0;
+    const hasValidTimestamps =
+      Number.isFinite(sig.evaluationTimestampMs) &&
+      Number.isFinite(sig.candleCloseTimestampMs) &&
+      sig.candleCloseTimestampMs > 0 &&
+      sig.candleCloseTimestampMs <= sig.evaluationTimestampMs;
+    const hasMatchingHash = sig.configurationHash === profile.expectedConfigHash;
+    const isSignalValid = hasValidPrices && hasValidTimestamps && hasMatchingHash;
+    if (!isSignalValid) {
       invalidSignalCount += 1;
     }
-    if (sig.dataQualityState !== "VALID" && sig.dataQualityState !== "COMPLETE" && sig.dataQualityState !== "OK") {
+
+    const hasValidDataQuality =
+      sig.dataQualityState === "VALID" ||
+      sig.dataQualityState === "COMPLETE" ||
+      sig.dataQualityState === "OK" ||
+      sig.dataQualityState === "HEALTHY";
+    if (!hasValidDataQuality) {
       staleOrBadDataSignals += 1;
     }
+    if (isSignalValid && hasValidDataQuality) {
+      uniqueDates.add(new Date(sig.candleCloseTimestampMs).toISOString().slice(0, 10));
+    }
+
     if (sig.decision === "ACCEPTED") {
       acceptedSignals += 1;
       if (sig.outcomeStatus === "PENDING_OUTCOME") unresolvedOutcomes += 1;
@@ -344,6 +362,10 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
       rejectedSignals += 1;
     }
   }
+
+  const sortedDates = Array.from(uniqueDates).sort();
+  const uniqueObservationDays = sortedDates.length;
+  const lastValidObservationDateUtc = sortedDates.length > 0 ? sortedDates[sortedDates.length - 1]! : null;
 
   // Execution status & schedule compliance
   const nextScheduledMs = computeNextScheduledExecutionMs(profile, nowMs);
@@ -390,6 +412,7 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
   if (duplicateSnapshotCount > 0) warnings.push("DUPLICATE_SNAPSHOTS_DETECTED");
   if (duplicateSignalCount > 0) warnings.push("DUPLICATE_SIGNALS_DETECTED");
   if (invalidSignalCount > 0) warnings.push("INVALID_SIGNAL_RECORDS");
+  if (staleOrBadDataSignals > 0) warnings.push("INVALID_OR_STALE_MARKET_DATA");
 
   // Degradation checks vs previous assessment
   if (input.previousAssessment) {
@@ -411,14 +434,36 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
       : executionStatus === "DELAYED" || executionStatus === "EXPECTED_SKIP"
         ? 70
         : 20;
-  const mdScore = missingSymbolsCount === 0 && staleOrBadDataSignals === 0 ? 100 : missingSymbolsCount <= 2 ? 75 : 40;
+
+  const mdReasons: string[] = [];
+  let mdScore = 100;
+  if (input.snapshots.length === 0 && input.signals.length === 0) {
+    mdScore = 60;
+    mdReasons.push("No snapshots or signals recorded yet to verify market data coverage");
+  } else if (missingSymbolsCount >= 4 || staleOrBadDataSignals > 0) {
+    mdScore = 40;
+    if (missingSymbolsCount >= 4) mdReasons.push(`${missingSymbolsCount} missing symbols in latest snapshot`);
+    if (staleOrBadDataSignals > 0) mdReasons.push(`${staleOrBadDataSignals} signal(s) with stale/invalid market data`);
+  } else if (missingSymbolsCount > 0) {
+    mdScore = 75;
+    mdReasons.push(`${missingSymbolsCount} missing symbol(s) in latest snapshot`);
+  }
+
+  const sigReasons: string[] = [];
+  if (invalidSignalCount > 0) sigReasons.push(`${invalidSignalCount} invalid signal record(s)`);
+  if (duplicateSignalCount > 0) sigReasons.push(`${duplicateSignalCount} duplicate signal key(s)`);
   const sigScore = invalidSignalCount === 0 && duplicateSignalCount === 0 ? 100 : 50;
+
+  const outReasons: string[] = [];
   const outScore =
     acceptedSignals === 0 || resolvedOutcomes > 0 || unresolvedOutcomes <= 3
       ? 100
       : unresolvedOutcomes <= 8
         ? 75
         : 50;
+  if (outScore < 100) {
+    outReasons.push(`${unresolvedOutcomes} unresolved accepted signal(s) with 0 resolved outcomes`);
+  }
 
   // Statistical readiness (authoritative gates: never conflate operational health with statistical qualification)
   const missingStats: string[] = [];
@@ -435,12 +480,12 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
   }
   const statScore = resolvedOutcomes >= 30 && uniqueObservationDays >= profile.minForwardObservationDaysForEval ? 85 : 30;
 
-  // Overall evidence-quality status
+  // Overall evidence-quality status (critical dimension failures block HEALTHY classification)
   let evidenceQualityStatus: EvidenceQualityStatus = "COLLECTING_EVIDENCE";
   if (!configHashMatches) evidenceQualityStatus = "CONFIGURATION_MISMATCH";
   else if (executionStatus === "FAILED" || executionStatus === "MISSED") evidenceQualityStatus = "FAILED";
   else if (executionStatus === "DELAYED") evidenceQualityStatus = "DELAYED";
-  else if (mdScore < 70) evidenceQualityStatus = "DATA_INTEGRITY_WARNING";
+  else if (mdScore < 70 || sigScore < 70) evidenceQualityStatus = "DATA_INTEGRITY_WARNING";
   else if (outScore < 70) evidenceQualityStatus = "OUTCOME_RESOLUTION_WARNING";
   else if (uniqueObservationDays < profile.minForwardObservationDaysForEval || resolvedOutcomes < 30) {
     evidenceQualityStatus = acceptedSignals === 0 && input.snapshots.length > 0 ? "HEALTHY_NO_SIGNALS" : "INSUFFICIENT_EVIDENCE";
@@ -511,14 +556,15 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
     duplicateSignalCount,
     dimensions: {
       operationalIntegrity: { score: opScore, status: opScore >= 80 ? "PASS" : opScore >= 60 ? "WARN" : "FAIL", reasons: findings },
-      marketDataIntegrity: { score: mdScore, status: mdScore >= 80 ? "PASS" : mdScore >= 60 ? "WARN" : "FAIL", reasons: [] },
-      signalEvidenceIntegrity: { score: sigScore, status: sigScore >= 80 ? "PASS" : "FAIL", reasons: [] },
-      outcomeIntegrity: { score: outScore, status: outScore >= 80 ? "PASS" : "WARN", reasons: [] },
+      marketDataIntegrity: { score: mdScore, status: mdScore >= 80 ? "PASS" : mdScore >= 60 ? "WARN" : "FAIL", reasons: mdReasons },
+      signalEvidenceIntegrity: { score: sigScore, status: sigScore >= 80 ? "PASS" : "FAIL", reasons: sigReasons },
+      outcomeIntegrity: { score: outScore, status: outScore >= 80 ? "PASS" : "WARN", reasons: outReasons },
       statisticalReadiness: { score: statScore, status: statScore >= 80 ? "PASS" : "WARN", reasons: missingStats }
     },
     statisticalReadiness: {
       readyForResearchReevaluation: uniqueObservationDays >= profile.minForwardObservationDaysForEval && resolvedOutcomes >= 30,
       statisticallyQualifiedForLive: false,
+      requiresFullResearchGateEvaluation: true,
       missingRequirements: missingStats,
       forwardAcceptedSignals: acceptedSignals,
       forwardResolvedOutcomes: resolvedOutcomes,

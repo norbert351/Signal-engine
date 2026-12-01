@@ -296,7 +296,174 @@ describe("Experiment Monitoring & Evidence Quality Intelligence", () => {
     expect(ready.resolvedOutcomes).toBe(30);
     expect(ready.statisticalReadiness.readyForResearchReevaluation).toBe(true);
     expect(ready.statisticalReadiness.statisticallyQualifiedForLive).toBe(false);
+    expect(ready.statisticalReadiness.requiresFullResearchGateEvaluation).toBe(true);
     expect(ready.statisticalReadiness.historicalBaseline?.netExpectancy20bpsR).toBe(0.2791534811);
     expect(JSON.stringify({ snapshots, signals })).toBe(inputSnapshotCopy);
+  });
+
+  it("excludes invalid/failed snapshots and signals from uniqueObservationDays, blocks HEALTHY on data integrity warnings, and handles grace/clock boundaries", () => {
+    const exp08Profile = DEFAULT_MONITORED_EXPERIMENT_REGISTRY.find(
+      (e) => e.experimentId === "EXP-08-FORWARD-SHADOW-V1"
+    )!;
+
+    // 1. Inside permitted 25m grace window (13:15Z vs 13:02Z) with lastEval at 12:02:05Z -> NOT false MISSED/DELAYED
+    const insideGrace = assessExperimentMonitoring({
+      profile: exp08Profile,
+      nowMs: Date.UTC(2026, 11, 1, 13, 15, 0),
+      registered: true,
+      registrationId: "exp08-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp08Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 11, 1, 0, 0, 0),
+      lastEvaluationAtMs: Date.UTC(2026, 11, 1, 12, 2, 5),
+      lastOutcomeAtMs: null,
+      cronPresent: true,
+      scriptAvailable: true,
+      signals: [],
+      snapshots: []
+    });
+    expect(insideGrace.executionStatus).toBe("HEALTHY_NO_SIGNALS");
+    expect(insideGrace.dimensions.marketDataIntegrity.score).toBe(60);
+    expect(insideGrace.dimensions.marketDataIntegrity.status).toBe("WARN");
+
+    // 2. Clock boundary at exact 13:02:00.000Z
+    const boundary = assessExperimentMonitoring({
+      profile: exp08Profile,
+      nowMs: Date.UTC(2026, 11, 1, 13, 2, 0, 0),
+      registered: true,
+      registrationId: "exp08-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp08Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 11, 1, 0, 0, 0),
+      lastEvaluationAtMs: Date.UTC(2026, 11, 1, 12, 2, 5),
+      lastOutcomeAtMs: null,
+      cronPresent: true,
+      scriptAvailable: true,
+      signals: [],
+      snapshots: []
+    });
+    expect(boundary.executionStatus).toBe("HEALTHY_NO_SIGNALS");
+
+    // 3. Invalid snapshot (healthySymbols=0) & stale/invalid signal must NOT count toward uniqueObservationDays
+    // and must block HEALTHY even if >= 30 valid days existed otherwise
+    const badEvidence = assessExperimentMonitoring({
+      profile: exp10Profile,
+      nowMs: Date.UTC(2026, 11, 2, 1, 0, 0),
+      registered: true,
+      registrationId: "exp10-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp10Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 11, 1, 0, 0, 0),
+      lastEvaluationAtMs: Date.UTC(2026, 11, 2, 0, 8, 5),
+      lastOutcomeAtMs: null,
+      cronPresent: true,
+      scriptAvailable: true,
+      signals: [
+        {
+          signalKey: "bad-sig-1",
+          instrument: "BTCUSDT",
+          timeframe: "1d",
+          decision: "ACCEPTED",
+          outcomeStatus: "PENDING_OUTCOME",
+          evaluationTimestampMs: Date.UTC(2026, 11, 2, 0, 8, 0),
+          candleCloseTimestampMs: Date.UTC(2026, 11, 2, 0, 10, 0), // invalid: after evaluation
+          ingestionTimestampMs: Date.UTC(2026, 11, 2, 0, 8, 0),
+          processingTimestampMs: Date.UTC(2026, 11, 2, 0, 8, 0),
+          outcomeResolutionTimestampMs: null,
+          dataQualityState: "STALE",
+          entryPrice: 90000,
+          stopLossPrice: 88000,
+          targetPrice: 94000,
+          realizedNetR: null,
+          configurationHash: exp10Profile.expectedConfigHash
+        }
+      ],
+      snapshots: [
+        {
+          snapshotDateUtc: "2026-12-01",
+          configurationHash: exp10Profile.expectedConfigHash,
+          healthySymbols: 0, // invalid market data
+          missingSymbols: ["BTCUSDT"],
+          openPositions: 0,
+          closedTrades: 0,
+          createdAtMs: Date.UTC(2026, 11, 1, 0, 8, 0)
+        }
+      ]
+    });
+    expect(badEvidence.uniqueObservationDays).toBe(0);
+    expect(badEvidence.warningCodes).toContain("INVALID_OR_STALE_MARKET_DATA");
+    expect(badEvidence.evidenceQualityStatus).toBe("DATA_INTEGRITY_WARNING");
+  });
+
+  it("keeps statistical readiness false when only days OR only resolved outcomes reach 30", () => {
+    const nowMs = Date.UTC(2026, 11, 31, 1, 0, 0);
+    const thirtySnapshots = Array.from({ length: 30 }, (_, i) => ({
+      snapshotDateUtc: new Date(Date.UTC(2026, 11, 1 + i, 0, 8, 0)).toISOString().slice(0, 10),
+      configurationHash: exp10Profile.expectedConfigHash,
+      healthySymbols: 18,
+      missingSymbols: [],
+      openPositions: 0,
+      closedTrades: 0,
+      createdAtMs: Date.UTC(2026, 11, 1 + i, 0, 8, 0)
+    }));
+
+    const daysOnly = assessExperimentMonitoring({
+      profile: exp10Profile,
+      nowMs,
+      registered: true,
+      registrationId: "exp10-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp10Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 11, 1, 0, 0, 0),
+      lastEvaluationAtMs: nowMs - 5 * 60_000,
+      lastOutcomeAtMs: null,
+      cronPresent: true,
+      scriptAvailable: true,
+      signals: [],
+      snapshots: thirtySnapshots
+    });
+    expect(daysOnly.uniqueObservationDays).toBe(30);
+    expect(daysOnly.resolvedOutcomes).toBe(0);
+    expect(daysOnly.statisticalReadiness.readyForResearchReevaluation).toBe(false);
+    expect(daysOnly.statisticalReadiness.statisticallyQualifiedForLive).toBe(false);
+
+    const thirtySameDaySignals = Array.from({ length: 30 }, (_, i) => ({
+      signalKey: `same-day-${i}`,
+      instrument: "BTCUSDT",
+      timeframe: "1d",
+      decision: "ACCEPTED",
+      outcomeStatus: "TARGET_1_HIT",
+      evaluationTimestampMs: Date.UTC(2026, 11, 1, 0, 8, 0) + i * 1000,
+      candleCloseTimestampMs: Date.UTC(2026, 11, 1, 0, 7, 0),
+      ingestionTimestampMs: Date.UTC(2026, 11, 1, 0, 8, 0),
+      processingTimestampMs: Date.UTC(2026, 11, 1, 0, 8, 0),
+      outcomeResolutionTimestampMs: Date.UTC(2026, 11, 1, 12, 0, 0),
+      dataQualityState: "HEALTHY",
+      entryPrice: 90000,
+      stopLossPrice: 88000,
+      targetPrice: 94000,
+      realizedNetR: 1.5,
+      configurationHash: exp10Profile.expectedConfigHash
+    }));
+
+    const tradesOnly = assessExperimentMonitoring({
+      profile: exp10Profile,
+      nowMs,
+      registered: true,
+      registrationId: "exp10-reg",
+      observedState: "RUNNING",
+      observedConfigHash: exp10Profile.expectedConfigHash,
+      startedAtMs: Date.UTC(2026, 11, 1, 0, 0, 0),
+      lastEvaluationAtMs: nowMs - 5 * 60_000,
+      lastOutcomeAtMs: nowMs - 5 * 60_000,
+      cronPresent: true,
+      scriptAvailable: true,
+      signals: thirtySameDaySignals,
+      snapshots: []
+    });
+    expect(tradesOnly.uniqueObservationDays).toBe(1);
+    expect(tradesOnly.resolvedOutcomes).toBe(30);
+    expect(tradesOnly.statisticalReadiness.readyForResearchReevaluation).toBe(false);
+    expect(tradesOnly.statisticalReadiness.statisticallyQualifiedForLive).toBe(false);
   });
 });
