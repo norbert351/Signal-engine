@@ -1,0 +1,519 @@
+{
+  "reportDateUtc": "2026-12-01",
+  "generatedAtUtc": "2026-12-01T12:22:30.204Z",
+  "generatedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+  "monitoringVersion": "exp-mon-v1",
+  "overallStatus": "HEALTHY",
+  "portfolioSummary": {
+    "experimentsChecked": 3,
+    "healthyCount": 3,
+    "reviewRequiredCount": 0,
+    "totalExecutionFailures": 0,
+    "totalAcceptedSignalsByExperiment": {
+      "EXP-08-FORWARD-SHADOW-V1": 4,
+      "EXP-09-HTF-A2-BFG-SHADOW-V1": 16,
+      "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1": 0
+    },
+    "totalResolvedOutcomesByExperiment": {
+      "EXP-08-FORWARD-SHADOW-V1": 3,
+      "EXP-09-HTF-A2-BFG-SHADOW-V1": 16,
+      "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1": 0
+    },
+    "totalUnresolvedOutcomesByExperiment": {
+      "EXP-08-FORWARD-SHADOW-V1": 1,
+      "EXP-09-HTF-A2-BFG-SHADOW-V1": 0,
+      "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1": 0
+    },
+    "uniqueObservationDaysByExperiment": {
+      "EXP-08-FORWARD-SHADOW-V1": 3,
+      "EXP-09-HTF-A2-BFG-SHADOW-V1": 8,
+      "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1": 1
+    },
+    "outstandingWarnings": []
+  },
+  "assessments": [
+    {
+      "experimentId": "EXP-08-FORWARD-SHADOW-V1",
+      "registrationId": "98db41c2-f539-447c-a950-4f717cfd2f10",
+      "monitoringVersion": "exp-mon-v1",
+      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "expectedConfigHash": "b62f70677f206c08",
+      "observedConfigHash": "b62f70677f206c08",
+      "configHashMatches": true,
+      "experimentState": "RUNNING",
+      "executionStatus": "HEALTHY_WITH_SIGNALS",
+      "evidenceQualityStatus": "INSUFFICIENT_EVIDENCE",
+      "cronPresent": true,
+      "scriptAvailable": true,
+      "nextExpectedExecutionUtc": "2026-12-01T13:02:00.000Z",
+      "nextExpectedExecutionAfricaLagos": "2026-12-01T14:02:00.000+01:00",
+      "lastExecutionUtc": "2026-12-01T12:02:12.440Z",
+      "lastValidObservationDateUtc": "2026-12-01",
+      "experimentAgeDays": 10,
+      "uniqueObservationDays": 3,
+      "snapshotCount": 0,
+      "duplicateSnapshotCount": 0,
+      "acceptedSignals": 4,
+      "rejectedSignals": 13,
+      "resolvedOutcomes": 3,
+      "unresolvedOutcomes": 1,
+      "invalidSignalCount": 0,
+      "duplicateSignalCount": 0,
+      "dimensions": {
+        "operationalIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "marketDataIntegrity": {
+          "score": 75,
+          "status": "WARN",
+          "reasons": []
+        },
+        "signalEvidenceIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "outcomeIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "statisticalReadiness": {
+          "score": 30,
+          "status": "WARN",
+          "reasons": [
+            "Forward observation days 3 < 30",
+            "Forward resolved OOS outcomes 3 < 30"
+          ]
+        }
+      },
+      "statisticalReadiness": {
+        "readyForResearchReevaluation": false,
+        "statisticallyQualifiedForLive": false,
+        "missingRequirements": [
+          "Forward observation days 3 < 30",
+          "Forward resolved OOS outcomes 3 < 30"
+        ],
+        "forwardAcceptedSignals": 4,
+        "forwardResolvedOutcomes": 3,
+        "uniqueForwardObservationDays": 3,
+        "historicalBaseline": null
+      },
+      "degradationAlerts": [],
+      "warningCodes": [],
+      "findings": [],
+      "recommendedAction": "Continue prospective shadow observation (3/30 unique observation days collected).",
+      "timeline": [
+        {
+          "timestampUtc": "2026-12-01T02:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "TRXUSDT 1h ACCEPTED (PENDING_OUTCOME)"
+        },
+        {
+          "timestampUtc": "2026-11-30T12:59:59.999Z",
+          "category": "OUTCOME",
+          "detail": "TRXUSDT resolved EXPIRED netR=-0.5628"
+        },
+        {
+          "timestampUtc": "2026-11-29T11:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "TRXUSDT 1h ACCEPTED (EXPIRED)"
+        },
+        {
+          "timestampUtc": "2026-11-28T16:59:59.999Z",
+          "category": "OUTCOME",
+          "detail": "ADAUSDT resolved EXPIRED netR=-0.9328"
+        },
+        {
+          "timestampUtc": "2026-11-28T16:59:59.999Z",
+          "category": "OUTCOME",
+          "detail": "NEARUSDT resolved EXPIRED netR=-0.5717"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "AVAXUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "BNBUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "BTCUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "DOGEUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "DOTUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ETHUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "APTUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "OPUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "SOLUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "SUIUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "XRPUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ADAUSDT 1h ACCEPTED (EXPIRED)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "NEARUSDT 1h ACCEPTED (EXPIRED)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "LINKUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-27T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ARBUSDT 1h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-21T08:09:40.278Z",
+          "category": "EVALUATION",
+          "detail": "Experiment started"
+        }
+      ]
+    },
+    {
+      "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1",
+      "registrationId": "27000546-4620-41a5-b785-66b89144c042",
+      "monitoringVersion": "exp-mon-v1",
+      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "expectedConfigHash": "f97254aabcaeb0b8",
+      "observedConfigHash": "f97254aabcaeb0b8",
+      "configHashMatches": true,
+      "experimentState": "RUNNING",
+      "executionStatus": "HEALTHY_WITH_SIGNALS",
+      "evidenceQualityStatus": "INSUFFICIENT_EVIDENCE",
+      "cronPresent": true,
+      "scriptAvailable": true,
+      "nextExpectedExecutionUtc": "2026-12-01T16:02:00.000Z",
+      "nextExpectedExecutionAfricaLagos": "2026-12-01T17:02:00.000+01:00",
+      "lastExecutionUtc": "2026-12-01T11:02:18.368Z",
+      "lastValidObservationDateUtc": "2026-11-30",
+      "experimentAgeDays": 9,
+      "uniqueObservationDays": 8,
+      "snapshotCount": 0,
+      "duplicateSnapshotCount": 0,
+      "acceptedSignals": 16,
+      "rejectedSignals": 177,
+      "resolvedOutcomes": 16,
+      "unresolvedOutcomes": 0,
+      "invalidSignalCount": 0,
+      "duplicateSignalCount": 0,
+      "dimensions": {
+        "operationalIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "marketDataIntegrity": {
+          "score": 75,
+          "status": "WARN",
+          "reasons": []
+        },
+        "signalEvidenceIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "outcomeIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "statisticalReadiness": {
+          "score": 30,
+          "status": "WARN",
+          "reasons": [
+            "Forward observation days 8 < 30",
+            "Forward resolved OOS outcomes 16 < 30"
+          ]
+        }
+      },
+      "statisticalReadiness": {
+        "readyForResearchReevaluation": false,
+        "statisticallyQualifiedForLive": false,
+        "missingRequirements": [
+          "Forward observation days 8 < 30",
+          "Forward resolved OOS outcomes 16 < 30"
+        ],
+        "forwardAcceptedSignals": 16,
+        "forwardResolvedOutcomes": 16,
+        "uniqueForwardObservationDays": 8,
+        "historicalBaseline": null
+      },
+      "degradationAlerts": [],
+      "warningCodes": [],
+      "findings": [],
+      "recommendedAction": "Continue prospective shadow observation (8/30 unique observation days collected).",
+      "timeline": [
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "BNBUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ADAUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "OPUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "NEARUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ETHUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "DOTUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T19:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "BTCUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ETHUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "BTCUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "DOTUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "AVAXUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ARBUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ADAUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "SUIUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "OPUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T15:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "NEARUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T11:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "NEARUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T11:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "AVAXUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T11:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ARBUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-30T11:59:59.999Z",
+          "category": "SIGNAL",
+          "detail": "ADAUSDT 4h REJECTED (NOT_APPLICABLE)"
+        },
+        {
+          "timestampUtc": "2026-11-21T21:18:53.815Z",
+          "category": "EVALUATION",
+          "detail": "Experiment started"
+        }
+      ]
+    },
+    {
+      "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+      "registrationId": "dfdd60ad-f318-4641-9154-27affa04d385",
+      "monitoringVersion": "exp-mon-v1",
+      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "expectedConfigHash": "6c454019d7daddf2",
+      "observedConfigHash": "6c454019d7daddf2",
+      "configHashMatches": true,
+      "experimentState": "RUNNING",
+      "executionStatus": "HEALTHY_NO_SIGNALS",
+      "evidenceQualityStatus": "HEALTHY_NO_SIGNALS",
+      "cronPresent": true,
+      "scriptAvailable": true,
+      "nextExpectedExecutionUtc": "2026-12-02T00:08:00.000Z",
+      "nextExpectedExecutionAfricaLagos": "2026-12-02T01:08:00.000+01:00",
+      "lastExecutionUtc": "2026-12-01T10:54:48.702Z",
+      "lastValidObservationDateUtc": "2026-12-01",
+      "experimentAgeDays": 0,
+      "uniqueObservationDays": 1,
+      "snapshotCount": 1,
+      "duplicateSnapshotCount": 0,
+      "acceptedSignals": 0,
+      "rejectedSignals": 0,
+      "resolvedOutcomes": 0,
+      "unresolvedOutcomes": 0,
+      "invalidSignalCount": 0,
+      "duplicateSignalCount": 0,
+      "dimensions": {
+        "operationalIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "marketDataIntegrity": {
+          "score": 75,
+          "status": "WARN",
+          "reasons": []
+        },
+        "signalEvidenceIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "outcomeIntegrity": {
+          "score": 100,
+          "status": "PASS",
+          "reasons": []
+        },
+        "statisticalReadiness": {
+          "score": 30,
+          "status": "WARN",
+          "reasons": [
+            "Forward observation days 1 < 30",
+            "Forward resolved OOS outcomes 0 < 30",
+            "Historical Bonferroni p=0.463576 > 0.004167 & CI crosses zero"
+          ]
+        }
+      },
+      "statisticalReadiness": {
+        "readyForResearchReevaluation": false,
+        "statisticallyQualifiedForLive": false,
+        "missingRequirements": [
+          "Forward observation days 1 < 30",
+          "Forward resolved OOS outcomes 0 < 30",
+          "Historical Bonferroni p=0.463576 > 0.004167 & CI crosses zero"
+        ],
+        "forwardAcceptedSignals": 0,
+        "forwardResolvedOutcomes": 0,
+        "uniqueForwardObservationDays": 1,
+        "historicalBaseline": {
+          "snapshotId": "snap-46d5ca6a3d242516",
+          "barsPerSymbol": 1097,
+          "rawTrades": 403,
+          "cappedTrades": 108,
+          "trainTrades": 49,
+          "valTrades": 26,
+          "oosTrades": 33,
+          "clusters": 97,
+          "effectiveSampleSize": 107.2,
+          "grossExpectancyR": 0.3542284407,
+          "netExpectancy20bpsR": 0.2791534811,
+          "netExpectancy30bpsR": 0.2687511968,
+          "grossPf": 1.624104,
+          "netPf20bps": 1.4634167,
+          "netPf30bps": 1.4418033,
+          "oosNetExpectancy20bpsR": 0.5120306,
+          "oosNetPf20bps": 1.9429916,
+          "maxDrawdownPct": 9.0318,
+          "clusterCi95": [
+            -0.0183,
+            0.5986
+          ],
+          "unadjustedPValue": 0.038631,
+          "bonferroniPValue": 0.463576,
+          "bonferroniThreshold": 0.004167,
+          "statisticallyQualified": false
+        }
+      },
+      "degradationAlerts": [],
+      "warningCodes": [],
+      "findings": [],
+      "recommendedAction": "Continue prospective shadow observation (1/30 unique observation days collected).",
+      "timeline": [
+        {
+          "timestampUtc": "2026-12-01T10:54:46.331Z",
+          "category": "SNAPSHOT",
+          "detail": "Snapshot 2026-12-01: healthySymbols=17, missing=2, closed=0"
+        },
+        {
+          "timestampUtc": "2026-12-01T10:54:24.254Z",
+          "category": "EVALUATION",
+          "detail": "Experiment started"
+        }
+      ]
+    }
+  ],
+  "ownerAttention": [],
+  "nextCheckUtc": "2026-12-01T14:22:30.204Z",
+  "reportText": "SIGNAL ENGINE DAILY EXPERIMENT REPORT\n\nReport date (UTC): 2026-12-01\nGeneration timestamp (UTC): 2026-12-01T12:22:30.204Z\nGeneration timestamp (Africa/Lagos): 2026-12-01T13:22:30.204+01:00\nMonitoring system version: exp-mon-v1\n\nEXP-08-FORWARD-SHADOW-V1\n- Operational status: HEALTHY_WITH_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (b62f70677f206c08)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 3\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 4\n- Rejected signals: 13\n- Unresolved outcomes: 1\n- Resolved outcomes: 3\n- Evidence quality: INSUFFICIENT_EVIDENCE\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (3/30 unique observation days collected).\n\nEXP-09-HTF-A2-BFG-SHADOW-V1\n- Operational status: HEALTHY_WITH_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (f97254aabcaeb0b8)\n- Latest valid observation: 2026-11-30\n- Unique observation days: 8\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 16\n- Rejected signals: 177\n- Unresolved outcomes: 0\n- Resolved outcomes: 16\n- Evidence quality: INSUFFICIENT_EVIDENCE\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (8/30 unique observation days collected).\n\nEXP-10-SWING-1D-DONCHIAN-SHADOW-V1\n- Operational status: HEALTHY_NO_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (6c454019d7daddf2)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 1\n- Snapshots: 1 (duplicates=0)\n- Accepted signals: 0\n- Rejected signals: 0\n- Unresolved outcomes: 0\n- Resolved outcomes: 0\n- Evidence quality: HEALTHY_NO_SIGNALS\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (1/30 unique observation days collected).\n\nPORTFOLIO SUMMARY\n- Overall monitoring status: HEALTHY\n- Total execution failures/misses: 0\n- Experiments requiring review: 0\n- Statistical readiness: Prospective evidence still accumulating (no live-qualified experiment)\n- Outstanding warnings: NONE\n\nOWNER ATTENTION\n- No urgent operational intervention required.\n\nNEXT CHECK\n- 2026-12-01T14:22:30.204Z"
+}
