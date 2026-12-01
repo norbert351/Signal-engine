@@ -11,6 +11,8 @@ import {
 import {
   botRuntimeState,
   db,
+  listExperimentAssessmentsDb,
+  listForwardExperimentsDb,
   notificationDeadLetters,
   notificationOutbox,
   signalGateRejections,
@@ -22,6 +24,7 @@ import {
 } from "@signal-engine/database";
 import { upsertAlert } from "@signal-engine/database/system-repository";
 import { and, desc, eq, gte, isNull, lte, sql as dsql } from "drizzle-orm";
+import { connection, readRedisTelegramAuthorization } from "./queues.js";
 import { classifyTelegramFailure } from "./telegram.js";
 import {
   createAuthoritativeHttpTelegramTransport,
@@ -280,7 +283,7 @@ export async function deliverOutboxWithTransport(
         },
         {
           readGlobalPauseFromDb,
-          ...(options.readRedisAuthorization ? { readRedisAuthorization: options.readRedisAuthorization } : {}),
+          readRedisAuthorization: options.readRedisAuthorization ?? readRedisTelegramAuthorization,
           env: envMap,
           botToken: token,
           chatId: item.destination,
@@ -407,12 +410,24 @@ export async function handleOwnerTelegramCommand(input: {
   chatId: string | number;
   text: string;
   ownerChatId?: string;
+  adminIds?: readonly string[];
   transport?: TelegramTransport;
+  readRedisAuthorization?: () => Promise<boolean>;
 }): Promise<{ handled: boolean; ignored: boolean; replyText?: string; command?: string }> {
-  const owner = (input.ownerChatId ?? process.env.TELEGRAM_CHAT_ID ?? "").trim();
-  if (!owner || String(input.chatId).trim() !== owner) {
+  const configuredAdmins = (
+    input.adminIds ??
+    (process.env.TELEGRAM_ADMIN_IDS ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  const fallbackOwner = (input.ownerChatId ?? process.env.TELEGRAM_CHAT_ID ?? "").trim();
+  const allowedIds = new Set(configuredAdmins.length > 0 ? configuredAdmins : fallbackOwner ? [fallbackOwner] : []);
+  const senderId = String(input.chatId).trim();
+  if (allowedIds.size === 0 || !allowedIds.has(senderId)) {
     return { handled: false, ignored: true };
   }
+  const owner = senderId;
 
   const cmd = input.text.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
   let replyText = "";
@@ -474,7 +489,7 @@ export async function handleOwnerTelegramCommand(input: {
       `Core DB configs: ${core.length} (enabled: ${core.filter((c) => c.enabled).length})`,
       ...kb.slice(0, 12)
     ].join("\n");
-  } else if (cmd === "/stats") {
+  } else if (cmd === "/stats" || cmd === "/performance") {
     const rows = await db
       .select()
       .from(signalOutputRecords)
@@ -482,15 +497,46 @@ export async function handleOwnerTelegramCommand(input: {
     const resolved = rows.filter((r) => r.realizedNetR !== null);
     const totalR = resolved.reduce((acc, r) => acc + Number(r.realizedNetR ?? 0), 0);
     const wins = resolved.filter((r) => Number(r.realizedNetR ?? 0) > 0).length;
+    const longs = resolved.filter((r) => r.direction === "LONG");
+    const shorts = resolved.filter((r) => r.direction === "SHORT");
     const warn = resolved.length < 30 ? " (LOW SAMPLE n&lt;30)" : "";
     replyText = [
-      `<b>Hypothetical Track Record${warn}</b>`,
-      `• Real Signals: ${rows.length} (resolved: ${resolved.length})`,
+      `<b>Hypothetical Performance${warn}</b>`,
+      `• Real Signals: ${rows.length} (resolved: ${resolved.length}, open/pending: ${rows.length - resolved.length})`,
       `• Win Rate: ${resolved.length ? ((wins / resolved.length) * 100).toFixed(1) : "0.0"}%`,
-      `• Net R: <code>${totalR >= 0 ? "+" : ""}${totalR.toFixed(2)}R</code>`
+      `• Net R: <code>${totalR >= 0 ? "+" : ""}${totalR.toFixed(2)}R</code>`,
+      `• Direction Split: LONG=${longs.length}, SHORT=${shorts.length}`
+    ].join("\n");
+  } else if (cmd === "/experiments") {
+    const exps = await listForwardExperimentsDb().catch(() => []);
+    const lines = await Promise.all(
+      ["EXP-08-FORWARD-SHADOW-V1", "EXP-09-HTF-A2-BFG-SHADOW-V1", "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1"].map(
+        async (id) => {
+          const exp = exps.find((e) => e.experimentId === id);
+          const assessments = await listExperimentAssessmentsDb(id, 1).catch(() => []);
+          const a = assessments[0];
+          const state = exp?.state ?? "NOT_REGISTERED";
+          const hash = exp?.configurationHash ?? "—";
+          const days = a?.uniqueObservationDays ?? 0;
+          const status = a?.evidenceQualityStatus ?? "UNKNOWN";
+          return `• <code>${id}</code>: ${state} | hash=<code>${hash}</code> | days=${days}/30 | ${status} | Live: NOT_QUALIFIED`;
+        }
+      )
+    );
+    replyText = [`<b>Protected Forward Experiments</b>`, ...lines].join("\n");
+  } else if (cmd === "/help") {
+    replyText = [
+      `<b>Signal Engine Telegram Admin Commands</b>`,
+      `• <code>/status</code> or <code>/health</code> — System health, pause state &amp; outbox`,
+      `• <code>/signals</code> — Latest open candidate signals`,
+      `• <code>/performance</code> or <code>/stats</code> — Hypothetical track record`,
+      `• <code>/experiments</code> — EXP-08/09/10 monitoring status`,
+      `• <code>/strategies</code> — Read-only strategy registry`,
+      `• <code>/pause</code> / <code>/resume</code> — Pause or resume signal delivery`,
+      `• <code>/help</code> — Show this command list`
     ].join("\n");
   } else {
-    replyText = "Unknown command. Available: /status, /signals, /stats, /strategies, /pause, /resume, /health";
+    replyText = "Unknown command. Available: /status, /signals, /performance, /experiments, /strategies, /pause, /resume, /health, /help";
   }
 
   if (input.transport) {
@@ -509,6 +555,7 @@ export async function handleOwnerTelegramCommand(input: {
             .limit(1);
           return { found: rows.length > 0, paused: rows[0]?.paused ?? true };
         },
+        readRedisAuthorization: input.readRedisAuthorization ?? readRedisTelegramAuthorization,
         botToken: process.env.TELEGRAM_BOT_TOKEN?.trim() ?? "",
         chatId: owner,
         category: "OWNER_COMMAND_REPLY",

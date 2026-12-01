@@ -6,6 +6,18 @@ connection.on("error", (err) => {
   console.error("Redis connection error", err instanceof Error ? err.message : String(err));
 });
 
+/** Fail-closed Redis authorization check for Telegram dispatch (bounded timeout, never hangs on offline queue). */
+export async function readRedisTelegramAuthorization(timeoutMs = 2000): Promise<boolean> {
+  if (connection.status !== "ready") {
+    throw new Error(`Redis not ready (status=${connection.status})`);
+  }
+  const timer = new Promise<never>((_resolve, reject) => {
+    setTimeout(() => reject(new Error("Redis auth check timeout")), timeoutMs).unref();
+  });
+  const pausedVal = await Promise.race([connection.get("telegram:signal_delivery:paused"), timer]);
+  return pausedVal !== "true";
+}
+
 const defaultCoreJobOptions = {
   attempts: 3,
   backoff: { type: "exponential" as const, delay: 5000 },

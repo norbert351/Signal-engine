@@ -2,6 +2,7 @@ import { getDueNotifications, updateNotification } from "@signal-engine/database
 import { botRuntimeState, db, notificationOutbox, signals } from "@signal-engine/database";
 import { eq } from "drizzle-orm";
 import { formatSignalMessage, redactSecretsFromText } from "./format.js";
+import { readRedisTelegramAuthorization } from "./queues.js";
 import {
   createAuthoritativeHttpTelegramTransport,
   dispatchTelegramMessageWithGate,
@@ -169,7 +170,7 @@ export async function deliverPending(options: {
         },
         {
           readGlobalPauseFromDb,
-          ...(options.readRedisAuthorization ? { readRedisAuthorization: options.readRedisAuthorization } : {}),
+          readRedisAuthorization: options.readRedisAuthorization ?? readRedisTelegramAuthorization,
           env: envMap,
           botToken: token,
           chatId: item.destination,

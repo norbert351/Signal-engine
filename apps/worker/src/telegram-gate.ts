@@ -129,17 +129,18 @@ export async function evaluateTelegramDispatchAuthorization(
     return { allowed: false, reason: "RUNTIME_AUTH_DENIED", effectivePaused: true };
   }
 
-  // 5. Optional Redis authorization check (fail-closed on error or false).
-  if (ctx.readRedisAuthorization) {
-    let redisOk = false;
-    try {
-      redisOk = await ctx.readRedisAuthorization();
-    } catch {
-      return { allowed: false, reason: "REDIS_AUTH_UNAVAILABLE", effectivePaused: true };
-    }
-    if (redisOk !== true) {
-      return { allowed: false, reason: "REDIS_AUTH_DENIED", effectivePaused: true };
-    }
+  // 5. Mandatory Redis authorization check (fail-closed on missing, error, or false).
+  if (!ctx.readRedisAuthorization) {
+    return { allowed: false, reason: "REDIS_AUTH_UNAVAILABLE", effectivePaused: true };
+  }
+  let redisOk = false;
+  try {
+    redisOk = await ctx.readRedisAuthorization();
+  } catch {
+    return { allowed: false, reason: "REDIS_AUTH_UNAVAILABLE", effectivePaused: true };
+  }
+  if (redisOk !== true) {
+    return { allowed: false, reason: "REDIS_AUTH_DENIED", effectivePaused: true };
   }
 
   // 6. Bot configuration validity.
