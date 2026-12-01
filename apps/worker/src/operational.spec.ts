@@ -138,9 +138,9 @@ describe("Phase 5 worker operational resilience, notifications, and monitoring",
     });
 
     scannerMocks.getDueNotifications.mockResolvedValue([
-      { id: "n-invalid-chat", destination: "-100999", message: "Test 1", attempts: 0 },
-      { id: "n-timeout", destination: "12345", message: "Test 2", attempts: 0 },
-      { id: "n-ok", destination: "12345", message: "Test 3", attempts: 1 }
+      { id: "n-invalid-chat", destination: "-100999", message: "Test 1", attempts: 0, eventType: "TEST_NOTIFICATION" },
+      { id: "n-timeout", destination: "12345", message: "Test 2", attempts: 0, eventType: "TEST_NOTIFICATION" },
+      { id: "n-ok", destination: "12345", message: "Test 3", attempts: 1, eventType: "TEST_NOTIFICATION" }
     ]);
 
     const fetchMock = vi
@@ -154,8 +154,12 @@ describe("Phase 5 worker operational resilience, notifications, and monitoring",
       );
     vi.stubGlobal("fetch", fetchMock);
 
-    const summary = await deliverPending();
-    expect(summary).toEqual({ delivered: 1, failed: 1, retried: 1, checked: 3 });
+    const summary = await deliverPending({
+      readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+      env: { TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN, TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
+      runtimeAuthorized: true
+    });
+    expect(summary).toEqual({ delivered: 1, failed: 1, retried: 1, blocked: 0, checked: 3 });
 
     expect(scannerMocks.updateNotification).toHaveBeenNthCalledWith(
       1,

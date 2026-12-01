@@ -135,7 +135,15 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
         }
       };
 
-      const d1 = await deliverOutboxWithTransport(mockTransport, { jitterFn: () => 0 });
+      const gateTestOpts = {
+        jitterFn: () => 0,
+        readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+        env: { TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
+        botToken: "mock-test-token",
+        runtimeAuthorized: true
+      };
+
+      const d1 = await deliverOutboxWithTransport(mockTransport, gateTestOpts);
       expect(d1.retried).toBe(1);
 
       // Force nextAttemptAt to past to test immediate retry delivery
@@ -144,7 +152,7 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
         .set({ nextAttemptAt: new Date(Date.now() - 1000) })
         .where(eq(notificationOutbox.eventKey, `signal:${sig.signalId}:${ownerChat}`));
 
-      const d2 = await deliverOutboxWithTransport(mockTransport, { jitterFn: () => 0 });
+      const d2 = await deliverOutboxWithTransport(mockTransport, gateTestOpts);
       expect(d2.delivered).toBe(1);
 
       // 4. Lifecycle update replies in-thread to stored telegramMessageId
@@ -157,7 +165,7 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
       });
       expect(lc.enqueued).toBe(true);
 
-      const d3 = await deliverOutboxWithTransport(mockTransport, { jitterFn: () => 0 });
+      const d3 = await deliverOutboxWithTransport(mockTransport, gateTestOpts);
       expect(d3.delivered).toBe(1);
       expect(sentCalls[2]?.replyToMessageId).toBe("772");
 
@@ -202,7 +210,12 @@ describe("Phase 3 Telegram Outbox, Lifecycle & Commands Integration", () => {
           return { ok: false, statusCode: 403, description: "Forbidden: bot was blocked by the user" };
         }
       };
-      const res = await deliverOutboxWithTransport(failTransport);
+      const res = await deliverOutboxWithTransport(failTransport, {
+        readGlobalPauseFromDb: async () => ({ found: true, paused: false }),
+        env: { TELEGRAM_DELIVERY_ENABLED: "true", NODE_ENV: "test" },
+        botToken: "mock-test-token",
+        runtimeAuthorized: true
+      });
       expect(res.deadLettered).toBe(1);
 
       const dl = await db
