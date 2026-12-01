@@ -26,6 +26,7 @@ import {
   HTF_HYPOTHESIS_SPECS,
   MARKET_RESEARCH_PROMPT_VERSION,
   rankSignals,
+  resolveAuthoritativeQualificationStatus,
   runMarketResearchAiAnalysis,
   summarizeExp10ProspectiveAnalytics,
   supportResistance,
@@ -1038,6 +1039,7 @@ export class DashboardController {
         historicalValidationStatus: promo?.decision ?? "FAILED_IN_COST_AWARE_LTF",
         prospectiveValidationStatus: "NONE",
         researchMaturity: promo?.promotionState ?? "RESEARCH_ONLY",
+        authoritativeEligibilityStatus: resolveAuthoritativeQualificationStatus(c.strategyId, "INSUFFICIENT_EVIDENCE"),
         riskConstraints: c.riskConstraints,
         conditions: c.requiredEventTypes
       };
@@ -1060,6 +1062,7 @@ export class DashboardController {
         historicalValidationStatus: isA2 ? "HISTORICALLY_ROBUST_CI_INCONCLUSIVE" : h.hypothesisId === "HTF-C1-TREND-ALIGNED-SR-REV" ? "SECONDARY_CANDIDATE" : "SCREENED_FAILED_OR_DEGRADED",
         prospectiveValidationStatus: isA2 ? (exp09?.state ?? "NOT_STARTED") : "NONE",
         researchMaturity: isA2 ? "FORWARD_SHADOW_OBSERVATION" : "RESEARCH_ONLY",
+        authoritativeEligibilityStatus: resolveAuthoritativeQualificationStatus(h.hypothesisId, isA2 ? "SHADOW_ONLY" : "INSUFFICIENT_EVIDENCE"),
         riskConstraints: { rrTarget: h.rrTarget, maxHoldHours: h.maxHoldHours, costModel: h.defaultCostModel },
         conditions: [h.economicRationale]
       };

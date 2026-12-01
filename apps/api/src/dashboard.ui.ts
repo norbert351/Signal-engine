@@ -358,6 +358,9 @@ export const dashboardHtml = `<!doctype html>
         <div class="filters">
           <input id="f-search" placeholder="Search symbol/key/regime..." value="\${esc(filters.search || "")}" />
           <input id="f-strat" placeholder="Strategy key..." value="\${esc(filters.strategy || "")}" />
+          <input id="f-regime" placeholder="Regime..." value="\${esc(filters.regime || "")}" />
+          <input id="f-from" type="date" title="From UTC date" value="\${esc((filters.from || "").slice(0, 10))}" />
+          <input id="f-to" type="date" title="To UTC date" value="\${esc((filters.to || "").slice(0, 10))}" />
           <select id="f-dir"><option value="">All Directions</option><option value="LONG" \${filters.direction==="LONG"?"selected":""}>LONG</option><option value="SHORT" \${filters.direction==="SHORT"?"selected":""}>SHORT</option></select>
           <select id="f-tf"><option value="">All TF</option><option value="15m" \${filters.timeframe==="15m"?"selected":""}>15m</option><option value="1h" \${filters.timeframe==="1h"?"selected":""}>1h</option><option value="4h" \${filters.timeframe==="4h"?"selected":""}>4h</option><option value="1d" \${filters.timeframe==="1d"?"selected":""}>1d</option></select>
           <select id="f-out"><option value="">All Outcomes</option><option value="PENDING" \${filters.outcome==="PENDING"?"selected":""}>PENDING</option><option value="PENDING_OUTCOME" \${filters.outcome==="PENDING_OUTCOME"?"selected":""}>PENDING_OUTCOME</option><option value="WIN" \${filters.outcome==="WIN"?"selected":""}>WIN</option><option value="LOSS" \${filters.outcome==="LOSS"?"selected":""}>LOSS</option></select>
@@ -399,6 +402,9 @@ export const dashboardHtml = `<!doctype html>
       const readFilters = (nextOffset = 0) => ({
         search: el("f-search").value,
         strategy: el("f-strat").value,
+        regime: el("f-regime").value,
+        from: el("f-from").value ? el("f-from").value + "T00:00:00.000Z" : "",
+        to: el("f-to").value ? el("f-to").value + "T23:59:59.999Z" : "",
         direction: el("f-dir").value,
         timeframe: el("f-tf").value,
         outcome: el("f-out").value,
@@ -480,8 +486,10 @@ export const dashboardHtml = `<!doctype html>
             \${ai ? '<div class="kv"><div class="k">Provider</div><div class="v">'+esc(ai.providerKey)+'</div><div class="k">Summary</div><div class="v">'+esc(ai.summary)+'</div><div class="k">Bias / Confidence</div><div class="v">'+esc(ai.directionalBias || "—")+' / '+esc(ai.confidence ?? "—")+'</div><div class="k">Invalidation</div><div class="v">'+esc((ai.invalidationConditions || []).join("; ") || "—")+'</div></div>' : '<div class="empty">AI explanation unavailable for this record.</div>'}
           </div>
           <div class="card">
-            <h3>Lifecycle Transitions</h3>
-            <pre>\${esc(JSON.stringify(d.transitions || [], null, 2))}</pre>
+            <h3>Lifecycle Transitions (Deterministic Audit Trail)</h3>
+            \${(d.transitions && d.transitions.length)
+              ? '<div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Transition</th><th>Reason</th></tr></thead><tbody>' + d.transitions.map((t) => '<tr><td>' + esc(fmtDate(t.transitionTimestamp || t.timestamp || t.createdAt)) + '</td><td><code>' + esc((t.fromState || "NONE") + " → " + (t.toState || "UNKNOWN")) + '</code></td><td>' + esc(t.trigger || t.reason || "—") + '</td></tr>').join("") + '</tbody></table></div>'
+              : '<div class="empty">No lifecycle transition records for this entry.</div>'}
           </div>
         </div>
         <div class="card">
@@ -504,7 +512,7 @@ export const dashboardHtml = `<!doctype html>
         <div class="banner">All strategies remain disabled and unapproved (<code>autoApproveAllowed=false</code>). No automated activation is permitted.</div>
         <div class="card">
           <div class="table-wrap"><table>
-            <thead><tr><th>Strategy ID</th><th>Category</th><th>Timeframes</th><th>Dir</th><th>Enabled</th><th>Approved</th><th>Historical Status</th><th>Prospective</th><th>Maturity</th></tr></thead>
+            <thead><tr><th>Strategy ID</th><th>Category</th><th>Timeframes</th><th>Dir</th><th>Enabled</th><th>Approved</th><th>Eligibility</th><th>Historical Status</th><th>Prospective</th><th>Maturity</th></tr></thead>
             <tbody>
               \${res.data.map(s => \`<tr class="clickable" data-sid="\${esc(s.id)}">
                 <td><code>\${esc(s.id)}</code></td>
@@ -513,6 +521,7 @@ export const dashboardHtml = `<!doctype html>
                 <td>\${esc(s.direction)}</td>
                 <td>\${s.enabled ? "YES" : "NO"}</td>
                 <td>\${s.approved ? "YES" : "NO"}</td>
+                <td><span class="badge \${s.authoritativeEligibilityStatus === "QUALIFIED" ? "ok" : s.authoritativeEligibilityStatus === "RETIRED" ? "danger" : s.authoritativeEligibilityStatus === "SHADOW_ONLY" ? "info" : "warn"}">\${esc(s.authoritativeEligibilityStatus || "INSUFFICIENT_EVIDENCE")}</span></td>
                 <td>\${esc(s.historicalValidationStatus)}</td>
                 <td>\${esc(s.prospectiveValidationStatus)}</td>
                 <td>\${esc(s.researchMaturity)}</td>
