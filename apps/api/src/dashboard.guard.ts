@@ -5,8 +5,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export class DashboardGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const expected = process.env.DASHBOARD_ACCESS_TOKEN?.trim();
-    if (!expected) return true;
-    if (expected.length < 16) {
+    if (!expected || expected.length < 16) {
       throw new UnauthorizedException("Dashboard access token is not configured securely");
     }
     const request = context.switchToHttp().getRequest<{ headers: Record<string, string | string[] | undefined> }>();

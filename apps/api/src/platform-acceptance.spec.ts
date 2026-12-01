@@ -206,10 +206,10 @@ describe("Full Platform Acceptance & Remediation Regression Suite", () => {
     process.env = { ...originalEnv };
   });
 
-  it("enforces DashboardGuard when DASHBOARD_ACCESS_TOKEN is set and redacts DeepSeek/DB/Redis secrets", () => {
+  it("enforces fail-closed DashboardGuard and redacts DeepSeek/DB/Redis secrets", () => {
     const guard = new DashboardGuard();
     delete process.env.DASHBOARD_ACCESS_TOKEN;
-    expect(guard.canActivate(mockCtx({}))).toBe(true);
+    expect(() => guard.canActivate(mockCtx({}))).toThrow(UnauthorizedException);
 
     process.env.DASHBOARD_ACCESS_TOKEN = "short";
     expect(() => guard.canActivate(mockCtx({}))).toThrow(UnauthorizedException);
