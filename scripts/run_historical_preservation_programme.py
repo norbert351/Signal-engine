@@ -128,7 +128,7 @@ def run_selective_1m_reconstruction(
                 mfe_w = max(0.0, (rec.get("mfeUpperBoundR") or 0.0) - (rec.get("mfeLowerBoundR") or 0.0))
                 mae_w = max(0.0, (rec.get("maeUpperBoundR") or 0.0) - (rec.get("maeLowerBoundR") or 0.0))
                 width = round(mfe_w + mae_w, 4)
-                est_1m = max(1, (rec["exitMs"] - rec["entryMs"]) // 60_000 + 60)
+                est_1m = max(1, (rec["exitMs"] - rec["entryMs"]) // 60_000 + (rb.PERIOD_MS[rec["timeframe"]] // 60_000))
                 if width >= 0.25 and est_1m <= 5000:
                     bounded_candidates.append({**rec, "uncertaintyWidthR": width, "est1m": est_1m})
 
@@ -173,6 +173,10 @@ def run_selective_1m_reconstruction(
     for cand in selected:
         p_ms = rb.PERIOD_MS[cand["timeframe"]]
         bars_1m = load_1m_candles_for_window(cand["symbol"], cand["entryMs"], cand["exitMs"] + p_ms - 1)
+        if total_1m_examined + len(bars_1m) > max_1m_candles:
+            still_bounded += 1
+            widths_after.append(cand["uncertaintyWidthR"])
+            continue
         total_1m_examined += len(bars_1m)
         if not bars_1m:
             failed_validation += 1

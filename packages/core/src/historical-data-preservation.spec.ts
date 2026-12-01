@@ -127,4 +127,59 @@ describe("Historical Data Preservation, Selective 1m Reconstruction & Bootstrap 
     expect(stress.clusterCount).toBe(1500);
     expect(stress.mean).not.toBeNull();
   });
+
+  it("marks resolving-1m-bar opposite wick exceeding pre-resolution extreme as BOUNDED and respects timeframe-aware 1m budget", () => {
+    const t0 = 1_700_000_000_000;
+    const m = 60_000;
+    const parent: DonchianBarInput[] = [
+      { openTime: t0, closeTime: t0 + 3_600_000 - 1, open: 100, high: 105, low: 98.5, close: 104, volume: 100, complete: true }
+    ];
+    const oneMin: DonchianBarInput[] = [
+      { openTime: t0, closeTime: t0 + m - 1, open: 100, high: 101, low: 99.5, close: 100.5, volume: 10, complete: true },
+      // Resolving 1m bar hits TP (104.5 >= 104) AND drops below pre_lo (98.5 < 99.5) without hitting SL (98)
+      { openTime: t0 + m, closeTime: t0 + 2 * m - 1, open: 100.5, high: 104.5, low: 98.5, close: 104, volume: 10, complete: true }
+    ];
+    const res = reconstructExcursionWith1mCandles({
+      direction: "LONG",
+      entryPrice: 100,
+      initialStopPrice: 98,
+      targetPrice: 104,
+      entryTimeMs: t0,
+      exitTimeMs: t0,
+      exitReason: "TP",
+      timeframe: "1h",
+      parentCandles: parent,
+      oneMinCandles: oneMin
+    });
+    expect(res.excursionV3Status).toBe("BOUNDED_1M_AMBIGUOUS");
+    expect(res.mfeStatus).toBe("EXACT");
+    expect(res.maeStatus).toBe("BOUNDED");
+    expect(res.maeLowerBoundR).toBe(0.25);
+    expect(res.maeUpperBoundR).toBe(0.75);
+
+    // 4h trade estimates +240 exit-candle 1m bars, not +60
+    const prio = prioritizeBoundedTradesFor1m(
+      [
+        {
+          tradeId: "t-4h",
+          strategyId: "S1",
+          symbol: "BTCUSDT",
+          timeframe: "4h",
+          entryMs: t0,
+          exitMs: t0,
+          exitReason: "TP",
+          mfeStatus: "BOUNDED",
+          maeStatus: "BOUNDED",
+          mfeLowerBoundR: 1,
+          mfeUpperBoundR: 2,
+          maeLowerBoundR: 0,
+          maeUpperBoundR: 0
+        }
+      ],
+      500,
+      200
+    );
+    expect(prio.selectedTrades).toHaveLength(0);
+    expect(prio.skippedOverBudget).toBe(1);
+  });
 });

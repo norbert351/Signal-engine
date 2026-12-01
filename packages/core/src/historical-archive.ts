@@ -72,7 +72,9 @@ export function prioritizeBoundedTradesFor1m(
         ? Math.max(0, t.maeUpperBoundR - t.maeLowerBoundR)
         : 0;
     const width = Number((mfeW + maeW).toFixed(4));
-    const est1m = Math.max(1, Math.floor((t.exitMs - t.entryMs) / 60_000) + 60);
+    const periodMin =
+      t.timeframe === "15m" ? 15 : t.timeframe === "1h" ? 60 : t.timeframe === "4h" ? 240 : 1440;
+    const est1m = Math.max(1, Math.floor((t.exitMs - t.entryMs) / 60_000) + periodMin);
 
     let priorityTier: ReconstructionPriorityTier = "LOW_RECONSTRUCTION_VALUE";
     let priorityReason = "Narrow bounded interval";
@@ -258,40 +260,69 @@ export function reconstructExcursionWith1mCandles(input: {
   }
 
   const pre1m = bars1m.slice(0, resolvedAtIdx);
+  const res1m = bars1m[resolvedAtIdx]!;
   const preHi = pre1m.length > 0 ? Math.max(...pre1m.map((b) => b.high)) : input.entryPrice;
   const preLo = pre1m.length > 0 ? Math.min(...pre1m.map((b) => b.low)) : input.entryPrice;
   const exitLevel = input.exitReason === "TP" ? input.targetPrice : input.initialStopPrice;
 
-  const finalHi = Math.max(preHi, exitLevel);
-  const finalLo = Math.min(preLo, exitLevel);
+  let mfeLoR: number;
+  let mfeHiR: number;
+  let maeLoR: number;
+  let maeHiR: number;
+  let mfeExact = true;
+  let maeExact = true;
 
-  const mfeP =
-    input.direction === "LONG"
-      ? Math.max(0, finalHi - input.entryPrice)
-      : Math.max(0, input.entryPrice - finalLo);
-  const maeP =
-    input.direction === "LONG"
-      ? Math.max(0, input.entryPrice - finalLo)
-      : Math.max(0, finalHi - input.entryPrice);
+  if (input.direction === "LONG") {
+    if (input.exitReason === "TP") {
+      mfeLoR = mfeHiR = Number((Math.max(0, exitLevel - input.entryPrice) / initialRisk).toFixed(4));
+      maeLoR = Number((Math.max(0, input.entryPrice - preLo) / initialRisk).toFixed(4));
+      maeHiR = Number((Math.max(0, input.entryPrice - Math.min(preLo, res1m.low)) / initialRisk).toFixed(4));
+      maeExact = maeLoR === maeHiR;
+    } else {
+      maeLoR = maeHiR = Number((Math.max(0, input.entryPrice - exitLevel) / initialRisk).toFixed(4));
+      mfeLoR = Number((Math.max(0, preHi - input.entryPrice) / initialRisk).toFixed(4));
+      mfeHiR = Number((Math.max(0, Math.max(preHi, res1m.high) - input.entryPrice) / initialRisk).toFixed(4));
+      mfeExact = mfeLoR === mfeHiR;
+    }
+  } else {
+    if (input.exitReason === "TP") {
+      mfeLoR = mfeHiR = Number((Math.max(0, input.entryPrice - exitLevel) / initialRisk).toFixed(4));
+      maeLoR = Number((Math.max(0, preHi - input.entryPrice) / initialRisk).toFixed(4));
+      maeHiR = Number((Math.max(0, Math.max(preHi, res1m.high) - input.entryPrice) / initialRisk).toFixed(4));
+      maeExact = maeLoR === maeHiR;
+    } else {
+      maeLoR = maeHiR = Number((Math.max(0, exitLevel - input.entryPrice) / initialRisk).toFixed(4));
+      mfeLoR = Number((Math.max(0, input.entryPrice - preLo) / initialRisk).toFixed(4));
+      mfeHiR = Number((Math.max(0, input.entryPrice - Math.min(preLo, res1m.low)) / initialRisk).toFixed(4));
+      mfeExact = mfeLoR === mfeHiR;
+    }
+  }
 
-  const mfeR = Number((mfeP / initialRisk).toFixed(4));
-  const maeR = Number((maeP / initialRisk).toFixed(4));
+  const mfeStatus = mfeExact ? "EXACT" : "BOUNDED";
+  const maeStatus = maeExact ? "EXACT" : "BOUNDED";
+  const mfeR = mfeExact ? mfeLoR : null;
+  const maeR = maeExact ? maeLoR : null;
+  const mfeP = mfeR !== null ? Number((mfeR * initialRisk).toFixed(6)) : null;
+  const maeP = maeR !== null ? Number((maeR * initialRisk).toFixed(6)) : null;
 
   return {
     ...base,
-    mfePrice: Number(mfeP.toFixed(6)),
-    maePrice: Number(maeP.toFixed(6)),
+    mfePrice: mfeP,
+    maePrice: maeP,
     mfeR,
     maeR,
-    mfeStatus: "EXACT",
-    maeStatus: "EXACT",
-    mfeLowerBoundR: mfeR,
-    mfeUpperBoundR: mfeR,
-    maeLowerBoundR: maeR,
-    maeUpperBoundR: maeR,
-    reconstructionStatus: "RECONSTRUCTED",
-    excursionReason: "RESOLVED_VIA_1M_CANDLE_SEQUENCE",
-    excursionV3Status: "EXACT_VIA_1M",
+    mfeStatus,
+    maeStatus,
+    mfeLowerBoundR: mfeLoR,
+    mfeUpperBoundR: mfeHiR,
+    maeLowerBoundR: maeLoR,
+    maeUpperBoundR: maeHiR,
+    reconstructionStatus: mfeExact && maeExact ? "RECONSTRUCTED" : "PARTIALLY_RECONSTRUCTED",
+    excursionReason:
+      mfeExact && maeExact
+        ? "RESOLVED_VIA_1M_CANDLE_SEQUENCE"
+        : "RESOLVED_EXIT_WITH_RESOLVING_1M_BAR_OPPOSITE_WICK_BOUNDED",
+    excursionV3Status: mfeExact && maeExact ? "EXACT_VIA_1M" : "BOUNDED_1M_AMBIGUOUS",
     oneMinCandlesExamined: resolvedAtIdx + 1,
     oneMinParentConsistent: true
   };
