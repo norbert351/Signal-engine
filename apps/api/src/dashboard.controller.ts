@@ -1342,9 +1342,13 @@ export class DashboardController {
     const snapshotManifest = readJson("research/evidence_reliability/snapshot_manifest.json");
     const excursionReliability = readJson("research/evidence_reliability/excursion_coverage.json");
     const performanceBenchmark = readJson("research/evidence_reliability/performance_benchmark.json");
+    const archiveHealth = readJson("research/historical_data_preservation/archive_health.json");
+    const selective1mReconstruction = readJson("research/historical_data_preservation/selective_1m_reconstruction.json");
+    const historicalReplayComparison = readJson("research/historical_data_preservation/historical_replay_comparison.json");
+    const bootstrapStressReport = readJson("research/historical_data_preservation/bootstrap_stress_report.json");
 
     return {
-      version: "ng-trade-evidence-api-v3",
+      version: "ng-trade-evidence-api-v4",
       tradingExecution: false,
       hypotheticalOnly: true,
       actualUserAccountExposureKnown: false,
@@ -1374,7 +1378,11 @@ export class DashboardController {
         maeBoundedPct: 0,
         maeAmbiguousPct: 0
       },
-      performanceBenchmark: performanceBenchmark ?? null
+      performanceBenchmark: performanceBenchmark ?? null,
+      archiveHealth: archiveHealth ?? { totalSnapshots: 0, verifiedSnapshots: 0, corruptSnapshots: 0, missingObjectSnapshots: 0, totalCompressedBytes: 0, compressionRatio: 0 },
+      selective1mReconstruction: selective1mReconstruction ?? { selectedFor1mResolution: 0, resolvedExactVia1m: 0, oneMinCandlesExamined: 0 },
+      historicalReplayComparison: historicalReplayComparison ?? { liveDatabaseConsulted: false, evaluations: [] },
+      bootstrapStressReport: bootstrapStressReport ?? null
     };
   }
 

@@ -382,6 +382,9 @@ describe("DashboardController (Read-Only Intelligence & Analytics)", () => {
     expect(te.autoRetrainAllowed).toBe(false);
     expect(te.reconstructionCoverage).toBeDefined();
     expect(te.trackAExport).toBeDefined();
+    expect(te.archiveHealth).toBeDefined();
+    expect(te.selective1mReconstruction).toBeDefined();
+    expect(te.historicalReplayComparison).toBeDefined();
   });
 
   it("serves the 9-view institutional intelligence dashboard HTML with safety banners and live capabilities", () => {

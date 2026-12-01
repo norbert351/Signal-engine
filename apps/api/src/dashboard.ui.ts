@@ -809,6 +809,10 @@ export const dashboardHtml = `<!doctype html>
       const ta = d.trackAExport || {};
       const sm = d.snapshotManifest || {};
       const er = d.excursionReliability || {};
+      const ah = d.archiveHealth || {};
+      const s1m = d.selective1mReconstruction || {};
+      const hrc = d.historicalReplayComparison || {};
+      const hrcEvals = hrc.evaluations || [];
       const replays = (d.equityReplay && d.equityReplay.strategies) || [];
       const statsList = (d.clusterStatistics && d.clusterStatistics.strategies) || [];
       const clustersList = (d.clusterAssignments && d.clusterAssignments.strategies) || [];
@@ -843,6 +847,11 @@ export const dashboardHtml = `<!doctype html>
           '<div class="card"><h3>MFE Reliability (v2)</h3><div class="metric">Exact ' + esc(er.mfeExactPct ?? 0) + '%</div><div class="sub">Bounded: ' + esc(er.mfeBoundedPct ?? 0) + '% | Ambiguous: ' + esc(er.mfeAmbiguousPct ?? 0) + '%</div></div>' +
           '<div class="card"><h3>MAE Reliability (v2)</h3><div class="metric">Exact ' + esc(er.maeExactPct ?? 0) + '%</div><div class="sub">Bounded: ' + esc(er.maeBoundedPct ?? 0) + '% | Ambiguous: ' + esc(er.maeAmbiguousPct ?? 0) + '%</div></div>' +
           '<div class="card"><h3>Bootstrap Reproducibility</h3><div class="metric">PCG32-XSH-RR</div><div class="sub">Spec: boot-v1 | Seed: ' + esc(m.bootstrapSeed ?? 42) + ' | 1000x | TS/Py Parity: EXACT</div></div>' +
+        '</div>' +
+        '<div class="grid">' +
+          '<div class="card"><h3>Archive Health</h3><div class="metric">' + esc(ah.verifiedSnapshots ?? 0) + ' / ' + esc(ah.totalSnapshots ?? 0) + ' Verified</div><div class="sub">Ratio: ' + esc(ah.compressionRatio ?? 0) + 'x | Compressed: ' + esc(((ah.totalCompressedBytes || 0) / (1024 * 1024)).toFixed(1)) + ' MB | Orphans: ' + esc(ah.orphanedCount ?? 0) + '</div></div>' +
+          '<div class="card"><h3>Selective 1m Precision</h3><div class="metric">' + esc(s1m.resolvedExactVia1m ?? 0) + ' / ' + esc(s1m.selectedFor1mResolution ?? 0) + ' Exact</div><div class="sub">1m Bars: ' + esc(s1m.oneMinCandlesExamined ?? 0) + ' | Width: ' + esc(s1m.avgUncertaintyWidthBeforeR ?? "—") + 'R &rarr; ' + esc(s1m.avgUncertaintyWidthAfterR ?? "—") + 'R</div></div>' +
+          '<div class="card"><h3>Archive-Only Replay</h3><div class="metric">' + esc(hrcEvals.filter((e) => e.reproducibilityStatus === "FULLY_REPRODUCIBLE").length) + ' / ' + esc(hrcEvals.length) + ' Exact</div><div class="sub">Live DB Consulted: ' + esc(String(hrc.liveDatabaseConsulted ?? false)) + '</div></div>' +
         '</div>' +
         '<div class="card"><h3>Chronological Replay &amp; Cluster-Adjusted Statistics</h3>' +
           (rows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Hash</th><th>Raw / Admitted</th><th>OOS</th><th>Clusters (nEff)</th><th>Gross / Net Exp</th><th>PF</th><th>Max DD</th><th>Overall 95% CI</th><th>OOS 95% CI</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty">No trade evidence replay report loaded yet. Run scripts/run_trade_evidence_programme.py.</div>') +
