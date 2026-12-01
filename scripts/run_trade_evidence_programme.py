@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import backfill_nextgen_history as bf
+import evidence_reliability as er
 import freeze_nextgen_specs as fn
 import freeze_signal_quality_hypotheses as fsq
 import run_nextgen_backtests as rb
@@ -34,10 +35,11 @@ import run_signal_quality_research as rsq
 
 OUT_DIR = ROOT / "research" / "trade_evidence_programme"
 COMPLETION_DIR = ROOT / "research" / "trade_evidence_completion"
+RELIABILITY_DIR = ROOT / "research" / "evidence_reliability"
 LOCK_PATH = Path("/tmp/se-trade-evidence-programme.lock")
 REPLAY_VERSION = "replay-v2"
 CLUSTER_VERSION = "cluster-v2"
-EXCURSION_VERSION = "excursion-v1"
+EXCURSION_VERSION = "excursion-v2"
 BOOTSTRAP_SEED = 42
 BOOTSTRAP_ITERS = 1000
 
@@ -120,36 +122,82 @@ def reconstruct_excursion_and_exit_regime(
     expected_cnt = ((t.exit_ms - t.entry_ms) // period_ms) + 1
     missing_cnt = max(0, expected_cnt - len(window))
 
-    max_hi = max(b.high for b in window)
-    min_lo = min(b.low for b in window)
+    def _win_stats(bars: list[rb.Bar]) -> tuple[float, float, float, float]:
+        if not bars:
+            return 0.0, 0.0, 0.0, 0.0
+        mx = max(b.high for b in bars)
+        mn = min(b.low for b in bars)
+        if t.direction == "LONG":
+            fp = max(0.0, mx - t.entry_price)
+            ap = max(0.0, t.entry_price - mn)
+        else:
+            fp = max(0.0, t.entry_price - mn)
+            ap = max(0.0, mx - t.entry_price)
+        return fp, ap, round(fp / dist, 4), round(ap / dist, 4)
+
+    all_fp, all_ap, all_fr, all_ar = _win_stats(window)
+    _, _, pre_fr, pre_ar = _win_stats(window[:-1])
+
     if t.direction == "LONG":
-        mfe_p = max(0.0, max_hi - t.entry_price)
-        mae_p = max(0.0, t.entry_price - min_lo)
         sl_hit = window[-1].low <= t.sl_price
         tp_hit = window[-1].high >= t.tp_price
     else:
-        mfe_p = max(0.0, t.entry_price - min_lo)
-        mae_p = max(0.0, max_hi - t.entry_price)
         sl_hit = window[-1].high >= t.sl_price
         tp_hit = window[-1].low <= t.tp_price
 
     ambiguous = t.exit_reason == "AMBIGUOUS_SL" or (sl_hit and tp_hit)
+    mfe_lo, mfe_hi = pre_fr, all_fr
+    mae_lo, mae_hi = pre_ar, all_ar
+
     if ambiguous:
         recon_status = "INTRABAR_ORDER_AMBIGUOUS"
         amb_reason = "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE"
+        mfe_status, mae_status = "AMBIGUOUS", "AMBIGUOUS"
+        mfe_r, mae_r, mfe_p, mae_p = None, None, None, None
+        exc_reason = "AMBIGUOUS_INTRABAR_SL_TP"
+    elif t.exit_reason == "SL":
+        recon_status = "PARTIALLY_RECONSTRUCTED"
+        amb_reason = None
+        mae_lo = round(max(pre_ar, 1.0), 4)
+        mae_hi = round(max(mae_lo, all_ar), 4)
+        mfe_status, mae_status = "BOUNDED", "BOUNDED"
+        mfe_r, mae_r, mfe_p, mae_p = None, None, None, None
+        exc_reason = "SL_EXIT_CANDLE_POST_EXIT_WICK_EXCLUDED_AS_EXACT"
+    elif t.exit_reason == "TP":
+        recon_status = "PARTIALLY_RECONSTRUCTED"
+        amb_reason = None
+        target_r = round(abs(t.tp_price - t.entry_price) / dist, 4)
+        mfe_lo = round(max(pre_fr, target_r), 4)
+        mfe_hi = round(max(mfe_lo, all_fr), 4)
+        mfe_status, mae_status = "BOUNDED", "BOUNDED"
+        mfe_r, mae_r, mfe_p, mae_p = None, None, None, None
+        exc_reason = "TP_EXIT_CANDLE_POST_EXIT_WICK_EXCLUDED_AS_EXACT"
     elif missing_cnt > 0:
         recon_status = "PARTIALLY_RECONSTRUCTED"
         amb_reason = None
+        mfe_status, mae_status = "BOUNDED", "BOUNDED"
+        mfe_r, mae_r, mfe_p, mae_p = None, None, None, None
+        exc_reason = "MISSING_CANDLES_IN_HOLDING_WINDOW"
     else:
         recon_status = "RECONSTRUCTED"
         amb_reason = None
+        mfe_status, mae_status = "EXACT", "EXACT"
+        mfe_p, mae_p, mfe_r, mae_r = round(all_fp, 8), round(all_ap, 8), all_fr, all_ar
+        exc_reason = "EXACT_CLOSED_CANDLE_HOLDING_WINDOW"
 
     exit_reg = btc_reg_map.get(t.exit_ms)
     return {
-        "mfePrice": round(mfe_p, 8),
-        "maePrice": round(mae_p, 8),
-        "mfeR": round(mfe_p / dist, 4),
-        "maeR": round(mae_p / dist, 4),
+        "mfePrice": mfe_p,
+        "maePrice": mae_p,
+        "mfeR": mfe_r,
+        "maeR": mae_r,
+        "mfeStatus": mfe_status,
+        "maeStatus": mae_status,
+        "mfeLowerBoundR": mfe_lo,
+        "mfeUpperBoundR": mfe_hi,
+        "maeLowerBoundR": mae_lo,
+        "maeUpperBoundR": mae_hi,
+        "excursionReason": exc_reason,
         "reconstructionStatus": recon_status,
         "sourceCandleCount": len(window),
         "firstIncludedCandleTime": iso_utc(window[0].open_ms),
@@ -240,6 +288,13 @@ def trade_to_canonical(
         "maePrice": recon_data["maePrice"],
         "mfeR": recon_data["mfeR"],
         "maeR": recon_data["maeR"],
+        "mfeStatus": recon_data.get("mfeStatus", "UNAVAILABLE"),
+        "maeStatus": recon_data.get("maeStatus", "UNAVAILABLE"),
+        "mfeLowerBoundR": recon_data.get("mfeLowerBoundR"),
+        "mfeUpperBoundR": recon_data.get("mfeUpperBoundR"),
+        "maeLowerBoundR": recon_data.get("maeLowerBoundR"),
+        "maeUpperBoundR": recon_data.get("maeUpperBoundR"),
+        "excursionReason": recon_data.get("excursionReason"),
         "reconstructionStatus": recon_data["reconstructionStatus"],
         "sourceCandleCount": recon_data["sourceCandleCount"],
         "ambiguityReason": recon_data["ambiguityReason"],
@@ -485,20 +540,16 @@ def cluster_and_bootstrap(
             "evidenceStatus": "INSUFFICIENT",
         }
 
-    rng = random.Random(BOOTSTRAP_SEED)
-    boot_means: list[float] = []
-    for _ in range(BOOTSTRAP_ITERS):
-        s, cnt = 0.0, 0
-        for _ in range(c_count):
-            grp = clusters[rng.randrange(c_count)]
-            s += sum(grp)
-            cnt += len(grp)
-        boot_means.append(s / cnt if cnt else 0.0)
-    boot_means.sort()
-    b_mean = sum(boot_means) / len(boot_means)
-    se = math.sqrt(sum((m - b_mean) ** 2 for m in boot_means) / max(1, len(boot_means) - 1))
-    lo = boot_means[int(0.025 * BOOTSTRAP_ITERS)]
-    hi = boot_means[min(BOOTSTRAP_ITERS - 1, int(0.975 * BOOTSTRAP_ITERS))]
+    boot = er.run_canonical_cluster_bootstrap(
+        clusters,
+        seed=BOOTSTRAP_SEED,
+        seq=1,
+        iterations=BOOTSTRAP_ITERS,
+        confidence_level=0.95,
+    )
+    se = boot["standardError"] or 0.0
+    lo = boot["lowerBound"] if boot["lowerBound"] is not None else raw_mean
+    hi = boot["upperBound"] if boot["upperBound"] is not None else raw_mean
 
     status = "ADEQUATE"
     if raw_n < 15 or c_count < 5 or n_eff < 15:
@@ -521,7 +572,10 @@ def cluster_and_bootstrap(
         "confidenceLevel": 0.95,
         "lowerBound": round(lo, 4),
         "upperBound": round(hi, 4),
-        "method": "CLUSTER_BOOTSTRAP_PY_MT19937",
+        "method": "CLUSTER_BOOTSTRAP_PCG32",
+        "prngAlgorithm": "PCG32-XSH-RR",
+        "prngVersion": "pcg32-v1",
+        "bootstrapSpecVersion": "boot-v1",
         "clusterMethod": method,
         "bootstrapIterations": BOOTSTRAP_ITERS,
         "seed": BOOTSTRAP_SEED,
@@ -581,6 +635,32 @@ def main() -> int:
                 sym_times[(sym, tf)] = [b.open_ms for b in bars_list]
         btc_regs = {tf: rb.btc_regime_map(cache[("BTCUSDT", tf)]) for tf in tfs}
 
+        RELIABILITY_DIR.mkdir(parents=True, exist_ok=True)
+        import time as _time
+        t_start = _time.perf_counter()
+        btc_1h = cache.get(("BTCUSDT", "1h"), [])
+        fixed_boundaries = None
+        if btc_1h:
+            n_b = len(btc_1h)
+            fixed_boundaries = {
+                "boundaryVersion": "fixed-utc-v1",
+                "trainStartMs": btc_1h[0].open_ms,
+                "trainEndMs": btc_1h[int(n_b * 0.50) - 1].open_ms,
+                "valStartMs": btc_1h[int(n_b * 0.50)].open_ms,
+                "valEndMs": btc_1h[int(n_b * 0.75) - 1].open_ms,
+                "oosStartMs": btc_1h[int(n_b * 0.75)].open_ms,
+                "oosEndMs": btc_1h[-1].open_ms,
+            }
+        t_snap0 = _time.perf_counter()
+        snapshot_manifest = er.create_snapshot_manifest(
+            "signal_engine_staging.market_candles",
+            cache,
+            rb.PERIOD_MS,
+            datetime.now(timezone.utc).isoformat(),
+            boundaries=fixed_boundaries,
+        )
+        t_snap_s = round(_time.perf_counter() - t_snap0, 3)
+
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         COMPLETION_DIR.mkdir(parents=True, exist_ok=True)
         jsonl_path = OUT_DIR / "trade_evidence.jsonl"
@@ -595,6 +675,8 @@ def main() -> int:
         recon_exceptions: list[dict[str, Any]] = []
         manual_fixtures: list[dict[str, Any]] = []
         recon_counts: dict[str, int] = {}
+        mfe_status_counts: dict[str, int] = {}
+        mae_status_counts: dict[str, int] = {}
         exit_regime_counts: dict[str, int] = {}
         total_trades_exported = 0
         mfe_reconstructed = 0
@@ -636,6 +718,10 @@ def main() -> int:
 
                     rs = rec["reconstructionStatus"]
                     recon_counts[rs] = recon_counts.get(rs, 0) + 1
+                    ms = rec.get("mfeStatus", "UNAVAILABLE")
+                    mas = rec.get("maeStatus", "UNAVAILABLE")
+                    mfe_status_counts[ms] = mfe_status_counts.get(ms, 0) + 1
+                    mae_status_counts[mas] = mae_status_counts.get(mas, 0) + 1
                     if rec["mfeR"] is not None:
                         mfe_reconstructed += 1
                     if rec["maeR"] is not None:
@@ -814,7 +900,38 @@ def main() -> int:
             "strategiesCount": len(import_rows),
             "totalRawTrades": total_trades_exported,
         })
-        print(f"Trade evidence programme complete: {len(import_rows)} strategies, {total_trades_exported} raw trades, sha256={jsonl_hash}")
+
+        total_elapsed_s = round(_time.perf_counter() - t_start, 3)
+        atomic_write_json(RELIABILITY_DIR / "snapshot_manifest.json", snapshot_manifest)
+        atomic_write_json(RELIABILITY_DIR / "evaluation_boundary_manifest.json", {
+            "generatedAt": now_iso,
+            "snapshotId": snapshot_manifest["snapshotId"],
+            "snapshotChecksum": snapshot_manifest["snapshotChecksum"],
+            "boundaries": fixed_boundaries,
+        })
+        atomic_write_json(RELIABILITY_DIR / "excursion_coverage.json", {
+            "generatedAt": now_iso,
+            "excursionVersion": EXCURSION_VERSION,
+            "totalTrades": total_trades_exported,
+            "mfeStatusCounts": mfe_status_counts,
+            "maeStatusCounts": mae_status_counts,
+            "mfeExactPct": pct_total(mfe_status_counts.get("EXACT", 0)),
+            "mfeBoundedPct": pct_total(mfe_status_counts.get("BOUNDED", 0)),
+            "mfeAmbiguousPct": pct_total(mfe_status_counts.get("AMBIGUOUS", 0)),
+            "maeExactPct": pct_total(mae_status_counts.get("EXACT", 0)),
+            "maeBoundedPct": pct_total(mae_status_counts.get("BOUNDED", 0)),
+            "maeAmbiguousPct": pct_total(mae_status_counts.get("AMBIGUOUS", 0)),
+            "exitRegimeCoveragePct": pct_total(exit_regime_reconstructed),
+        })
+        atomic_write_json(RELIABILITY_DIR / "performance_benchmark.json", {
+            "generatedAt": now_iso,
+            "totalTrades": total_trades_exported,
+            "strategies": len(import_rows),
+            "snapshotHashingSeconds": t_snap_s,
+            "totalPipelineSeconds": total_elapsed_s,
+            "preflightAfterStart": bf.check_preflight()[1],
+        })
+        print(f"Trade evidence programme complete: {len(import_rows)} strategies, {total_trades_exported} raw trades, sha256={jsonl_hash}, snap={snapshot_manifest['snapshotId']}")
         return 0
     finally:
         fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
