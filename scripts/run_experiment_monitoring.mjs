@@ -37,22 +37,43 @@ function readCrontabLines() {
   }
 }
 
+function sanitizeErrorMessage(err) {
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw
+    .replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, "postgresql://[REDACTED]")
+    .replace(/(password|passwd|secret|token|apikey|api_key)\s*[:=]\s*[^\s,;'"&]+/gi, "$1=[REDACTED]");
+}
+
 export async function runExperimentMonitoring(options = {}) {
   const nowMs = options.nowMs ?? Date.now();
   const triggerSource = options.triggerSource ?? "scheduled_cron";
   const cronLines = options.cronLines ?? readCrontabLines();
+  const hourBucket = new Date(nowMs).toISOString().slice(0, 13); // idempotent per UTC hour bucket
+  const runKey = options.runKey ?? `mon:${EXPERIMENT_MONITORING_VERSION}:${hourBucket}:${triggerSource}`;
+  const reportDateUtc = new Date(nowMs).toISOString().slice(0, 10);
+  const deps = {
+    getForwardExperimentDb,
+    listForwardSignalsDb,
+    listForwardDailySnapshotsDb,
+    listExperimentAssessmentsDb,
+    insertMonitoringRunIdempotentDb,
+    upsertMonitoringDailyReportDb,
+    outDir: OUT_DIR,
+    ...(options.deps ?? {})
+  };
 
   const assessments = [];
-  for (const profile of DEFAULT_MONITORED_EXPERIMENT_REGISTRY) {
-    const [exp, signals, snapshots, prevRows] = await Promise.all([
-      getForwardExperimentDb(profile.experimentId),
-      listForwardSignalsDb(profile.experimentId, 500),
-      listForwardDailySnapshotsDb(profile.experimentId, 180),
-      listExperimentAssessmentsDb(profile.experimentId, 1)
-    ]);
+  try {
+    for (const profile of DEFAULT_MONITORED_EXPERIMENT_REGISTRY) {
+      const [exp, signals, snapshots, prevRows] = await Promise.all([
+        deps.getForwardExperimentDb(profile.experimentId),
+        deps.listForwardSignalsDb(profile.experimentId, 500),
+        deps.listForwardDailySnapshotsDb(profile.experimentId, 180),
+        deps.listExperimentAssessmentsDb(profile.experimentId, 1)
+      ]);
 
-    const cronPresent = cronLines.some((l) => l.includes(profile.scriptPath));
-    const scriptAvailable = fs.existsSync(path.join(ROOT, profile.scriptPath));
+      const cronPresent = cronLines.some((l) => l.includes(profile.scriptPath));
+      const scriptAvailable = fs.existsSync(path.join(ROOT, profile.scriptPath));
 
     const mappedSignals = signals.map((s) => ({
       signalKey: s.signalKey,
@@ -93,33 +114,44 @@ export async function runExperimentMonitoring(options = {}) {
         }
       : null;
 
-    assessments.push(
-      assessExperimentMonitoring({
-        profile,
-        nowMs,
-        registered: Boolean(exp),
-        registrationId: exp?.id ?? null,
-        observedState: exp?.state ?? null,
-        observedConfigHash: exp?.configurationHash ?? null,
-        startedAtMs: exp?.startedAt ? new Date(exp.startedAt).getTime() : null,
-        lastEvaluationAtMs: exp?.lastEvaluationAt ? new Date(exp.lastEvaluationAt).getTime() : null,
-        lastOutcomeAtMs: exp?.lastOutcomeAt ? new Date(exp.lastOutcomeAt).getTime() : null,
-        cronPresent,
-        scriptAvailable,
-        signals: mappedSignals,
-        snapshots: mappedSnapshots,
-        previousAssessment: prev
-      })
-    );
+      assessments.push(
+        assessExperimentMonitoring({
+          profile,
+          nowMs,
+          registered: Boolean(exp),
+          registrationId: exp?.id ?? null,
+          observedState: exp?.state ?? null,
+          observedConfigHash: exp?.configurationHash ?? null,
+          startedAtMs: exp?.startedAt ? new Date(exp.startedAt).getTime() : null,
+          lastEvaluationAtMs: exp?.lastEvaluationAt ? new Date(exp.lastEvaluationAt).getTime() : null,
+          lastOutcomeAtMs: exp?.lastOutcomeAt ? new Date(exp.lastOutcomeAt).getTime() : null,
+          cronPresent,
+          scriptAvailable,
+          signals: mappedSignals,
+          snapshots: mappedSnapshots,
+          previousAssessment: prev
+        })
+      );
+    }
+  } catch (err) {
+    return {
+      persisted: false,
+      persistenceStatus: "READ_FAILURE",
+      runId: null,
+      existingRunId: null,
+      runKey,
+      overallStatus: "READ_FAILURE",
+      experimentsChecked: 0,
+      reportDateUtc,
+      error: sanitizeErrorMessage(err)
+    };
   }
 
   const report = buildDailyExperimentReport(assessments, nowMs);
-  const hourBucket = new Date(nowMs).toISOString().slice(0, 13); // idempotent per UTC hour bucket
-  const runKey = options.runKey ?? `mon:${EXPERIMENT_MONITORING_VERSION}:${hourBucket}:${triggerSource}`;
 
   let persistedRun;
   try {
-    persistedRun = await insertMonitoringRunIdempotentDb({
+    persistedRun = await deps.insertMonitoringRunIdempotentDb({
       runKey,
       monitoringVersion: EXPERIMENT_MONITORING_VERSION,
       triggerSource,
@@ -152,7 +184,7 @@ export async function runExperimentMonitoring(options = {}) {
       throw new Error(`Monitoring run neither inserted nor found for runKey=${runKey}`);
     }
 
-    await upsertMonitoringDailyReportDb({
+    await deps.upsertMonitoringDailyReportDb({
       reportDateUtc: report.reportDateUtc,
       monitoringVersion: EXPERIMENT_MONITORING_VERSION,
       overallStatus: report.overallStatus,
@@ -169,12 +201,12 @@ export async function runExperimentMonitoring(options = {}) {
       overallStatus: "PERSISTENCE_FAILURE",
       experimentsChecked: assessments.length,
       reportDateUtc: report.reportDateUtc,
-      error: err instanceof Error ? err.message : String(err)
+      error: sanitizeErrorMessage(err)
     };
   }
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUT_DIR, "latest_monitoring_report.json"), JSON.stringify(report, null, 2) + "\n");
+  fs.mkdirSync(deps.outDir, { recursive: true });
+  fs.writeFileSync(path.join(deps.outDir, "latest_monitoring_report.json"), JSON.stringify(report, null, 2) + "\n");
 
   const persistenceStatus = persistedRun.inserted ? "PERSISTED" : "IDEMPOTENT_DUPLICATE";
   return {
@@ -229,7 +261,7 @@ if (isCli) {
   try {
     const res = await runExperimentMonitoring({ triggerSource: process.env.MONITOR_TRIGGER ?? "scheduled_cron" });
     console.log(JSON.stringify(res));
-    if (res.persistenceStatus === "PERSISTENCE_FAILURE") {
+    if (res.persistenceStatus === "PERSISTENCE_FAILURE" || res.persistenceStatus === "READ_FAILURE") {
       process.exitCode = 1;
     }
   } finally {
