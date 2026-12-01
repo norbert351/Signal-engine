@@ -1336,9 +1336,12 @@ export class DashboardController {
     const clusters = readJson("research/trade_evidence_programme/cluster_assignment_report.json");
     const stats = readJson("research/trade_evidence_programme/cluster_adjusted_statistics.json");
     const regimes = readJson("research/trade_evidence_programme/regime_statistics.json");
+    const reconstructionCoverage = readJson("research/trade_evidence_completion/reconstruction_coverage.json");
+    const trackAExport = readJson("research/trade_evidence_completion/track_a_intraday_export.json");
+    const parityResults = readJson("research/trade_evidence_completion/parity_results.json");
 
     return {
-      version: "ng-trade-evidence-api-v1",
+      version: "ng-trade-evidence-api-v2",
       tradingExecution: false,
       hypotheticalOnly: true,
       actualUserAccountExposureKnown: false,
@@ -1348,7 +1351,17 @@ export class DashboardController {
       equityReplay: replay ?? { generatedAt: null, strategies: [] },
       clusterAssignments: clusters ?? { generatedAt: null, strategies: [] },
       clusterStatistics: stats ?? { generatedAt: null, strategies: [] },
-      regimeStatistics: regimes ?? { generatedAt: null, strategies: [] }
+      regimeStatistics: regimes ?? { generatedAt: null, strategies: [] },
+      reconstructionCoverage: reconstructionCoverage ?? {
+        totalTrades: 0,
+        mfeCoveragePct: 0,
+        maeCoveragePct: 0,
+        exitRegimeCoveragePct: 0,
+        reconstructionStatusCounts: {},
+        exitRegimeCounts: {}
+      },
+      trackAExport: trackAExport ?? { strategiesCount: 0, strategies: [] },
+      parityResults: parityResults ?? null
     };
   }
 
