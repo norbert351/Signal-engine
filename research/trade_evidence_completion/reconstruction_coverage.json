@@ -1,20 +1,21 @@
 {
-  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
-  "excursionVersion": "excursion-v1",
-  "totalTrades": 46021,
-  "mfeReconstructedCount": 46021,
-  "maeReconstructedCount": 46021,
-  "exitRegimeReconstructedCount": 46021,
-  "mfeCoveragePct": 100.0,
-  "maeCoveragePct": 100.0,
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
+  "excursionVersion": "excursion-v2",
+  "totalTrades": 46023,
+  "mfeReconstructedCount": 6560,
+  "maeReconstructedCount": 6560,
+  "exitRegimeReconstructedCount": 46023,
+  "mfeCoveragePct": 14.25,
+  "maeCoveragePct": 14.25,
   "exitRegimeCoveragePct": 100.0,
   "reconstructionStatusCounts": {
-    "RECONSTRUCTED": 46005,
+    "PARTIALLY_RECONSTRUCTED": 39447,
+    "RECONSTRUCTED": 6560,
     "INTRABAR_ORDER_AMBIGUOUS": 16
   },
   "exitRegimeCounts": {
-    "TREND_UP": 17333,
-    "TREND_DOWN": 19468,
+    "TREND_UP": 17334,
+    "TREND_DOWN": 19469,
     "RANGE": 9220
   }
 }

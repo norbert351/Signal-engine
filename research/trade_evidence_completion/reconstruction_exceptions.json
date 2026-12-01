@@ -1,150 +1,2406 @@
 {
-  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
-  "totalNonReconstructedOrAmbiguous": 16,
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
+  "totalNonReconstructedOrAmbiguous": 39463,
   "sampleExceptions": [
     {
-      "tradeId": "89d3e20483655f4a",
-      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
-      "symbol": "SUIUSDT",
-      "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
-    },
-    {
-      "tradeId": "0105352180d6d51e",
-      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
-      "symbol": "OPUSDT",
-      "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
-    },
-    {
-      "tradeId": "85900953205181c5",
-      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "tradeId": "98b4890367aa79e6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
       "symbol": "ADAUSDT",
       "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "6cfc3ea95f952fe9",
-      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "tradeId": "e64fe449488c6ed9",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9ab3ac9749f1a372",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f25071c3f27b0dbd",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "dc5441f802a2441b",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3a00f5882b920ec1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "4d8d17edab755f69",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7df4c132cc1b3425",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "43a0b66b26c4ba5b",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "304c8e720de9b846",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "43e6ce80c5088fa0",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "aceb49b218902455",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d392a33b988639b6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "74f4272c4c270985",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8ee4e60f6f6db482",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "537bcdca736de9e1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f86fb3038232a693",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d62221f83b728a9d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8ba3d00dfada256e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3ca18825956a121d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "560bd1e399f18004",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e7937a2ba4bc1c2d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "21789d868f9f286e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "129063e19b6aed00",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "4d38787a425e52f7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c2de2d16ec97d281",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "APTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8293e8efe250b2ea",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "55fdf906fb7cb3ed",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0234b9e9ebb98797",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "49534a9fd6301062",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "94c63ed3d7c665dc",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "228d27d9857c2815",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a29d8ad3e086d139",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "60e932bd112a8cf6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "21dc62efcaf48238",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c7dc15fcc556a7d1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "93209de9a3310605",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a7dac5b38173aa3e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f75b3f09c4d97de0",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0153ca8cfb834226",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7a0dcff0710d0d57",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ARBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2a387195450c74ff",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "03a425fe0fc6e806",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "973754640aec0249",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9d189e44fe8f945d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "51f83fca933f0eed",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c8571f2cf463ce12",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3e8b55b819d9da71",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d782452e9ad722cb",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9d6883757ebc863e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8a73175e0446cd3d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d78769e1a6404175",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d7fe298c75ddde09",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b6d3c4af685a8e8f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b5ff4eb619c3d5fe",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8e2534b40774d7e7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "5fd39bfa85b31f44",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0358968a40999971",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "143d8743e3a6c514",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b561feeb2b650560",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d1f03b4773f6469e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "75958739028c0dc0",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "1e1b31d39a016953",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "5512f4838f145ef4",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e3ab4cf27812f17d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2506402c9a924bf3",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a488a2546c06052a",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f963dd0bcd5790dc",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3bfb1028f22284dd",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "329560c3a337bcf3",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "dfe5b848ff3d1235",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c78b1138dcc78f7c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "1f61d40927018af9",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "13f09db7effac628",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d9e03453ad9556ac",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ed5a367463c7e556",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a4bddf1896bc5d62",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "aebbb613dc068a01",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9b27a4a9b07e67f4",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "770e326b6455b59f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f90402861aab166f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "53c730a7ae540d77",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2b16b800f7df830e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f3baadd6d6d3a4b9",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b106f182d20201c9",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c63744b9d1e92762",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2afda16b01486df8",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "df812a200b726abe",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f51a72bc03eeb7c6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "386282a32c6a28a7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "dd0cf294ec1483a1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "35d241bd70d38e71",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "cd51b6422fb9ec9e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "20eb1e77d76bf424",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "29cbfd40135e43a1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8cc7e76a4d19cf8b",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3645e02cd1e42551",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8043580ef2d70c2a",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a1b33c662dc4ec59",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9214b813d7b7d46e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "1bdfd4a6cdd4ad14",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3bea9f6e17897cca",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7267f201abffee46",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "634531dfe150f324",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "1caf0499bae8cbda",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e19bcc9df0d0a1b2",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "65522f4e5aa04f9e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f20ffa3b3e7703a4",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "d575da6589657dd6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f68ea4edb66633ad",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "5b1c801875986cb0",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b0bba5c7470cede8",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c60d767327049982",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "02f6a5cf83ee463c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e25d0e93151f4f8f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7b4f65b72a548b02",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "337b4e24500ab617",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e1206525c8472c8a",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0d659d2219b5945f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "bbd8bf783a1e6f97",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e216e763b0fb9dcc",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "52c0f28ec078f792",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "055c22eae88cac19",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "943638b940e5de1f",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "62df86ca7961a1ae",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ad926c93473aa8ef",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "26065ebe70685f5d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "6f05367e1acbe4d1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8f1c3389819a34a7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "11765ab332106f8c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e97fcef529049999",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "913647dfdcdd2da2",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a9e309c45bc26d71",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f037825edfd68ce5",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e849713b4717c783",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
       "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "1255dbf43ca394aa",
-      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
-      "symbol": "AVAXUSDT",
+      "tradeId": "32b818bb3d0dc894",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "b39e6c739fd12016",
-      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
-      "symbol": "BCHUSDT",
+      "tradeId": "3d8ebcaac041d536",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
       "timeframe": "1h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "b251ec7431a54b12",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
-      "symbol": "ARBUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "c6b79ee63b45de0c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "3821c3b819108ba5",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
-      "symbol": "BCHUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "35ed4416ec0c5016",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "9d05af12d5f3673a",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "tradeId": "47efe9844f1e5944",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "93b8477f3c67c71d",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a3dde6077cfdead1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0e27d708eba2c666",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "cc32331bd0ff9485",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "babc22e76c23e4b9",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2b600c6f1777297c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8d5edeb85bf76192",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ff889f5c5f74425c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2a4127c2097ba668",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "af79a2957cde42bd",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9a540951f4c8ba0c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2f169e6d2a190d6c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2ec114b13dd97ea7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c8c567726856cd24",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "4a7e3fa1158434ff",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b29f5fe8db655114",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0675b6daeae30616",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c62c85c9089b7bf4",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "4c0a2b887143a123",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "771481fc9107f7c5",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "506c954027160f96",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3f28f5aaf1dc8443",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8af21c29e2b85085",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ae9d24abc648ed55",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "76431d6c9d46d343",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "8cd562ffb95fbf6b",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "def761a7ed4f0439",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7564302f3a34fb52",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ea86f92989e28469",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "f6e640f525946196",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "1097bc3b0da20869",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "bbcc1c7218b365a1",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
       "symbol": "LTCUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "8b7e224d272c1355",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
-      "symbol": "SOLUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "730ff5c84e6834c7",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "8daaa8bec3ecf761",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
-      "symbol": "XRPUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "75117090437a0b84",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "d6176ae1e6dd5db3",
-      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
-      "symbol": "XRPUSDT",
-      "timeframe": "15m",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "45c36dd0649ef075",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "7502ed373a49340e",
-      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
-      "symbol": "AVAXUSDT",
-      "timeframe": "4h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "e69dcba31d168f72",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "aa5124ad0b0d31df",
-      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
-      "symbol": "ARBUSDT",
-      "timeframe": "4h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "c845af98f48b0ba6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "d3a6a96cab353575",
-      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
-      "symbol": "BCHUSDT",
-      "timeframe": "4h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "9ebdfd0e36d2e1b4",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     },
     {
-      "tradeId": "5e32e897fd857293",
-      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
-      "symbol": "TRXUSDT",
-      "timeframe": "4h",
-      "status": "INTRABAR_ORDER_AMBIGUOUS",
-      "ambiguityReason": "BOTH_SL_AND_TP_BREACHED_IN_EXIT_CANDLE",
-      "missingDataReasons": []
+      "tradeId": "b5d789a00e6cc6f6",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3083c3e3a6b0f533",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "82eacf6537d2b1c8",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "65b8ee92c6e17894",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "b386d0b2b58ac801",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "c7a589cff45912cc",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "a6d7952476a4b800",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "cc62428754345b61",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e0c51d1c6cf3dfaa",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "2d8f361a47e548ba",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "3ed570de39dc6983",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "7c3f20fe07a03c41",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "84f729f57ef61f36",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "533587d2ee84029c",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "91339761ff208ba8",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "0bbf8f243dbb7ffa",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "279d94f1fcb31b11",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "ed2b756bd5647b2e",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "9ea0d40c6dc17333",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "e51eec9f2fb2f20a",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "31d3e8d5d7e8ec69",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
+    },
+    {
+      "tradeId": "6136ad8e08adb3a8",
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "symbol": "NEARUSDT",
+      "timeframe": "1h",
+      "status": "PARTIALLY_RECONSTRUCTED",
+      "ambiguityReason": null,
+      "missingDataReasons": [
+        "MFE_UNAVAILABLE",
+        "MAE_UNAVAILABLE"
+      ]
     }
   ]
 }

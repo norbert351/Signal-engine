@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
+  "snapshotId": "snap-7ab03c9e35977f2d",
+  "snapshotChecksum": "7ab03c9e35977f2db9c88dbe15194b71916a3693cf810eac746de53089613d11",
+  "boundaries": {
+    "boundaryVersion": "fixed-utc-v1",
+    "trainStartMs": 1701378000000,
+    "trainEndMs": 1748725200000,
+    "valStartMs": 1748728800000,
+    "valEndMs": 1772402400000,
+    "oosStartMs": 1772406000000,
+    "oosEndMs": 1796079600000
+  }
+}

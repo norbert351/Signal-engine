@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
+  "excursionVersion": "excursion-v2",
+  "totalTrades": 46023,
+  "mfeStatusCounts": {
+    "BOUNDED": 39447,
+    "EXACT": 6560,
+    "AMBIGUOUS": 16
+  },
+  "maeStatusCounts": {
+    "BOUNDED": 39447,
+    "EXACT": 6560,
+    "AMBIGUOUS": 16
+  },
+  "mfeExactPct": 14.25,
+  "mfeBoundedPct": 85.71,
+  "mfeAmbiguousPct": 0.03,
+  "maeExactPct": 14.25,
+  "maeBoundedPct": 85.71,
+  "maeAmbiguousPct": 0.03,
+  "exitRegimeCoveragePct": 100.0
+}

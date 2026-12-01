@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
+  "totalTrades": 46023,
+  "strategies": 20,
+  "snapshotHashingSeconds": 10.258,
+  "totalPipelineSeconds": 242.132,
+  "preflightAfterStart": {
+    "avail_mb": 2464.2,
+    "mem_psi_avg10": 0.13,
+    "cpu_psi_avg60": 44.18
+  }
+}

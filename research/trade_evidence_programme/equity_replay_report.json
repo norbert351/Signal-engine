@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
   "hypotheticalOnly": true,
   "actualAccountExposureKnown": false,
   "strategies": [
@@ -53,9 +53,9 @@
       },
       "bySplit": {
         "OOS": {
-          "trades": 77,
-          "expectancyR": -0.2168,
-          "profitFactor": 0.6848
+          "trades": 76,
+          "expectancyR": -0.2055,
+          "profitFactor": 0.699
         },
         "TRAIN": {
           "trades": 165,
@@ -63,9 +63,9 @@
           "profitFactor": 0.8789
         },
         "VAL": {
-          "trades": 73,
-          "expectancyR": -0.1485,
-          "profitFactor": 0.7902
+          "trades": 74,
+          "expectancyR": -0.1611,
+          "profitFactor": 0.7741
         }
       },
       "reconciliation": {
@@ -93,15 +93,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 2208
       },
-      "finalEquityUsd": 4100.87,
-      "cumulativeNetR": -298.9526,
-      "cumulativeGrossR": -53.7133,
+      "finalEquityUsd": 4102.05,
+      "cumulativeNetR": -298.9239,
+      "cumulativeGrossR": -53.6841,
       "grossExpectancyR": -0.025,
       "netExpectancyR": -0.139,
       "profitFactor": 0.7975,
       "winRate": 0.3291,
       "maxDrawdownPct": 96.5608,
-      "maxDrawdownDurationHours": 26096.0,
+      "maxDrawdownDurationHours": 26097.0,
       "maxRecoveryDurationHours": 0.0,
       "maxConsecutiveLosses": 16,
       "maxConcurrentOpenObserved": 4,
@@ -125,9 +125,9 @@
       },
       "bySplit": {
         "OOS": {
-          "trades": 510,
-          "expectancyR": -0.1396,
-          "profitFactor": 0.7916
+          "trades": 509,
+          "expectancyR": -0.1445,
+          "profitFactor": 0.7847
         },
         "TRAIN": {
           "trades": 1142,
@@ -135,9 +135,9 @@
           "profitFactor": 0.7874
         },
         "VAL": {
-          "trades": 499,
-          "expectancyR": -0.1143,
-          "profitFactor": 0.8278
+          "trades": 500,
+          "expectancyR": -0.1094,
+          "profitFactor": 0.8349
         }
       },
       "reconciliation": {
@@ -237,15 +237,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 70
       },
-      "finalEquityUsd": 93209.53,
-      "cumulativeNetR": -4.4708,
-      "cumulativeGrossR": 12.7555,
-      "grossExpectancyR": 0.0668,
-      "netExpectancyR": -0.0234,
-      "profitFactor": 0.9688,
-      "winRate": 0.3037,
-      "maxDrawdownPct": 16.9714,
-      "maxDrawdownDurationHours": 14472.0,
+      "finalEquityUsd": 91035.74,
+      "cumulativeNetR": -6.8308,
+      "cumulativeGrossR": 10.3991,
+      "grossExpectancyR": 0.0544,
+      "netExpectancyR": -0.0358,
+      "profitFactor": 0.9527,
+      "winRate": 0.2932,
+      "maxDrawdownPct": 17.9299,
+      "maxDrawdownDurationHours": 14476.0,
       "maxRecoveryDurationHours": 3384.0,
       "maxConsecutiveLosses": 11,
       "maxConcurrentOpenObserved": 3,
@@ -258,8 +258,8 @@
         },
         "TREND_DOWN": {
           "trades": 79,
-          "expectancyR": 0.0546,
-          "profitFactor": 1.0748
+          "expectancyR": 0.0247,
+          "profitFactor": 1.0332
         },
         "TREND_UP": {
           "trades": 83,
@@ -270,8 +270,8 @@
       "bySplit": {
         "OOS": {
           "trades": 37,
-          "expectancyR": -0.1865,
-          "profitFactor": 0.7399
+          "expectancyR": -0.2503,
+          "profitFactor": 0.6655
         },
         "TRAIN": {
           "trades": 97,
@@ -288,7 +288,7 @@
         "expectedCappedTrades": 191,
         "expectedOverallExp20bps": -0.0226,
         "countMatch": true,
-        "expectancyDiffR": -0.0008
+        "expectancyDiffR": -0.0132
       }
     },
     {
@@ -309,13 +309,13 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 1317
       },
-      "finalEquityUsd": 161312.58,
-      "cumulativeNetR": 53.808,
-      "cumulativeGrossR": 90.0629,
-      "grossExpectancyR": 0.1857,
-      "netExpectancyR": 0.1109,
-      "profitFactor": 1.1687,
-      "winRate": 0.3629,
+      "finalEquityUsd": 159173.95,
+      "cumulativeNetR": 52.4728,
+      "cumulativeGrossR": 88.7292,
+      "grossExpectancyR": 0.1829,
+      "netExpectancyR": 0.1082,
+      "profitFactor": 1.1641,
+      "winRate": 0.3608,
       "maxDrawdownPct": 19.5352,
       "maxDrawdownDurationHours": 8996.0,
       "maxRecoveryDurationHours": 8996.0,
@@ -330,8 +330,8 @@
         },
         "TREND_DOWN": {
           "trades": 212,
-          "expectancyR": 0.0192,
-          "profitFactor": 1.029
+          "expectancyR": 0.0129,
+          "profitFactor": 1.0194
         },
         "TREND_UP": {
           "trades": 215,
@@ -342,8 +342,8 @@
       "bySplit": {
         "OOS": {
           "trades": 123,
-          "expectancyR": 0.1144,
-          "profitFactor": 1.1771
+          "expectancyR": 0.1036,
+          "profitFactor": 1.1589
         },
         "TRAIN": {
           "trades": 231,
@@ -360,7 +360,7 @@
         "expectedCappedTrades": 485,
         "expectedOverallExp20bps": 0.1106,
         "countMatch": true,
-        "expectancyDiffR": 0.0003
+        "expectancyDiffR": -0.0024
       }
     },
     {
@@ -381,15 +381,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 530
       },
-      "finalEquityUsd": 95277.92,
-      "cumulativeNetR": 0.1003,
-      "cumulativeGrossR": 32.592,
-      "grossExpectancyR": 0.0871,
-      "netExpectancyR": 0.0003,
-      "profitFactor": 1.0004,
+      "finalEquityUsd": 94339.25,
+      "cumulativeNetR": -0.8838,
+      "cumulativeGrossR": 31.6098,
+      "grossExpectancyR": 0.0845,
+      "netExpectancyR": -0.0024,
+      "profitFactor": 0.9968,
       "winRate": 0.3075,
       "maxDrawdownPct": 31.5096,
-      "maxDrawdownDurationHours": 17444.0,
+      "maxDrawdownDurationHours": 17448.0,
       "maxRecoveryDurationHours": 1528.0,
       "maxConsecutiveLosses": 18,
       "maxConcurrentOpenObserved": 4,
@@ -402,8 +402,8 @@
         },
         "TREND_DOWN": {
           "trades": 154,
-          "expectancyR": 0.0116,
-          "profitFactor": 1.0165
+          "expectancyR": 0.0052,
+          "profitFactor": 1.0073
         },
         "TREND_UP": {
           "trades": 170,
@@ -414,8 +414,8 @@
       "bySplit": {
         "OOS": {
           "trades": 87,
-          "expectancyR": -0.047,
-          "profitFactor": 0.9332
+          "expectancyR": -0.0583,
+          "profitFactor": 0.9185
         },
         "TRAIN": {
           "trades": 179,
@@ -432,7 +432,7 @@
         "expectedCappedTrades": 374,
         "expectedOverallExp20bps": -0.0002,
         "countMatch": true,
-        "expectancyDiffR": 0.0005
+        "expectancyDiffR": -0.0022
       }
     },
     {
@@ -453,12 +453,12 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 128
       },
-      "finalEquityUsd": 120288.96,
-      "cumulativeNetR": 19.4774,
-      "cumulativeGrossR": 24.5484,
-      "grossExpectancyR": 0.3558,
-      "netExpectancyR": 0.2823,
-      "profitFactor": 1.4709,
+      "finalEquityUsd": 120230.85,
+      "cumulativeNetR": 19.428,
+      "cumulativeGrossR": 24.5022,
+      "grossExpectancyR": 0.3551,
+      "netExpectancyR": 0.2816,
+      "profitFactor": 1.4698,
       "winRate": 0.4203,
       "maxDrawdownPct": 10.908,
       "maxDrawdownDurationHours": 6240.0,
@@ -474,8 +474,8 @@
         },
         "TREND_DOWN": {
           "trades": 19,
-          "expectancyR": 0.271,
-          "profitFactor": 1.4861
+          "expectancyR": 0.2684,
+          "profitFactor": 1.4814
         },
         "TREND_UP": {
           "trades": 37,
@@ -486,8 +486,8 @@
       "bySplit": {
         "OOS": {
           "trades": 20,
-          "expectancyR": 0.447,
-          "profitFactor": 1.772
+          "expectancyR": 0.4445,
+          "profitFactor": 1.7677
         },
         "TRAIN": {
           "trades": 35,
@@ -504,7 +504,7 @@
         "expectedCappedTrades": 69,
         "expectedOverallExp20bps": 0.2823,
         "countMatch": true,
-        "expectancyDiffR": 0.0
+        "expectancyDiffR": -0.0007
       }
     },
     {
@@ -519,21 +519,21 @@
         "maxConcurrentOpen": 5,
         "maxSameDirection": 2
       },
-      "inputTradeCount": 121,
+      "inputTradeCount": 122,
       "acceptedTradeCount": 56,
-      "excludedTradeCount": 65,
+      "excludedTradeCount": 66,
       "exclusionReasons": {
-        "PORTFOLIO_SAME_DIRECTION_CAP": 65
+        "PORTFOLIO_SAME_DIRECTION_CAP": 66
       },
-      "finalEquityUsd": 115707.88,
-      "cumulativeNetR": 15.1332,
-      "cumulativeGrossR": 19.4399,
-      "grossExpectancyR": 0.3471,
-      "netExpectancyR": 0.2702,
-      "profitFactor": 1.6139,
+      "finalEquityUsd": 115495.24,
+      "cumulativeNetR": 14.9476,
+      "cumulativeGrossR": 19.2575,
+      "grossExpectancyR": 0.3439,
+      "netExpectancyR": 0.2669,
+      "profitFactor": 1.6049,
       "winRate": 0.4643,
       "maxDrawdownPct": 7.0097,
-      "maxDrawdownDurationHours": 7728.0,
+      "maxDrawdownDurationHours": 7752.0,
       "maxRecoveryDurationHours": 6360.0,
       "maxConsecutiveLosses": 6,
       "maxConcurrentOpenObserved": 4,
@@ -546,8 +546,8 @@
         },
         "TREND_DOWN": {
           "trades": 19,
-          "expectancyR": 0.2852,
-          "profitFactor": 1.9146
+          "expectancyR": 0.2754,
+          "profitFactor": 1.8746
         },
         "TREND_UP": {
           "trades": 31,
@@ -558,8 +558,8 @@
       "bySplit": {
         "OOS": {
           "trades": 15,
-          "expectancyR": 0.1326,
-          "profitFactor": 1.3336
+          "expectancyR": 0.1202,
+          "profitFactor": 1.2995
         },
         "TRAIN": {
           "trades": 27,
@@ -576,7 +576,7 @@
         "expectedCappedTrades": 56,
         "expectedOverallExp20bps": 0.2702,
         "countMatch": true,
-        "expectancyDiffR": 0.0
+        "expectancyDiffR": -0.0033
       }
     },
     {
@@ -629,9 +629,9 @@
       },
       "bySplit": {
         "OOS": {
-          "trades": 36,
-          "expectancyR": -0.1709,
-          "profitFactor": 0.7401
+          "trades": 35,
+          "expectancyR": -0.1449,
+          "profitFactor": 0.7756
         },
         "TRAIN": {
           "trades": 99,
@@ -639,9 +639,9 @@
           "profitFactor": 0.9349
         },
         "VAL": {
-          "trades": 32,
-          "expectancyR": -0.3199,
-          "profitFactor": 0.6056
+          "trades": 33,
+          "expectancyR": -0.343,
+          "profitFactor": 0.5814
         }
       },
       "reconciliation": {
@@ -669,15 +669,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 3867
       },
-      "finalEquityUsd": 8995.9,
-      "cumulativeNetR": -220.4217,
-      "cumulativeGrossR": -4.1124,
-      "grossExpectancyR": -0.002,
-      "netExpectancyR": -0.1047,
-      "profitFactor": 0.8449,
+      "finalEquityUsd": 8960.58,
+      "cumulativeNetR": -220.8112,
+      "cumulativeGrossR": -4.5008,
+      "grossExpectancyR": -0.0021,
+      "netExpectancyR": -0.1048,
+      "profitFactor": 0.8447,
       "winRate": 0.34,
       "maxDrawdownPct": 92.6682,
-      "maxDrawdownDurationHours": 25650.0,
+      "maxDrawdownDurationHours": 25651.0,
       "maxRecoveryDurationHours": 299.0,
       "maxConsecutiveLosses": 15,
       "maxConcurrentOpenObserved": 4,
@@ -691,19 +691,19 @@
         "TREND_DOWN": {
           "trades": 871,
           "expectancyR": -0.0659,
-          "profitFactor": 0.899
+          "profitFactor": 0.8991
         },
         "TREND_UP": {
           "trades": 840,
-          "expectancyR": -0.1244,
-          "profitFactor": 0.8157
+          "expectancyR": -0.1249,
+          "profitFactor": 0.815
         }
       },
       "bySplit": {
         "OOS": {
           "trades": 496,
-          "expectancyR": -0.1451,
-          "profitFactor": 0.7842
+          "expectancyR": -0.1459,
+          "profitFactor": 0.7833
         },
         "TRAIN": {
           "trades": 1117,
@@ -720,7 +720,7 @@
         "expectedCappedTrades": 2104,
         "expectedOverallExp20bps": -0.1039,
         "countMatch": false,
-        "expectancyDiffR": -0.0008
+        "expectancyDiffR": -0.0009
       }
     },
     {
@@ -741,15 +741,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 2580
       },
-      "finalEquityUsd": 22039.91,
-      "cumulativeNetR": -133.7859,
-      "cumulativeGrossR": 63.2788,
-      "grossExpectancyR": 0.0356,
-      "netExpectancyR": -0.0752,
-      "profitFactor": 0.8907,
+      "finalEquityUsd": 22074.99,
+      "cumulativeNetR": -133.6253,
+      "cumulativeGrossR": 63.4403,
+      "grossExpectancyR": 0.0357,
+      "netExpectancyR": -0.0751,
+      "profitFactor": 0.8909,
       "winRate": 0.3479,
       "maxDrawdownPct": 81.0221,
-      "maxDrawdownDurationHours": 16562.0,
+      "maxDrawdownDurationHours": 16563.0,
       "maxRecoveryDurationHours": 9076.0,
       "maxConsecutiveLosses": 21,
       "maxConcurrentOpenObserved": 4,
@@ -762,8 +762,8 @@
         },
         "TREND_DOWN": {
           "trades": 766,
-          "expectancyR": 0.0097,
-          "profitFactor": 1.0148
+          "expectancyR": 0.0099,
+          "profitFactor": 1.0151
         },
         "TREND_UP": {
           "trades": 752,
@@ -774,8 +774,8 @@
       "bySplit": {
         "OOS": {
           "trades": 429,
-          "expectancyR": -0.1404,
-          "profitFactor": 0.7991
+          "expectancyR": -0.1401,
+          "profitFactor": 0.7997
         },
         "TRAIN": {
           "trades": 954,
@@ -792,7 +792,7 @@
         "expectedCappedTrades": 1779,
         "expectedOverallExp20bps": -0.0758,
         "countMatch": true,
-        "expectancyDiffR": 0.0006
+        "expectancyDiffR": 0.0007
       }
     },
     {
@@ -813,15 +813,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 5426
       },
-      "finalEquityUsd": 10021.7,
-      "cumulativeNetR": -209.3131,
-      "cumulativeGrossR": 56.5056,
-      "grossExpectancyR": 0.0206,
-      "netExpectancyR": -0.0764,
-      "profitFactor": 0.8717,
+      "finalEquityUsd": 9972.19,
+      "cumulativeNetR": -209.8041,
+      "cumulativeGrossR": 56.0153,
+      "grossExpectancyR": 0.0204,
+      "netExpectancyR": -0.0765,
+      "profitFactor": 0.8715,
       "winRate": 0.3842,
       "maxDrawdownPct": 91.3205,
-      "maxDrawdownDurationHours": 26000.0,
+      "maxDrawdownDurationHours": 26001.0,
       "maxRecoveryDurationHours": 66.0,
       "maxConsecutiveLosses": 16,
       "maxConcurrentOpenObserved": 4,
@@ -834,8 +834,8 @@
         },
         "TREND_DOWN": {
           "trades": 1120,
-          "expectancyR": 0.0013,
-          "profitFactor": 1.0024
+          "expectancyR": 0.0009,
+          "profitFactor": 1.0016
         },
         "TREND_UP": {
           "trades": 1115,
@@ -845,9 +845,9 @@
       },
       "bySplit": {
         "OOS": {
-          "trades": 682,
-          "expectancyR": -0.1034,
-          "profitFactor": 0.832
+          "trades": 681,
+          "expectancyR": -0.107,
+          "profitFactor": 0.8265
         },
         "TRAIN": {
           "trades": 1404,
@@ -855,16 +855,16 @@
           "profitFactor": 0.8725
         },
         "VAL": {
-          "trades": 655,
-          "expectancyR": -0.0499,
-          "profitFactor": 0.9139
+          "trades": 656,
+          "expectancyR": -0.047,
+          "profitFactor": 0.9189
         }
       },
       "reconciliation": {
         "expectedCappedTrades": 2740,
         "expectedOverallExp20bps": -0.0746,
         "countMatch": false,
-        "expectancyDiffR": -0.0018
+        "expectancyDiffR": -0.0019
       }
     },
     {
@@ -885,15 +885,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 85
       },
-      "finalEquityUsd": 55430.02,
-      "cumulativeNetR": -54.3362,
-      "cumulativeGrossR": 20.9337,
-      "grossExpectancyR": 0.0501,
-      "netExpectancyR": -0.13,
-      "profitFactor": 0.8274,
+      "finalEquityUsd": 55785.38,
+      "cumulativeNetR": -53.69,
+      "cumulativeGrossR": 21.581,
+      "grossExpectancyR": 0.0516,
+      "netExpectancyR": -0.1284,
+      "profitFactor": 0.8295,
       "winRate": 0.3254,
       "maxDrawdownPct": 51.2194,
-      "maxDrawdownDurationHours": 16716.2,
+      "maxDrawdownDurationHours": 16717.0,
       "maxRecoveryDurationHours": 375.2,
       "maxConsecutiveLosses": 19,
       "maxConcurrentOpenObserved": 3,
@@ -901,8 +901,8 @@
       "perRegime": {
         "RANGE": {
           "trades": 64,
-          "expectancyR": -0.0082,
-          "profitFactor": 0.9879
+          "expectancyR": 0.0019,
+          "profitFactor": 1.0027
         },
         "TREND_DOWN": {
           "trades": 189,
@@ -918,8 +918,8 @@
       "bySplit": {
         "OOS": {
           "trades": 118,
-          "expectancyR": -0.2072,
-          "profitFactor": 0.7304
+          "expectancyR": -0.2017,
+          "profitFactor": 0.7375
         },
         "TRAIN": {
           "trades": 205,
@@ -936,7 +936,7 @@
         "expectedCappedTrades": 414,
         "expectedOverallExp20bps": -0.1331,
         "countMatch": false,
-        "expectancyDiffR": 0.0031
+        "expectancyDiffR": 0.0047
       }
     },
     {
@@ -1101,15 +1101,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 1337
       },
-      "finalEquityUsd": 106498.73,
-      "cumulativeNetR": 12.2905,
-      "cumulativeGrossR": 52.8433,
+      "finalEquityUsd": 106472.44,
+      "cumulativeNetR": 12.2696,
+      "cumulativeGrossR": 52.8258,
       "grossExpectancyR": 0.1042,
       "netExpectancyR": 0.0242,
-      "profitFactor": 1.0353,
+      "profitFactor": 1.0352,
       "winRate": 0.3471,
       "maxDrawdownPct": 20.6167,
-      "maxDrawdownDurationHours": 17136.0,
+      "maxDrawdownDurationHours": 17140.0,
       "maxRecoveryDurationHours": 6020.0,
       "maxConsecutiveLosses": 10,
       "maxConcurrentOpenObserved": 4,
@@ -1117,13 +1117,13 @@
       "perRegime": {
         "RANGE": {
           "trades": 51,
-          "expectancyR": 0.0013,
-          "profitFactor": 1.0018
+          "expectancyR": 0.0098,
+          "profitFactor": 1.0134
         },
         "TREND_DOWN": {
           "trades": 222,
-          "expectancyR": -0.0178,
-          "profitFactor": 0.9738
+          "expectancyR": -0.0199,
+          "profitFactor": 0.9707
         },
         "TREND_UP": {
           "trades": 234,
@@ -1134,8 +1134,8 @@
       "bySplit": {
         "OOS": {
           "trades": 123,
-          "expectancyR": -0.0478,
-          "profitFactor": 0.9322
+          "expectancyR": -0.048,
+          "profitFactor": 0.932
         },
         "TRAIN": {
           "trades": 242,
@@ -1173,15 +1173,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 885
       },
-      "finalEquityUsd": 95678.5,
-      "cumulativeNetR": -0.0546,
-      "cumulativeGrossR": 28.8262,
-      "grossExpectancyR": 0.0775,
-      "netExpectancyR": -0.0001,
-      "profitFactor": 0.9998,
+      "finalEquityUsd": 95286.94,
+      "cumulativeNetR": -0.4671,
+      "cumulativeGrossR": 28.4146,
+      "grossExpectancyR": 0.0764,
+      "netExpectancyR": -0.0013,
+      "profitFactor": 0.9981,
       "winRate": 0.3495,
       "maxDrawdownPct": 30.3629,
-      "maxDrawdownDurationHours": 23060.0,
+      "maxDrawdownDurationHours": 23064.0,
       "maxRecoveryDurationHours": 1460.0,
       "maxConsecutiveLosses": 14,
       "maxConcurrentOpenObserved": 4,
@@ -1194,8 +1194,8 @@
         },
         "TREND_DOWN": {
           "trades": 152,
-          "expectancyR": -0.0748,
-          "profitFactor": 0.8906
+          "expectancyR": -0.0775,
+          "profitFactor": 0.8866
         },
         "TREND_UP": {
           "trades": 164,
@@ -1206,8 +1206,8 @@
       "bySplit": {
         "OOS": {
           "trades": 83,
-          "expectancyR": 0.1609,
-          "profitFactor": 1.2724
+          "expectancyR": 0.156,
+          "profitFactor": 1.264
         },
         "TRAIN": {
           "trades": 184,
@@ -1224,7 +1224,7 @@
         "expectedCappedTrades": 372,
         "expectedOverallExp20bps": -0.0013,
         "countMatch": true,
-        "expectancyDiffR": 0.0012
+        "expectancyDiffR": 0.0
       }
     },
     {
@@ -1245,15 +1245,15 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 1707
       },
-      "finalEquityUsd": 75072.87,
-      "cumulativeNetR": -21.0359,
-      "cumulativeGrossR": 25.9328,
-      "grossExpectancyR": 0.0406,
-      "netExpectancyR": -0.0329,
-      "profitFactor": 0.9545,
+      "finalEquityUsd": 75400.01,
+      "cumulativeNetR": -20.5967,
+      "cumulativeGrossR": 26.3746,
+      "grossExpectancyR": 0.0413,
+      "netExpectancyR": -0.0322,
+      "profitFactor": 0.9554,
       "winRate": 0.3099,
       "maxDrawdownPct": 35.4579,
-      "maxDrawdownDurationHours": 25652.0,
+      "maxDrawdownDurationHours": 25656.0,
       "maxRecoveryDurationHours": 244.0,
       "maxConsecutiveLosses": 16,
       "maxConcurrentOpenObserved": 4,
@@ -1261,8 +1261,8 @@
       "perRegime": {
         "RANGE": {
           "trades": 126,
-          "expectancyR": -0.1109,
-          "profitFactor": 0.8524
+          "expectancyR": -0.1075,
+          "profitFactor": 0.857
         },
         "TREND_DOWN": {
           "trades": 226,
@@ -1278,8 +1278,8 @@
       "bySplit": {
         "OOS": {
           "trades": 178,
-          "expectancyR": -0.1269,
-          "profitFactor": 0.8298
+          "expectancyR": -0.1245,
+          "profitFactor": 0.8331
         },
         "TRAIN": {
           "trades": 314,
@@ -1296,7 +1296,7 @@
         "expectedCappedTrades": 639,
         "expectedOverallExp20bps": -0.0338,
         "countMatch": true,
-        "expectancyDiffR": 0.0009
+        "expectancyDiffR": 0.0016
       }
     },
     {
@@ -1317,12 +1317,12 @@
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 295
       },
-      "finalEquityUsd": 133503.66,
-      "cumulativeNetR": 30.5003,
-      "cumulativeGrossR": 38.6036,
-      "grossExpectancyR": 0.3574,
-      "netExpectancyR": 0.2824,
-      "profitFactor": 1.4688,
+      "finalEquityUsd": 133042.0,
+      "cumulativeNetR": 30.1486,
+      "cumulativeGrossR": 38.2567,
+      "grossExpectancyR": 0.3542,
+      "netExpectancyR": 0.2792,
+      "profitFactor": 1.4634,
       "winRate": 0.4074,
       "maxDrawdownPct": 8.7235,
       "maxDrawdownDurationHours": 9384.0,
@@ -1333,13 +1333,13 @@
       "perRegime": {
         "RANGE": {
           "trades": 28,
-          "expectancyR": 0.4674,
-          "profitFactor": 1.8134
+          "expectancyR": 0.4631,
+          "profitFactor": 1.8059
         },
         "TREND_DOWN": {
           "trades": 30,
-          "expectancyR": 0.327,
-          "profitFactor": 1.6014
+          "expectancyR": 0.3193,
+          "profitFactor": 1.5872
         },
         "TREND_UP": {
           "trades": 50,
@@ -1350,8 +1350,8 @@
       "bySplit": {
         "OOS": {
           "trades": 33,
-          "expectancyR": 0.5227,
-          "profitFactor": 1.9626
+          "expectancyR": 0.512,
+          "profitFactor": 1.943
         },
         "TRAIN": {
           "trades": 49,
@@ -1368,7 +1368,7 @@
         "expectedCappedTrades": 108,
         "expectedOverallExp20bps": 0.2828,
         "countMatch": true,
-        "expectancyDiffR": -0.0004
+        "expectancyDiffR": -0.0036
       }
     },
     {
@@ -1383,19 +1383,19 @@
         "maxConcurrentOpen": 5,
         "maxSameDirection": 2
       },
-      "inputTradeCount": 311,
-      "acceptedTradeCount": 99,
+      "inputTradeCount": 312,
+      "acceptedTradeCount": 100,
       "excludedTradeCount": 212,
       "exclusionReasons": {
         "PORTFOLIO_SAME_DIRECTION_CAP": 212
       },
-      "finalEquityUsd": 117439.56,
-      "cumulativeNetR": 16.9738,
-      "cumulativeGrossR": 23.8245,
-      "grossExpectancyR": 0.2407,
-      "netExpectancyR": 0.1715,
-      "profitFactor": 1.3393,
-      "winRate": 0.4747,
+      "finalEquityUsd": 117128.26,
+      "cumulativeNetR": 16.7068,
+      "cumulativeGrossR": 23.5752,
+      "grossExpectancyR": 0.2358,
+      "netExpectancyR": 0.1671,
+      "profitFactor": 1.3331,
+      "winRate": 0.47,
       "maxDrawdownPct": 6.2571,
       "maxDrawdownDurationHours": 9936.0,
       "maxRecoveryDurationHours": 10128.0,
@@ -1405,13 +1405,13 @@
       "perRegime": {
         "RANGE": {
           "trades": 18,
-          "expectancyR": 0.1929,
-          "profitFactor": 1.3294
+          "expectancyR": 0.1853,
+          "profitFactor": 1.3164
         },
         "TREND_DOWN": {
-          "trades": 31,
-          "expectancyR": 0.217,
-          "profitFactor": 1.5349
+          "trades": 32,
+          "expectancyR": 0.2062,
+          "profitFactor": 1.5192
         },
         "TREND_UP": {
           "trades": 50,
@@ -1421,9 +1421,9 @@
       },
       "bySplit": {
         "OOS": {
-          "trades": 28,
-          "expectancyR": 0.0431,
-          "profitFactor": 1.0708
+          "trades": 29,
+          "expectancyR": 0.0324,
+          "profitFactor": 1.0548
         },
         "TRAIN": {
           "trades": 47,
@@ -1439,8 +1439,8 @@
       "reconciliation": {
         "expectedCappedTrades": 99,
         "expectedOverallExp20bps": 0.172,
-        "countMatch": true,
-        "expectancyDiffR": -0.0005
+        "countMatch": false,
+        "expectancyDiffR": -0.0049
       }
     }
   ]

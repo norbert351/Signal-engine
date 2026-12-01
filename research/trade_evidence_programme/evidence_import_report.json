@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T00:00:11.891296+00:00",
+  "generatedAt": "2026-12-01T00:38:25.063799+00:00",
   "strategies": [
     {
       "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
@@ -7,11 +7,11 @@
       "configHash": "acab8c2a8f9d512e",
       "rawTradesExported": 356,
       "admittedAfterCaps": 315,
-      "oosTradesAdmitted": 77,
+      "oosTradesAdmitted": 76,
       "historicalAggregateCappedTrades": 315,
       "historicalAggregateOosTrades": 77,
       "countMatchesAggregate": true,
-      "oosMatchesAggregate": true,
+      "oosMatchesAggregate": false,
       "expectancyDiff20bps": 0.0
     },
     {
@@ -20,11 +20,11 @@
       "configHash": "b8aab764e702dc80",
       "rawTradesExported": 4359,
       "admittedAfterCaps": 2151,
-      "oosTradesAdmitted": 510,
+      "oosTradesAdmitted": 509,
       "historicalAggregateCappedTrades": 2151,
       "historicalAggregateOosTrades": 510,
       "countMatchesAggregate": true,
-      "oosMatchesAggregate": true,
+      "oosMatchesAggregate": false,
       "expectancyDiff20bps": 0.0002
     },
     {
@@ -51,7 +51,7 @@
       "historicalAggregateOosTrades": 37,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": -0.0008
+      "expectancyDiff20bps": -0.0132
     },
     {
       "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
@@ -64,7 +64,7 @@
       "historicalAggregateOosTrades": 123,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": 0.0003
+      "expectancyDiff20bps": -0.0024
     },
     {
       "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
@@ -77,7 +77,7 @@
       "historicalAggregateOosTrades": 87,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": 0.0005
+      "expectancyDiff20bps": -0.0022
     },
     {
       "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
@@ -90,20 +90,20 @@
       "historicalAggregateOosTrades": 20,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": 0.0
+      "expectancyDiff20bps": -0.0007
     },
     {
       "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
       "track": "SWING",
       "configHash": "93e859eb2a4efcb9",
-      "rawTradesExported": 121,
+      "rawTradesExported": 122,
       "admittedAfterCaps": 56,
       "oosTradesAdmitted": 15,
       "historicalAggregateCappedTrades": 56,
       "historicalAggregateOosTrades": 15,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": 0.0
+      "expectancyDiff20bps": -0.0033
     },
     {
       "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
@@ -111,11 +111,11 @@
       "configHash": "0dec86bdd8f86d90",
       "rawTradesExported": 181,
       "admittedAfterCaps": 167,
-      "oosTradesAdmitted": 36,
+      "oosTradesAdmitted": 35,
       "historicalAggregateCappedTrades": 167,
       "historicalAggregateOosTrades": 36,
       "countMatchesAggregate": true,
-      "oosMatchesAggregate": true,
+      "oosMatchesAggregate": false,
       "expectancyDiff20bps": 0.0
     },
     {
@@ -129,7 +129,7 @@
       "historicalAggregateOosTrades": 496,
       "countMatchesAggregate": false,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": -0.0008
+      "expectancyDiff20bps": -0.0009
     },
     {
       "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
@@ -142,7 +142,7 @@
       "historicalAggregateOosTrades": 434,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": false,
-      "expectancyDiff20bps": 0.0006
+      "expectancyDiff20bps": 0.0007
     },
     {
       "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
@@ -150,12 +150,12 @@
       "configHash": "24edbb61f59439ed",
       "rawTradesExported": 8167,
       "admittedAfterCaps": 2741,
-      "oosTradesAdmitted": 682,
+      "oosTradesAdmitted": 681,
       "historicalAggregateCappedTrades": 2740,
       "historicalAggregateOosTrades": 684,
       "countMatchesAggregate": false,
       "oosMatchesAggregate": false,
-      "expectancyDiff20bps": -0.0018
+      "expectancyDiff20bps": -0.0019
     },
     {
       "strategyId": "NX-INTRA-15M-SWEEP-BMS-V1",
@@ -168,7 +168,7 @@
       "historicalAggregateOosTrades": 115,
       "countMatchesAggregate": false,
       "oosMatchesAggregate": false,
-      "expectancyDiff20bps": 0.0031
+      "expectancyDiff20bps": 0.0047
     },
     {
       "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
@@ -220,7 +220,7 @@
       "historicalAggregateOosTrades": 84,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": false,
-      "expectancyDiff20bps": 0.0012
+      "expectancyDiff20bps": 0.0
     },
     {
       "strategyId": "NX-SWING-4H-STAGE-REV-V1",
@@ -233,7 +233,7 @@
       "historicalAggregateOosTrades": 178,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": 0.0009
+      "expectancyDiff20bps": 0.0016
     },
     {
       "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
@@ -246,20 +246,20 @@
       "historicalAggregateOosTrades": 33,
       "countMatchesAggregate": true,
       "oosMatchesAggregate": true,
-      "expectancyDiff20bps": -0.0004
+      "expectancyDiff20bps": -0.0036
     },
     {
       "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
       "track": "TRACK_B_SWING",
       "configHash": "c41a6ddad4a03483",
-      "rawTradesExported": 311,
-      "admittedAfterCaps": 99,
-      "oosTradesAdmitted": 28,
+      "rawTradesExported": 312,
+      "admittedAfterCaps": 100,
+      "oosTradesAdmitted": 29,
       "historicalAggregateCappedTrades": 99,
       "historicalAggregateOosTrades": 28,
-      "countMatchesAggregate": true,
-      "oosMatchesAggregate": true,
-      "expectancyDiff20bps": -0.0005
+      "countMatchesAggregate": false,
+      "oosMatchesAggregate": false,
+      "expectancyDiff20bps": -0.0049
     }
   ]
 }
