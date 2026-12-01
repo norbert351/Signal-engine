@@ -16,3 +16,4 @@ __pycache__
 backups
 research/jobs
 research/trade_evidence_programme/trade_evidence.jsonl
+data/research-archive/

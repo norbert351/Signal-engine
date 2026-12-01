@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-01T00:57:13.981871+00:00",
+  "prngAlgorithm": "PCG32-XSH-RR",
+  "stress46023Trades": {
+    "prngAlgorithm": "PCG32-XSH-RR",
+    "prngVersion": "pcg32-v1",
+    "bootstrapSpecVersion": "boot-v1",
+    "seed": 42,
+    "seq": 1,
+    "iterations": 200,
+    "clusterCount": 1500,
+    "confidenceLevel": 0.95,
+    "mean": 0.099992,
+    "standardError": 5e-05,
+    "lowerBound": 0.099893,
+    "upperBound": 0.100073,
+    "sampledIndicesPreview": [
+      1281,
+      322,
+      4,
+      1229,
+      336,
+      1040,
+      930,
+      432,
+      15,
+      224,
+      1272,
+      1330,
+      651,
+      673,
+      442,
+      1160
+    ]
+  },
+  "runtimeSeconds": 0.656
+}

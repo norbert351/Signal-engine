@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-01T00:57:13.194677+00:00",
+  "excursionVersion": "excursion-v3-selective-1m",
+  "budget": {
+    "maxTrades": 500,
+    "max1mCandles": 100000,
+    "externalNetworkCalls": 0
+  },
+  "totalTradesInDataset": 46023,
+  "before": {
+    "exact": 6560,
+    "bounded": 39447,
+    "ambiguous": 16
+  },
+  "local1mSymbolsAvailable": 19,
+  "selectedFor1mResolution": 135,
+  "oneMinCandlesExamined": 100305,
+  "resolvedExactVia1m": 135,
+  "remainingBoundedInBatch": 0,
+  "failed1mValidation": 0,
+  "after": {
+    "exact": 6695,
+    "bounded": 39312,
+    "ambiguous": 16
+  },
+  "avgUncertaintyWidthBeforeR": 1.5509,
+  "avgUncertaintyWidthAfterR": 0.0,
+  "sampleResolvedTrades": [
+    {
+      "tradeId": "7aeb7bad8b277a49",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 4.6654,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.191,
+      "oneMinCandlesExamined": 647
+    },
+    {
+      "tradeId": "6a9b2228d88fca28",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 4.62,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.6399,
+      "oneMinCandlesExamined": 453
+    },
+    {
+      "tradeId": "5f16a37670fee951",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "OPUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 4.4019,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.9226,
+      "oneMinCandlesExamined": 442
+    },
+    {
+      "tradeId": "bc1726837ae76d8a",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "DOTUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 4.0661,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.7943,
+      "oneMinCandlesExamined": 442
+    },
+    {
+      "tradeId": "d00f26351365f6df",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "LINKUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 3.4897,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.414,
+      "oneMinCandlesExamined": 627
+    },
+    {
+      "tradeId": "5acb191904fd622e",
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "exitReason": "SL",
+      "beforeWidthR": 3.1589,
+      "resolvedMfeR": 0.1078,
+      "resolvedMaeR": 1.0,
+      "oneMinCandlesExamined": 57
+    },
+    {
+      "tradeId": "ae7b383b979800a5",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "BCHUSDT",
+      "timeframe": "15m",
+      "exitReason": "TP",
+      "beforeWidthR": 3.0991,
+      "resolvedMfeR": 2.5,
+      "resolvedMaeR": 0.3625,
+      "oneMinCandlesExamined": 970
+    },
+    {
+      "tradeId": "5383d5b1a6a0bbc1",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "exitReason": "TP",
+      "beforeWidthR": 3.0615,
+      "resolvedMfeR": 2.0,
+      "resolvedMaeR": 0.5234,
+      "oneMinCandlesExamined": 1552
+    },
+    {
+      "tradeId": "1cfbb66b71815262",
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "symbol": "DOGEUSDT",
+      "timeframe": "15m",
+      "exitReason": "SL",
+      "beforeWidthR": 2.7192,
+      "resolvedMfeR": 1.4919,
+      "resolvedMaeR": 1.0,
+      "oneMinCandlesExamined": 289
+    },
+    {
+      "tradeId": "9dfdde8d3507c81b",
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "symbol": "SUIUSDT",
+      "timeframe": "1h",
+      "exitReason": "TP",
+      "beforeWidthR": 2.7147,
+      "resolvedMfeR": 2.0,
+      "resolvedMaeR": 0.8375,
+      "oneMinCandlesExamined": 1134
+    }
+  ],
+  "stopReason": "ALL_LOCAL_HIGH_PRIORITY_ELIGIBLE_CANDIDATES_WITHIN_BUDGET_PROCESSED"
+}

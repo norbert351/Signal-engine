@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-01T00:55:51.089391+00:00",
+  "totalSnapshots": 1,
+  "verifiedSnapshots": 1,
+  "corruptSnapshots": 0,
+  "missingObjectSnapshots": 0,
+  "totalArchiveObjects": 1,
+  "referencedObjects": 1,
+  "orphanedObjects": [],
+  "orphanedCount": 0,
+  "totalCompressedBytes": 50817038,
+  "estimatedUncompressedBytes": 248056197,
+  "compressionRatio": 4.88,
+  "disk": {
+    "ok": true,
+    "freeGb": 17.86,
+    "minRequiredGb": 4.0,
+    "totalGb": 95.82
+  },
+  "cleanupDryRunNotice": "Operator authorization required; zero automatic deletions."
+}

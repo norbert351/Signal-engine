@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-01T00:57:44.834583+00:00",
+  "archiveSeconds": 176.522,
+  "selective1mSeconds": 81.998,
+  "bootstrapStressSeconds": 0.656,
+  "archiveReplaySeconds": 30.842,
+  "totalSeconds": 298.267,
+  "archiveHealth": {
+    "checkedAt": "2026-12-01T00:55:51.089391+00:00",
+    "totalSnapshots": 1,
+    "verifiedSnapshots": 1,
+    "corruptSnapshots": 0,
+    "missingObjectSnapshots": 0,
+    "totalArchiveObjects": 1,
+    "referencedObjects": 1,
+    "orphanedObjects": [],
+    "orphanedCount": 0,
+    "totalCompressedBytes": 50817038,
+    "estimatedUncompressedBytes": 248056197,
+    "compressionRatio": 4.88,
+    "disk": {
+      "ok": true,
+      "freeGb": 17.86,
+      "minRequiredGb": 4.0,
+      "totalGb": 95.82
+    },
+    "cleanupDryRunNotice": "Operator authorization required; zero automatic deletions."
+  },
+  "preflightEnd": {
+    "avail_mb": 3414.5,
+    "mem_psi_avg10": 0.0,
+    "cpu_psi_avg60": 50.14
+  }
+}

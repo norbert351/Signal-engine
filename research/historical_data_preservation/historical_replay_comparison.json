@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-01T00:57:44.096142+00:00",
+  "liveDatabaseConsulted": false,
+  "snapshotId": "snap-46d5ca6a3d242516",
+  "restoredRowCount": 1979192,
+  "restoredChecksum": "e27da445582d0b54bc988f37fa7f2e115145f6f36fdba3f0b45d54dffa5e7501",
+  "evaluations": [
+    {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "track": "TRACK_A_INTRADAY",
+      "liveDatabaseConsulted": false,
+      "snapshotId": "snap-46d5ca6a3d242516",
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 181,
+        "acceptedTrades": 167,
+        "netExpectancyR": -0.1233,
+        "maxDrawdownPct": 29.6159,
+        "clusterCount": 143,
+        "ci95": [
+          -0.3447,
+          0.1048
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 181,
+        "acceptedTrades": 167,
+        "netExpectancyR": -0.1233,
+        "maxDrawdownPct": 29.6159,
+        "clusterCount": 143,
+        "ci95": [
+          -0.3447,
+          0.1048
+        ]
+      }
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "track": "TRACK_B_SWING",
+      "liveDatabaseConsulted": false,
+      "snapshotId": "snap-46d5ca6a3d242516",
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 403,
+        "acceptedTrades": 108,
+        "netExpectancyR": 0.2792,
+        "maxDrawdownPct": 8.7235,
+        "clusterCount": 97,
+        "ci95": [
+          -0.0429,
+          0.6475
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 403,
+        "acceptedTrades": 108,
+        "netExpectancyR": 0.2792,
+        "maxDrawdownPct": 8.7235,
+        "clusterCount": 97,
+        "ci95": [
+          -0.0429,
+          0.6475
+        ]
+      }
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "track": "SIGNAL_QUALITY",
+      "liveDatabaseConsulted": false,
+      "snapshotId": "snap-46d5ca6a3d242516",
+      "reproducibilityStatus": "FULLY_REPRODUCIBLE",
+      "reproduced": {
+        "rawTrades": 1802,
+        "acceptedTrades": 485,
+        "netExpectancyR": 0.1082,
+        "maxDrawdownPct": 19.5352,
+        "clusterCount": 430,
+        "ci95": [
+          -0.0216,
+          0.2604
+        ]
+      },
+      "originalBaseline": {
+        "rawTrades": 1802,
+        "acceptedTrades": 485,
+        "netExpectancyR": 0.1082,
+        "maxDrawdownPct": 19.5352,
+        "clusterCount": 430,
+        "ci95": [
+          -0.0216,
+          0.2604
+        ]
+      }
+    }
+  ]
+}
