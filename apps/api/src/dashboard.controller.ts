@@ -1339,9 +1339,12 @@ export class DashboardController {
     const reconstructionCoverage = readJson("research/trade_evidence_completion/reconstruction_coverage.json");
     const trackAExport = readJson("research/trade_evidence_completion/track_a_intraday_export.json");
     const parityResults = readJson("research/trade_evidence_completion/parity_results.json");
+    const snapshotManifest = readJson("research/evidence_reliability/snapshot_manifest.json");
+    const excursionReliability = readJson("research/evidence_reliability/excursion_coverage.json");
+    const performanceBenchmark = readJson("research/evidence_reliability/performance_benchmark.json");
 
     return {
-      version: "ng-trade-evidence-api-v2",
+      version: "ng-trade-evidence-api-v3",
       tradingExecution: false,
       hypotheticalOnly: true,
       actualUserAccountExposureKnown: false,
@@ -1361,7 +1364,17 @@ export class DashboardController {
         exitRegimeCounts: {}
       },
       trackAExport: trackAExport ?? { strategiesCount: 0, strategies: [] },
-      parityResults: parityResults ?? null
+      parityResults: parityResults ?? null,
+      snapshotManifest: snapshotManifest ?? { snapshotStatus: "LEGACY_UNFROZEN", snapshotId: null },
+      excursionReliability: excursionReliability ?? {
+        mfeExactPct: 0,
+        mfeBoundedPct: 0,
+        mfeAmbiguousPct: 0,
+        maeExactPct: 0,
+        maeBoundedPct: 0,
+        maeAmbiguousPct: 0
+      },
+      performanceBenchmark: performanceBenchmark ?? null
     };
   }
 
