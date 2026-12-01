@@ -1,0 +1,235 @@
+{
+  "generatedAt": "2026-12-01T10:17:48.502536+00:00",
+  "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+  "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "frozenConfigHash": "6c454019d7daddf2",
+  "archiveSnapshotId": "snap-46d5ca6a3d242516",
+  "tsSummary": {
+    "rawCount": 403,
+    "cappedCount": 108,
+    "trainCount": 49,
+    "valCount": 26,
+    "oosCount": 33,
+    "clusters": 97,
+    "effectiveSampleSize": 107.2,
+    "grossExpectancyR": 0.35422844065446824,
+    "netExpectancy20bpsR": 0.27915348105437776,
+    "netExpectancy30bpsR": 0.26875119678308407,
+    "grossPf": 1.624104456644317,
+    "netPf20bps": 1.46341668337289,
+    "netPf30bps": 1.441803326728133,
+    "oosNetExpectancy20bpsR": 0.5120306238935095,
+    "oosNetPf20bps": 1.9429916219813046,
+    "maxDrawdown20bpsPct": 9.031801339985188
+  },
+  "pythonParity": {
+    "pyRawCount": 403,
+    "pyAcceptedCount": 108,
+    "tsRawCount": 403,
+    "tsCappedCount": 108,
+    "rawAndCappedCountsMatch": true
+  },
+  "statisticalReview": {
+    "totalNetR20bps": 30.1486,
+    "clusterBootstrap95CI": [
+      -0.018302,
+      0.598618
+    ],
+    "clusterStandardError": 0.158,
+    "zStat": 1.7668,
+    "oneSidedPValue": 0.038631,
+    "bonferroniPValueM12": 0.463576,
+    "bonferroniThreshold": 0.004167,
+    "passesMultipleTesting": false,
+    "positiveSymbols": 11,
+    "totalSymbols": 19,
+    "positiveWalkForwardFolds": 3,
+    "walkForwardFolds": [
+      {
+        "fold": 1,
+        "trades": 27,
+        "netExpectancy20bpsR": 0.4244
+      },
+      {
+        "fold": 2,
+        "trades": 27,
+        "netExpectancy20bpsR": -0.2348
+      },
+      {
+        "fold": 3,
+        "trades": 27,
+        "netExpectancy20bpsR": 0.3444
+      },
+      {
+        "fold": 4,
+        "trades": 27,
+        "netExpectancy20bpsR": 0.5827
+      }
+    ],
+    "trxUsdtContribution": {
+      "symbol": "TRXUSDT",
+      "trades": 13,
+      "grossR": 13.83,
+      "netR20bps": 11.5879,
+      "netR30bps": 11.2855,
+      "shareOfTotalNetR20Pct": 38.44
+    },
+    "netExpectancyExclTrxR": 0.1954
+  },
+  "symbolBreakdown": [
+    {
+      "symbol": "TRXUSDT",
+      "trades": 13,
+      "grossR": 13.83,
+      "netR20bps": 11.5879,
+      "netR30bps": 11.2855,
+      "shareOfTotalNetR20Pct": 38.44
+    },
+    {
+      "symbol": "UNIUSDT",
+      "trades": 6,
+      "grossR": 7.2643,
+      "netR20bps": 6.8141,
+      "netR30bps": 6.7729,
+      "shareOfTotalNetR20Pct": 22.6
+    },
+    {
+      "symbol": "ARBUSDT",
+      "trades": 7,
+      "grossR": 6.153,
+      "netR20bps": 5.8715,
+      "netR30bps": 5.8217,
+      "shareOfTotalNetR20Pct": 19.48
+    },
+    {
+      "symbol": "NEARUSDT",
+      "trades": 6,
+      "grossR": 6.0,
+      "netR20bps": 5.7173,
+      "netR30bps": 5.668,
+      "shareOfTotalNetR20Pct": 18.96
+    },
+    {
+      "symbol": "BNBUSDT",
+      "trades": 4,
+      "grossR": 4.0,
+      "netR20bps": 3.7966,
+      "netR30bps": 3.7305,
+      "shareOfTotalNetR20Pct": 12.59
+    },
+    {
+      "symbol": "LINKUSDT",
+      "trades": 4,
+      "grossR": 4.0,
+      "netR20bps": 3.7465,
+      "netR30bps": 3.7047,
+      "shareOfTotalNetR20Pct": 12.43
+    },
+    {
+      "symbol": "BCHUSDT",
+      "trades": 5,
+      "grossR": 4.1484,
+      "netR20bps": 3.6303,
+      "netR30bps": 3.5906,
+      "shareOfTotalNetR20Pct": 12.04
+    },
+    {
+      "symbol": "XRPUSDT",
+      "trades": 3,
+      "grossR": 1.0,
+      "netR20bps": 0.8889,
+      "netR30bps": 0.8596,
+      "shareOfTotalNetR20Pct": 2.95
+    },
+    {
+      "symbol": "SUIUSDT",
+      "trades": 7,
+      "grossR": 1.0,
+      "netR20bps": 0.7403,
+      "netR30bps": 0.69,
+      "shareOfTotalNetR20Pct": 2.46
+    },
+    {
+      "symbol": "ADAUSDT",
+      "trades": 10,
+      "grossR": 1.0381,
+      "netR20bps": 0.5128,
+      "netR30bps": 0.4395,
+      "shareOfTotalNetR20Pct": 1.7
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trades": 4,
+      "grossR": 0.7535,
+      "netR20bps": 0.4286,
+      "netR30bps": 0.3837,
+      "shareOfTotalNetR20Pct": 1.42
+    },
+    {
+      "symbol": "OPUSDT",
+      "trades": 4,
+      "grossR": 0.247,
+      "netR20bps": -0.0378,
+      "netR30bps": -0.0584,
+      "shareOfTotalNetR20Pct": -0.13
+    },
+    {
+      "symbol": "DOTUSDT",
+      "trades": 4,
+      "grossR": 0.0,
+      "netR20bps": -0.1935,
+      "netR30bps": -0.2239,
+      "shareOfTotalNetR20Pct": -0.64
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "trades": 3,
+      "grossR": -0.5168,
+      "netR20bps": -0.7397,
+      "netR30bps": -0.7675,
+      "shareOfTotalNetR20Pct": -2.45
+    },
+    {
+      "symbol": "BTCUSDT",
+      "trades": 3,
+      "grossR": -0.4556,
+      "netR20bps": -0.9856,
+      "netR30bps": -1.0423,
+      "shareOfTotalNetR20Pct": -3.27
+    },
+    {
+      "symbol": "SOLUSDT",
+      "trades": 6,
+      "grossR": -2.0,
+      "netR20bps": -2.2694,
+      "netR30bps": -2.3246,
+      "shareOfTotalNetR20Pct": -7.53
+    },
+    {
+      "symbol": "APTUSDT",
+      "trades": 10,
+      "grossR": -2.0287,
+      "netR20bps": -2.6024,
+      "netR30bps": -2.6705,
+      "shareOfTotalNetR20Pct": -8.63
+    },
+    {
+      "symbol": "LTCUSDT",
+      "trades": 3,
+      "grossR": -3.0,
+      "netR20bps": -3.1771,
+      "netR30bps": -3.2032,
+      "shareOfTotalNetR20Pct": -10.54
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "trades": 6,
+      "grossR": -3.1766,
+      "netR20bps": -3.5806,
+      "netR30bps": -3.6313,
+      "shareOfTotalNetR20Pct": -11.88
+    }
+  ],
+  "readinessVerdict": "READY FOR OWNER ACTIVATION",
+  "readinessNote": "Operational, parity, archival, and fail-closed shadow execution infrastructure are READY FOR OWNER ACTIVATION (subject to explicit separate owner authorization); statistically, multiple-testing Bonferroni p-value exceeds 0.004167 and TRXUSDT accounts for a large share of net R, justifying prospective shadow evaluation rather than live qualification."
+}
