@@ -24,6 +24,11 @@ import {
 } from "@signal-engine/database/system-repository";
 import { enqueueNotification } from "@signal-engine/database/scanner-repository";
 import {
+  checkAiDailyCostCap,
+  getHostDiskUsedPct,
+  syncOpsAlertsAndNotify
+} from "./ops-alerts.js";
+import {
   ALL_INTELLIGENCE_QUEUES,
   backtestQueue,
   connection,
@@ -740,6 +745,38 @@ export async function runMonitoring() {
   await checkNotifications();
   await checkBackfill();
   await checkExp10ForwardHealth(now);
+  try {
+    const [aiCap, healthRows] = await Promise.all([checkAiDailyCostCap(), listHealth()]);
+    const byComp = new Map(healthRows.map((h) => [h.component, h]));
+    const candlesRow = byComp.get("candles");
+    const staleSymbolCount = Number((candlesRow?.details as { staleSymbols?: number } | undefined)?.staleSymbols ?? 0);
+    const hbRow = byComp.get("worker-heartbeats");
+    const missingHeartbeats = Array.isArray((hbRow?.details as { stale?: unknown[] } | undefined)?.stale)
+      ? ((hbRow?.details as { stale: string[] }).stale)
+      : [];
+    const diskUsedPct = getHostDiskUsedPct(".");
+    await syncOpsAlertsAndNotify(
+      {
+        staleSymbolCount,
+        missingHeartbeats,
+        queueWaitCount: 0,
+        stalledJobCount: 0,
+        failedJobCount: 0,
+        binanceErrorCount: 0,
+        dbHealthy: byComp.get("database")?.status === "ok",
+        redisHealthy: byComp.get("redis")?.status === "ok",
+        diskUsedPct,
+        cpuPsiAvg60: 0,
+        memPsiAvg10: 0,
+        deadLetterCount: 0,
+        aiDailySpendUsd: aiCap.todaySpendUsd,
+        aiDailyCapUsd: aiCap.capUsd
+      },
+      process.env.TELEGRAM_OPS_CHAT_ID?.trim() ?? ""
+    );
+  } catch (error) {
+    console.error("Ops alert sync failed", error instanceof Error ? error.message : error);
+  }
   await maybeRetention();
   const durationMs = Date.now() - started;
   await recordHealth("monitor", "ok", { durationMs, completedAt: new Date().toISOString() });
