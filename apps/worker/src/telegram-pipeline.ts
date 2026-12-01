@@ -23,56 +23,20 @@ import {
 import { upsertAlert } from "@signal-engine/database/system-repository";
 import { and, desc, eq, gte, isNull, lte, sql as dsql } from "drizzle-orm";
 import { classifyTelegramFailure } from "./telegram.js";
+import {
+  createAuthoritativeHttpTelegramTransport,
+  dispatchTelegramMessageWithGate,
+  type TelegramGateSendRequest,
+  type TelegramGateSendResponse,
+  type TelegramGateTransport
+} from "./telegram-gate.js";
 
-export type TelegramSendRequest = {
-  chatId: string;
-  text: string;
-  parseMode: "HTML";
-  replyToMessageId?: string;
-};
-
-export type TelegramSendResponse = {
-  ok: boolean;
-  statusCode: number;
-  messageId?: string;
-  retryAfterSeconds?: number;
-  description?: string;
-};
-
-export type TelegramTransport = {
-  sendMessage(req: TelegramSendRequest): Promise<TelegramSendResponse>;
-};
+export type TelegramSendRequest = TelegramGateSendRequest;
+export type TelegramSendResponse = TelegramGateSendResponse;
+export type TelegramTransport = TelegramGateTransport;
 
 export function createHttpTelegramTransport(token: string): TelegramTransport {
-  return {
-    async sendMessage(req: TelegramSendRequest): Promise<TelegramSendResponse> {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          chat_id: req.chatId,
-          text: req.text,
-          parse_mode: req.parseMode,
-          disable_web_page_preview: true,
-          ...(req.replyToMessageId ? { reply_to_message_id: Number(req.replyToMessageId) } : {})
-        }),
-        signal: AbortSignal.timeout(10_000)
-      });
-      const payload = (await response.json().catch(() => ({ ok: false }))) as {
-        ok?: boolean;
-        result?: { message_id?: number };
-        description?: string;
-        parameters?: { retry_after?: number };
-      };
-      return {
-        ok: response.ok && Boolean(payload.ok),
-        statusCode: response.status,
-        ...(payload.result?.message_id !== undefined ? { messageId: String(payload.result.message_id) } : {}),
-        ...(payload.parameters?.retry_after !== undefined ? { retryAfterSeconds: payload.parameters.retry_after } : {}),
-        ...(payload.description ? { description: payload.description } : {})
-      };
-    }
-  };
+  return createAuthoritativeHttpTelegramTransport(token);
 }
 
 export function createDryRunTelegramTransport(): TelegramTransport {
@@ -251,11 +215,36 @@ export async function recordAndEnqueueLifecycleUpdate(input: {
 
 export async function deliverOutboxWithTransport(
   transport: TelegramTransport,
-  options: { maxBatch?: number; jitterFn?: () => number; maxAttempts?: number } = {}
-): Promise<{ delivered: number; retried: number; deadLettered: number; checked: number }> {
+  options: {
+    maxBatch?: number;
+    jitterFn?: () => number;
+    maxAttempts?: number;
+    readGlobalPauseFromDb?: () => Promise<{ found: boolean; paused: boolean }>;
+    readRedisAuthorization?: () => Promise<boolean>;
+    env?: Record<string, string | undefined>;
+    botToken?: string;
+    runtimeAuthorized?: boolean;
+    disabledCategories?: readonly string[];
+    maxAgeMs?: number;
+    nowMs?: number;
+    isShuttingDown?: boolean;
+  } = {}
+): Promise<{ delivered: number; retried: number; deadLettered: number; blocked: number; checked: number }> {
   const maxBatch = options.maxBatch ?? 25;
   const maxAttempts = options.maxAttempts ?? 8;
   const jitterFn = options.jitterFn ?? Math.random;
+  const envMap = options.env ?? process.env;
+  const token = options.botToken ?? envMap.TELEGRAM_BOT_TOKEN?.trim() ?? "";
+  const readGlobalPauseFromDb =
+    options.readGlobalPauseFromDb ??
+    (async () => {
+      const rows = await db
+        .select()
+        .from(botRuntimeState)
+        .where(eq(botRuntimeState.key, "telegram_signal_delivery"))
+        .limit(1);
+      return { found: rows.length > 0, paused: rows[0]?.paused ?? true };
+    });
 
   const due = await db
     .select()
@@ -267,6 +256,7 @@ export async function deliverOutboxWithTransport(
   let delivered = 0;
   let retried = 0;
   let deadLettered = 0;
+  let blocked = 0;
 
   for (const item of due) {
     const text = item.message ?? "";
@@ -281,12 +271,47 @@ export async function deliverOutboxWithTransport(
 
     let resp: TelegramSendResponse | undefined;
     try {
-      resp = await transport.sendMessage({
-        chatId: item.destination,
-        text,
-        parseMode: "HTML",
-        ...(item.replyToMessageId ? { replyToMessageId: item.replyToMessageId } : {})
-      });
+      const gateResult = await dispatchTelegramMessageWithGate(
+        {
+          chatId: item.destination,
+          text,
+          parseMode: "HTML",
+          ...(item.replyToMessageId ? { replyToMessageId: item.replyToMessageId } : {})
+        },
+        {
+          readGlobalPauseFromDb,
+          ...(options.readRedisAuthorization ? { readRedisAuthorization: options.readRedisAuthorization } : {}),
+          env: envMap,
+          botToken: token,
+          chatId: item.destination,
+          category: item.eventType,
+          runtimeAuthorized: options.runtimeAuthorized ?? (envMap.TELEGRAM_DELIVERY_ENABLED?.trim() === "true"),
+          ...(options.disabledCategories ? { disabledCategories: options.disabledCategories } : {}),
+          ...(options.maxAgeMs !== undefined ? { maxAgeMs: options.maxAgeMs } : {}),
+          ...(options.nowMs !== undefined ? { nowMs: options.nowMs } : {}),
+          createdAt: item.createdAt ?? null,
+          alreadyDelivered: item.status === "delivered",
+          isShuttingDown: options.isShuttingDown ?? false,
+          text
+        },
+        transport
+      );
+
+      if (gateResult.blocked) {
+        await db
+          .update(notificationOutbox)
+          .set({
+            status: "pending",
+            attempts: item.attempts,
+            nextAttemptAt: new Date(Date.now() + 60_000),
+            lastError: `[gate_blocked] ${gateResult.reason ?? "DISPATCH_DENIED"}`
+          })
+          .where(eq(notificationOutbox.id, item.id));
+        blocked += 1;
+        continue;
+      }
+
+      resp = gateResult.response!;
       if (!resp.ok) {
         throw new Error(resp.description ? `Telegram HTTP ${resp.statusCode}: ${resp.description}` : `Telegram HTTP ${resp.statusCode}`);
       }
@@ -375,7 +400,7 @@ export async function deliverOutboxWithTransport(
     }
   }
 
-  return { delivered, retried, deadLettered, checked: due.length };
+  return { delivered, retried, deadLettered, blocked, checked: due.length };
 }
 
 export async function handleOwnerTelegramCommand(input: {
@@ -402,14 +427,18 @@ export async function handleOwnerTelegramCommand(input: {
       });
     replyText = "<b>Signal Delivery Paused</b>\nForward recording remains active; Telegram alerts paused.";
   } else if (cmd === "/resume") {
-    await db
-      .insert(botRuntimeState)
-      .values({ key: "telegram_signal_delivery", paused: false, updatedBy: `owner:${owner}`, updatedAt: new Date() })
-      .onConflictDoUpdate({
-        target: botRuntimeState.key,
-        set: { paused: false, updatedBy: `owner:${owner}`, updatedAt: new Date() }
-      });
-    replyText = "<b>Signal Delivery Resumed</b>\nTelegram delivery for eligible signals is active.";
+    if (process.env.TELEGRAM_DELIVERY_ENABLED?.trim() !== "true") {
+      replyText = "<b>Resume Denied</b>\nTELEGRAM_DELIVERY_ENABLED is not explicitly enabled.";
+    } else {
+      await db
+        .insert(botRuntimeState)
+        .values({ key: "telegram_signal_delivery", paused: false, updatedBy: `owner:${owner}`, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: botRuntimeState.key,
+          set: { paused: false, updatedBy: `owner:${owner}`, updatedAt: new Date() }
+        });
+      replyText = "<b>Signal Delivery Resumed</b>\nTelegram delivery for eligible signals is active.";
+    }
   } else if (cmd === "/status" || cmd === "/health") {
     const [healthRows, runtimeRows, pendingRows] = await Promise.all([
       db.select().from(systemHealth),
@@ -417,7 +446,7 @@ export async function handleOwnerTelegramCommand(input: {
       db.select({ cnt: dsql<number>`count(*)::int` }).from(notificationOutbox).where(eq(notificationOutbox.status, "pending"))
     ]);
     const errCount = healthRows.filter((r) => r.status === "error").length;
-    const paused = runtimeRows[0]?.paused ?? false;
+    const paused = runtimeRows[0]?.paused ?? true;
     replyText = [
       `<b>System Status</b>`,
       `• Components: ${healthRows.length} (errors: ${errCount})`,
@@ -465,11 +494,29 @@ export async function handleOwnerTelegramCommand(input: {
   }
 
   if (input.transport) {
-    await input.transport.sendMessage({
-      chatId: owner,
-      text: replyText,
-      parseMode: "HTML"
-    });
+    await dispatchTelegramMessageWithGate(
+      {
+        chatId: owner,
+        text: replyText,
+        parseMode: "HTML"
+      },
+      {
+        readGlobalPauseFromDb: async () => {
+          const rows = await db
+            .select()
+            .from(botRuntimeState)
+            .where(eq(botRuntimeState.key, "telegram_signal_delivery"))
+            .limit(1);
+          return { found: rows.length > 0, paused: rows[0]?.paused ?? true };
+        },
+        botToken: process.env.TELEGRAM_BOT_TOKEN?.trim() ?? "",
+        chatId: owner,
+        category: "OWNER_COMMAND_REPLY",
+        runtimeAuthorized: process.env.TELEGRAM_DELIVERY_ENABLED?.trim() === "true",
+        text: replyText
+      },
+      input.transport
+    );
   }
 
   return { handled: true, ignored: false, replyText, command: cmd };

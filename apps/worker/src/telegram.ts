@@ -1,7 +1,12 @@
 import { getDueNotifications, updateNotification } from "@signal-engine/database/scanner-repository";
-import { db, notificationOutbox, signals } from "@signal-engine/database";
+import { botRuntimeState, db, notificationOutbox, signals } from "@signal-engine/database";
 import { eq } from "drizzle-orm";
 import { formatSignalMessage, redactSecretsFromText } from "./format.js";
+import {
+  createAuthoritativeHttpTelegramTransport,
+  dispatchTelegramMessageWithGate,
+  type TelegramGateTransport
+} from "./telegram-gate.js";
 
 export type TelegramFailureClassification =
   | "invalid_chat_id"
@@ -91,13 +96,33 @@ export async function enqueuePrivateTestNotification(options: {
   return { enqueued: Boolean(inserted), id: inserted?.id ?? null, destination, eventKey };
 }
 
-export async function deliverPending() {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  if (!token) return { delivered: 0, failed: 0, retried: 0, skipped: "TELEGRAM_BOT_TOKEN_missing" };
+export async function deliverPending(options: {
+  readGlobalPauseFromDb?: () => Promise<{ found: boolean; paused: boolean }>;
+  readRedisAuthorization?: () => Promise<boolean>;
+  env?: Record<string, string | undefined>;
+  runtimeAuthorized?: boolean;
+  isShuttingDown?: boolean;
+  transport?: TelegramGateTransport;
+} = {}) {
+  const envMap = options.env ?? process.env;
+  const token = envMap.TELEGRAM_BOT_TOKEN?.trim() ?? "";
   const pending = await getDueNotifications();
+  const transport = options.transport ?? createAuthoritativeHttpTelegramTransport(token);
+  const readGlobalPauseFromDb =
+    options.readGlobalPauseFromDb ??
+    (async () => {
+      const rows = await db
+        .select()
+        .from(botRuntimeState)
+        .where(eq(botRuntimeState.key, "telegram_signal_delivery"))
+        .limit(1);
+      return { found: rows.length > 0, paused: rows[0]?.paused ?? true };
+    });
+
   let delivered = 0;
   let failed = 0;
   let retried = 0;
+  let blocked = 0;
 
   for (const item of pending) {
     let message = item.message;
@@ -136,28 +161,50 @@ export async function deliverPending() {
     let statusCode: number | undefined;
     let retryAfterSeconds: number | undefined;
     try {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chat_id: item.destination, text: message, parse_mode: "HTML", disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(10_000)
-      });
-      statusCode = response.status;
-      const payload = (await response.json().catch(() => ({ ok: false }))) as {
-        ok?: boolean;
-        result?: { message_id: number };
-        description?: string;
-        parameters?: { retry_after?: number };
-      };
-      retryAfterSeconds = payload.parameters?.retry_after;
-      if (!response.ok || !payload.ok) {
-        throw new Error(payload.description ? `Telegram HTTP ${response.status}: ${payload.description}` : `Telegram HTTP ${response.status}`);
+      const gateResult = await dispatchTelegramMessageWithGate(
+        {
+          chatId: item.destination,
+          text: message,
+          parseMode: "HTML"
+        },
+        {
+          readGlobalPauseFromDb,
+          ...(options.readRedisAuthorization ? { readRedisAuthorization: options.readRedisAuthorization } : {}),
+          env: envMap,
+          botToken: token,
+          chatId: item.destination,
+          category: item.eventType,
+          runtimeAuthorized: options.runtimeAuthorized ?? (envMap.TELEGRAM_DELIVERY_ENABLED?.trim() === "true"),
+          createdAt: item.createdAt ?? null,
+          alreadyDelivered: item.status === "delivered",
+          isShuttingDown: options.isShuttingDown ?? false,
+          text: message
+        },
+        transport
+      );
+
+      if (gateResult.blocked) {
+        await updateNotification(item.id, {
+          status: "pending",
+          attempts: item.attempts,
+          nextAttemptAt: new Date(Date.now() + 60_000),
+          lastError: `[gate_blocked] ${gateResult.reason ?? "DISPATCH_DENIED"}`
+        });
+        blocked += 1;
+        continue;
+      }
+
+      const resp = gateResult.response!;
+      statusCode = resp.statusCode;
+      retryAfterSeconds = resp.retryAfterSeconds;
+      if (!resp.ok) {
+        throw new Error(resp.description ? `Telegram HTTP ${resp.statusCode}: ${resp.description}` : `Telegram HTTP ${resp.statusCode}`);
       }
       await updateNotification(item.id, {
         status: "delivered",
         attempts: item.attempts + 1,
         deliveredAt: new Date(),
-        providerMessageId: String(payload.result?.message_id ?? ""),
+        providerMessageId: String(resp.messageId ?? ""),
         message
       });
       delivered += 1;
@@ -180,5 +227,5 @@ export async function deliverPending() {
       else retried += 1;
     }
   }
-  return { delivered, failed, retried, checked: pending.length };
+  return { delivered, failed, retried, blocked, checked: pending.length };
 }

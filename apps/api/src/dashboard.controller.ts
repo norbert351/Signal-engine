@@ -1556,7 +1556,7 @@ export class DashboardController {
       qualificationRegistry,
       observability: {
         telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim() && (process.env.TELEGRAM_CHAT_ID?.trim() || process.env.TELEGRAM_CHAT_IDS?.trim())),
-        deliveryPaused: botStates[0]?.paused ?? false,
+        deliveryPaused: botStates[0]?.paused ?? true,
         outboxPending: outboxRows.filter((r) => r.status === "pending").length,
         outboxDeadLetters: deadLetters.length,
         aiDailySpendUsd: Number(aiUsage.reduce((s, r) => s + Number(r.cost ?? 0), 0).toFixed(4)),
