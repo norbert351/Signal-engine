@@ -323,8 +323,10 @@ describe("Experiment Monitoring & Evidence Quality Intelligence", () => {
       snapshots: []
     });
     expect(insideGrace.executionStatus).toBe("HEALTHY_NO_SIGNALS");
-    expect(insideGrace.dimensions.marketDataIntegrity.score).toBe(60);
-    expect(insideGrace.dimensions.marketDataIntegrity.status).toBe("WARN");
+    expect(insideGrace.dimensions.marketDataIntegrity.score).toBeNull();
+    expect(insideGrace.dimensions.marketDataIntegrity.status).toBe("UNKNOWN");
+    expect(insideGrace.dimensions.outcomeIntegrity.score).toBeNull();
+    expect(insideGrace.dimensions.outcomeIntegrity.status).toBe("NOT_APPLICABLE");
 
     // 2. Clock boundary at exact 13:02:00.000Z
     const boundary = assessExperimentMonitoring({

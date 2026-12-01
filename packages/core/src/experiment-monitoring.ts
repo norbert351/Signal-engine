@@ -182,8 +182,8 @@ export type ExperimentObservationInput = {
 };
 
 export type DimensionScore = {
-  score: number;
-  status: "PASS" | "WARN" | "FAIL";
+  score: number | null;
+  status: "PASS" | "WARNING" | "FAIL" | "NOT_APPLICABLE" | "UNKNOWN";
   reasons: string[];
 };
 
@@ -436,16 +436,20 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
         : 20;
 
   const mdReasons: string[] = [];
-  let mdScore = 100;
+  let mdScore: number | null = 100;
+  let mdStatus: DimensionScore["status"] = "PASS";
   if (input.snapshots.length === 0 && input.signals.length === 0) {
-    mdScore = 60;
+    mdScore = null;
+    mdStatus = "UNKNOWN";
     mdReasons.push("No snapshots or signals recorded yet to verify market data coverage");
   } else if (missingSymbolsCount >= 4 || staleOrBadDataSignals > 0) {
     mdScore = 40;
+    mdStatus = "FAIL";
     if (missingSymbolsCount >= 4) mdReasons.push(`${missingSymbolsCount} missing symbols in latest snapshot`);
     if (staleOrBadDataSignals > 0) mdReasons.push(`${staleOrBadDataSignals} signal(s) with stale/invalid market data`);
   } else if (missingSymbolsCount > 0) {
     mdScore = 75;
+    mdStatus = "WARNING";
     mdReasons.push(`${missingSymbolsCount} missing symbol(s) in latest snapshot`);
   }
 
@@ -455,13 +459,22 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
   const sigScore = invalidSignalCount === 0 && duplicateSignalCount === 0 ? 100 : 50;
 
   const outReasons: string[] = [];
-  const outScore =
-    acceptedSignals === 0 || resolvedOutcomes > 0 || unresolvedOutcomes <= 3
-      ? 100
-      : unresolvedOutcomes <= 8
-        ? 75
-        : 50;
-  if (outScore < 100) {
+  let outScore: number | null = null;
+  let outStatus: DimensionScore["status"] = "NOT_APPLICABLE";
+  if (acceptedSignals === 0) {
+    outScore = null;
+    outStatus = "NOT_APPLICABLE";
+    outReasons.push("No accepted forward signals yet; outcome resolution not applicable.");
+  } else if (resolvedOutcomes > 0 || unresolvedOutcomes <= 3) {
+    outScore = 100;
+    outStatus = "PASS";
+  } else if (unresolvedOutcomes <= 8) {
+    outScore = 75;
+    outStatus = "WARNING";
+    outReasons.push(`${unresolvedOutcomes} unresolved accepted signal(s) with 0 resolved outcomes`);
+  } else {
+    outScore = 50;
+    outStatus = "FAIL";
     outReasons.push(`${unresolvedOutcomes} unresolved accepted signal(s) with 0 resolved outcomes`);
   }
 
@@ -485,8 +498,8 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
   if (!configHashMatches) evidenceQualityStatus = "CONFIGURATION_MISMATCH";
   else if (executionStatus === "FAILED" || executionStatus === "MISSED") evidenceQualityStatus = "FAILED";
   else if (executionStatus === "DELAYED") evidenceQualityStatus = "DELAYED";
-  else if (mdScore < 70 || sigScore < 70) evidenceQualityStatus = "DATA_INTEGRITY_WARNING";
-  else if (outScore < 70) evidenceQualityStatus = "OUTCOME_RESOLUTION_WARNING";
+  else if ((mdScore !== null && mdScore < 70) || sigScore < 70) evidenceQualityStatus = "DATA_INTEGRITY_WARNING";
+  else if (outScore !== null && outScore < 70) evidenceQualityStatus = "OUTCOME_RESOLUTION_WARNING";
   else if (uniqueObservationDays < profile.minForwardObservationDaysForEval || resolvedOutcomes < 30) {
     evidenceQualityStatus = acceptedSignals === 0 && input.snapshots.length > 0 ? "HEALTHY_NO_SIGNALS" : "INSUFFICIENT_EVIDENCE";
   } else {
@@ -555,11 +568,11 @@ export function assessExperimentMonitoring(input: ExperimentObservationInput): E
     invalidSignalCount,
     duplicateSignalCount,
     dimensions: {
-      operationalIntegrity: { score: opScore, status: opScore >= 80 ? "PASS" : opScore >= 60 ? "WARN" : "FAIL", reasons: findings },
-      marketDataIntegrity: { score: mdScore, status: mdScore >= 80 ? "PASS" : mdScore >= 60 ? "WARN" : "FAIL", reasons: mdReasons },
+      operationalIntegrity: { score: opScore, status: opScore >= 80 ? "PASS" : opScore >= 60 ? "WARNING" : "FAIL", reasons: findings },
+      marketDataIntegrity: { score: mdScore, status: mdStatus, reasons: mdReasons },
       signalEvidenceIntegrity: { score: sigScore, status: sigScore >= 80 ? "PASS" : "FAIL", reasons: sigReasons },
-      outcomeIntegrity: { score: outScore, status: outScore >= 80 ? "PASS" : "WARN", reasons: outReasons },
-      statisticalReadiness: { score: statScore, status: statScore >= 80 ? "PASS" : "WARN", reasons: missingStats }
+      outcomeIntegrity: { score: outScore, status: outStatus, reasons: outReasons },
+      statisticalReadiness: { score: statScore, status: statScore >= 80 ? "PASS" : "WARNING", reasons: missingStats }
     },
     statisticalReadiness: {
       readyForResearchReevaluation: uniqueObservationDays >= profile.minForwardObservationDaysForEval && resolvedOutcomes >= 30,

@@ -884,12 +884,25 @@ export const dashboardHtml = `<!doctype html>
       const exps = ov.experiments || [];
       const sumValues = (obj) => Object.values(obj || {}).reduce((acc, v) => acc + Number(v || 0), 0);
       const calcCompositeScore = (dims) => {
-        const vals = Object.values(dims || {}).map((d) => Number(d && d.score)).filter((n) => Number.isFinite(n));
+        const vals = Object.values(dims || {})
+          .filter((d) => d && d.status !== "NOT_APPLICABLE" && d.status !== "UNKNOWN" && typeof d.score === "number" && Number.isFinite(d.score))
+          .map((d) => d.score);
         return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : "—";
       };
       const statusBadge = (s) => {
-        const cls = /HEALTHY|PASS|READY|COLLECTING/.test(String(s)) ? "ok" : /WARN|DELAYED|INSUFFICIENT|REVIEW|DEGRADED/.test(String(s)) ? "warn" : /FAIL|MISSED|MISMATCH/.test(String(s)) ? "danger" : "info";
-        return '<span class="badge ' + cls + '">' + esc(s || "UNKNOWN") + '</span>';
+        const str = String(s || "UNKNOWN");
+        const cls = /UNKNOWN/.test(str)
+          ? ""
+          : /NOT_APPLICABLE/.test(str)
+            ? "info"
+            : /HEALTHY|PASS|READY|COLLECTING/.test(str)
+              ? "ok"
+              : /WARN|DELAYED|INSUFFICIENT|REVIEW|DEGRADED/.test(str)
+                ? "warn"
+                : /FAIL|MISSED|MISMATCH/.test(str)
+                  ? "danger"
+                  : "info";
+        return '<span class="badge ' + cls + '">' + esc(str) + '</span>';
       };
 
       const rows = exps.map((e) => {
@@ -950,7 +963,7 @@ export const dashboardHtml = `<!doctype html>
             const dims = a.dimensions || repExp.dimensions || {};
             const alerts = a.degradationAlerts || repExp.degradationAlerts || a.warningCodes || repExp.warningCodes || [];
             const dimRows = Object.entries(dims).map(([k, v]) =>
-              '<tr><td><code>' + esc(k) + '</code></td><td>' + statusBadge(v.status) + '</td><td><strong>' + esc(v.score) + '</strong>/100</td><td>' + esc((v.reasons || []).join("; ") || "OK") + '</td></tr>'
+              '<tr><td><code>' + esc(k) + '</code></td><td>' + statusBadge(v.status) + '</td><td><strong>' + esc(typeof v.score === "number" ? v.score + "/100" : "N/A") + '</strong></td><td>' + esc((v.reasons || []).join("; ") || "OK") + '</td></tr>'
             ).join("");
             const histRows = (d.assessmentHistory || []).slice(0, 10).map((h) =>
               '<tr><td>' + esc(fmtDate(h.assessedAt || h.assessedAtUtc)) + '</td><td>' + statusBadge(h.operationalStatus) + '</td><td>' + statusBadge(h.evidenceQualityStatus || h.evidenceStatus) + '</td><td>' + esc(calcCompositeScore(h.dimensions)) + '</td><td>' + esc(h.uniqueObservationDays) + 'd</td><td>' + esc(h.acceptedSignals) + ' acc / ' + esc(h.resolvedOutcomes) + ' res</td></tr>'
