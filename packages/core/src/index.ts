@@ -223,3 +223,4 @@ export * from "./nextgen-continuous-validation.js";
 export * from "./research-trade-evidence.js";
 export * from "./chronological-equity-replay.js";
 export * from "./trade-clustering-and-stats.js";
+export * from "./excursion-and-exit-regime.js";

@@ -44,14 +44,23 @@ export interface ResearchTradeEvidence {
 
   mfeR: number | null;
   maeR: number | null;
+  mfePrice?: number | null;
+  maePrice?: number | null;
 
   entryRegime: string | null;
   exitRegime: string | null;
+  exitRegimeTimestamp?: string | null;
+  exitRegimeEngineVersion?: string | null;
+  exitRegimeStatus?: string | null;
+  exitRegimeReason?: string | null;
 
   entrySignalId: string | null;
   evidenceSnapshotId: string | null;
 
   clusterId: string | null;
+  clusterIds?: Record<string, string> | null;
+  reconstructionStatus?: string | null;
+  sourceCandleCount?: number | null;
   split?: "TRAIN" | "VAL" | "OOS" | "FORWARD" | null;
 
   lifecycleStatus: TradeLifecycleStatus;
