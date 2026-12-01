@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const HAS_REAL_DB = Boolean(process.env.DATABASE_URL);
-process.env.DATABASE_URL ??= "postgresql://dummy:dummy@127.0.0.1:1/dummy";
+const HAS_REAL_DB = Boolean(process.env.MONITORING_DATABASE_URL || process.env.DATABASE_URL);
+const REAL_DB_URL = process.env.MONITORING_DATABASE_URL || process.env.DATABASE_URL || "";
 
 const { runExperimentMonitoring } = await import("./run_experiment_monitoring.mjs");
 
@@ -87,6 +87,7 @@ test("returns PERSISTENCE_FAILURE when daily report upsert fails", async () => {
 
 test("transaction rollback leaves zero partial monitoring rows and allows retry with same runKey", async () => {
   if (!HAS_REAL_DB) return;
+  process.env.DATABASE_URL = REAL_DB_URL;
   const { insertMonitoringRunIdempotentDb, sql } = await import("../packages/database/dist/index.js");
 
   const runKey = `mon:exp-mon-v1:2026-12-01T15:tx_rollback_${Date.now()}`;
@@ -130,11 +131,28 @@ test("transaction rollback leaves zero partial monitoring rows and allows retry 
   await sql.end();
 });
 
+test("fails closed with CONFIGURATION_ERROR when MONITORING_DATABASE_URL is missing even if DATABASE_URL is set", async () => {
+  const prevMon = process.env.MONITORING_DATABASE_URL;
+  const prevDb = process.env.DATABASE_URL;
+  delete process.env.MONITORING_DATABASE_URL;
+  process.env.DATABASE_URL = "postgresql://should_never_be_used:secret@127.0.0.1:5432/db";
+  try {
+    const res = await runExperimentMonitoring({ nowMs: NOW_MS, triggerSource: "no_mon_url_test" });
+    assert.equal(res.persisted, false);
+    assert.equal(res.persistenceStatus, "CONFIGURATION_ERROR");
+    assert.equal(res.overallStatus, "CONFIGURATION_ERROR");
+  } finally {
+    if (prevMon !== undefined) process.env.MONITORING_DATABASE_URL = prevMon;
+    if (prevDb !== undefined) process.env.DATABASE_URL = prevDb;
+    else delete process.env.DATABASE_URL;
+  }
+});
+
 test("CLI exits non-zero on DB connection/read failure without reporting HEALTHY", () => {
   const proc = spawnSync(process.execPath, ["scripts/run_experiment_monitoring.mjs"], {
     env: {
       ...process.env,
-      DATABASE_URL: "postgresql://test:wrongpw@127.0.0.1:15532/signal_test",
+      MONITORING_DATABASE_URL: "postgresql://test:wrongpw@127.0.0.1:15532/signal_test",
       MONITOR_TRIGGER: "cli_fail_test"
     },
     encoding: "utf8"
