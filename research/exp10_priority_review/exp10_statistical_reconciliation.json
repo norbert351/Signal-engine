@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-01T10:49:38.572263+00:00",
+  "snapshotId": "snap-46d5ca6a3d242516",
+  "reconciliation": {
+    "previous1095BarsPerSymbol": {
+      "rawCount": 403,
+      "cappedCount": 108,
+      "trainCount": 49,
+      "valCount": 26,
+      "oosCount": 33,
+      "clusters": 97,
+      "effectiveSampleSize": 107.2,
+      "grossExpectancyR": 0.3577500095064487,
+      "netExpectancy20bpsR": 0.2827638170831163,
+      "netExpectancy30bpsR": 0.27236153281182257,
+      "grossPf": 1.6303090030969962,
+      "netPf20bps": 1.469410124479124,
+      "netPf30bps": 1.4477384015750387,
+      "oosNetExpectancy20bpsR": 0.523846269078472,
+      "oosNetPf20bps": 1.9647521454691352,
+      "maxDrawdown20bpsPct": 9.031801339985188
+    },
+    "latest1097BarsPerSymbol": {
+      "rawCount": 403,
+      "cappedCount": 108,
+      "trainCount": 49,
+      "valCount": 26,
+      "oosCount": 33,
+      "clusters": 97,
+      "effectiveSampleSize": 107.2,
+      "grossExpectancyR": 0.35422844065446824,
+      "netExpectancy20bpsR": 0.27915348105437776,
+      "netExpectancy30bpsR": 0.26875119678308407,
+      "grossPf": 1.624104456644317,
+      "netPf20bps": 1.46341668337289,
+      "netPf30bps": 1.441803326728133,
+      "oosNetExpectancy20bpsR": 0.5120306238935095,
+      "oosNetPf20bps": 1.9429916219813046,
+      "maxDrawdown20bpsPct": 9.031801339985188
+    },
+    "rootCauses": [
+      {
+        "metricGroup": "Expectancy, PF, OOS Expectancy, OOS PF",
+        "cause": "track_b_swing_results.json / donchian_parity_report.json evaluated 1,095 1d bars/symbol, whereas frozen archive snap-46d5ca6a3d242516 contains 1,097 1d bars/symbol (+2 trailing OOS days)."
+      },
+      {
+        "metricGroup": "Cluster 95% CI",
+        "cause": "Previous report used pre-PCG32 bootstrap on 1,095 bars ([+0.0041, +0.6449]); latest review used canonical PCG32-XSH-RR (seed=42, seq=1, 2000 iterations) on 1,097 bars ([-0.0183, +0.5986])."
+      },
+      {
+        "metricGroup": "Bonferroni p-value",
+        "cause": "Previous report recorded un-multiplied p=0.06002; latest review applied m=12 Bonferroni multiplier (0.038631 * 12 = 0.463576). Both exceed the 0.004167 qualification threshold."
+      }
+    ]
+  },
+  "statisticalConclusion": "Reconciled to 5 decimal places. EXP-10 remains NOT statistically qualified for live delivery (Bonferroni p > 0.004167 and PCG32 cluster CI crosses zero); prospective shadow evaluation is appropriate."
+}

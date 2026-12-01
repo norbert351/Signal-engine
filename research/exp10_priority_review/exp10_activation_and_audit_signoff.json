@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-01T10:57:00+00:00",
+  "finalVerdict": "AUDIT PASSED, EXP-10 SHADOW ACTIVATED",
+  "branch": "research/exp10-strategy-intelligence-and-oss",
+  "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
+  "frozenConfigHash": "6c454019d7daddf2",
+  "activationTimestampUtc": "2026-12-01 10:54:24.254915+00",
+  "cronSchedule": "8 0 * * * EXP10_ENABLED=true /home/deploy/Signal-engine/scripts/run_exp10_forward_shadow_cron.sh >> /tmp/exp10-forward-shadow.log 2>&1",
+  "firstCollection": {
+    "snapshotDateUtc": "2026-12-01",
+    "idempotentSnapshotsInDb": 1,
+    "persistedAccepted": 0,
+    "persistedRejected": 0
+  },
+  "regression": {
+    "coreTests": 194,
+    "apiTests": 38,
+    "workerTests": 78,
+    "pythonTests": 26,
+    "totalPassed": 336,
+    "totalFailed": 0
+  },
+  "protectedState": {
+    "exp08State": "RUNNING",
+    "exp09State": "RUNNING",
+    "telegramPaused": true,
+    "tradingExecution": false,
+    "tonusdtDisabled": true
+  }
+}
