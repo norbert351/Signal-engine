@@ -858,6 +858,15 @@ export const dashboardHtml = `<!doctype html>
         '</div>' +
         '<div class="card"><h3>Clustering Method Sensitivity</h3>' +
           (sensRows ? '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Trades</th><th>4h Window</th><th>Market Event</th><th>Symbol Overlap</th><th>Time-Window CI</th><th>Market-Event CI</th></tr></thead><tbody>' + sensRows + '</tbody></table></div>' : '<div class="empty">No clustering report loaded yet.</div>') +
+        '</div>' +
+        '<div class="card"><h3>Original &amp; Open-Source Strategy Catalogue (Archive-Validated)</h3>' +
+          (() => {
+            const cat = (d.catalogueValidation && d.catalogueValidation.strategies) || [];
+            if (!cat.length) return '<div class="empty">No strategy catalogue validation loaded yet.</div>';
+            return '<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Origin</th><th>License</th><th>TF</th><th>Trades (OOS)</th><th>Net Exp (20bps)</th><th>OOS PF</th><th>Max DD</th><th>EXP-10 Overlap</th><th>Status</th></tr></thead><tbody>' +
+              cat.map((c) => '<tr><td><code>' + esc(c.strategyId) + '</code></td><td>' + esc(c.originType) + '</td><td>' + esc(c.license) + '</td><td>' + esc(c.timeframe) + '</td><td>' + esc(c.acceptedTrades) + ' (' + esc(c.oosTrades) + ')</td><td>' + esc(c.netExpectancy20bpsR) + 'R</td><td>' + esc(c.oosPf20bps) + '</td><td>' + esc(c.maxDrawdownPct) + '%</td><td>' + esc(c.overlapWithExp10Pct) + '%</td><td><strong>' + esc(c.qualificationStatus) + '</strong></td></tr>').join("") +
+              '</tbody></table></div>';
+          })() +
         '</div>';
     }
 

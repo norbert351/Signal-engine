@@ -1346,9 +1346,12 @@ export class DashboardController {
     const selective1mReconstruction = readJson("research/historical_data_preservation/selective_1m_reconstruction.json");
     const historicalReplayComparison = readJson("research/historical_data_preservation/historical_replay_comparison.json");
     const bootstrapStressReport = readJson("research/historical_data_preservation/bootstrap_stress_report.json");
+    const portfolioClassification = readJson("research/strategy_portfolio_classification/portfolio_classification.json");
+    const catalogueValidation = readJson("research/strategy_intelligence_catalogue/catalogue_validation_results.json");
+    const exp10IndependentReview = readJson("research/exp10_priority_review/exp10_independent_review.json");
 
     return {
-      version: "ng-trade-evidence-api-v4",
+      version: "ng-trade-evidence-api-v5",
       tradingExecution: false,
       hypotheticalOnly: true,
       actualUserAccountExposureKnown: false,
@@ -1382,7 +1385,10 @@ export class DashboardController {
       archiveHealth: archiveHealth ?? { totalSnapshots: 0, verifiedSnapshots: 0, corruptSnapshots: 0, missingObjectSnapshots: 0, totalCompressedBytes: 0, compressionRatio: 0 },
       selective1mReconstruction: selective1mReconstruction ?? { selectedFor1mResolution: 0, resolvedExactVia1m: 0, oneMinCandlesExamined: 0 },
       historicalReplayComparison: historicalReplayComparison ?? { liveDatabaseConsulted: false, evaluations: [] },
-      bootstrapStressReport: bootstrapStressReport ?? null
+      bootstrapStressReport: bootstrapStressReport ?? null,
+      portfolioClassification: portfolioClassification ?? { totalStrategiesAudited: 0, countsByClassification: {}, strategies: [] },
+      catalogueValidation: catalogueValidation ?? { generatedAt: null, strategies: [] },
+      exp10IndependentReview: exp10IndependentReview ?? null
     };
   }
 
