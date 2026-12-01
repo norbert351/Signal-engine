@@ -227,3 +227,5 @@ export * from "./excursion-and-exit-regime.js";
 export * from "./immutable-market-snapshot.js";
 export * from "./pcg32-bootstrap.js";
 export * from "./historical-archive.js";
+export * from "./strategy-intelligence-catalogue.js";
+export * from "./strategy-selection-engine.js";
