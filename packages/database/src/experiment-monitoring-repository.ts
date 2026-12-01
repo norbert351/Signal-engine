@@ -51,7 +51,18 @@ export async function insertMonitoringRunIdempotentDb(input: {
       .returning();
 
     if (!run) {
-      return { inserted: false as const, runId: null };
+      const [existing] = await tx
+        .select({ id: researchMonitoringRuns.id, runKey: researchMonitoringRuns.runKey })
+        .from(researchMonitoringRuns)
+        .where(eq(researchMonitoringRuns.runKey, input.runKey))
+        .limit(1);
+      return {
+        inserted: false as const,
+        reason: existing ? ("IDEMPOTENT_DUPLICATE" as const) : ("PERSISTENCE_FAILURE" as const),
+        runId: existing?.id ?? null,
+        existingRunId: existing?.id ?? null,
+        runKey: input.runKey
+      };
     }
 
     for (const a of input.assessments) {
@@ -66,7 +77,13 @@ export async function insertMonitoringRunIdempotentDb(input: {
         });
     }
 
-    return { inserted: true as const, runId: run.id };
+    return {
+      inserted: true as const,
+      reason: "INSERTED" as const,
+      runId: run.id,
+      existingRunId: run.id,
+      runKey: run.runKey
+    };
   });
 }
 

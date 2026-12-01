@@ -117,49 +117,72 @@ export async function runExperimentMonitoring(options = {}) {
   const hourBucket = new Date(nowMs).toISOString().slice(0, 13); // idempotent per UTC hour bucket
   const runKey = options.runKey ?? `mon:${EXPERIMENT_MONITORING_VERSION}:${hourBucket}:${triggerSource}`;
 
-  const persistedRun = await insertMonitoringRunIdempotentDb({
-    runKey,
-    monitoringVersion: EXPERIMENT_MONITORING_VERSION,
-    triggerSource,
-    overallStatus: report.overallStatus,
-    experimentsChecked: assessments.length,
-    healthyCount: report.portfolioSummary.healthyCount,
-    reviewRequiredCount: report.portfolioSummary.reviewRequiredCount,
-    summary: report.portfolioSummary,
-    assessments: assessments.map((a) => ({
-      experimentId: a.experimentId,
-      registrationId: a.registrationId,
-      expectedConfigHash: a.expectedConfigHash,
-      observedConfigHash: a.observedConfigHash,
-      experimentState: a.experimentState,
-      operationalStatus: a.executionStatus,
-      evidenceQualityStatus: a.evidenceQualityStatus,
-      uniqueObservationDays: a.uniqueObservationDays,
-      snapshotCount: a.snapshotCount,
-      acceptedSignals: a.acceptedSignals,
-      rejectedSignals: a.rejectedSignals,
-      resolvedOutcomes: a.resolvedOutcomes,
-      unresolvedOutcomes: a.unresolvedOutcomes,
-      dimensions: a.dimensions,
-      findings: a.findings,
-      warningCodes: a.warningCodes
-    }))
-  });
+  let persistedRun;
+  try {
+    persistedRun = await insertMonitoringRunIdempotentDb({
+      runKey,
+      monitoringVersion: EXPERIMENT_MONITORING_VERSION,
+      triggerSource,
+      overallStatus: report.overallStatus,
+      experimentsChecked: assessments.length,
+      healthyCount: report.portfolioSummary.healthyCount,
+      reviewRequiredCount: report.portfolioSummary.reviewRequiredCount,
+      summary: report.portfolioSummary,
+      assessments: assessments.map((a) => ({
+        experimentId: a.experimentId,
+        registrationId: a.registrationId,
+        expectedConfigHash: a.expectedConfigHash,
+        observedConfigHash: a.observedConfigHash,
+        experimentState: a.experimentState,
+        operationalStatus: a.executionStatus,
+        evidenceQualityStatus: a.evidenceQualityStatus,
+        uniqueObservationDays: a.uniqueObservationDays,
+        snapshotCount: a.snapshotCount,
+        acceptedSignals: a.acceptedSignals,
+        rejectedSignals: a.rejectedSignals,
+        resolvedOutcomes: a.resolvedOutcomes,
+        unresolvedOutcomes: a.unresolvedOutcomes,
+        dimensions: a.dimensions,
+        findings: a.findings,
+        warningCodes: a.warningCodes
+      }))
+    });
 
-  await upsertMonitoringDailyReportDb({
-    reportDateUtc: report.reportDateUtc,
-    monitoringVersion: EXPERIMENT_MONITORING_VERSION,
-    overallStatus: report.overallStatus,
-    reportText: report.reportText,
-    reportPayload: report
-  });
+    if (!persistedRun.inserted && !persistedRun.existingRunId) {
+      throw new Error(`Monitoring run neither inserted nor found for runKey=${runKey}`);
+    }
+
+    await upsertMonitoringDailyReportDb({
+      reportDateUtc: report.reportDateUtc,
+      monitoringVersion: EXPERIMENT_MONITORING_VERSION,
+      overallStatus: report.overallStatus,
+      reportText: report.reportText,
+      reportPayload: report
+    });
+  } catch (err) {
+    return {
+      persisted: false,
+      persistenceStatus: "PERSISTENCE_FAILURE",
+      runId: null,
+      existingRunId: null,
+      runKey,
+      overallStatus: "PERSISTENCE_FAILURE",
+      experimentsChecked: assessments.length,
+      reportDateUtc: report.reportDateUtc,
+      error: err instanceof Error ? err.message : String(err)
+    };
+  }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUT_DIR, "latest_monitoring_report.json"), JSON.stringify(report, null, 2) + "\n");
 
+  const persistenceStatus = persistedRun.inserted ? "PERSISTED" : "IDEMPOTENT_DUPLICATE";
   return {
     persisted: persistedRun.inserted,
-    runId: persistedRun.runId,
+    persistenceStatus,
+    runId: persistedRun.runId ?? persistedRun.existingRunId ?? null,
+    existingRunId: persistedRun.existingRunId ?? null,
+    runKey,
     overallStatus: report.overallStatus,
     experimentsChecked: assessments.length,
     reportDateUtc: report.reportDateUtc
@@ -206,6 +229,9 @@ if (isCli) {
   try {
     const res = await runExperimentMonitoring({ triggerSource: process.env.MONITOR_TRIGGER ?? "scheduled_cron" });
     console.log(JSON.stringify(res));
+    if (res.persistenceStatus === "PERSISTENCE_FAILURE") {
+      process.exitCode = 1;
+    }
   } finally {
     if (fs.existsSync(LOCK_FILE)) fs.unlinkSync(LOCK_FILE);
     await sql.end();

@@ -1,13 +1,13 @@
 {
   "reportDateUtc": "2026-12-01",
-  "generatedAtUtc": "2026-12-01T12:22:30.204Z",
-  "generatedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+  "generatedAtUtc": "2026-12-01T12:37:51.607Z",
+  "generatedAtAfricaLagos": "2026-12-01T13:37:51.607+01:00",
   "monitoringVersion": "exp-mon-v1",
-  "overallStatus": "HEALTHY",
+  "overallStatus": "REVIEW_REQUIRED",
   "portfolioSummary": {
     "experimentsChecked": 3,
-    "healthyCount": 3,
-    "reviewRequiredCount": 0,
+    "healthyCount": 2,
+    "reviewRequiredCount": 1,
     "totalExecutionFailures": 0,
     "totalAcceptedSignalsByExperiment": {
       "EXP-08-FORWARD-SHADOW-V1": 4,
@@ -29,15 +29,17 @@
       "EXP-09-HTF-A2-BFG-SHADOW-V1": 8,
       "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1": 1
     },
-    "outstandingWarnings": []
+    "outstandingWarnings": [
+      "EXP-09-HTF-A2-BFG-SHADOW-V1: DELAYED_SCHEDULED_EXECUTION"
+    ]
   },
   "assessments": [
     {
       "experimentId": "EXP-08-FORWARD-SHADOW-V1",
       "registrationId": "98db41c2-f539-447c-a950-4f717cfd2f10",
       "monitoringVersion": "exp-mon-v1",
-      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
-      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "assessedAtUtc": "2026-12-01T12:37:51.607Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:37:51.607+01:00",
       "expectedConfigHash": "b62f70677f206c08",
       "observedConfigHash": "b62f70677f206c08",
       "configHashMatches": true,
@@ -67,8 +69,8 @@
           "reasons": []
         },
         "marketDataIntegrity": {
-          "score": 75,
-          "status": "WARN",
+          "score": 100,
+          "status": "PASS",
           "reasons": []
         },
         "signalEvidenceIntegrity": {
@@ -93,6 +95,7 @@
       "statisticalReadiness": {
         "readyForResearchReevaluation": false,
         "statisticallyQualifiedForLive": false,
+        "requiresFullResearchGateEvaluation": true,
         "missingRequirements": [
           "Forward observation days 3 < 30",
           "Forward resolved OOS outcomes 3 < 30"
@@ -218,14 +221,14 @@
       "experimentId": "EXP-09-HTF-A2-BFG-SHADOW-V1",
       "registrationId": "27000546-4620-41a5-b785-66b89144c042",
       "monitoringVersion": "exp-mon-v1",
-      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
-      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "assessedAtUtc": "2026-12-01T12:37:51.607Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:37:51.607+01:00",
       "expectedConfigHash": "f97254aabcaeb0b8",
       "observedConfigHash": "f97254aabcaeb0b8",
       "configHashMatches": true,
       "experimentState": "RUNNING",
-      "executionStatus": "HEALTHY_WITH_SIGNALS",
-      "evidenceQualityStatus": "INSUFFICIENT_EVIDENCE",
+      "executionStatus": "DELAYED",
+      "evidenceQualityStatus": "DELAYED",
       "cronPresent": true,
       "scriptAvailable": true,
       "nextExpectedExecutionUtc": "2026-12-01T16:02:00.000Z",
@@ -244,13 +247,13 @@
       "duplicateSignalCount": 0,
       "dimensions": {
         "operationalIntegrity": {
-          "score": 100,
-          "status": "PASS",
+          "score": 70,
+          "status": "WARN",
           "reasons": []
         },
         "marketDataIntegrity": {
-          "score": 75,
-          "status": "WARN",
+          "score": 100,
+          "status": "PASS",
           "reasons": []
         },
         "signalEvidenceIntegrity": {
@@ -275,6 +278,7 @@
       "statisticalReadiness": {
         "readyForResearchReevaluation": false,
         "statisticallyQualifiedForLive": false,
+        "requiresFullResearchGateEvaluation": true,
         "missingRequirements": [
           "Forward observation days 8 < 30",
           "Forward resolved OOS outcomes 16 < 30"
@@ -285,9 +289,11 @@
         "historicalBaseline": null
       },
       "degradationAlerts": [],
-      "warningCodes": [],
+      "warningCodes": [
+        "DELAYED_SCHEDULED_EXECUTION"
+      ],
       "findings": [],
-      "recommendedAction": "Continue prospective shadow observation (8/30 unique observation days collected).",
+      "recommendedAction": "Investigate warnings: DELAYED_SCHEDULED_EXECUTION",
       "timeline": [
         {
           "timestampUtc": "2026-11-30T19:59:59.999Z",
@@ -400,8 +406,8 @@
       "experimentId": "EXP-10-SWING-1D-DONCHIAN-SHADOW-V1",
       "registrationId": "dfdd60ad-f318-4641-9154-27affa04d385",
       "monitoringVersion": "exp-mon-v1",
-      "assessedAtUtc": "2026-12-01T12:22:30.204Z",
-      "assessedAtAfricaLagos": "2026-12-01T13:22:30.204+01:00",
+      "assessedAtUtc": "2026-12-01T12:37:51.607Z",
+      "assessedAtAfricaLagos": "2026-12-01T13:37:51.607+01:00",
       "expectedConfigHash": "6c454019d7daddf2",
       "observedConfigHash": "6c454019d7daddf2",
       "configHashMatches": true,
@@ -433,7 +439,9 @@
         "marketDataIntegrity": {
           "score": 75,
           "status": "WARN",
-          "reasons": []
+          "reasons": [
+            "2 missing symbol(s) in latest snapshot"
+          ]
         },
         "signalEvidenceIntegrity": {
           "score": 100,
@@ -458,6 +466,7 @@
       "statisticalReadiness": {
         "readyForResearchReevaluation": false,
         "statisticallyQualifiedForLive": false,
+        "requiresFullResearchGateEvaluation": true,
         "missingRequirements": [
           "Forward observation days 1 < 30",
           "Forward resolved OOS outcomes 0 < 30",
@@ -513,7 +522,9 @@
       ]
     }
   ],
-  "ownerAttention": [],
-  "nextCheckUtc": "2026-12-01T14:22:30.204Z",
-  "reportText": "SIGNAL ENGINE DAILY EXPERIMENT REPORT\n\nReport date (UTC): 2026-12-01\nGeneration timestamp (UTC): 2026-12-01T12:22:30.204Z\nGeneration timestamp (Africa/Lagos): 2026-12-01T13:22:30.204+01:00\nMonitoring system version: exp-mon-v1\n\nEXP-08-FORWARD-SHADOW-V1\n- Operational status: HEALTHY_WITH_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (b62f70677f206c08)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 3\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 4\n- Rejected signals: 13\n- Unresolved outcomes: 1\n- Resolved outcomes: 3\n- Evidence quality: INSUFFICIENT_EVIDENCE\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (3/30 unique observation days collected).\n\nEXP-09-HTF-A2-BFG-SHADOW-V1\n- Operational status: HEALTHY_WITH_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (f97254aabcaeb0b8)\n- Latest valid observation: 2026-11-30\n- Unique observation days: 8\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 16\n- Rejected signals: 177\n- Unresolved outcomes: 0\n- Resolved outcomes: 16\n- Evidence quality: INSUFFICIENT_EVIDENCE\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (8/30 unique observation days collected).\n\nEXP-10-SWING-1D-DONCHIAN-SHADOW-V1\n- Operational status: HEALTHY_NO_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (6c454019d7daddf2)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 1\n- Snapshots: 1 (duplicates=0)\n- Accepted signals: 0\n- Rejected signals: 0\n- Unresolved outcomes: 0\n- Resolved outcomes: 0\n- Evidence quality: HEALTHY_NO_SIGNALS\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (1/30 unique observation days collected).\n\nPORTFOLIO SUMMARY\n- Overall monitoring status: HEALTHY\n- Total execution failures/misses: 0\n- Experiments requiring review: 0\n- Statistical readiness: Prospective evidence still accumulating (no live-qualified experiment)\n- Outstanding warnings: NONE\n\nOWNER ATTENTION\n- No urgent operational intervention required.\n\nNEXT CHECK\n- 2026-12-01T14:22:30.204Z"
+  "ownerAttention": [
+    "EXP-09-HTF-A2-BFG-SHADOW-V1: DELAYED_SCHEDULED_EXECUTION"
+  ],
+  "nextCheckUtc": "2026-12-01T14:37:51.607Z",
+  "reportText": "SIGNAL ENGINE DAILY EXPERIMENT REPORT\n\nReport date (UTC): 2026-12-01\nGeneration timestamp (UTC): 2026-12-01T12:37:51.607Z\nGeneration timestamp (Africa/Lagos): 2026-12-01T13:37:51.607+01:00\nMonitoring system version: exp-mon-v1\n\nEXP-08-FORWARD-SHADOW-V1\n- Operational status: HEALTHY_WITH_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (b62f70677f206c08)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 3\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 4\n- Rejected signals: 13\n- Unresolved outcomes: 1\n- Resolved outcomes: 3\n- Evidence quality: INSUFFICIENT_EVIDENCE\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (3/30 unique observation days collected).\n\nEXP-09-HTF-A2-BFG-SHADOW-V1\n- Operational status: DELAYED (state=RUNNING)\n- Configuration integrity: VERIFIED (f97254aabcaeb0b8)\n- Latest valid observation: 2026-11-30\n- Unique observation days: 8\n- Snapshots: 0 (duplicates=0)\n- Accepted signals: 16\n- Rejected signals: 177\n- Unresolved outcomes: 0\n- Resolved outcomes: 16\n- Evidence quality: DELAYED\n- Warnings: DELAYED_SCHEDULED_EXECUTION\n- Recommended action: Investigate warnings: DELAYED_SCHEDULED_EXECUTION\n\nEXP-10-SWING-1D-DONCHIAN-SHADOW-V1\n- Operational status: HEALTHY_NO_SIGNALS (state=RUNNING)\n- Configuration integrity: VERIFIED (6c454019d7daddf2)\n- Latest valid observation: 2026-12-01\n- Unique observation days: 1\n- Snapshots: 1 (duplicates=0)\n- Accepted signals: 0\n- Rejected signals: 0\n- Unresolved outcomes: 0\n- Resolved outcomes: 0\n- Evidence quality: HEALTHY_NO_SIGNALS\n- Warnings: NONE\n- Recommended action: Continue prospective shadow observation (1/30 unique observation days collected).\n\nPORTFOLIO SUMMARY\n- Overall monitoring status: REVIEW_REQUIRED\n- Total execution failures/misses: 0\n- Experiments requiring review: 1\n- Statistical readiness: Prospective evidence still accumulating (no live-qualified experiment)\n- Outstanding warnings: EXP-09-HTF-A2-BFG-SHADOW-V1: DELAYED_SCHEDULED_EXECUTION\n\nOWNER ATTENTION\n- EXP-09-HTF-A2-BFG-SHADOW-V1: DELAYED_SCHEDULED_EXECUTION\n\nNEXT CHECK\n- 2026-12-01T14:37:51.607Z"
 }
