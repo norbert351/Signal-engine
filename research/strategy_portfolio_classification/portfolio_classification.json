@@ -1,0 +1,370 @@
+{
+  "generatedAt": "2026-12-01T10:18:42.299265+00:00",
+  "totalStrategiesAudited": 29,
+  "countsByClassification": {
+    "RETIRE FROM ACTIVE RESEARCH": 19,
+    "PRESERVE": 4,
+    "RETAIN FOR FURTHER RESEARCH": 1,
+    "INSUFFICIENT EVIDENCE": 5
+  },
+  "strategies": [
+    {
+      "strategyId": "NX-INTRA-15M-SWEEP-BMS-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 418,
+      "netExpectancyR": -0.1284,
+      "maxDrawdownPct": 51.2194,
+      "clusterCi95": [
+        -0.2837,
+        0.028
+      ],
+      "reason": "Negative/weak expectancy (-0.1284R) or excessive drawdown (51.22% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-INTRA-15M-VOL-BREAKOUT-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 4373,
+      "netExpectancyR": -0.1091,
+      "maxDrawdownPct": 99.7068,
+      "clusterCi95": [
+        -0.1689,
+        -0.0494
+      ],
+      "reason": "Negative/weak expectancy (-0.1091R) or excessive drawdown (99.71% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-INTRA-1H-EMA-PULLBACK-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 1779,
+      "netExpectancyR": -0.0751,
+      "maxDrawdownPct": 81.0221,
+      "clusterCi95": [
+        -0.1427,
+        -0.0056
+      ],
+      "reason": "Negative/weak expectancy (-0.0751R) or excessive drawdown (81.02% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-INTRA-1H-MS-REGIME-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 167,
+      "netExpectancyR": -0.1233,
+      "maxDrawdownPct": 29.6159,
+      "clusterCi95": [
+        -0.3447,
+        0.1048
+      ],
+      "reason": "Negative/weak expectancy (-0.1233R) or excessive drawdown (29.62% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-INTRA-1H-OB-CHOCH-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 2106,
+      "netExpectancyR": -0.1048,
+      "maxDrawdownPct": 92.6682,
+      "clusterCi95": [
+        -0.1711,
+        -0.0405
+      ],
+      "reason": "Negative/weak expectancy (-0.1048R) or excessive drawdown (92.67% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-INTRA-1H-VWAP-SR-CROSS-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 2741,
+      "netExpectancyR": -0.0765,
+      "maxDrawdownPct": 91.3205,
+      "clusterCi95": [
+        -0.122,
+        -0.0281
+      ],
+      "reason": "Negative/weak expectancy (-0.0765R) or excessive drawdown (91.32% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "PRESERVE",
+      "acceptedTrades": 108,
+      "netExpectancyR": 0.2792,
+      "maxDrawdownPct": 8.7235,
+      "clusterCi95": [
+        -0.0429,
+        0.6475
+      ],
+      "reason": "Positive net expectancy (+0.2792R), acceptedTrades=108 >= 100, DD=8.72% <= 20%",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-1D-PULLBACK-SWING-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "PRESERVE",
+      "acceptedTrades": 100,
+      "netExpectancyR": 0.1671,
+      "maxDrawdownPct": 6.2571,
+      "clusterCi95": [
+        -0.0882,
+        0.4475
+      ],
+      "reason": "Positive net expectancy (+0.1671R), acceptedTrades=100 >= 100, DD=6.26% <= 20%",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-4H-EMA-TREND-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETAIN FOR FURTHER RESEARCH",
+      "acceptedTrades": 507,
+      "netExpectancyR": 0.0242,
+      "maxDrawdownPct": 20.6167,
+      "clusterCi95": [
+        -0.1209,
+        0.171
+      ],
+      "reason": "Borderline positive expectancy (+0.0242R), DD=20.62%, ci95Lower=-0.1209",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-4H-MS-BOS-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 91,
+      "netExpectancyR": -0.0237,
+      "maxDrawdownPct": 11.8446,
+      "clusterCi95": [
+        -0.367,
+        0.3283
+      ],
+      "reason": "Negative/weak expectancy (-0.0237R) or excessive drawdown (11.84% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-4H-OB-MITIGATION-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 372,
+      "netExpectancyR": -0.0013,
+      "maxDrawdownPct": 30.3629,
+      "clusterCi95": [
+        -0.166,
+        0.1619
+      ],
+      "reason": "Negative/weak expectancy (-0.0013R) or excessive drawdown (30.36% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "NX-SWING-4H-STAGE-REV-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 639,
+      "netExpectancyR": -0.0322,
+      "maxDrawdownPct": 35.4579,
+      "clusterCi95": [
+        -0.1642,
+        0.1015
+      ],
+      "reason": "Negative/weak expectancy (-0.0322R) or excessive drawdown (35.46% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-BOS-RETEST-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 315,
+      "netExpectancyR": -0.1307,
+      "maxDrawdownPct": 36.7061,
+      "clusterCi95": [
+        -0.3041,
+        0.0466
+      ],
+      "reason": "Negative/weak expectancy (-0.1307R) or excessive drawdown (36.71% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-SWEEP-REV-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 2151,
+      "netExpectancyR": -0.139,
+      "maxDrawdownPct": 96.5608,
+      "clusterCi95": [
+        -0.1999,
+        -0.0683
+      ],
+      "reason": "Negative/weak expectancy (-0.1390R) or excessive drawdown (96.56% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "PRESERVE",
+      "acceptedTrades": 148,
+      "netExpectancyR": 0.2786,
+      "maxDrawdownPct": 7.6972,
+      "clusterCi95": [
+        -0.0413,
+        0.5989
+      ],
+      "reason": "Positive net expectancy (+0.2786R), acceptedTrades=148 >= 100, DD=7.70% <= 20%",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-SWING-1D-SWEEP-CONT-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "INSUFFICIENT EVIDENCE",
+      "acceptedTrades": 56,
+      "netExpectancyR": 0.2669,
+      "maxDrawdownPct": 7.0097,
+      "clusterCi95": [
+        -0.1154,
+        0.6462
+      ],
+      "reason": "Positive net expectancy (+0.2669R) and controlled DD (7.01%), but acceptedTrades=56 < 100 gate",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-SWING-1D-VOL-EXP-TREND-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "INSUFFICIENT EVIDENCE",
+      "acceptedTrades": 69,
+      "netExpectancyR": 0.2816,
+      "maxDrawdownPct": 10.908,
+      "clusterCi95": [
+        -0.1194,
+        0.6757
+      ],
+      "reason": "Positive net expectancy (+0.2816R) and controlled DD (10.91%), but acceptedTrades=69 < 100 gate",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-SWING-4H-BOS-RETEST-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 191,
+      "netExpectancyR": -0.0358,
+      "maxDrawdownPct": 17.9299,
+      "clusterCi95": [
+        -0.2819,
+        0.2146
+      ],
+      "reason": "Negative/weak expectancy (-0.0358R) or excessive drawdown (17.93% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "PRESERVE",
+      "acceptedTrades": 485,
+      "netExpectancyR": 0.1082,
+      "maxDrawdownPct": 19.5352,
+      "clusterCi95": [
+        -0.0216,
+        0.2604
+      ],
+      "reason": "Positive net expectancy (+0.1082R), acceptedTrades=485 >= 100, DD=19.54% <= 20%",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "SQ-SWING-4H-FVG-MITIGATION-V1",
+      "registry": "nextgen_and_signal_quality_research",
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "acceptedTrades": 374,
+      "netExpectancyR": -0.0024,
+      "maxDrawdownPct": 31.5096,
+      "clusterCi95": [
+        -0.1823,
+        0.1544
+      ],
+      "reason": "Negative/weak expectancy (-0.0024R) or excessive drawdown (31.51% > 20%)",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "ema-trend-pullback",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "market-structure-continuation",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "range-breakout-retest",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "support-resistance-rejection",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "trend-reversal-momentum",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "volatility-expansion-breakout",
+      "registry": "strategy_configs",
+      "dbEnabled": false,
+      "dbApproved": false,
+      "classification": "RETIRE FROM ACTIVE RESEARCH",
+      "reason": "Legacy V1 scanner configuration superseded by quantitative Track A/B/SQ evaluation; remains disabled & unapproved in DB",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "post-event-momentum",
+      "registry": "event_strategy_configs",
+      "dbEnabled": false,
+      "classification": "INSUFFICIENT EVIDENCE",
+      "reason": "Event-driven strategy disabled in DB; lacks >=100 OOS-validated historical trades",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "post-event-reversal",
+      "registry": "event_strategy_configs",
+      "dbEnabled": false,
+      "classification": "INSUFFICIENT EVIDENCE",
+      "reason": "Event-driven strategy disabled in DB; lacks >=100 OOS-validated historical trades",
+      "historicalEvidencePreserved": true
+    },
+    {
+      "strategyId": "pre-event-positioning",
+      "registry": "event_strategy_configs",
+      "dbEnabled": false,
+      "classification": "INSUFFICIENT EVIDENCE",
+      "reason": "Event-driven strategy disabled in DB; lacks >=100 OOS-validated historical trades",
+      "historicalEvidencePreserved": true
+    }
+  ]
+}
