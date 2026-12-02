@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "pub-cfg-v1",
+  "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+  "strategyVersion": "1.0.0",
+  "frozenConfigHash": "6c454019d7daddf2",
+  "publicationStatus": "DISABLED",
+  "qualificationStatus": "SHADOW_ONLY",
+  "approvedInstruments": [
+    "ADAUSDT", "APTUSDT", "ARBUSDT", "AVAXUSDT", "BCHUSDT", "BNBUSDT", "BTCUSDT",
+    "DOGEUSDT", "DOTUSDT", "ETHUSDT", "LINKUSDT", "LTCUSDT", "NEARUSDT", "OPUSDT",
+    "SOLUSDT", "SUIUSDT", "TRXUSDT", "UNIUSDT", "XRPUSDT"
+  ],
+  "excludedInstruments": ["TONUSDT"],
+  "approvedTimeframes": ["1d"],
+  "approvedDirections": ["LONG", "SHORT"],
+  "maxSignalFrequency": {
+    "maxSignalsPerDay": 3,
+    "maxConcurrentOpen": 5,
+    "maxCorrelatedSameDirection": 2,
+    "cooldownBars": 2
+  },
+  "dataFreshnessThresholdSeconds": 3600,
+  "requiredValidationChecks": [
+    "FROZEN_REGISTRY_QUALIFIED",
+    "GLOBAL_TELEGRAM_UNPAUSED",
+    "TELEGRAM_DELIVERY_ENABLED_TRUE",
+    "REDIS_AUTH_TRUE",
+    "CANDLE_CLOSED_AND_FRESH",
+    "MIN_REWARD_RISK_1_5",
+    "STOP_DISTANCE_IN_BOUNDS",
+    "NO_DUPLICATE_SIGNAL_ID",
+    "PERSISTED_BEFORE_SEND"
+  ],
+  "approvalAuditReference": null,
+  "ownerAuthorizationTimestampUtc": null,
+  "notes": "Template only. Currently SHADOW_ONLY (EXP-10); blocked until prospective shadow evidence + statistical gates pass and explicit owner authorization is recorded."
+}

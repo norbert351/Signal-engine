@@ -212,8 +212,10 @@ export function formatCryptoSignalHtml(signal: SignalOutputRecord): string {
     ``,
     `<b>HTF Context:</b> ${escapeTelegramHtml(signal.htfAlignmentSummary)}`,
     ...(signal.htfConflicts.length > 0 ? [`<b>Conflicts:</b> ${escapeTelegramHtml(signal.htfConflicts.join("; "))}`] : []),
+    `<b>Invalidation:</b> Close beyond stop-loss <code>${signal.stopLoss}</code> or expiry <code>${escapeTelegramHtml(signal.expiresAt)}</code>`,
     `<b>Risks:</b> ${escapeTelegramHtml(signal.riskWarnings.join("; ") || "Standard crypto perpetual volatility")}`,
-    `<b>Expires:</b> <code>${escapeTelegramHtml(signal.expiresAt)}</code> (freshness ${signal.dataFreshnessSeconds}s)`
+    `<b>Signal ID:</b> <code>${escapeTelegramHtml(signal.signalId)}</code>`,
+    `<b>Timestamps:</b> generated <code>${escapeTelegramHtml(signal.createdAt)}</code> | candle <code>${escapeTelegramHtml(signal.candleCloseTime)}</code> (freshness ${signal.dataFreshnessSeconds}s)`
   ];
 
   if (signal.strategyTier === "EXPERIMENTAL" && signal.measuredEvidence) {
