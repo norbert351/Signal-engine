@@ -1,0 +1,1621 @@
+{
+  "generatedAtUtc": "2026-12-04T21:47:22.595373+00:00",
+  "preflight": {
+    "ok": true,
+    "freeDiskGb": 16.54,
+    "memAvailableMb": 2968
+  },
+  "tradingExecution": false,
+  "autoApproveAllowed": false,
+  "totalVariantsEvaluated": 15,
+  "results": [
+    {
+      "strategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "parentStrategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "family": "DAILY_PULLBACK",
+      "isBaseline": true,
+      "configHash": "1833697ab6719b91",
+      "timeframe": "4h",
+      "hypothesis": "Baseline 4h pullback to EMA20 aligned with 1d ADX>=20 & bias.",
+      "params": {
+        "htfAdxMin": 20,
+        "execAdxMin": 0,
+        "slAtrMult": 2.0,
+        "rr": 2.5,
+        "shortOnly": false,
+        "require4hEmaAlign": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 1811,
+      "cappedTrades": 487,
+      "oosTrades": 125,
+      "clusters": 432,
+      "effectiveSampleSize": 483.7,
+      "grossExpectancyR": 0.1847,
+      "netExpectancy20bpsR": 0.1101,
+      "netExpectancy30bpsR": 0.0871,
+      "overallPf20bps": 1.1669,
+      "overallPf30bps": 1.1293,
+      "oosExp20bps": 0.1109,
+      "oosPf20bps": 1.17,
+      "maxDrawdown20bpsPct": 18.44,
+      "maxDrawdown30bpsPct": 20.51,
+      "totalNetR20bps": 53.597,
+      "recoveryFactor20bps": 2.9066,
+      "clusterCi95": [
+        0.0298,
+        0.3419
+      ],
+      "unadjustedPValue": 0.027121,
+      "bonferroniFamilyM": 5,
+      "bonferroniPValue": 0.135605,
+      "bonferroniAlpha": 0.01,
+      "walkForwardPositiveRatio": 1.0,
+      "positiveSymbols": "13/19",
+      "topSymbol": "BTCUSDT",
+      "topSymbolSharePct": 26.56,
+      "leaveOneSymbolOutExp20bps": 0.0852,
+      "bestTradeSharePct": 4.62,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.1516,
+        "excl_2025": 0.0987,
+        "excl_2026": 0.0822
+      },
+      "byYear": {
+        "2024": {
+          "trades": 171,
+          "exp20": 0.0334
+        },
+        "2025": {
+          "trades": 171,
+          "exp20": 0.1311
+        },
+        "2026": {
+          "trades": 145,
+          "exp20": 0.1757
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 60,
+          "exp20": 0.2105
+        },
+        "TREND_DOWN": {
+          "trades": 212,
+          "exp20": 0.017
+        },
+        "TREND_UP": {
+          "trades": 215,
+          "exp20": 0.1738
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 237,
+          "exp20": 0.0535
+        },
+        "SHORT": {
+          "trades": 250,
+          "exp20": 0.1637
+        }
+      },
+      "worst10TradeSeqR": -10.4714,
+      "worst20TradeSeqR": -14.3179,
+      "maxLosingStreak": 12,
+      "avgMaeR": 0.9593,
+      "avgMfeR": 1.507,
+      "avgHoldBars": 27.05,
+      "failedGates": [
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-4H-PULLBACK-V1",
+      "parentStrategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "family": "DAILY_PULLBACK",
+      "isBaseline": false,
+      "configHash": "bc25dcbc9752aeab",
+      "timeframe": "4h",
+      "hypothesis": "Adding 4h trend-strength (ADX>=20) and EMA20/EMA50 alignment filters counter-trend chop.",
+      "params": {
+        "htfAdxMin": 20,
+        "execAdxMin": 20,
+        "slAtrMult": 2.0,
+        "rr": 2.5,
+        "shortOnly": false,
+        "require4hEmaAlign": true
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 1019,
+      "cappedTrades": 358,
+      "oosTrades": 84,
+      "clusters": 324,
+      "effectiveSampleSize": 356.4,
+      "grossExpectancyR": 0.0718,
+      "netExpectancy20bpsR": -0.0043,
+      "netExpectancy30bpsR": -0.0273,
+      "overallPf20bps": 0.9939,
+      "overallPf30bps": 0.9619,
+      "oosExp20bps": 0.0428,
+      "oosPf20bps": 1.0628,
+      "maxDrawdown20bpsPct": 23.09,
+      "maxDrawdown30bpsPct": 24.96,
+      "totalNetR20bps": -1.5407,
+      "recoveryFactor20bps": -0.0667,
+      "clusterCi95": [
+        -0.1121,
+        0.214
+      ],
+      "unadjustedPValue": 0.635227,
+      "bonferroniFamilyM": 5,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.01,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/19",
+      "topSymbol": "DOGEUSDT",
+      "topSymbolSharePct": 0.0,
+      "leaveOneSymbolOutExp20bps": -0.0419,
+      "bestTradeSharePct": 0.0,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.0307,
+        "excl_2025": -0.002,
+        "excl_2026": -0.0371
+      },
+      "byYear": {
+        "2024": {
+          "trades": 133,
+          "exp20": -0.0636
+        },
+        "2025": {
+          "trades": 124,
+          "exp20": -0.0087
+        },
+        "2026": {
+          "trades": 101,
+          "exp20": 0.0791
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 55,
+          "exp20": -0.374
+        },
+        "TREND_DOWN": {
+          "trades": 152,
+          "exp20": -0.0223
+        },
+        "TREND_UP": {
+          "trades": 151,
+          "exp20": 0.1485
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 175,
+          "exp20": -0.1319
+        },
+        "SHORT": {
+          "trades": 183,
+          "exp20": 0.1177
+        }
+      },
+      "worst10TradeSeqR": -9.1588,
+      "worst20TradeSeqR": -12.615,
+      "maxLosingStreak": 9,
+      "avgMaeR": 0.988,
+      "avgMfeR": 1.4316,
+      "avgHoldBars": 28.49,
+      "failedGates": [
+        "overallPf>=1.0",
+        "oosPf>=1.15",
+        "maxDrawdownPct<=20%",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-4H-PULLBACK-V2",
+      "parentStrategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "family": "DAILY_PULLBACK",
+      "isBaseline": false,
+      "configHash": "134a2a5693a79af0",
+      "timeframe": "4h",
+      "hypothesis": "Raising daily HTF ADX threshold from 20 to 25 isolates stronger macro trends.",
+      "params": {
+        "htfAdxMin": 25,
+        "execAdxMin": 0,
+        "slAtrMult": 2.0,
+        "rr": 2.5,
+        "shortOnly": false,
+        "require4hEmaAlign": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 1415,
+      "cappedTrades": 414,
+      "oosTrades": 106,
+      "clusters": 379,
+      "effectiveSampleSize": 413.1,
+      "grossExpectancyR": 0.1385,
+      "netExpectancy20bpsR": 0.066,
+      "netExpectancy30bpsR": 0.0437,
+      "overallPf20bps": 1.0981,
+      "overallPf30bps": 1.0636,
+      "oosExp20bps": -0.0137,
+      "oosPf20bps": 0.9799,
+      "maxDrawdown20bpsPct": 18.25,
+      "maxDrawdown30bpsPct": 19.79,
+      "totalNetR20bps": 27.3145,
+      "recoveryFactor20bps": 1.4967,
+      "clusterCi95": [
+        -0.0462,
+        0.2648
+      ],
+      "unadjustedPValue": 0.215161,
+      "bonferroniFamilyM": 5,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.01,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "13/19",
+      "topSymbol": "TRXUSDT",
+      "topSymbolSharePct": 47.91,
+      "leaveOneSymbolOutExp20bps": 0.0371,
+      "bestTradeSharePct": 9.05,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.0817,
+        "excl_2025": 0.0616,
+        "excl_2026": 0.0556
+      },
+      "byYear": {
+        "2024": {
+          "trades": 148,
+          "exp20": 0.0377
+        },
+        "2025": {
+          "trades": 141,
+          "exp20": 0.0745
+        },
+        "2026": {
+          "trades": 125,
+          "exp20": 0.0899
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 57,
+          "exp20": 0.0486
+        },
+        "TREND_DOWN": {
+          "trades": 184,
+          "exp20": 0.067
+        },
+        "TREND_UP": {
+          "trades": 173,
+          "exp20": 0.0706
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 200,
+          "exp20": -0.0908
+        },
+        "SHORT": {
+          "trades": 214,
+          "exp20": 0.2125
+        }
+      },
+      "worst10TradeSeqR": -10.866,
+      "worst20TradeSeqR": -14.3273,
+      "maxLosingStreak": 12,
+      "avgMaeR": 0.9671,
+      "avgMfeR": 1.4616,
+      "avgHoldBars": 26.79,
+      "failedGates": [
+        "oosPf>=1.15",
+        "oosNetExpectancy>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-4H-PULLBACK-V3",
+      "parentStrategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "family": "DAILY_PULLBACK",
+      "isBaseline": false,
+      "configHash": "886b6005622da607",
+      "timeframe": "4h",
+      "hypothesis": "Widening stop from 2.0x to 2.25x ATR reduces premature stop-outs and drawdown streaks.",
+      "params": {
+        "htfAdxMin": 20,
+        "execAdxMin": 0,
+        "slAtrMult": 2.25,
+        "rr": 2.5,
+        "shortOnly": false,
+        "require4hEmaAlign": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 1638,
+      "cappedTrades": 418,
+      "oosTrades": 105,
+      "clusters": 384,
+      "effectiveSampleSize": 416.0,
+      "grossExpectancyR": 0.1709,
+      "netExpectancy20bpsR": 0.0967,
+      "netExpectancy30bpsR": 0.0756,
+      "overallPf20bps": 1.1522,
+      "overallPf30bps": 1.1166,
+      "oosExp20bps": 0.1054,
+      "oosPf20bps": 1.1698,
+      "maxDrawdown20bpsPct": 16.82,
+      "maxDrawdown30bpsPct": 17.78,
+      "totalNetR20bps": 40.4213,
+      "recoveryFactor20bps": 2.4032,
+      "clusterCi95": [
+        -0.0029,
+        0.2913
+      ],
+      "unadjustedPValue": 0.054261,
+      "bonferroniFamilyM": 5,
+      "bonferroniPValue": 0.271305,
+      "bonferroniAlpha": 0.01,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/19",
+      "topSymbol": "BCHUSDT",
+      "topSymbolSharePct": 37.71,
+      "leaveOneSymbolOutExp20bps": 0.0663,
+      "bestTradeSharePct": 6.12,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.1246,
+        "excl_2025": 0.0997,
+        "excl_2026": 0.0686
+      },
+      "byYear": {
+        "2024": {
+          "trades": 151,
+          "exp20": 0.0474
+        },
+        "2025": {
+          "trades": 143,
+          "exp20": 0.091
+        },
+        "2026": {
+          "trades": 124,
+          "exp20": 0.1633
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 56,
+          "exp20": 0.2204
+        },
+        "TREND_DOWN": {
+          "trades": 176,
+          "exp20": 0.0251
+        },
+        "TREND_UP": {
+          "trades": 186,
+          "exp20": 0.1273
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 197,
+          "exp20": 0.0455
+        },
+        "SHORT": {
+          "trades": 221,
+          "exp20": 0.1423
+        }
+      },
+      "worst10TradeSeqR": -10.4351,
+      "worst20TradeSeqR": -11.4808,
+      "maxLosingStreak": 11,
+      "avgMaeR": 0.9129,
+      "avgMfeR": 1.5054,
+      "avgHoldBars": 32.48,
+      "failedGates": [
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-4H-PULLBACK-V4",
+      "parentStrategyId": "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "family": "DAILY_PULLBACK",
+      "isBaseline": false,
+      "configHash": "4488476d6575ff1d",
+      "timeframe": "4h",
+      "hypothesis": "Short-only asymmetric variant capturing stronger downtrend continuation edge.",
+      "params": {
+        "htfAdxMin": 20,
+        "execAdxMin": 0,
+        "slAtrMult": 2.0,
+        "rr": 2.5,
+        "shortOnly": true,
+        "require4hEmaAlign": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 1084,
+      "cappedTrades": 250,
+      "oosTrades": 66,
+      "clusters": 212,
+      "effectiveSampleSize": 246.5,
+      "grossExpectancyR": 0.2364,
+      "netExpectancy20bpsR": 0.1637,
+      "netExpectancy30bpsR": 0.1413,
+      "overallPf20bps": 1.2565,
+      "overallPf30bps": 1.2168,
+      "oosExp20bps": 0.1296,
+      "oosPf20bps": 1.1991,
+      "maxDrawdown20bpsPct": 18.69,
+      "maxDrawdown30bpsPct": 20.03,
+      "totalNetR20bps": 40.9189,
+      "recoveryFactor20bps": 2.1893,
+      "clusterCi95": [
+        0.0342,
+        0.4497
+      ],
+      "unadjustedPValue": 0.023885,
+      "bonferroniFamilyM": 5,
+      "bonferroniPValue": 0.119425,
+      "bonferroniAlpha": 0.01,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "12/19",
+      "topSymbol": "DOGEUSDT",
+      "topSymbolSharePct": 30.42,
+      "leaveOneSymbolOutExp20bps": 0.1222,
+      "bestTradeSharePct": 6.03,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.2109,
+        "excl_2025": 0.1896,
+        "excl_2026": 0.0906
+      },
+      "byYear": {
+        "2024": {
+          "trades": 73,
+          "exp20": 0.0492
+        },
+        "2025": {
+          "trades": 96,
+          "exp20": 0.1221
+        },
+        "2026": {
+          "trades": 81,
+          "exp20": 0.3161
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 29,
+          "exp20": 0.0054
+        },
+        "TREND_DOWN": {
+          "trades": 119,
+          "exp20": 0.0478
+        },
+        "TREND_UP": {
+          "trades": 102,
+          "exp20": 0.3439
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 0,
+          "exp20": 0.0
+        },
+        "SHORT": {
+          "trades": 250,
+          "exp20": 0.1637
+        }
+      },
+      "worst10TradeSeqR": -10.8388,
+      "worst20TradeSeqR": -17.0223,
+      "maxLosingStreak": 17,
+      "avgMaeR": 0.9324,
+      "avgMfeR": 1.5625,
+      "avgHoldBars": 27.76,
+      "failedGates": [
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "parentStrategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "family": "DONCHIAN",
+      "isBaseline": true,
+      "configHash": "14953683d7c610b2",
+      "timeframe": "1d",
+      "hypothesis": "Baseline EXP-10 1d 20-bar Donchian breakout.",
+      "params": {
+        "donchianLen": 20,
+        "adxMin": 0,
+        "relAtrMin": 0.0,
+        "volMultMin": 0.0,
+        "slAtrMult": 2.0,
+        "rr": 3.0
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 469,
+      "cappedTrades": 107,
+      "oosTrades": 30,
+      "clusters": 93,
+      "effectiveSampleSize": 106.5,
+      "grossExpectancyR": 0.1639,
+      "netExpectancy20bpsR": 0.0802,
+      "netExpectancy30bpsR": 0.0694,
+      "overallPf20bps": 1.1235,
+      "overallPf30bps": 1.1057,
+      "oosExp20bps": 0.5479,
+      "oosPf20bps": 1.9442,
+      "maxDrawdown20bpsPct": 14.79,
+      "maxDrawdown30bpsPct": 15.37,
+      "totalNetR20bps": 8.5834,
+      "recoveryFactor20bps": 0.5804,
+      "clusterCi95": [
+        -0.2396,
+        0.3514
+      ],
+      "unadjustedPValue": 0.802456,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "11/19",
+      "topSymbol": "UNIUSDT",
+      "topSymbolSharePct": 71.7,
+      "leaveOneSymbolOutExp20bps": 0.025,
+      "bestTradeSharePct": 34.7,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.2115,
+        "excl_2025": 0.1776,
+        "excl_2026": -0.1489
+      },
+      "byYear": {
+        "2024": {
+          "trades": 38,
+          "exp20": -0.1581
+        },
+        "2025": {
+          "trades": 33,
+          "exp20": -0.1382
+        },
+        "2026": {
+          "trades": 36,
+          "exp20": 0.532
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 28,
+          "exp20": 0.3947
+        },
+        "TREND_DOWN": {
+          "trades": 29,
+          "exp20": -0.0529
+        },
+        "TREND_UP": {
+          "trades": 50,
+          "exp20": -0.0187
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 58,
+          "exp20": 0.0718
+        },
+        "SHORT": {
+          "trades": 49,
+          "exp20": 0.0902
+        }
+      },
+      "worst10TradeSeqR": -8.4164,
+      "worst20TradeSeqR": -8.8564,
+      "maxLosingStreak": 8,
+      "avgMaeR": 1.0201,
+      "avgMfeR": 1.5219,
+      "avgHoldBars": 20.5,
+      "failedGates": [
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-1D-DONCHIAN-V1",
+      "parentStrategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "family": "DONCHIAN",
+      "isBaseline": false,
+      "configHash": "6e80a3269749f777",
+      "timeframe": "1d",
+      "hypothesis": "Causal ADX>=20 + ATR expansion (>=1.0x SMA50) filters low-conviction Donchian breakouts.",
+      "params": {
+        "donchianLen": 20,
+        "adxMin": 20,
+        "relAtrMin": 1.0,
+        "volMultMin": 0.0,
+        "slAtrMult": 2.0,
+        "rr": 3.0
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 218,
+      "cappedTrades": 77,
+      "oosTrades": 21,
+      "clusters": 68,
+      "effectiveSampleSize": 77.0,
+      "grossExpectancyR": 0.3655,
+      "netExpectancy20bpsR": 0.2941,
+      "netExpectancy30bpsR": 0.2837,
+      "overallPf20bps": 1.4779,
+      "overallPf30bps": 1.4564,
+      "oosExp20bps": 0.6779,
+      "oosPf20bps": 2.2186,
+      "maxDrawdown20bpsPct": 8.92,
+      "maxDrawdown30bpsPct": 9.0,
+      "totalNetR20bps": 22.6438,
+      "recoveryFactor20bps": 2.5385,
+      "clusterCi95": [
+        -0.2129,
+        0.6399
+      ],
+      "unadjustedPValue": 0.30942,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "10/19",
+      "topSymbol": "ETHUSDT",
+      "topSymbolSharePct": 36.23,
+      "leaveOneSymbolOutExp20bps": 0.2063,
+      "bestTradeSharePct": 13.17,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.2929,
+        "excl_2025": 0.4368,
+        "excl_2026": 0.1328
+      },
+      "byYear": {
+        "2024": {
+          "trades": 32,
+          "exp20": 0.2957
+        },
+        "2025": {
+          "trades": 19,
+          "exp20": -0.1417
+        },
+        "2026": {
+          "trades": 26,
+          "exp20": 0.6105
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 16,
+          "exp20": 0.1893
+        },
+        "TREND_DOWN": {
+          "trades": 20,
+          "exp20": 0.5225
+        },
+        "TREND_UP": {
+          "trades": 41,
+          "exp20": 0.2235
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 58,
+          "exp20": 0.1436
+        },
+        "SHORT": {
+          "trades": 19,
+          "exp20": 0.7534
+        }
+      },
+      "worst10TradeSeqR": -8.267,
+      "worst20TradeSeqR": -5.2136,
+      "maxLosingStreak": 7,
+      "avgMaeR": 1.0126,
+      "avgMfeR": 1.6683,
+      "avgHoldBars": 17.88,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-1D-DONCHIAN-V2",
+      "parentStrategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "family": "DONCHIAN",
+      "isBaseline": false,
+      "configHash": "ecbb65082df4a0e0",
+      "timeframe": "1d",
+      "hypothesis": "15-bar Donchian breakout increases independent OOS sample size while preserving trend logic.",
+      "params": {
+        "donchianLen": 15,
+        "adxMin": 0,
+        "relAtrMin": 0.0,
+        "volMultMin": 0.0,
+        "slAtrMult": 2.0,
+        "rr": 3.0
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 517,
+      "cappedTrades": 117,
+      "oosTrades": 35,
+      "clusters": 101,
+      "effectiveSampleSize": 114.9,
+      "grossExpectancyR": 0.1952,
+      "netExpectancy20bpsR": 0.1147,
+      "netExpectancy30bpsR": 0.1039,
+      "overallPf20bps": 1.1747,
+      "overallPf30bps": 1.1566,
+      "oosExp20bps": 0.3334,
+      "oosPf20bps": 1.5166,
+      "maxDrawdown20bpsPct": 9.46,
+      "maxDrawdown30bpsPct": 9.73,
+      "totalNetR20bps": 13.4191,
+      "recoveryFactor20bps": 1.4185,
+      "clusterCi95": [
+        -0.1442,
+        0.4378
+      ],
+      "unadjustedPValue": 0.459558,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "12/19",
+      "topSymbol": "TRXUSDT",
+      "topSymbolSharePct": 61.85,
+      "leaveOneSymbolOutExp20bps": 0.0507,
+      "bestTradeSharePct": 22.2,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.0893,
+        "excl_2025": 0.2301,
+        "excl_2026": 0.0117
+      },
+      "byYear": {
+        "2024": {
+          "trades": 40,
+          "exp20": 0.1636
+        },
+        "2025": {
+          "trades": 34,
+          "exp20": -0.1669
+        },
+        "2026": {
+          "trades": 43,
+          "exp20": 0.2919
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 32,
+          "exp20": 0.236
+        },
+        "TREND_DOWN": {
+          "trades": 34,
+          "exp20": -0.0827
+        },
+        "TREND_UP": {
+          "trades": 51,
+          "exp20": 0.1702
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 62,
+          "exp20": 0.2052
+        },
+        "SHORT": {
+          "trades": 55,
+          "exp20": 0.0126
+        }
+      },
+      "worst10TradeSeqR": -8.4164,
+      "worst20TradeSeqR": -5.4741,
+      "maxLosingStreak": 8,
+      "avgMaeR": 1.0172,
+      "avgMfeR": 1.4817,
+      "avgHoldBars": 19.53,
+      "failedGates": [
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-1D-DONCHIAN-V3",
+      "parentStrategyId": "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "family": "DONCHIAN",
+      "isBaseline": false,
+      "configHash": "970f4f899f51d253",
+      "timeframe": "1d",
+      "hypothesis": "Volume confirmation (>=1.2x SMA20 volume) filters thin-liquidity false breakouts.",
+      "params": {
+        "donchianLen": 20,
+        "adxMin": 0,
+        "relAtrMin": 0.0,
+        "volMultMin": 1.2,
+        "slAtrMult": 2.0,
+        "rr": 3.0
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 413,
+      "cappedTrades": 96,
+      "oosTrades": 27,
+      "clusters": 79,
+      "effectiveSampleSize": 93.2,
+      "grossExpectancyR": 0.2488,
+      "netExpectancy20bpsR": 0.1617,
+      "netExpectancy30bpsR": 0.151,
+      "overallPf20bps": 1.2657,
+      "overallPf30bps": 1.2455,
+      "oosExp20bps": 0.517,
+      "oosPf20bps": 1.8969,
+      "maxDrawdown20bpsPct": 9.37,
+      "maxDrawdown30bpsPct": 9.5,
+      "totalNetR20bps": 15.523,
+      "recoveryFactor20bps": 1.6567,
+      "clusterCi95": [
+        -0.1282,
+        0.6201
+      ],
+      "unadjustedPValue": 0.297866,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/19",
+      "topSymbol": "TRXUSDT",
+      "topSymbolSharePct": 47.85,
+      "leaveOneSymbolOutExp20bps": 0.0964,
+      "bestTradeSharePct": 19.19,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.2613,
+        "excl_2025": 0.2202,
+        "excl_2026": 0.0015
+      },
+      "byYear": {
+        "2024": {
+          "trades": 34,
+          "exp20": -0.0199
+        },
+        "2025": {
+          "trades": 29,
+          "exp20": 0.0264
+        },
+        "2026": {
+          "trades": 33,
+          "exp20": 0.4676
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 29,
+          "exp20": 0.4599
+        },
+        "TREND_DOWN": {
+          "trades": 20,
+          "exp20": 0.0184
+        },
+        "TREND_UP": {
+          "trades": 47,
+          "exp20": 0.0387
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 55,
+          "exp20": 0.1532
+        },
+        "SHORT": {
+          "trades": 41,
+          "exp20": 0.1731
+        }
+      },
+      "worst10TradeSeqR": -7.1986,
+      "worst20TradeSeqR": -7.5034,
+      "maxLosingStreak": 8,
+      "avgMaeR": 0.9908,
+      "avgMfeR": 1.6165,
+      "avgHoldBars": 22.03,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "parentStrategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "family": "VOL_EXPANSION",
+      "isBaseline": true,
+      "configHash": "74ee6cb3da14bfb4",
+      "timeframe": "1h",
+      "hypothesis": "Baseline 1h ATR compression-to-expansion breakout.",
+      "params": {
+        "adxMin": 0,
+        "htfAdxMin": 0,
+        "volMultMin": 0.0,
+        "shortOnly": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 166,
+      "cappedTrades": 105,
+      "oosTrades": 32,
+      "clusters": 84,
+      "effectiveSampleSize": 102.9,
+      "grossExpectancyR": 0.2364,
+      "netExpectancy20bpsR": 0.1384,
+      "netExpectancy30bpsR": 0.0949,
+      "overallPf20bps": 1.218,
+      "overallPf30bps": 1.1433,
+      "oosExp20bps": -0.371,
+      "oosPf20bps": 0.5568,
+      "maxDrawdown20bpsPct": 13.44,
+      "maxDrawdown30bpsPct": 14.89,
+      "totalNetR20bps": 14.5342,
+      "recoveryFactor20bps": 1.0814,
+      "clusterCi95": [
+        -0.1758,
+        0.4976
+      ],
+      "unadjustedPValue": 0.39958,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/19",
+      "topSymbol": "ARBUSDT",
+      "topSymbolSharePct": 50.63,
+      "leaveOneSymbolOutExp20bps": 0.0703,
+      "bestTradeSharePct": 16.98,
+      "leaveOneYearOut20bps": {
+        "excl_2024": -0.0469,
+        "excl_2025": 0.1401,
+        "excl_2026": 0.3396
+      },
+      "byYear": {
+        "2024": {
+          "trades": 37,
+          "exp20": 0.4791
+        },
+        "2025": {
+          "trades": 25,
+          "exp20": 0.1332
+        },
+        "2026": {
+          "trades": 43,
+          "exp20": -0.1516
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 18,
+          "exp20": -0.3566
+        },
+        "TREND_DOWN": {
+          "trades": 45,
+          "exp20": 0.3977
+        },
+        "TREND_UP": {
+          "trades": 42,
+          "exp20": 0.0727
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 50,
+          "exp20": -0.0147
+        },
+        "SHORT": {
+          "trades": 55,
+          "exp20": 0.2777
+        }
+      },
+      "worst10TradeSeqR": -8.0236,
+      "worst20TradeSeqR": -8.4472,
+      "maxLosingStreak": 9,
+      "avgMaeR": 0.9262,
+      "avgMfeR": 1.4353,
+      "avgHoldBars": 19.22,
+      "failedGates": [
+        "oosPf>=1.15",
+        "oosNetExpectancy>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-INTRA-1H-VOL-EXP-V1",
+      "parentStrategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "family": "VOL_EXPANSION",
+      "isBaseline": false,
+      "configHash": "09556ab4850605e2",
+      "timeframe": "1h",
+      "hypothesis": "Causal ADX>=22 + HTF ADX>=20 excludes RANGE chop where baseline loses -0.3566R.",
+      "params": {
+        "adxMin": 22,
+        "htfAdxMin": 20,
+        "volMultMin": 0.0,
+        "shortOnly": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 104,
+      "cappedTrades": 72,
+      "oosTrades": 21,
+      "clusters": 56,
+      "effectiveSampleSize": 69.3,
+      "grossExpectancyR": 0.117,
+      "netExpectancy20bpsR": 0.0251,
+      "netExpectancy30bpsR": -0.0158,
+      "overallPf20bps": 1.0375,
+      "overallPf30bps": 0.9773,
+      "oosExp20bps": -0.5557,
+      "oosPf20bps": 0.382,
+      "maxDrawdown20bpsPct": 13.15,
+      "maxDrawdown30bpsPct": 14.02,
+      "totalNetR20bps": 1.8054,
+      "recoveryFactor20bps": 0.1373,
+      "clusterCi95": [
+        -0.3916,
+        0.3865
+      ],
+      "unadjustedPValue": 1.0,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "8/18",
+      "topSymbol": "ARBUSDT",
+      "topSymbolSharePct": 346.72,
+      "leaveOneSymbolOutExp20bps": -0.0655,
+      "bestTradeSharePct": 136.7,
+      "leaveOneYearOut20bps": {
+        "excl_2024": -0.1179,
+        "excl_2025": -0.019,
+        "excl_2026": 0.2534
+      },
+      "byYear": {
+        "2024": {
+          "trades": 26,
+          "exp20": 0.278
+        },
+        "2025": {
+          "trades": 14,
+          "exp20": 0.2078
+        },
+        "2026": {
+          "trades": 32,
+          "exp20": -0.2604
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 12,
+          "exp20": -0.2643
+        },
+        "TREND_DOWN": {
+          "trades": 35,
+          "exp20": 0.2862
+        },
+        "TREND_UP": {
+          "trades": 25,
+          "exp20": -0.2016
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 30,
+          "exp20": -0.2068
+        },
+        "SHORT": {
+          "trades": 42,
+          "exp20": 0.1907
+        }
+      },
+      "worst10TradeSeqR": -7.603,
+      "worst20TradeSeqR": -10.7378,
+      "maxLosingStreak": 8,
+      "avgMaeR": 0.9543,
+      "avgMfeR": 1.434,
+      "avgHoldBars": 18.38,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "oosNetExpectancy>0",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-INTRA-1H-VOL-EXP-V2",
+      "parentStrategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "family": "VOL_EXPANSION",
+      "isBaseline": false,
+      "configHash": "c6b948c224278998",
+      "timeframe": "1h",
+      "hypothesis": "Volume expansion (>=1.3x SMA20) + ADX>=20 confirms institutional breakout participation.",
+      "params": {
+        "adxMin": 20,
+        "htfAdxMin": 0,
+        "volMultMin": 1.3,
+        "shortOnly": false
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 141,
+      "cappedTrades": 93,
+      "oosTrades": 28,
+      "clusters": 74,
+      "effectiveSampleSize": 90.3,
+      "grossExpectancyR": 0.2748,
+      "netExpectancy20bpsR": 0.177,
+      "netExpectancy30bpsR": 0.1335,
+      "overallPf20bps": 1.2844,
+      "overallPf30bps": 1.2056,
+      "oosExp20bps": -0.3892,
+      "oosPf20bps": 0.5358,
+      "maxDrawdown20bpsPct": 12.55,
+      "maxDrawdown30bpsPct": 13.84,
+      "totalNetR20bps": 16.4596,
+      "recoveryFactor20bps": 1.3115,
+      "clusterCi95": [
+        -0.1372,
+        0.5773
+      ],
+      "unadjustedPValue": 0.296782,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/18",
+      "topSymbol": "ARBUSDT",
+      "topSymbolSharePct": 44.71,
+      "leaveOneSymbolOutExp20bps": 0.1011,
+      "bestTradeSharePct": 14.99,
+      "leaveOneYearOut20bps": {
+        "excl_2024": -0.0425,
+        "excl_2025": 0.2013,
+        "excl_2026": 0.3807
+      },
+      "byYear": {
+        "2024": {
+          "trades": 34,
+          "exp20": 0.5579
+        },
+        "2025": {
+          "trades": 21,
+          "exp20": 0.0937
+        },
+        "2026": {
+          "trades": 38,
+          "exp20": -0.1178
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 15,
+          "exp20": -0.3147
+        },
+        "TREND_DOWN": {
+          "trades": 41,
+          "exp20": 0.4836
+        },
+        "TREND_UP": {
+          "trades": 37,
+          "exp20": 0.0365
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 43,
+          "exp20": 0.0358
+        },
+        "SHORT": {
+          "trades": 50,
+          "exp20": 0.2984
+        }
+      },
+      "worst10TradeSeqR": -6.6635,
+      "worst20TradeSeqR": -8.9058,
+      "maxLosingStreak": 7,
+      "avgMaeR": 0.9154,
+      "avgMfeR": 1.4929,
+      "avgHoldBars": 19.08,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "oosNetExpectancy>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-INTRA-1H-VOL-EXP-V3",
+      "parentStrategyId": "SQ-INTRA-1H-VOL-EXP-V1",
+      "family": "VOL_EXPANSION",
+      "isBaseline": false,
+      "configHash": "fa41319ab706d4a5",
+      "timeframe": "1h",
+      "hypothesis": "Short-only volatility expansion with ADX>=20 isolates bearish expansion asymmetry.",
+      "params": {
+        "adxMin": 20,
+        "htfAdxMin": 0,
+        "volMultMin": 0.0,
+        "shortOnly": true
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 100,
+      "cappedTrades": 52,
+      "oosTrades": 16,
+      "clusters": 37,
+      "effectiveSampleSize": 48.5,
+      "grossExpectancyR": 0.3746,
+      "netExpectancy20bpsR": 0.2754,
+      "netExpectancy30bpsR": 0.2308,
+      "overallPf20bps": 1.4564,
+      "overallPf30bps": 1.3662,
+      "oosExp20bps": -0.5603,
+      "oosPf20bps": 0.3737,
+      "maxDrawdown20bpsPct": 10.73,
+      "maxDrawdown30bpsPct": 11.55,
+      "totalNetR20bps": 14.3215,
+      "recoveryFactor20bps": 1.3347,
+      "clusterCi95": [
+        -0.2316,
+        0.8154
+      ],
+      "unadjustedPValue": 0.382681,
+      "bonferroniFamilyM": 4,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.0125,
+      "walkForwardPositiveRatio": 0.75,
+      "positiveSymbols": "11/16",
+      "topSymbol": "ETHUSDT",
+      "topSymbolSharePct": 34.84,
+      "leaveOneSymbolOutExp20bps": 0.1986,
+      "bestTradeSharePct": 17.17,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.1192,
+        "excl_2025": 0.1876,
+        "excl_2026": 0.657
+      },
+      "byYear": {
+        "2024": {
+          "trades": 14,
+          "exp20": 0.6995
+        },
+        "2025": {
+          "trades": 11,
+          "exp20": 0.6029
+        },
+        "2026": {
+          "trades": 27,
+          "exp20": -0.0779
+        }
+      },
+      "byQuarterCount": 9,
+      "byRegime": {
+        "RANGE": {
+          "trades": 8,
+          "exp20": -0.1593
+        },
+        "TREND_DOWN": {
+          "trades": 39,
+          "exp20": 0.545
+        },
+        "TREND_UP": {
+          "trades": 5,
+          "exp20": -1.1317
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 0,
+          "exp20": 0.0
+        },
+        "SHORT": {
+          "trades": 52,
+          "exp20": 0.2754
+        }
+      },
+      "worst10TradeSeqR": -9.1829,
+      "worst20TradeSeqR": -6.3585,
+      "maxLosingStreak": 8,
+      "avgMaeR": 0.9176,
+      "avgMfeR": 1.6257,
+      "avgHoldBars": 17.71,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "oosNetExpectancy>0",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "OSS-SWING-1D-ICHIMOKU-CLOUD-V1",
+      "parentStrategyId": "OSS-SWING-1D-ICHIMOKU-CLOUD-V1",
+      "family": "ICHIMOKU",
+      "isBaseline": true,
+      "configHash": "c2699deb390831fc",
+      "timeframe": "1d",
+      "hypothesis": "Baseline causal Ichimoku TK cross + 26-bar displaced Kumo cloud breakout.",
+      "params": {
+        "adxMin": 0
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 270,
+      "cappedTrades": 97,
+      "oosTrades": 27,
+      "clusters": 90,
+      "effectiveSampleSize": 96.6,
+      "grossExpectancyR": 0.1165,
+      "netExpectancy20bpsR": 0.0388,
+      "netExpectancy30bpsR": 0.0292,
+      "overallPf20bps": 1.0614,
+      "overallPf30bps": 1.0457,
+      "oosExp20bps": 0.4006,
+      "oosPf20bps": 1.7428,
+      "maxDrawdown20bpsPct": 14.05,
+      "maxDrawdown30bpsPct": 14.44,
+      "totalNetR20bps": 3.7625,
+      "recoveryFactor20bps": 0.2678,
+      "clusterCi95": [
+        -0.1852,
+        0.3669
+      ],
+      "unadjustedPValue": 0.612974,
+      "bonferroniFamilyM": 2,
+      "bonferroniPValue": 1.0,
+      "bonferroniAlpha": 0.025,
+      "walkForwardPositiveRatio": 0.25,
+      "positiveSymbols": "6/19",
+      "topSymbol": "ARBUSDT",
+      "topSymbolSharePct": 240.91,
+      "leaveOneSymbolOutExp20bps": -0.0589,
+      "bestTradeSharePct": 65.78,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.128,
+        "excl_2025": 0.1213,
+        "excl_2026": -0.1318
+      },
+      "byYear": {
+        "2024": {
+          "trades": 31,
+          "exp20": -0.1512
+        },
+        "2025": {
+          "trades": 34,
+          "exp20": -0.1142
+        },
+        "2026": {
+          "trades": 32,
+          "exp20": 0.3854
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 21,
+          "exp20": -0.0717
+        },
+        "TREND_DOWN": {
+          "trades": 25,
+          "exp20": -0.2568
+        },
+        "TREND_UP": {
+          "trades": 51,
+          "exp20": 0.2292
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 48,
+          "exp20": 0.09
+        },
+        "SHORT": {
+          "trades": 49,
+          "exp20": -0.0114
+        }
+      },
+      "worst10TradeSeqR": -8.0091,
+      "worst20TradeSeqR": -8.2377,
+      "maxLosingStreak": 9,
+      "avgMaeR": 1.0158,
+      "avgMfeR": 1.433,
+      "avgHoldBars": 21.37,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "walkForward>=0.5",
+        "crossSymbolConsistent",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    },
+    {
+      "strategyId": "IMP-SWING-1D-ICHIMOKU-V1",
+      "parentStrategyId": "OSS-SWING-1D-ICHIMOKU-CLOUD-V1",
+      "family": "ICHIMOKU",
+      "isBaseline": false,
+      "configHash": "26d41a6a79cf21c9",
+      "timeframe": "1d",
+      "hypothesis": "Causal Ichimoku with ADX>=18 trend-strength confirmation.",
+      "params": {
+        "adxMin": 18
+      },
+      "prefixInvarianceExactMatch": true,
+      "rawTrades": 182,
+      "cappedTrades": 85,
+      "oosTrades": 23,
+      "clusters": 79,
+      "effectiveSampleSize": 84.7,
+      "grossExpectancyR": 0.1809,
+      "netExpectancy20bpsR": 0.1122,
+      "netExpectancy30bpsR": 0.1031,
+      "overallPf20bps": 1.1813,
+      "overallPf30bps": 1.165,
+      "oosExp20bps": 0.0099,
+      "oosPf20bps": 1.0142,
+      "maxDrawdown20bpsPct": 10.29,
+      "maxDrawdown30bpsPct": 10.5,
+      "totalNetR20bps": 9.5331,
+      "recoveryFactor20bps": 0.9264,
+      "clusterCi95": [
+        -0.1843,
+        0.4976
+      ],
+      "unadjustedPValue": 0.462315,
+      "bonferroniFamilyM": 2,
+      "bonferroniPValue": 0.92463,
+      "bonferroniAlpha": 0.025,
+      "walkForwardPositiveRatio": 0.5,
+      "positiveSymbols": "10/19",
+      "topSymbol": "ARBUSDT",
+      "topSymbolSharePct": 91.65,
+      "leaveOneSymbolOutExp20bps": 0.01,
+      "bestTradeSharePct": 25.96,
+      "leaveOneYearOut20bps": {
+        "excl_2024": 0.2008,
+        "excl_2025": 0.0547,
+        "excl_2026": 0.0908
+      },
+      "byYear": {
+        "2024": {
+          "trades": 32,
+          "exp20": -0.0347
+        },
+        "2025": {
+          "trades": 24,
+          "exp20": 0.2583
+        },
+        "2026": {
+          "trades": 29,
+          "exp20": 0.1533
+        }
+      },
+      "byQuarterCount": 12,
+      "byRegime": {
+        "RANGE": {
+          "trades": 15,
+          "exp20": -0.3128
+        },
+        "TREND_DOWN": {
+          "trades": 21,
+          "exp20": 0.1263
+        },
+        "TREND_UP": {
+          "trades": 49,
+          "exp20": 0.2362
+        }
+      },
+      "longVsShort20bps": {
+        "LONG": {
+          "trades": 42,
+          "exp20": 0.0222
+        },
+        "SHORT": {
+          "trades": 43,
+          "exp20": 0.2
+        }
+      },
+      "worst10TradeSeqR": -5.3092,
+      "worst20TradeSeqR": -7.8397,
+      "maxLosingStreak": 7,
+      "avgMaeR": 1.0725,
+      "avgMfeR": 1.5181,
+      "avgHoldBars": 20.99,
+      "failedGates": [
+        "totalTrades>=100",
+        "oosTrades>=30",
+        "oosPf>=1.15",
+        "clusterCi95Lower>0",
+        "bonferroniSignificant"
+      ],
+      "qualifiedForOwnerReview": false,
+      "autoApproveAllowed": false
+    }
+  ],
+  "portfolioInteraction": {
+    "strategiesAnalyzed": [
+      "SQ-SWING-4H-DAILY-PULLBACK-V1",
+      "NX-SWING-1D-DONCHIAN-TREND-V1",
+      "SQ-INTRA-1H-VOL-EXP-V1",
+      "OSS-SWING-1D-ICHIMOKU-CLOUD-V1"
+    ],
+    "dailyRCorrelations": {
+      "SQ-SWING-4H-DAILY-PULLBACK-V1": {
+        "SQ-SWING-4H-DAILY-PULLBACK-V1": 1.0,
+        "NX-SWING-1D-DONCHIAN-TREND-V1": 0.0104,
+        "SQ-INTRA-1H-VOL-EXP-V1": 0.0456,
+        "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": -0.0211
+      },
+      "NX-SWING-1D-DONCHIAN-TREND-V1": {
+        "SQ-SWING-4H-DAILY-PULLBACK-V1": 0.0104,
+        "NX-SWING-1D-DONCHIAN-TREND-V1": 1.0,
+        "SQ-INTRA-1H-VOL-EXP-V1": 0.0169,
+        "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": 0.119
+      },
+      "SQ-INTRA-1H-VOL-EXP-V1": {
+        "SQ-SWING-4H-DAILY-PULLBACK-V1": 0.0456,
+        "NX-SWING-1D-DONCHIAN-TREND-V1": 0.0169,
+        "SQ-INTRA-1H-VOL-EXP-V1": 1.0,
+        "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": 0.0223
+      },
+      "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": {
+        "SQ-SWING-4H-DAILY-PULLBACK-V1": -0.0211,
+        "NX-SWING-1D-DONCHIAN-TREND-V1": 0.119,
+        "SQ-INTRA-1H-VOL-EXP-V1": 0.0223,
+        "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": 1.0
+      }
+    },
+    "combinedUnfilteredTrades": 796,
+    "combinedTotalNetR20bps": 80.477,
+    "combinedMaxDrawdown20bpsPct": 29.11
+  }
+}
