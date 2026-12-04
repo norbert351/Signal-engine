@@ -32,12 +32,15 @@ export const FROZEN_STRATEGY_ELIGIBILITY_REGISTRY: Readonly<Record<string, Strat
   "support-resistance-rejection": "RETIRED",
   "trend-reversal-momentum": "RETIRED",
   "volatility-expansion-breakout": "RETIRED",
-  // 5 Insufficient evidence (existing)
+  // 5 Insufficient evidence (existing) + 3 DB event_strategy_configs aliases
   "SQ-SWING-1D-VOL-EXP-TREND-V1": "INSUFFICIENT_EVIDENCE",
   "SQ-SWING-1D-SWEEP-CONT-V1": "INSUFFICIENT_EVIDENCE",
   "fed-rate-surprise": "INSUFFICIENT_EVIDENCE",
   "cpi-momentum-breakout": "INSUFFICIENT_EVIDENCE",
   "nfp-volatility-expansion": "INSUFFICIENT_EVIDENCE",
+  "pre-event-positioning": "INSUFFICIENT_EVIDENCE",
+  "post-event-momentum": "INSUFFICIENT_EVIDENCE",
+  "post-event-reversal": "INSUFFICIENT_EVIDENCE",
   // 4 Preserved & 1 Research-retained (not live-qualified)
   "SQ-INTRA-1H-VOL-EXP-V1": "RESEARCH_RETAINED",
   "SQ-SWING-4H-DAILY-PULLBACK-V1": "RESEARCH_RETAINED",
@@ -52,15 +55,34 @@ export const FROZEN_STRATEGY_ELIGIBILITY_REGISTRY: Readonly<Record<string, Strat
   "OSS-SWING-1D-ICHIMOKU-CLOUD-V1": "INSUFFICIENT_EVIDENCE"
 };
 
+const VALID_QUALIFICATION_STATUSES = new Set<StrategyQualificationStatus>([
+  "QUALIFIED",
+  "SHADOW_ONLY",
+  "RESEARCH_RETAINED",
+  "INSUFFICIENT_EVIDENCE",
+  "RETIRED"
+]);
+
+/**
+ * Resolves authoritative qualification status strictly from the frozen registry.
+ * Unregistered, empty, or unrecognized strategy IDs ALWAYS fail closed to INSUFFICIENT_EVIDENCE.
+ * Caller-supplied status cannot elevate or bypass registry eligibility.
+ */
 export function resolveAuthoritativeQualificationStatus(
   strategyId: string,
-  callerStatus: StrategyQualificationStatus
+  _callerStatus: StrategyQualificationStatus,
+  registryOverride?: Readonly<Record<string, StrategyQualificationStatus>>
 ): StrategyQualificationStatus {
-  const frozen = FROZEN_STRATEGY_ELIGIBILITY_REGISTRY[strategyId];
-  if (frozen !== undefined && frozen !== "QUALIFIED") {
-    return frozen;
+  const normalizedId = typeof strategyId === "string" ? strategyId.trim() : "";
+  if (!normalizedId) return "INSUFFICIENT_EVIDENCE";
+  const registry = registryOverride ?? FROZEN_STRATEGY_ELIGIBILITY_REGISTRY;
+  const authoritative = Object.prototype.hasOwnProperty.call(registry, normalizedId)
+    ? registry[normalizedId]
+    : undefined;
+  if (authoritative === undefined || !VALID_QUALIFICATION_STATUSES.has(authoritative)) {
+    return "INSUFFICIENT_EVIDENCE";
   }
-  return callerStatus;
+  return authoritative;
 }
 
 export type StrategySelectionInput = {
@@ -68,6 +90,7 @@ export type StrategySelectionInput = {
   timeframe: "15m" | "1h" | "4h" | "1d";
   currentRegime: string;
   dataFreshnessOk: boolean;
+  registryOverride?: Readonly<Record<string, StrategyQualificationStatus>>;
   candidates: ReadonlyArray<{
     signal: StrategyCandidateSignal;
     qualificationStatus: StrategyQualificationStatus;
@@ -76,6 +99,10 @@ export type StrategySelectionInput = {
     historicalOosPf: number;
     clusterCiLowerR: number;
     correlationGroup: string;
+    configHash?: string;
+    expectedConfigHash?: string;
+    evidenceComplete?: boolean;
+    evidenceStale?: boolean;
   }>;
 };
 
@@ -112,9 +139,32 @@ export function selectActionableSignal(input: StrategySelectionInput): StrategyS
   }
 
   const eligible = input.candidates.filter((c) => {
-    const effectiveStatus = resolveAuthoritativeQualificationStatus(c.signal.strategyId, c.qualificationStatus);
+    const effectiveStatus = resolveAuthoritativeQualificationStatus(
+      c.signal.strategyId,
+      c.qualificationStatus,
+      input.registryOverride
+    );
     if (effectiveStatus !== "QUALIFIED") {
       rejectionReasons.push(`${c.signal.strategyId}:STATUS_${effectiveStatus}`);
+      return false;
+    }
+    if (c.evidenceComplete === false) {
+      rejectionReasons.push(`${c.signal.strategyId}:INCOMPLETE_EVIDENCE_RECORD`);
+      return false;
+    }
+    if (c.evidenceStale === true) {
+      rejectionReasons.push(`${c.signal.strategyId}:STALE_EVIDENCE`);
+      return false;
+    }
+    if (c.configHash !== undefined && !/^[a-f0-9]{8,64}$/i.test(c.configHash.trim())) {
+      rejectionReasons.push(`${c.signal.strategyId}:MALFORMED_CONFIG_HASH`);
+      return false;
+    }
+    if (
+      c.expectedConfigHash !== undefined &&
+      (c.configHash ?? "").trim().toLowerCase() !== c.expectedConfigHash.trim().toLowerCase()
+    ) {
+      rejectionReasons.push(`${c.signal.strategyId}:CONFIG_HASH_MISMATCH`);
       return false;
     }
     if (!c.suitableRegimes.includes(input.currentRegime)) {

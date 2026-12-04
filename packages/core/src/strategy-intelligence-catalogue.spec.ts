@@ -67,12 +67,34 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
     expect(retired.decision).toBe("NO_TRADE");
     expect(retired.rejectionReasons[0]).toContain("STATUS_RETIRED");
 
-    // 2. Qualified unregistered test strategy in suitable regime -> LONG
+    // 2. Unregistered strategy fails closed even if caller passes QUALIFIED
+    const unregisteredBlocked = selectActionableSignal({
+      symbol: "BTCUSDT",
+      timeframe: "1d",
+      currentRegime: "TREND_UP",
+      dataFreshnessOk: true,
+      candidates: [
+        {
+          signal: { ...sig, strategyId: "SYNTHETIC-TEST-QUALIFIED-V1" },
+          qualificationStatus: "QUALIFIED",
+          suitableRegimes: ["TREND_UP"],
+          historicalExpectancyR: 0.25,
+          historicalOosPf: 1.5,
+          clusterCiLowerR: 0.05,
+          correlationGroup: "tsmom"
+        }
+      ]
+    });
+    expect(unregisteredBlocked.decision).toBe("NO_TRADE");
+    expect(unregisteredBlocked.rejectionReasons[0]).toContain("STATUS_INSUFFICIENT_EVIDENCE");
+
+    // 3. Explicitly registered QUALIFIED strategy in isolated test registry -> LONG
     const ok = selectActionableSignal({
       symbol: "BTCUSDT",
       timeframe: "1d",
       currentRegime: "TREND_UP",
       dataFreshnessOk: true,
+      registryOverride: { "SYNTHETIC-TEST-QUALIFIED-V1": "QUALIFIED" },
       candidates: [
         {
           signal: { ...sig, strategyId: "SYNTHETIC-TEST-QUALIFIED-V1" },
@@ -126,15 +148,16 @@ describe("Original & External Strategy Catalogue + Selection Engine", () => {
       expect(res.rejectionReasons[0]).toContain("STATUS_RETIRED");
     }
 
-    // NaN expectancy fails closed
+    // NaN expectancy fails closed even for an explicitly registered QUALIFIED test fixture
     const nanRes = selectActionableSignal({
       symbol: "BTCUSDT",
       timeframe: "1d",
       currentRegime: "TREND_UP",
       dataFreshnessOk: true,
+      registryOverride: { "CUSTOM-REGISTERED-TEST": "QUALIFIED" },
       candidates: [
         {
-          signal: { ...sig, strategyId: "CUSTOM-UNREGISTERED-TEST" },
+          signal: { ...sig, strategyId: "CUSTOM-REGISTERED-TEST" },
           qualificationStatus: "QUALIFIED",
           suitableRegimes: ["TREND_UP"],
           historicalExpectancyR: Number.NaN,
